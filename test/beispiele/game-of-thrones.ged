@@ -1,0 +1,2344 @@
+0 HEAD
+1 GEDC
+2 VERS 7.0
+1 SOUR ANCESTRY_BONSAI_BEISPIEL
+1 SUBM @U1@
+1 LANG de
+1 NOTE Erfundene Beispieldaten für Tests: Figuren aus Game of Thrones. v./n. A. E. = vor/nach Aegons Eroberung.
+0 @U1@ SUBM
+1 NAME Ancestry Bonsai
+0 @I1@ INDI
+1 NAME Aerion /Targaryen/
+1 SEX M
+1 BIRT
+2 PLAC Drachenstein
+1 DEAT Y
+1 FAMS @F1@
+1 SOUR @F@
+0 @I2@ INDI
+1 NAME Valaena /Targaryen/
+1 NAME Valaena /Velaryon/
+2 TYPE MAIDEN
+1 SEX F
+1 DEAT Y
+1 FAMS @F1@
+1 SOUR @F@
+0 @I3@ INDI
+1 NAME Aegon I. /Targaryen/
+1 NAME Aegon der Eroberer
+2 TYPE AKA
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 27 v. A. E.
+2 PLAC Drachenstein
+1 DEAT
+2 DATE
+3 PHRASE 37 n. A. E.
+2 PLAC Drachenstein
+1 TITL König der Sieben Königslande
+1 FAMC @F1@
+1 FAMS @F2@
+1 FAMS @F3@
+1 NOTE War gleichzeitig mit seinen beiden Schwestern verheiratet.
+1 SOUR @F@
+0 @I4@ INDI
+1 NAME Visenya /Targaryen/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 29 v. A. E.
+2 PLAC Drachenstein
+1 DEAT
+2 DATE
+3 PHRASE 44 n. A. E.
+2 PLAC Drachenstein
+1 FAMC @F1@
+1 FAMS @F2@
+1 SOUR @F@
+0 @I5@ INDI
+1 NAME Rhaenys /Targaryen/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 26 v. A. E.
+2 PLAC Drachenstein
+1 DEAT
+2 DATE
+3 PHRASE 10 n. A. E.
+2 PLAC Dorne
+1 FAMC @F1@
+1 FAMS @F3@
+1 SOUR @F@
+0 @I6@ INDI
+1 NAME Aenys I. /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 7 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 42 n. A. E.
+2 PLAC Drachenstein
+1 TITL König der Sieben Königslande
+1 FAMC @F3@
+1 FAMS @F4@
+1 SOUR @F@
+0 @I7@ INDI
+1 NAME Maegor I. /Targaryen/
+2 NICK der Grausame
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 12 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 48 n. A. E.
+2 PLAC Königsmund
+1 TITL König der Sieben Königslande
+1 FAMC @F2@
+1 SOUR @F@
+0 @I8@ INDI
+1 NAME Alyssa /Velaryon/
+1 SEX F
+1 DEAT
+2 DATE
+3 PHRASE 54 n. A. E.
+2 PLAC Sturmkap
+1 FAMS @F4@
+1 SOUR @F@
+0 @I9@ INDI
+1 NAME Jaehaerys I. /Targaryen/
+2 NICK der Schlichter
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 34 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 103 n. A. E.
+2 PLAC Königsmund
+1 TITL König der Sieben Königslande
+1 FAMC @F4@
+1 FAMS @F5@
+1 SOUR @F@
+0 @I10@ INDI
+1 NAME Alysanne /Targaryen/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 36 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 100 n. A. E.
+2 PLAC Drachenstein
+1 FAMC @F4@
+1 FAMS @F5@
+1 SOUR @F@
+0 @I11@ INDI
+1 NAME Aemon /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 55 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 92 n. A. E.
+2 PLAC Tarth
+1 TITL Prinz von Drachenstein
+1 FAMC @F5@
+1 FAMS @F6@
+1 SOUR @F@
+0 @I12@ INDI
+1 NAME Jocelyn /Baratheon/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 54 n. A. E.
+1 FAMS @F6@
+1 SOUR @F@
+0 @I13@ INDI
+1 NAME Baelon /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 57 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 101 n. A. E.
+2 PLAC Königsmund
+1 TITL Prinz von Drachenstein
+1 FAMC @F5@
+1 FAMS @F7@
+1 SOUR @F@
+0 @I14@ INDI
+1 NAME Alyssa /Targaryen/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 60 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 84 n. A. E.
+1 FAMC @F5@
+1 FAMS @F7@
+1 SOUR @F@
+0 @I15@ INDI
+1 NAME Rhaenys /Targaryen/
+1 NAME Die Königin, die nie war
+2 TYPE AKA
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 74 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 129 n. A. E.
+2 PLAC Krähenruh
+1 FAMC @F6@
+1 FAMS @F8@
+1 SOUR @F@
+0 @I16@ INDI
+1 NAME Corlys /Velaryon/
+2 NICK die Seeschlange
+1 SEX M
+1 DEAT
+2 DATE
+3 PHRASE 132 n. A. E.
+1 FAMS @F8@
+1 SOUR @F@
+0 @I17@ INDI
+1 NAME Laena /Velaryon/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 92 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 120 n. A. E.
+1 FAMC @F8@
+1 FAMS @F12@
+1 SOUR @F@
+0 @I18@ INDI
+1 NAME Laenor /Velaryon/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 94 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 120 n. A. E.
+1 FAMC @F8@
+1 FAMS @F13@
+1 SOUR @F@
+0 @I19@ INDI
+1 NAME Viserys I. /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 77 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 129 n. A. E.
+2 PLAC Königsmund
+1 TITL König der Sieben Königslande
+1 FAMC @F7@
+1 FAMS @F9@
+1 FAMS @F10@
+1 SOUR @F@
+0 @I20@ INDI
+1 NAME Aemma /Arryn/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 82 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 105 n. A. E.
+2 PLAC Königsmund
+1 FAMS @F9@
+1 SOUR @F@
+0 @I21@ INDI
+1 NAME Alicent /Hohenturm/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 88 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 133 n. A. E.
+2 PLAC Königsmund
+1 FAMS @F10@
+1 SOUR @F@
+0 @I22@ INDI
+1 NAME Daemon /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 81 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 130 n. A. E.
+2 PLAC Götterauge
+1 FAMC @F7@
+1 FAMS @F12@
+1 FAMS @F14@
+1 SOUR @F@
+0 @I23@ INDI
+1 NAME Rhaenyra /Targaryen/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 97 n. A. E.
+2 PLAC Königsmund
+1 DEAT
+2 DATE
+3 PHRASE 130 n. A. E.
+2 PLAC Drachenstein
+1 FAMC @F9@
+1 FAMS @F13@
+1 FAMS @F14@
+1 SOUR @F@
+0 @I24@ INDI
+1 NAME Aegon II. /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 107 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 131 n. A. E.
+2 PLAC Königsmund
+1 TITL König der Sieben Königslande
+1 FAMC @F10@
+1 FAMS @F11@
+1 SOUR @F@
+0 @I25@ INDI
+1 NAME Helaena /Targaryen/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 109 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 130 n. A. E.
+2 PLAC Königsmund
+1 FAMC @F10@
+1 FAMS @F11@
+1 SOUR @F@
+0 @I26@ INDI
+1 NAME Aemond /Targaryen/
+2 NICK Einauge
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 110 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 130 n. A. E.
+2 PLAC Götterauge
+1 FAMC @F10@
+1 SOUR @F@
+0 @I27@ INDI
+1 NAME Daeron /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 114 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 130 n. A. E.
+1 FAMC @F10@
+1 SOUR @F@
+0 @I28@ INDI
+1 NAME Jaehaerys /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 123 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 129 n. A. E.
+2 PLAC Königsmund
+1 FAMC @F11@
+1 NOTE Zwillingsbruder von Jaehaera.
+1 SOUR @F@
+0 @I29@ INDI
+1 NAME Jaehaera /Targaryen/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 123 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 133 n. A. E.
+2 PLAC Königsmund
+1 FAMC @F11@
+1 FAMS @F15@
+1 NOTE Zwillingsschwester von Jaehaerys.
+1 SOUR @F@
+0 @I30@ INDI
+1 NAME Maelor /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 127 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 130 n. A. E.
+1 FAMC @F11@
+1 SOUR @F@
+0 @I31@ INDI
+1 NAME Baela /Targaryen/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 116 n. A. E.
+1 FAMC @F12@
+1 NOTE Zwillingsschwester von Rhaena.
+1 SOUR @F@
+0 @I32@ INDI
+1 NAME Rhaena /Targaryen/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 116 n. A. E.
+1 FAMC @F12@
+1 NOTE Zwillingsschwester von Baela.
+1 SOUR @F@
+0 @I33@ INDI
+1 NAME Jacaerys /Velaryon/
+2 NICK Jace
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 114 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 130 n. A. E.
+1 FAMC @F13@
+1 NOTE Laenor Velaryon gilt als Vater; die Abstammung ist umstritten.
+1 SOUR @F@
+0 @I34@ INDI
+1 NAME Lucerys /Velaryon/
+2 NICK Luke
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 115 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 129 n. A. E.
+2 PLAC Sturmkap
+1 FAMC @F13@
+1 NOTE Laenor Velaryon gilt als Vater; die Abstammung ist umstritten.
+1 SOUR @F@
+0 @I35@ INDI
+1 NAME Joffrey /Velaryon/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 117 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 130 n. A. E.
+2 PLAC Königsmund
+1 FAMC @F13@
+1 NOTE Laenor Velaryon gilt als Vater; die Abstammung ist umstritten.
+1 SOUR @F@
+0 @I36@ INDI
+1 NAME Aegon III. /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 120 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 157 n. A. E.
+2 PLAC Königsmund
+1 TITL König der Sieben Königslande
+1 FAMC @F14@
+1 FAMS @F15@
+1 SOUR @F@
+0 @I37@ INDI
+1 NAME Viserys II. /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 122 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 172 n. A. E.
+2 PLAC Königsmund
+1 TITL König der Sieben Königslande
+1 FAMC @F14@
+1 FAMS @F16@
+1 SOUR @F@
+1 SOUR @W@
+0 @I38@ INDI
+1 NAME Larra /Rogare/
+1 SEX F
+1 BIRT
+2 PLAC Lys
+1 FAMS @F16@
+1 SOUR @F@
+1 SOUR @W@
+0 @I39@ INDI
+1 NAME Aegon IV. /Targaryen/
+2 NICK der Unwürdige
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 135 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 184 n. A. E.
+2 PLAC Königsmund
+1 TITL König der Sieben Königslande
+1 FAMC @F16@
+1 FAMS @F17@
+1 SOUR @W@
+0 @I40@ INDI
+1 NAME Aemon /Targaryen/
+2 NICK der Drachenritter
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 136 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 178 n. A. E.
+1 FAMC @F16@
+1 SOUR @W@
+0 @I41@ INDI
+1 NAME Naerys /Targaryen/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 138 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 179 n. A. E.
+1 FAMC @F16@
+1 FAMS @F17@
+1 SOUR @W@
+0 @I42@ INDI
+1 NAME Daeron II. /Targaryen/
+2 NICK der Gute
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 153 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 209 n. A. E.
+2 PLAC Königsmund
+1 TITL König der Sieben Königslande
+1 FAMC @F17@
+1 FAMS @F18@
+1 SOUR @W@
+0 @I43@ INDI
+1 NAME Mariah /Martell/
+1 SEX F
+1 BIRT
+2 PLAC Dorne
+1 FAMS @F18@
+1 SOUR @W@
+0 @I44@ INDI
+1 NAME Baelor /Targaryen/
+2 NICK Speerbrecher
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 170 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 209 n. A. E.
+2 PLAC Aschfurt
+1 FAMC @F18@
+1 SOUR @W@
+0 @I45@ INDI
+1 NAME Maekar I. /Targaryen/
+1 SEX M
+1 DEAT
+2 DATE
+3 PHRASE 233 n. A. E.
+1 TITL König der Sieben Königslande
+1 FAMC @F18@
+1 FAMS @F19@
+1 SOUR @W@
+0 @I46@ INDI
+1 NAME Dyanna /Dayn/
+1 SEX F
+1 DEAT Y
+1 FAMS @F19@
+1 SOUR @W@
+0 @I47@ INDI
+1 NAME Aemon /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 198 n. A. E.
+1 DEAT
+2 PLAC Schwarze Festung
+1 OCCU Maester der Nachtwache
+1 FAMC @F19@
+1 SOUR @G@
+1 SOUR @W@
+0 @I48@ INDI
+1 NAME Aegon V. /Targaryen/
+2 NICK Ei
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 200 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 259 n. A. E.
+2 PLAC Sommerhall
+1 TITL König der Sieben Königslande
+1 FAMC @F19@
+1 FAMS @F20@
+1 SOUR @W@
+0 @I49@ INDI
+1 NAME Betha /Schwarzhain/
+1 SEX F
+1 DEAT Y
+1 FAMS @F20@
+1 SOUR @W@
+0 @I50@ INDI
+1 NAME Duncan /Targaryen/
+2 NICK der Kleine
+1 SEX M
+1 DEAT
+2 DATE
+3 PHRASE 259 n. A. E.
+2 PLAC Sommerhall
+1 FAMC @F20@
+1 SOUR @W@
+0 @I51@ INDI
+1 NAME Jaehaerys II. /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 225 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 262 n. A. E.
+2 PLAC Königsmund
+1 TITL König der Sieben Königslande
+1 FAMC @F20@
+1 FAMS @F21@
+1 NOTE Kommt nur in den Büchern vor.
+1 SOUR @W@
+0 @I52@ INDI
+1 NAME Shaera /Targaryen/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 226 n. A. E.
+1 DEAT Y
+1 FAMC @F20@
+1 FAMS @F21@
+1 SOUR @W@
+0 @I53@ INDI
+1 NAME Rhaelle /Targaryen/
+1 SEX F
+1 DEAT Y
+1 FAMC @F20@
+1 FAMS @F22@
+1 SOUR @W@
+0 @I54@ INDI
+1 NAME Ormund /Baratheon/
+1 SEX M
+1 DEAT
+2 DATE
+3 PHRASE 260 n. A. E.
+2 PLAC Trittsteine
+1 FAMS @F22@
+1 SOUR @W@
+0 @I55@ INDI
+1 NAME Aerys II. /Targaryen/
+2 NICK der Irre König
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 244 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 283 n. A. E.
+2 PLAC Königsmund
+1 TITL König der Sieben Königslande
+1 FAMC @F21@
+1 FAMS @F23@
+1 SOUR @G@
+1 SOUR @W@
+0 @I56@ INDI
+1 NAME Rhaella /Targaryen/
+1 SEX F
+1 DEAT
+2 DATE
+3 PHRASE 284 n. A. E.
+2 PLAC Drachenstein
+1 FAMC @F21@
+1 FAMS @F23@
+1 SOUR @G@
+1 SOUR @W@
+0 @I57@ INDI
+1 NAME Rhaegar /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 259 n. A. E.
+2 PLAC Sommerhall
+1 DEAT
+2 DATE
+3 PHRASE 283 n. A. E.
+2 PLAC Trident
+1 TITL Prinz von Drachenstein
+1 FAMC @F23@
+1 FAMS @F24@
+1 FAMS @F25@
+1 SOUR @G@
+1 SOUR @L@
+0 @I58@ INDI
+1 NAME Viserys /Targaryen/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 276 n. A. E.
+2 PLAC Königsmund
+1 DEAT
+2 DATE
+3 PHRASE 298 n. A. E.
+2 PLAC Vaes Dothrak
+1 FAMC @F23@
+1 SOUR @G@
+1 SOUR @L@
+0 @I59@ INDI
+1 NAME Daenerys /Targaryen/
+2 NICK Dany
+1 NAME Daenerys Sturmtochter
+2 TYPE AKA
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 284 n. A. E.
+2 PLAC Drachenstein
+1 DEAT
+2 PLAC Königsmund
+1 TITL Königin von Meereen
+1 TITL Khaleesi
+1 FAMC @F23@
+1 FAMS @F27@
+1 FAMS @F28@
+1 FAMS @F35@
+1 SOUR @G@
+1 SOUR @L@
+0 @I60@ INDI
+1 NAME Rhaenys /Targaryen/
+1 SEX F
+1 DEAT
+2 DATE
+3 PHRASE 283 n. A. E.
+2 PLAC Königsmund
+1 FAMC @F24@
+1 SOUR @G@
+1 SOUR @L@
+0 @I61@ INDI
+1 NAME Aegon /Targaryen/
+1 SEX M
+1 DEAT
+2 DATE
+3 PHRASE 283 n. A. E.
+2 PLAC Königsmund
+1 FAMC @F24@
+1 SOUR @G@
+1 SOUR @L@
+0 @I62@ INDI
+1 NAME Bharbo
+1 SEX M
+1 DEAT Y
+1 TITL Khal
+1 FAMS @F26@
+1 SOUR @G@
+1 SOUR @L@
+0 @I63@ INDI
+1 NAME Drogo
+1 SEX M
+1 DEAT
+2 DATE
+3 PHRASE 298 n. A. E.
+1 TITL Khal
+1 FAMC @F26@
+1 FAMS @F27@
+1 SOUR @G@
+1 SOUR @L@
+0 @I64@ INDI
+1 NAME Rhaego
+1 SEX M
+1 DEAT
+2 DATE
+3 PHRASE 298 n. A. E.
+1 FAMC @F27@
+1 NOTE Tot geboren.
+1 SOUR @G@
+1 SOUR @L@
+0 @I65@ INDI
+1 NAME Hizdahr /zo Loraq/
+1 SEX M
+1 BIRT
+2 PLAC Meereen
+1 DEAT
+2 PLAC Meereen
+1 FAMS @F28@
+1 SOUR @G@
+0 @I66@ INDI
+1 NAME Rickard /Stark/
+1 SEX M
+1 DEAT
+2 DATE
+3 PHRASE 282 n. A. E.
+2 PLAC Königsmund
+1 TITL Lord von Winterfell
+1 FAMS @F29@
+1 SOUR @G@
+1 SOUR @L@
+0 @I67@ INDI
+1 NAME Lyarra /Stark/
+1 SEX F
+1 DEAT Y
+1 FAMS @F29@
+1 SOUR @W@
+0 @I68@ INDI
+1 NAME Brandon /Stark/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 262 n. A. E.
+2 PLAC Winterfell
+1 DEAT
+2 DATE
+3 PHRASE 282 n. A. E.
+2 PLAC Königsmund
+1 FAMC @F29@
+1 FAMS @F30@
+1 SOUR @G@
+1 SOUR @L@
+0 @I69@ INDI
+1 NAME Eddard /Stark/
+2 NICK Ned
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 263 n. A. E.
+2 PLAC Winterfell
+1 DEAT
+2 DATE
+3 PHRASE 298 n. A. E.
+2 PLAC Königsmund
+1 TITL Lord von Winterfell
+1 OCCU Hand des Königs
+1 BURI
+2 PLAC Gruft von Winterfell
+1 FAMC @F29@
+1 FAMS @F31@
+1 FAMS @F32@
+1 SOUR @G@
+1 SOUR @L@
+0 @I70@ INDI
+1 NAME Lyanna /Stark/
+1 SEX F
+1 BIRT
+2 PLAC Winterfell
+1 DEAT
+2 DATE
+3 PHRASE 283 n. A. E.
+2 PLAC Turm der Freude
+1 BURI
+2 PLAC Gruft von Winterfell
+1 FAMS @F25@
+1 FAMC @F29@
+1 SOUR @G@
+1 SOUR @L@
+0 @I71@ INDI
+1 NAME Benjen /Stark/
+1 SEX M
+1 BIRT
+2 PLAC Winterfell
+1 DEAT
+2 PLAC Jenseits der Mauer
+1 OCCU Erster Grenzer der Nachtwache
+1 FAMC @F29@
+1 SOUR @G@
+1 SOUR @L@
+0 @I72@ INDI
+1 NAME Catelyn /Stark/
+2 NICK Cat
+1 NAME Catelyn /Tully/
+2 TYPE MAIDEN
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 264 n. A. E.
+2 PLAC Schnellwasser
+1 DEAT
+2 PLAC Die Zwillinge
+1 FAMS @F30@
+1 FAMS @F31@
+1 FAMC @F36@
+1 SOUR @G@
+1 SOUR @L@
+0 @I73@ INDI
+1 NAME Robb /Stark/
+1 NAME Der junge Wolf
+2 TYPE AKA
+1 SEX M
+1 BIRT
+2 PLAC Schnellwasser
+1 DEAT
+2 PLAC Die Zwillinge
+1 TITL König des Nordens
+1 FAMC @F31@
+1 FAMS @F33@
+1 SOUR @G@
+1 SOUR @L@
+0 @I74@ INDI
+1 NAME Talisa /Stark/
+1 NAME Talisa /Maegyr/
+2 TYPE MAIDEN
+1 SEX F
+1 BIRT
+2 PLAC Volantis
+1 DEAT
+2 PLAC Die Zwillinge
+1 OCCU Heilerin
+1 FAMS @F33@
+1 SOUR @G@
+0 @I75@ INDI
+1 NAME Sansa /Stark/
+1 NAME Alayne /Stein/
+2 TYPE AKA
+1 SEX F
+1 BIRT
+2 PLAC Winterfell
+1 TITL Königin des Nordens
+1 FAMC @F31@
+1 FAMS @F43@
+1 FAMS @F44@
+1 FAMS @F46@
+1 SOUR @G@
+1 SOUR @L@
+0 @I76@ INDI
+1 NAME Arya /Stark/
+1 NAME Arry
+2 TYPE AKA
+1 NAME Niemand
+2 TYPE AKA
+1 SEX F
+1 BIRT
+2 PLAC Winterfell
+1 FAMC @F31@
+1 SOUR @G@
+1 SOUR @L@
+0 @I77@ INDI
+1 NAME Brandon /Stark/
+2 NICK Bran
+1 NAME Der dreiäugige Rabe
+2 TYPE AKA
+1 SEX M
+1 BIRT
+2 PLAC Winterfell
+1 TITL König der Sechs Königslande
+1 FAMC @F31@
+1 SOUR @G@
+1 SOUR @L@
+0 @I78@ INDI
+1 NAME Rickon /Stark/
+1 SEX M
+1 BIRT
+2 PLAC Winterfell
+1 DEAT
+2 PLAC Winterfell
+1 FAMC @F31@
+1 SOUR @G@
+1 SOUR @L@
+0 @I79@ INDI
+1 NAME Jon /Schnee/
+1 NAME Aegon /Targaryen/
+2 TYPE BIRTH
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 283 n. A. E.
+2 PLAC Turm der Freude
+1 TITL König des Nordens
+1 OCCU Lord Kommandant der Nachtwache
+1 FAMC @F25@
+1 FAMC @F32@
+2 PEDI FOSTER
+1 FAMS @F34@
+1 FAMS @F35@
+1 NOTE Wuchs als unehelicher Sohn von Eddard Stark auf.
+1 SOUR @G@
+0 @I80@ INDI
+1 NAME Ygritte
+1 SEX F
+1 BIRT
+2 PLAC Jenseits der Mauer
+1 DEAT
+2 PLAC Schwarze Festung
+1 FAMS @F34@
+1 SOUR @G@
+1 SOUR @L@
+0 @I81@ INDI
+1 NAME Hoster /Tully/
+1 SEX M
+1 DEAT
+2 PLAC Schnellwasser
+1 TITL Lord von Schnellwasser
+1 FAMS @F36@
+1 SOUR @G@
+1 SOUR @L@
+0 @I82@ INDI
+1 NAME Minisa /Tully/
+1 NAME Minisa /Whent/
+2 TYPE MAIDEN
+1 SEX F
+1 DEAT Y
+1 FAMS @F36@
+1 SOUR @L@
+0 @I83@ INDI
+1 NAME Brynden /Tully/
+2 NICK Schwarzfisch
+1 SEX M
+1 DEAT
+2 PLAC Schnellwasser
+1 NOTE Bruder von Hoster Tully.
+1 SOUR @G@
+1 SOUR @L@
+0 @I84@ INDI
+1 NAME Lysa /Arryn/
+1 NAME Lysa /Tully/
+2 TYPE MAIDEN
+1 SEX F
+1 BIRT
+2 PLAC Schnellwasser
+1 DEAT
+2 PLAC Hohenehr
+1 FAMC @F36@
+1 FAMS @F39@
+1 FAMS @F40@
+1 SOUR @G@
+1 SOUR @L@
+0 @I85@ INDI
+1 NAME Edmure /Tully/
+1 SEX M
+1 BIRT
+2 PLAC Schnellwasser
+1 TITL Lord von Schnellwasser
+1 FAMC @F36@
+1 FAMS @F37@
+1 SOUR @G@
+1 SOUR @L@
+0 @I86@ INDI
+1 NAME Roslin /Tully/
+1 NAME Roslin /Frey/
+2 TYPE MAIDEN
+1 SEX F
+1 BIRT
+2 PLAC Die Zwillinge
+1 FAMS @F37@
+1 FAMC @F38@
+1 SOUR @G@
+1 SOUR @L@
+0 @I87@ INDI
+1 SEX M
+1 FAMC @F37@
+1 NOTE Sohn von Edmure und Roslin, in der Serie ohne Namen.
+1 SOUR @G@
+0 @I88@ INDI
+1 NAME Jon /Arryn/
+1 SEX M
+1 DEAT
+2 DATE
+3 PHRASE 298 n. A. E.
+2 PLAC Königsmund
+1 TITL Lord von Hohenehr
+1 OCCU Hand des Königs
+1 FAMS @F39@
+1 SOUR @G@
+1 SOUR @L@
+0 @I89@ INDI
+1 NAME Robin /Arryn/
+1 SEX M
+1 TITL Lord von Hohenehr
+1 FAMC @F39@
+1 NOTE Heißt in den Büchern Robert.
+1 SOUR @G@
+0 @I90@ INDI
+1 NAME Petyr /Baelish/
+2 NICK Kleinfinger
+1 SEX M
+1 DEAT
+2 PLAC Winterfell
+1 OCCU Meister der Münze
+1 FAMS @F40@
+1 SOUR @G@
+1 SOUR @L@
+0 @I91@ INDI
+1 NAME Walder /Frey/
+1 SEX M
+1 DEAT
+2 PLAC Die Zwillinge
+1 TITL Lord vom Kreuzweg
+1 FAMS @F38@
+1 SOUR @G@
+1 SOUR @L@
+0 @I92@ INDI
+1 NAME Lothar /Frey/
+2 NICK der Lahme
+1 SEX M
+1 DEAT
+2 PLAC Die Zwillinge
+1 FAMC @F38@
+1 SOUR @G@
+1 SOUR @L@
+0 @I93@ INDI
+1 NAME Roose /Bolton/
+1 SEX M
+1 DEAT
+2 PLAC Winterfell
+1 TITL Lord von Grauenstein
+1 FAMS @F41@
+1 FAMS @F42@
+1 SOUR @G@
+1 SOUR @L@
+0 @I94@ INDI
+1 SEX F
+1 FAMS @F41@
+1 NOTE Mutter von Ramsay, eine Müllersfrau, in der Serie ohne Namen.
+1 SOUR @G@
+0 @I95@ INDI
+1 NAME Ramsay /Bolton/
+1 NAME Ramsay /Schnee/
+2 TYPE BIRTH
+1 SEX M
+1 DEAT
+2 PLAC Winterfell
+1 FAMC @F41@
+1 FAMS @F43@
+1 NOTE Unehelich geboren, später anerkannt.
+1 SOUR @G@
+1 SOUR @L@
+0 @I96@ INDI
+1 NAME Walda /Bolton/
+1 NAME Walda /Frey/
+2 TYPE MAIDEN
+1 SEX F
+1 DEAT
+2 PLAC Winterfell
+1 FAMS @F42@
+1 NOTE Enkelin von Walder Frey; ihre Eltern fehlen hier.
+1 SOUR @G@
+1 SOUR @L@
+0 @I97@ INDI
+1 SEX M
+1 BIRT
+2 PLAC Winterfell
+1 DEAT
+2 PLAC Winterfell
+1 FAMC @F42@
+1 NOTE Neugeborener Sohn von Roose und Walda, ohne Namen.
+1 SOUR @G@
+0 @I98@ INDI
+1 NAME Tytos /Lennister/
+1 SEX M
+1 DEAT Y
+1 TITL Lord von Casterlystein
+1 FAMS @F47@
+1 SOUR @L@
+1 SOUR @W@
+0 @I99@ INDI
+1 NAME Tywin /Lennister/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 242 n. A. E.
+2 PLAC Casterlystein
+1 DEAT
+2 PLAC Königsmund
+1 TITL Lord von Casterlystein
+1 OCCU Hand des Königs
+1 FAMC @F47@
+1 FAMS @F48@
+1 SOUR @G@
+1 SOUR @L@
+0 @I100@ INDI
+1 NAME Joanna /Lennister/
+1 SEX F
+1 DEAT
+2 DATE
+3 PHRASE 273 n. A. E.
+2 PLAC Casterlystein
+1 FAMS @F48@
+1 NOTE War auch eine Cousine von Tywin.
+1 SOUR @G@
+1 SOUR @L@
+0 @I101@ INDI
+1 NAME Kevan /Lennister/
+1 SEX M
+1 DEAT
+2 PLAC Königsmund
+1 OCCU Hand des Königs
+1 FAMC @F47@
+1 FAMS @F49@
+1 SOUR @G@
+1 SOUR @L@
+0 @I102@ INDI
+1 NAME Lancel /Lennister/
+1 SEX M
+1 DEAT
+2 PLAC Königsmund
+1 FAMC @F49@
+1 SOUR @G@
+1 SOUR @L@
+0 @I103@ INDI
+1 NAME Cersei /Lennister/
+1 SEX F
+1 BIRT
+2 DATE
+3 PHRASE 266 n. A. E.
+2 PLAC Casterlystein
+1 DEAT
+2 PLAC Königsmund
+1 TITL Königin der Sieben Königslande
+1 FAMC @F48@
+1 FAMS @F50@
+1 FAMS @F51@
+1 NOTE Zwillingsschwester von Jaime.
+1 SOUR @G@
+1 SOUR @L@
+0 @I104@ INDI
+1 NAME Jaime /Lennister/
+2 NICK der Königsmörder
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 266 n. A. E.
+2 PLAC Casterlystein
+1 DEAT
+2 PLAC Königsmund
+1 OCCU Ritter der Königsgarde
+1 FAMC @F48@
+1 FAMS @F51@
+1 NOTE Zwillingsbruder von Cersei.
+1 SOUR @G@
+1 SOUR @L@
+0 @I105@ INDI
+1 NAME Tyrion /Lennister/
+2 NICK der Gnom
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 273 n. A. E.
+2 PLAC Casterlystein
+1 OCCU Hand des Königs
+1 FAMS @F44@
+1 FAMS @F45@
+1 FAMC @F48@
+1 SOUR @G@
+1 SOUR @L@
+0 @I106@ INDI
+1 NAME Tysha
+1 SEX F
+1 FAMS @F45@
+1 SOUR @G@
+1 SOUR @L@
+0 @I107@ INDI
+1 NAME Joffrey /Baratheon/
+1 SEX M
+1 BIRT
+2 PLAC Königsmund
+1 DEAT
+2 PLAC Königsmund
+1 TITL König der Sieben Königslande
+1 FAMS @F46@
+1 FAMC @F51@
+1 FAMC @F52@
+2 PEDI ADOPTED
+1 FAMS @F58@
+1 SOUR @G@
+1 SOUR @L@
+0 @I108@ INDI
+1 NAME Myrcella /Baratheon/
+1 SEX F
+1 BIRT
+2 PLAC Königsmund
+1 DEAT Y
+1 FAMC @F51@
+1 FAMC @F52@
+2 PEDI ADOPTED
+1 FAMS @F64@
+1 SOUR @G@
+1 SOUR @L@
+0 @I109@ INDI
+1 NAME Tommen /Baratheon/
+1 SEX M
+1 BIRT
+2 PLAC Königsmund
+1 DEAT
+2 PLAC Königsmund
+1 TITL König der Sieben Königslande
+1 FAMC @F51@
+1 FAMC @F52@
+2 PEDI ADOPTED
+1 FAMS @F59@
+1 SOUR @G@
+1 SOUR @L@
+0 @I110@ INDI
+1 NAME Steffon /Baratheon/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 246 n. A. E.
+1 DEAT
+2 DATE
+3 PHRASE 278 n. A. E.
+1 TITL Lord von Sturmkap
+1 FAMC @F22@
+1 FAMS @F55@
+1 SOUR @L@
+1 SOUR @W@
+0 @I111@ INDI
+1 NAME Cassana /Baratheon/
+1 NAME Cassana /Estermont/
+2 TYPE MAIDEN
+1 SEX F
+1 DEAT
+2 DATE
+3 PHRASE 278 n. A. E.
+1 FAMS @F55@
+1 SOUR @L@
+1 SOUR @W@
+0 @I112@ INDI
+1 NAME Robert I. /Baratheon/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 262 n. A. E.
+2 PLAC Sturmkap
+1 DEAT
+2 DATE
+3 PHRASE 298 n. A. E.
+2 PLAC Königsmund
+1 TITL König der Sieben Königslande
+1 FAMS @F50@
+1 FAMS @F52@
+1 FAMS @F53@
+1 FAMS @F54@
+1 FAMC @F55@
+1 SOUR @G@
+1 SOUR @L@
+0 @I113@ INDI
+1 NAME Stannis /Baratheon/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 264 n. A. E.
+2 PLAC Sturmkap
+1 DEAT
+2 PLAC Winterfell
+1 TITL Lord von Drachenstein
+1 FAMC @F55@
+1 FAMS @F56@
+1 SOUR @G@
+1 SOUR @L@
+0 @I114@ INDI
+1 NAME Renly /Baratheon/
+1 SEX M
+1 BIRT
+2 DATE
+3 PHRASE 277 n. A. E.
+2 PLAC Sturmkap
+1 DEAT
+2 DATE
+3 PHRASE 299 n. A. E.
+1 TITL Lord von Sturmkap
+1 FAMC @F55@
+1 FAMS @F57@
+1 SOUR @G@
+1 SOUR @L@
+0 @I115@ INDI
+1 NAME Selyse /Baratheon/
+1 NAME Selyse /Florent/
+2 TYPE MAIDEN
+1 SEX F
+1 DEAT Y
+1 FAMS @F56@
+1 SOUR @G@
+1 SOUR @L@
+0 @I116@ INDI
+1 NAME Sharin /Baratheon/
+1 SEX F
+1 BIRT
+2 PLAC Drachenstein
+1 DEAT Y
+1 FAMC @F56@
+1 SOUR @G@
+1 SOUR @L@
+0 @I117@ INDI
+1 NAME Petyr /Baratheon/
+1 SEX M
+1 DEAT Y
+1 FAMC @F56@
+1 NOTE Tot geboren.
+1 SOUR @G@
+0 @I118@ INDI
+1 NAME Tommard /Baratheon/
+1 SEX M
+1 DEAT Y
+1 FAMC @F56@
+1 NOTE Tot geboren.
+1 SOUR @G@
+0 @I119@ INDI
+1 NAME Edric /Baratheon/
+1 SEX M
+1 DEAT Y
+1 FAMC @F56@
+1 NOTE Tot geboren.
+1 SOUR @G@
+0 @I120@ INDI
+1 SEX M
+1 DEAT Y
+1 FAMC @F50@
+1 NOTE Erstes Kind von Robert und Cersei, früh gestorben, ohne Namen.
+1 SOUR @G@
+0 @I121@ INDI
+1 NAME Gendry /Baratheon/
+1 SEX M
+1 BIRT
+2 PLAC Königsmund
+1 OCCU Schmied
+1 TITL Lord von Sturmkap
+1 FAMC @F53@
+1 NOTE Unehelicher Sohn von König Robert, später anerkannt.
+1 SOUR @G@
+1 SOUR @L@
+0 @I122@ INDI
+1 SEX F
+1 DEAT
+2 PLAC Königsmund
+1 FAMS @F53@
+1 NOTE Mutter von Gendry, in der Serie ohne Namen.
+1 SOUR @G@
+0 @I123@ INDI
+1 NAME Mhaegen
+1 SEX F
+1 FAMS @F54@
+1 SOUR @G@
+1 SOUR @L@
+0 @I124@ INDI
+1 NAME Barra
+1 SEX F
+1 BIRT
+2 PLAC Königsmund
+1 DEAT
+2 PLAC Königsmund
+1 FAMC @F54@
+1 NOTE Uneheliche Tochter von König Robert.
+1 SOUR @G@
+1 SOUR @L@
+0 @I125@ INDI
+1 NAME Luthor /Tyrell/
+1 SEX M
+1 DEAT Y
+1 TITL Lord von Rosengarten
+1 FAMS @F60@
+1 SOUR @G@
+1 SOUR @L@
+0 @I126@ INDI
+1 NAME Olenna /Tyrell/
+2 NICK Dornenkönigin
+1 NAME Olenna /Rothweyn/
+2 TYPE MAIDEN
+1 SEX F
+1 DEAT
+2 PLAC Rosengarten
+1 FAMS @F60@
+1 SOUR @G@
+1 SOUR @L@
+0 @I127@ INDI
+1 NAME Maes /Tyrell/
+1 SEX M
+1 BIRT
+2 PLAC Rosengarten
+1 DEAT
+2 PLAC Königsmund
+1 TITL Lord von Rosengarten
+1 FAMC @F60@
+1 FAMS @F61@
+1 SOUR @G@
+1 SOUR @L@
+0 @I128@ INDI
+1 NAME Margaery /Tyrell/
+1 SEX F
+1 BIRT
+2 PLAC Rosengarten
+1 DEAT
+2 PLAC Königsmund
+1 TITL Königin der Sieben Königslande
+1 FAMS @F57@
+1 FAMS @F58@
+1 FAMS @F59@
+1 FAMC @F61@
+1 SOUR @G@
+1 SOUR @L@
+0 @I129@ INDI
+1 NAME Loras /Tyrell/
+2 NICK Ritter der Blumen
+1 SEX M
+1 BIRT
+2 PLAC Rosengarten
+1 DEAT
+2 PLAC Königsmund
+1 FAMC @F61@
+1 SOUR @G@
+0 @I130@ INDI
+1 SEX F
+1 DEAT Y
+1 TITL Fürstin von Dorne
+1 FAMS @F62@
+1 NOTE Mutter von Doran, Elia und Oberyn, in den Büchern ohne Namen.
+1 SOUR @L@
+0 @I131@ INDI
+1 NAME Doran /Martell/
+1 SEX M
+1 BIRT
+2 PLAC Sonnspeer
+1 DEAT Y
+1 TITL Fürst von Dorne
+1 FAMC @F62@
+1 FAMS @F63@
+1 SOUR @G@
+1 SOUR @L@
+0 @I132@ INDI
+1 NAME Elia /Martell/
+1 SEX F
+1 BIRT
+2 PLAC Sonnspeer
+1 DEAT
+2 DATE
+3 PHRASE 283 n. A. E.
+2 PLAC Königsmund
+1 FAMS @F24@
+1 FAMC @F62@
+1 SOUR @G@
+1 SOUR @L@
+0 @I133@ INDI
+1 NAME Oberyn /Martell/
+2 NICK Rote Viper
+1 SEX M
+1 BIRT
+2 PLAC Sonnspeer
+1 DEAT
+2 PLAC Königsmund
+1 FAMC @F62@
+1 FAMS @F65@
+1 FAMS @F66@
+1 SOUR @G@
+1 SOUR @L@
+0 @I134@ INDI
+1 NAME Trystan /Martell/
+1 SEX M
+1 DEAT Y
+1 FAMC @F63@
+1 FAMS @F64@
+1 SOUR @G@
+1 SOUR @L@
+0 @I135@ INDI
+1 NAME Ellaria /Sand/
+1 SEX F
+1 FAMS @F65@
+1 SOUR @G@
+1 SOUR @L@
+0 @I136@ INDI
+1 NAME Obara /Sand/
+1 SEX F
+1 DEAT Y
+1 FAMC @F66@
+1 SOUR @G@
+1 SOUR @L@
+0 @I137@ INDI
+1 NAME Nymeria /Sand/
+2 NICK Nym
+1 SEX F
+1 DEAT Y
+1 FAMC @F66@
+1 SOUR @G@
+1 SOUR @L@
+0 @I138@ INDI
+1 NAME Tyene /Sand/
+1 SEX F
+1 DEAT
+2 PLAC Königsmund
+1 FAMC @F65@
+1 SOUR @G@
+0 @I139@ INDI
+1 NAME Quellon /Graufreud/
+1 SEX M
+1 DEAT Y
+1 TITL Lord der Eiseninseln
+1 FAMS @F67@
+1 SOUR @L@
+1 SOUR @W@
+0 @I140@ INDI
+1 NAME Balon /Graufreud/
+1 SEX M
+1 DEAT
+2 PLAC Peik
+1 TITL König der Eiseninseln
+1 FAMC @F67@
+1 FAMS @F68@
+1 SOUR @G@
+1 SOUR @L@
+0 @I141@ INDI
+1 NAME Alannys /Graufreud/
+1 NAME Alannys /Harlau/
+2 TYPE MAIDEN
+1 SEX F
+1 FAMS @F68@
+1 SOUR @L@
+0 @I142@ INDI
+1 NAME Euron /Graufreud/
+2 NICK Krähenauge
+1 SEX M
+1 DEAT
+2 PLAC Königsmund
+1 TITL König der Eiseninseln
+1 FAMC @F67@
+1 SOUR @G@
+1 SOUR @L@
+0 @I143@ INDI
+1 NAME Aeron /Graufreud/
+2 NICK Feuchthaar
+1 SEX M
+1 OCCU Priester des Ertrunkenen Gottes
+1 FAMC @F67@
+1 SOUR @G@
+1 SOUR @L@
+0 @I144@ INDI
+1 NAME Rodrik /Graufreud/
+1 SEX M
+1 DEAT
+2 DATE
+3 PHRASE 289 n. A. E.
+1 FAMC @F68@
+1 SOUR @G@
+1 SOUR @L@
+0 @I145@ INDI
+1 NAME Maron /Graufreud/
+1 SEX M
+1 DEAT
+2 DATE
+3 PHRASE 289 n. A. E.
+2 PLAC Peik
+1 FAMC @F68@
+1 SOUR @G@
+1 SOUR @L@
+0 @I146@ INDI
+1 NAME Yara /Graufreud/
+1 SEX F
+1 BIRT
+2 PLAC Peik
+1 TITL Königin der Eiseninseln
+1 FAMC @F68@
+1 NOTE Heißt in den Büchern Asha.
+1 SOUR @G@
+0 @I147@ INDI
+1 NAME Theon /Graufreud/
+1 NAME Stinker
+2 TYPE AKA
+1 SEX M
+1 BIRT
+2 PLAC Peik
+1 DEAT
+2 PLAC Winterfell
+1 FAMC @F32@
+2 PEDI FOSTER
+1 FAMC @F68@
+1 NOTE Kam als Mündel und Geisel nach Winterfell.
+1 SOUR @G@
+1 SOUR @L@
+0 @I148@ INDI
+1 NAME Randyll /Tarly/
+1 SEX M
+1 DEAT Y
+1 TITL Lord von Hornberg
+1 FAMS @F69@
+1 SOUR @G@
+1 SOUR @L@
+0 @I149@ INDI
+1 NAME Melessa /Tarly/
+1 NAME Melessa /Florent/
+2 TYPE MAIDEN
+1 SEX F
+1 FAMS @F69@
+1 SOUR @G@
+1 SOUR @L@
+0 @I150@ INDI
+1 NAME Samwell /Tarly/
+2 NICK Sam
+1 SEX M
+1 BIRT
+2 PLAC Hornberg
+1 OCCU Großmaester
+1 FAMC @F69@
+1 FAMS @F72@
+1 FAMS @F73@
+1 SOUR @G@
+1 SOUR @L@
+0 @I151@ INDI
+1 NAME Dickon /Tarly/
+1 SEX M
+1 BIRT
+2 PLAC Hornberg
+1 DEAT Y
+1 FAMC @F69@
+1 SOUR @G@
+1 SOUR @L@
+0 @I152@ INDI
+1 NAME Talla /Tarly/
+1 SEX F
+1 BIRT
+2 PLAC Hornberg
+1 FAMC @F69@
+1 SOUR @G@
+1 SOUR @L@
+0 @I153@ INDI
+1 NAME Craster
+1 SEX M
+1 DEAT
+2 PLAC Jenseits der Mauer
+1 FAMS @F70@
+1 FAMS @F71@
+1 NOTE Nahm die eigenen Töchter zur Frau.
+1 SOUR @G@
+1 SOUR @L@
+0 @I154@ INDI
+1 NAME Goldy
+1 SEX F
+1 BIRT
+2 PLAC Jenseits der Mauer
+1 FAMC @F70@
+1 FAMS @F71@
+1 FAMS @F72@
+1 SOUR @G@
+1 SOUR @L@
+0 @I155@ INDI
+1 NAME Sam
+2 NICK der kleine Sam
+1 SEX M
+1 BIRT
+2 PLAC Jenseits der Mauer
+1 FAMC @F71@
+1 FAMC @F73@
+2 PEDI FOSTER
+1 SOUR @G@
+0 @I156@ INDI
+1 NAME Jeor /Mormont/
+2 NICK der Alte Bär
+1 SEX M
+1 DEAT
+2 PLAC Jenseits der Mauer
+1 OCCU Lord Kommandant der Nachtwache
+1 FAMS @F74@
+1 SOUR @G@
+1 SOUR @L@
+0 @I157@ INDI
+1 NAME Jorah /Mormont/
+1 SEX M
+1 BIRT
+2 PLAC Bäreninsel
+1 DEAT
+2 PLAC Winterfell
+1 OCCU Ritter
+1 FAMC @F74@
+1 FAMS @F75@
+1 SOUR @G@
+1 SOUR @L@
+0 @I158@ INDI
+1 NAME Lynesse /Mormont/
+1 NAME Lynesse /Hohenturm/
+2 TYPE MAIDEN
+1 SEX F
+1 FAMS @F75@
+1 SOUR @G@
+1 SOUR @L@
+0 @I159@ INDI
+1 NAME Maege /Mormont/
+1 SEX F
+1 BIRT
+2 PLAC Bäreninsel
+1 DEAT Y
+1 TITL Lady der Bäreninsel
+1 FAMS @F76@
+1 NOTE Schwester von Jeor Mormont.
+1 SOUR @G@
+1 SOUR @L@
+0 @I160@ INDI
+1 NAME Lyanna /Mormont/
+1 SEX F
+1 BIRT
+2 PLAC Bäreninsel
+1 DEAT
+2 PLAC Winterfell
+1 TITL Lady der Bäreninsel
+1 FAMC @F76@
+1 SOUR @G@
+1 SOUR @L@
+0 @I161@ INDI
+1 NAME Davos /Seewert/
+2 NICK Zwiebelritter
+1 SEX M
+1 BIRT
+2 PLAC Königsmund
+1 OCCU Schmuggler
+1 OCCU Hand des Königs
+1 FAMS @F77@
+1 SOUR @G@
+1 SOUR @L@
+0 @I162@ INDI
+1 NAME Marya /Seewert/
+1 SEX F
+1 FAMS @F77@
+1 SOUR @G@
+1 SOUR @L@
+0 @I163@ INDI
+1 NAME Matthos /Seewert/
+1 SEX M
+1 DEAT
+2 DATE
+3 PHRASE 299 n. A. E.
+2 PLAC Schwarzwasserbucht
+1 FAMC @F77@
+1 SOUR @G@
+1 SOUR @L@
+0 @I164@ INDI
+1 NAME Selwyn /Tarth/
+1 SEX M
+1 TITL Lord von Tarth
+1 FAMS @F78@
+1 SOUR @G@
+1 SOUR @L@
+0 @I165@ INDI
+1 NAME Brienne /Tarth/
+1 SEX F
+1 BIRT
+2 PLAC Tarth
+1 OCCU Ritterin der Königsgarde
+1 FAMC @F78@
+1 SOUR @G@
+1 SOUR @L@
+0 @I166@ INDI
+1 NAME Sandor /Clegane/
+2 NICK der Bluthund
+1 SEX M
+1 DEAT
+2 PLAC Königsmund
+1 NOTE Bruder von Gregor Clegane.
+1 SOUR @G@
+1 SOUR @L@
+0 @I167@ INDI
+1 NAME Gregor /Clegane/
+2 NICK der Berg
+1 SEX M
+1 DEAT
+2 PLAC Königsmund
+1 NOTE Bruder von Sandor Clegane.
+1 SOUR @G@
+1 SOUR @L@
+0 @I168@ INDI
+1 NAME Missandei
+1 SEX F
+1 BIRT
+2 PLAC Naath
+1 DEAT
+2 PLAC Königsmund
+1 OCCU Übersetzerin
+1 FAMS @F79@
+1 SOUR @G@
+1 SOUR @L@
+0 @I169@ INDI
+1 NAME Grauer Wurm
+1 SEX M
+1 OCCU Befehlshaber der Unbefleckten
+1 FAMS @F79@
+1 SOUR @G@
+1 SOUR @L@
+0 @I170@ INDI
+1 NAME Varys
+2 NICK die Spinne
+1 SEX M
+1 BIRT
+2 PLAC Lys
+1 DEAT
+2 PLAC Drachenstein
+1 OCCU Meister der Flüsterer
+1 SOUR @G@
+1 SOUR @L@
+0 @I171@ INDI
+1 NAME Melisandre
+1 SEX F
+1 DEAT
+2 PLAC Winterfell
+1 OCCU Rote Priesterin
+1 SOUR @G@
+1 SOUR @L@
+0 @I172@ INDI
+1 NAME Bronn
+1 SEX M
+1 OCCU Söldner
+1 SOUR @G@
+1 SOUR @L@
+0 @I173@ INDI
+1 NAME Tormund
+2 NICK Riesentod
+1 SEX M
+1 BIRT
+2 PLAC Jenseits der Mauer
+1 SOUR @G@
+1 SOUR @L@
+0 @I174@ INDI
+1 NAME Der Nachtkönig
+2 TYPE AKA
+1 SEX M
+1 DEAT
+2 PLAC Winterfell
+1 SOUR @G@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I4@
+1 CHIL @I3@
+1 CHIL @I5@
+0 @F2@ FAM
+1 HUSB @I3@
+1 WIFE @I4@
+1 CHIL @I7@
+0 @F3@ FAM
+1 HUSB @I3@
+1 WIFE @I5@
+1 CHIL @I6@
+0 @F4@ FAM
+1 HUSB @I6@
+1 WIFE @I8@
+1 CHIL @I9@
+1 CHIL @I10@
+0 @F5@ FAM
+1 HUSB @I9@
+1 WIFE @I10@
+1 CHIL @I11@
+1 CHIL @I13@
+1 CHIL @I14@
+1 MARR
+2 DATE
+3 PHRASE 50 n. A. E.
+0 @F6@ FAM
+1 HUSB @I11@
+1 WIFE @I12@
+1 CHIL @I15@
+0 @F7@ FAM
+1 HUSB @I13@
+1 WIFE @I14@
+1 CHIL @I19@
+1 CHIL @I22@
+0 @F8@ FAM
+1 HUSB @I16@
+1 WIFE @I15@
+1 CHIL @I17@
+1 CHIL @I18@
+0 @F9@ FAM
+1 HUSB @I19@
+1 WIFE @I20@
+1 CHIL @I23@
+0 @F10@ FAM
+1 HUSB @I19@
+1 WIFE @I21@
+1 CHIL @I24@
+1 CHIL @I25@
+1 CHIL @I26@
+1 CHIL @I27@
+1 MARR
+2 DATE
+3 PHRASE 106 n. A. E.
+2 PLAC Königsmund
+0 @F11@ FAM
+1 HUSB @I24@
+1 WIFE @I25@
+1 CHIL @I28@
+1 CHIL @I29@
+1 CHIL @I30@
+0 @F12@ FAM
+1 HUSB @I22@
+1 WIFE @I17@
+1 CHIL @I31@
+1 CHIL @I32@
+0 @F13@ FAM
+1 HUSB @I18@
+1 WIFE @I23@
+1 CHIL @I33@
+1 CHIL @I34@
+1 CHIL @I35@
+1 MARR
+2 DATE
+3 PHRASE 114 n. A. E.
+0 @F14@ FAM
+1 HUSB @I22@
+1 WIFE @I23@
+1 CHIL @I36@
+1 CHIL @I37@
+1 MARR
+2 DATE
+3 PHRASE 120 n. A. E.
+2 PLAC Drachenstein
+0 @F15@ FAM
+1 HUSB @I36@
+1 WIFE @I29@
+1 MARR
+2 DATE
+3 PHRASE 131 n. A. E.
+0 @F16@ FAM
+1 HUSB @I37@
+1 WIFE @I38@
+1 CHIL @I39@
+1 CHIL @I40@
+1 CHIL @I41@
+0 @F17@ FAM
+1 HUSB @I39@
+1 WIFE @I41@
+1 CHIL @I42@
+0 @F18@ FAM
+1 HUSB @I42@
+1 WIFE @I43@
+1 CHIL @I44@
+1 CHIL @I45@
+0 @F19@ FAM
+1 HUSB @I45@
+1 WIFE @I46@
+1 CHIL @I47@
+1 CHIL @I48@
+0 @F20@ FAM
+1 HUSB @I48@
+1 WIFE @I49@
+1 CHIL @I50@
+1 CHIL @I51@
+1 CHIL @I52@
+1 CHIL @I53@
+0 @F21@ FAM
+1 HUSB @I51@
+1 WIFE @I52@
+1 CHIL @I55@
+1 CHIL @I56@
+0 @F22@ FAM
+1 HUSB @I54@
+1 WIFE @I53@
+1 CHIL @I110@
+0 @F23@ FAM
+1 HUSB @I55@
+1 WIFE @I56@
+1 CHIL @I57@
+1 CHIL @I58@
+1 CHIL @I59@
+0 @F24@ FAM
+1 HUSB @I57@
+1 WIFE @I132@
+1 CHIL @I60@
+1 CHIL @I61@
+1 MARR
+2 DATE
+3 PHRASE 280 n. A. E.
+1 ANUL Y
+1 NOTE Die Annullierung kommt nur in der Serie vor.
+0 @F25@ FAM
+1 HUSB @I57@
+1 WIFE @I70@
+1 CHIL @I79@
+1 MARR
+2 PLAC Dorne
+1 NOTE Heimlich geschlossene Ehe.
+0 @F26@ FAM
+1 HUSB @I62@
+1 CHIL @I63@
+0 @F27@ FAM
+1 HUSB @I63@
+1 WIFE @I59@
+1 CHIL @I64@
+1 MARR
+2 DATE
+3 PHRASE 298 n. A. E.
+2 PLAC Pentos
+0 @F28@ FAM
+1 HUSB @I65@
+1 WIFE @I59@
+1 ENGA
+2 PLAC Meereen
+0 @F29@ FAM
+1 HUSB @I66@
+1 WIFE @I67@
+1 CHIL @I68@
+1 CHIL @I69@
+1 CHIL @I70@
+1 CHIL @I71@
+0 @F30@ FAM
+1 HUSB @I68@
+1 WIFE @I72@
+1 ENGA Y
+1 NOTE Brandon starb vor der Hochzeit.
+0 @F31@ FAM
+1 HUSB @I69@
+1 WIFE @I72@
+1 CHIL @I73@
+1 CHIL @I75@
+1 CHIL @I76@
+1 CHIL @I77@
+1 CHIL @I78@
+1 MARR
+2 DATE
+3 PHRASE 283 n. A. E.
+2 PLAC Schnellwasser
+0 @F32@ FAM
+1 HUSB @I69@
+1 CHIL @I79@
+1 CHIL @I147@
+0 @F33@ FAM
+1 HUSB @I73@
+1 WIFE @I74@
+0 @F34@ FAM
+1 HUSB @I79@
+1 WIFE @I80@
+0 @F35@ FAM
+1 HUSB @I79@
+1 WIFE @I59@
+0 @F36@ FAM
+1 HUSB @I81@
+1 WIFE @I82@
+1 CHIL @I72@
+1 CHIL @I84@
+1 CHIL @I85@
+0 @F37@ FAM
+1 HUSB @I85@
+1 WIFE @I86@
+1 CHIL @I87@
+1 MARR
+2 PLAC Die Zwillinge
+0 @F38@ FAM
+1 HUSB @I91@
+1 CHIL @I92@
+1 CHIL @I86@
+0 @F39@ FAM
+1 HUSB @I88@
+1 WIFE @I84@
+1 CHIL @I89@
+1 MARR
+2 DATE
+3 PHRASE 283 n. A. E.
+2 PLAC Schnellwasser
+0 @F40@ FAM
+1 HUSB @I90@
+1 WIFE @I84@
+1 MARR
+2 PLAC Hohenehr
+0 @F41@ FAM
+1 HUSB @I93@
+1 WIFE @I94@
+1 CHIL @I95@
+0 @F42@ FAM
+1 HUSB @I93@
+1 WIFE @I96@
+1 CHIL @I97@
+0 @F43@ FAM
+1 HUSB @I95@
+1 WIFE @I75@
+1 MARR
+2 PLAC Winterfell
+0 @F44@ FAM
+1 HUSB @I105@
+1 WIFE @I75@
+1 MARR
+2 PLAC Königsmund
+1 NOTE Die Ehe wurde nie vollzogen.
+0 @F45@ FAM
+1 HUSB @I105@
+1 WIFE @I106@
+0 @F46@ FAM
+1 HUSB @I107@
+1 WIFE @I75@
+1 ENGA
+2 DATE
+3 PHRASE 298 n. A. E.
+1 NOTE Die Verlobung wurde gelöst.
+0 @F47@ FAM
+1 HUSB @I98@
+1 CHIL @I99@
+1 CHIL @I101@
+0 @F48@ FAM
+1 HUSB @I99@
+1 WIFE @I100@
+1 CHIL @I103@
+1 CHIL @I104@
+1 CHIL @I105@
+1 MARR
+2 DATE
+3 PHRASE 263 n. A. E.
+0 @F49@ FAM
+1 HUSB @I101@
+1 CHIL @I102@
+0 @F50@ FAM
+1 HUSB @I112@
+1 WIFE @I103@
+1 CHIL @I120@
+1 MARR
+2 DATE
+3 PHRASE 284 n. A. E.
+2 PLAC Königsmund
+0 @F51@ FAM
+1 HUSB @I104@
+1 WIFE @I103@
+1 CHIL @I107@
+1 CHIL @I108@
+1 CHIL @I109@
+0 @F52@ FAM
+1 HUSB @I112@
+1 CHIL @I107@
+1 CHIL @I108@
+1 CHIL @I109@
+1 NOTE Robert galt als Vater, hier als Adoptivbeziehung abgebildet.
+0 @F53@ FAM
+1 HUSB @I112@
+1 WIFE @I122@
+1 CHIL @I121@
+0 @F54@ FAM
+1 HUSB @I112@
+1 WIFE @I123@
+1 CHIL @I124@
+0 @F55@ FAM
+1 HUSB @I110@
+1 WIFE @I111@
+1 CHIL @I112@
+1 CHIL @I113@
+1 CHIL @I114@
+0 @F56@ FAM
+1 HUSB @I113@
+1 WIFE @I115@
+1 CHIL @I117@
+1 CHIL @I118@
+1 CHIL @I119@
+1 CHIL @I116@
+0 @F57@ FAM
+1 HUSB @I114@
+1 WIFE @I128@
+1 MARR
+2 DATE
+3 PHRASE 299 n. A. E.
+0 @F58@ FAM
+1 HUSB @I107@
+1 WIFE @I128@
+1 MARR
+2 PLAC Königsmund
+0 @F59@ FAM
+1 HUSB @I109@
+1 WIFE @I128@
+1 MARR
+2 PLAC Königsmund
+0 @F60@ FAM
+1 HUSB @I125@
+1 WIFE @I126@
+1 CHIL @I127@
+0 @F61@ FAM
+1 HUSB @I127@
+1 CHIL @I128@
+1 CHIL @I129@
+0 @F62@ FAM
+1 WIFE @I130@
+1 CHIL @I131@
+1 CHIL @I132@
+1 CHIL @I133@
+0 @F63@ FAM
+1 HUSB @I131@
+1 CHIL @I134@
+0 @F64@ FAM
+1 HUSB @I134@
+1 WIFE @I108@
+1 ENGA Y
+0 @F65@ FAM
+1 HUSB @I133@
+1 WIFE @I135@
+1 CHIL @I138@
+0 @F66@ FAM
+1 HUSB @I133@
+1 CHIL @I136@
+1 CHIL @I137@
+0 @F67@ FAM
+1 HUSB @I139@
+1 CHIL @I140@
+1 CHIL @I142@
+1 CHIL @I143@
+0 @F68@ FAM
+1 HUSB @I140@
+1 WIFE @I141@
+1 CHIL @I144@
+1 CHIL @I145@
+1 CHIL @I146@
+1 CHIL @I147@
+0 @F69@ FAM
+1 HUSB @I148@
+1 WIFE @I149@
+1 CHIL @I150@
+1 CHIL @I151@
+1 CHIL @I152@
+0 @F70@ FAM
+1 HUSB @I153@
+1 CHIL @I154@
+0 @F71@ FAM
+1 HUSB @I153@
+1 WIFE @I154@
+1 CHIL @I155@
+0 @F72@ FAM
+1 HUSB @I150@
+1 WIFE @I154@
+0 @F73@ FAM
+1 HUSB @I150@
+1 CHIL @I155@
+0 @F74@ FAM
+1 HUSB @I156@
+1 CHIL @I157@
+0 @F75@ FAM
+1 HUSB @I157@
+1 WIFE @I158@
+0 @F76@ FAM
+1 WIFE @I159@
+1 CHIL @I160@
+0 @F77@ FAM
+1 HUSB @I161@
+1 WIFE @I162@
+1 CHIL @I163@
+0 @F78@ FAM
+1 HUSB @I164@
+1 CHIL @I165@
+0 @F79@ FAM
+1 HUSB @I169@
+1 WIFE @I168@
+0 @G@ SOUR
+1 TITL Game of Thrones (Fernsehserie, 2011–2019)
+1 AUTH David Benioff und D. B. Weiss
+0 @L@ SOUR
+1 TITL Das Lied von Eis und Feuer (Romanreihe)
+1 AUTH George R. R. Martin
+0 @F@ SOUR
+1 TITL Feuer und Blut
+1 AUTH George R. R. Martin
+0 @W@ SOUR
+1 TITL Westeros: Die Welt von Eis und Feuer
+1 AUTH George R. R. Martin, Elio M. García Jr. und Linda Antonsson
+0 TRLR

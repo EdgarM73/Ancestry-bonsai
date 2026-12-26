@@ -1,0 +1,23 @@
+node_modules/
+out/
+out-server/
+dist/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+test/import/
+coverage/
+.env
+
+# Stammbaumdaten gehören nie ins Repository, egal in welchem Ordner. Ausnahme: die erfundenen Beispiele.
+*.ged
+*.gedcom
+*.gramps
+*.abk
+*.gw
+*.wft
+*.vcf
+*.vcs
+*.jsonl
+Ancestry Bonsai Daten/
+!test/beispiele/*.ged

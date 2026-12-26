@@ -1,0 +1,122 @@
+{
+  "name": "ancestry-bonsai",
+  "version": "2.1.0-beta.2",
+  "private": true,
+  "description": "Lokaler, portabler Stammbaum",
+  "main": "./out/main/index.js",
+  "author": "Ancestry-bonsai",
+  "homepage": "https://github.com/EdgarM73/Ancestry-bonsai",
+  "desktopName": "ancestry-bonsai.desktop",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json && electron-vite build",
+    "build:server": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json && vite build -c vite.server.config.mts && vite build -c vite.server.config.mts --ssr src/server/main.ts",
+    "start": "electron-vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "package:win": "npm run build && electron-builder --win",
+    "package:linux": "npm run build && electron-builder --linux",
+    "package:mac": "npm run build && electron-builder --mac"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "better-sqlite3": "13.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@types/adm-zip": "^0.5.8",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.0.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "fake-indexeddb": "^6.2.9",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "better-sqlite3": false,
+    "electron-winstaller": false,
+    "fsevents": false
+  },
+  "build": {
+    "npmRebuild": false,
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
+    "appId": "de.ancestry.bonsai",
+    "productName": "Ancestry Bonsai",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**/*",
+      "package.json",
+      "!node_modules/better-sqlite3/{build,deps,src}",
+      "!node_modules/node-addon-api"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "files": [
+        "out/**/*",
+        "package.json",
+        "!node_modules/better-sqlite3/prebuilds/{darwin,linux,linuxmusl}-*.node"
+      ]
+    },
+    "portable": {
+      "unpackDirName": true
+    },
+    "linux": {
+      "icon": "build/icons",
+      "category": "Office",
+      "maintainer": "Ancestry-bonsai <noreply@ancestry-bonsai.invalid>",
+      "syncDesktopName": true,
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "files": [
+        "out/**/*",
+        "package.json",
+        "!node_modules/better-sqlite3/prebuilds/{darwin,win32}-*.node"
+      ]
+    },
+    "mac": {
+      "identity": "-",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "files": [
+        "out/**/*",
+        "package.json",
+        "!node_modules/better-sqlite3/prebuilds/{linux,linuxmusl,win32}-*.node"
+      ]
+    },
+    "deb": {
+      "fpm": [
+        "--depends",
+        "libasound2t64 | libasound2",
+        "--depends",
+        "libgbm1"
+      ]
+    },
+    "electronLanguages": [
+      "de",
+      "en-US"
+    ],
+    "afterPack": "./scripts/check-package.cjs"
+  }
+}

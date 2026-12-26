@@ -1,0 +1,15 @@
+# Nur was hier ausdrücklich erlaubt ist, gelangt in den Bau. So kommen keine Stammbaumdaten
+# aus test/import oder dist versehentlich in ein Image.
+*
+!package.json
+!package-lock.json
+!tsconfig.node.json
+!tsconfig.web.json
+!vite.server.config.mts
+!electron.vite.config.ts
+!src
+!test
+test/*
+!test/beispiele
+test/beispiele/*
+!test/beispiele/mittelerde.ged

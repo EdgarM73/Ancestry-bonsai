@@ -1,0 +1,711 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { SyntheticEvent } from 'react'
+import { BackupPanel } from './BackupPanel'
+import { ConflictsPage } from './ConflictsPage'
+import { DeletedPage } from './DeletedPage'
+import { ExportPanel } from './ExportPanel'
+import { HelpPage } from './HelpPage'
+import { ImportPanel } from './ImportPanel'
+import { MediaList, MediaOfOwner } from './Media'
+import { initialPeopleList, PeoplePage } from './PeoplePage'
+import { MergePage } from './MergePage'
+import { PersonForm } from './PersonForm'
+import { PersonPage } from './PersonPage'
+import { PersonSearch } from './PersonSearch'
+import { RelationshipPanel } from './RelationshipPanel'
+import { initialRelationshipList, RelationshipsPage } from './RelationshipsPage'
+import { SettingsPage } from './SettingsPage'
+import { Citations, SourceList } from './Sources'
+import { DeviceAccessPanel } from './DeviceAccessPanel'
+import { describeState, SyncPanel, SyncQuestion } from './SyncPanel'
+import { initialTree, TreePage } from './TreePage'
+import { place } from './runtime'
+import { changedEvent, getSession } from './server-api'
+import type { Session } from './server-api'
+import { SessionPanel } from './SessionPanel'
+import { useSync } from './useSync'
+import { AiAccessPanel, ProposalNotice } from './AiAccess'
+import { useAiAccess } from './useAiAccess'
+import { citableDetails } from '../../shared/details'
+import { errorMessage } from '../../shared/error-message'
+import { formatLifeDates } from '../../shared/life-event'
+import { displayName, listName } from '../../shared/person-name'
+import { emptyFilter } from '../../shared/person-search'
+import type { PersonFilter } from '../../shared/person-search'
+import { relationshipLabels, samePair } from '../../shared/relationship'
+import { defaultSettings } from '../../shared/settings'
+import type {
+  AppSettings, Citation, DeletedPerson, DeletedRecord, MediaLink, MediaRecords, MergeChoices, Person, Relationship,
+  SourceRecords, SyncStatus
+} from '../../shared/types'
+
+/** Medien, Export und Sicherung fehlen, wenn die Angaben allein im Browser liegen. */
+const canUseFiles = place !== 'browser'
+
+type MenuPage =
+  'tree' | 'people' | 'relationships' | 'sources' | 'media' | 'transfer' | 'backup' | 'settings' | 'help'
+
+type View =
+  | { page: MenuPage }
+  | { page: 'conflicts' }
+  | { page: 'deleted'; of: 'people' | 'sources' | 'media' }
+  | { page: 'person'; personId: string }
+  /** Ohne Kennung zum Anlegen. */
+  | { page: 'person-form'; personId?: string }
+  | { page: 'merge'; personId: string; otherId?: string }
+  | { page: 'relationship-form'; relationshipId?: string; initial?: Partial<Relationship> }
+
+/** Die letzte Löschung oder Zusammenführung, solange der Hinweis dazu sichtbar ist. */
+interface Undo {
+  kind: DeletedRecord['kind'] | 'person'
+  id: string
+  message: string
+  /** Meldung nach dem Rückgängigmachen. */
+  done?: string
+}
+
+const recordLabels: Record<DeletedRecord['kind'], string> = { source: 'Quelle', citation: 'Beleg', media: 'Medium' }
+
+const menu: Array<{ page: MenuPage; label: string }> = [
+  { page: 'tree', label: 'Stammbaum' },
+  { page: 'people', label: 'Personen' },
+  { page: 'relationships', label: 'Beziehungen' },
+  { page: 'sources', label: 'Quellen' },
+  ...(canUseFiles ? [
+    { page: 'media' as const, label: 'Medien' },
+    { page: 'transfer' as const, label: 'Import und Export' },
+    { page: 'backup' as const, label: 'Sicherung' }
+  ] : [{ page: 'transfer' as const, label: 'Import' }]),
+  { page: 'settings', label: 'Einstellungen' },
+  { page: 'help', label: 'Hilfe' }
+]
+
+const maxHistory = 50
+
+interface AllRecords {
+  people: Person[]
+  relationships: Relationship[]
+  sourceRecords: SourceRecords
+  mediaRecords: MediaRecords
+  deletedPeople: DeletedPerson[]
+  deletedRecords: DeletedRecord[]
+}
+
+const noRecords: AllRecords = {
+  people: [], relationships: [], deletedPeople: [], deletedRecords: [],
+  sourceRecords: { sources: [], citations: [] }, mediaRecords: { media: [], links: [] }
+}
+
+/** Lässt private Personen weg und alles, was nur zu ihnen gehört. */
+function withoutPrivate(records: AllRecords): AllRecords {
+  const people = records.people.filter((person) => !person.private)
+  const ids = new Set(people.map((person) => person.id))
+  const relationships = records.relationships.filter(({ fromPersonId, toPersonId }) =>
+    ids.has(fromPersonId) && ids.has(toPersonId))
+  for (const relationship of relationships) ids.add(relationship.id)
+  const isShown = (entry: { personId?: string; relationshipId?: string }): boolean =>
+    ids.has(entry.personId ?? entry.relationshipId ?? '')
+  const { sourceRecords, mediaRecords } = records
+  const citations = sourceRecords.citations.filter(isShown)
+  const links = mediaRecords.links.filter(isShown)
+  const keep = <T extends { id: string }>(entries: T[], shown: string[], all: string[]): T[] => {
+    const [shownIds, allIds] = [new Set(shown), new Set(all)]
+    return entries.filter(({ id }) => shownIds.has(id) || !allIds.has(id))
+  }
+  return {
+    people,
+    relationships,
+    deletedPeople: records.deletedPeople.filter((person) => !person.private),
+    deletedRecords: records.deletedRecords.filter(({ owners }) =>
+      owners.length === 0 || owners.some((owner) => ids.has(owner))),
+    sourceRecords: {
+      sources: keep(sourceRecords.sources, citations.map((entry) => entry.sourceId),
+        sourceRecords.citations.map((entry) => entry.sourceId)),
+      citations
+    },
+    mediaRecords: {
+      ...mediaRecords,
+      media: keep(mediaRecords.media, links.map((entry) => entry.mediaId), mediaRecords.links.map((entry) => entry.mediaId)),
+      links
+    }
+  }
+}
+
+function loadMedia(): Promise<MediaRecords> {
+  return canUseFiles ? window.api.listMedia() : Promise.resolve({ media: [], links: [] })
+}
+
+function groupByOwner<T extends { personId?: string; relationshipId?: string }>(entries: T[]): Map<string, T[]> {
+  const owners = new Map<string, T[]>()
+  for (const entry of entries) {
+    const owner = entry.personId ?? entry.relationshipId ?? ''
+    owners.set(owner, [...owners.get(owner) ?? [], entry])
+  }
+  return owners
+}
+
+export function App() {
+  const [records, setRecords] = useState<AllRecords>(noRecords)
+  const [settings, setSettings] = useState(defaultSettings)
+  const { people, relationships, sourceRecords, mediaRecords, deletedPeople, deletedRecords } = useMemo(
+    () => settings.hidePrivate ? withoutPrivate(records) : records, [records, settings.hidePrivate])
+  const hiddenCount = records.people.length - people.length
+  const [loading, setLoading] = useState(true)
+  const [status, setStatus] = useState('Daten werden geladen …')
+  const [undo, setUndo] = useState<Undo | null>(null)
+  /** Der letzte Eintrag ist die gezeigte Seite, davor stehen die Seiten für „Zurück“. */
+  const [history, setHistory] = useState<Array<{ view: View; scroll: number }>>([{ view: { page: 'tree' }, scroll: 0 }])
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [peopleList, setPeopleList] = useState(initialPeopleList)
+  const [relationshipList, setRelationshipList] = useState(initialRelationshipList)
+  const [tree, setTree] = useState(initialTree)
+  const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null)
+  /** Ändert sich, wenn der Baum neu auf die ausgewählte Person ausgerichtet werden soll. */
+  const [treeFocus, setTreeFocus] = useState(0)
+  /** Das zuletzt geänderte Formular; ist es noch zu sehen, sind die Eingaben nicht gespeichert. */
+  const changedForm = useRef<Element | null>(null)
+
+  const { view, scroll } = history[history.length - 1]
+  const content = useRef<HTMLElement>(null)
+  const root = useRef<HTMLDivElement>(null)
+  const refreshCount = useRef(0)
+  const [session, setSession] = useState<Session | null>(null)
+  /** Die Demo hat keinen Abgleich; auf dem Server steht das erst mit der Anmeldung fest. */
+  const canSync = place === 'desktop' || (place === 'server' && session !== null && !session.demo)
+  const sync = useSync({ enabled: canSync, root, onApplied: refresh, onStatus: setStatus })
+  const ai = useAiAccess(place === 'desktop', (editing) => {
+    refresh().then(() => setStatus(editing
+      ? 'Eine KI hat gerade etwas geändert. Bitte das Formular schließen und neu öffnen, sonst überschreiben Sie das'
+      : 'Eine KI hat den Stammbaum geändert')).catch((error) => setStatus(errorMessage(error)))
+  })
+  const previousView = useRef(view)
+  const activeMenu: MenuPage = ['person', 'person-form', 'merge'].includes(view.page) ? 'people'
+    : view.page === 'deleted' ? view.of
+    : view.page === 'conflicts' ? 'settings' : view.page === 'relationship-form' ? 'relationships' : view.page as MenuPage
+
+  useEffect(() => {
+    Promise.all([refresh(), loadSettings()]).then(() => setStatus('Bereit')).catch((error) => setStatus(errorMessage(error)))
+      .finally(() => setLoading(false))
+  }, [])
+
+  // Mit Docker können mehrere gleichzeitig arbeiten.
+  useEffect(() => {
+    if (place !== 'server') return
+    getSession().then(setSession).catch((error) => setStatus(errorMessage(error)))
+    const reload = (): void => void refresh().catch((error) => setStatus(errorMessage(error)))
+    window.addEventListener(changedEvent, reload)
+    return () => window.removeEventListener(changedEvent, reload)
+  }, [])
+
+  // Nach dem Start und kurz nach jedem Speichern.
+  useEffect(() => {
+    if (loading) return
+    const timer = setTimeout(() => void sync.run(), sync.status ? sync.afterSaveMs : 0)
+    return () => clearTimeout(timer)
+  }, [loading, records, canSync])
+
+  // Geschweifte Klammern, weil scrollTo in neuen Browsern ein Promise liefert und React darin eine Aufräumfunktion sähe.
+  useLayoutEffect(() => {
+    window.scrollTo(0, scroll)
+    // Der angeklickte Knopf der vorigen Seite ist weg; ohne neuen Fokus begänne die Tabulatortaste wieder ganz oben.
+    if (previousView.current !== view && document.activeElement === document.body) {
+      content.current?.focus({ preventScroll: true })
+    }
+    previousView.current = view
+  }, [view, scroll])
+
+  // Ein eben geöffnetes Formular sofort melden, damit keine KI darunter etwas ändert.
+  useEffect(() => void ai.reload().catch(() => {}), [view])
+
+  const citationsByOwner = useMemo(() => groupByOwner<Citation>(sourceRecords.citations), [sourceRecords])
+  const mediaByOwner = useMemo(() => groupByOwner<MediaLink>(mediaRecords.links), [mediaRecords])
+
+  async function refresh() {
+    const count = ++refreshCount.current
+    const [people, relationships, sourceRecords, mediaRecords, deletedPeople, deletedRecords] = await Promise.all([
+      window.api.listPeople(),
+      window.api.listRelationships(),
+      window.api.listSources(),
+      loadMedia(),
+      window.api.listDeletedPeople(),
+      window.api.listDeletedRecords()
+    ])
+    // Ein späterer Aufruf hat neuere Angaben, auch wenn er früher fertig war.
+    if (count === refreshCount.current) setRecords({ people, relationships, sourceRecords, mediaRecords, deletedPeople, deletedRecords })
+  }
+
+  /** Übernimmt die gespeicherten Vorgaben auch in die gerade gezeigten Listen. */
+  async function loadSettings() {
+    applySettings(await window.api.getSettings())
+  }
+
+  function applySettings(next: AppSettings) {
+    setSettings(next)
+    if (next.treeMode !== settings.treeMode) {
+      setTree({ ...initialTree, mode: next.treeMode, steps: next.treeMode === 'near' ? 2 : 0 })
+    }
+    if (next.pageSize !== settings.pageSize) setPeopleList((list) => ({ ...list, size: next.pageSize, page: 1 }))
+  }
+
+  async function changeSettings(next: AppSettings) {
+    try {
+      await window.api.saveSettings(next)
+      applySettings(next)
+      if (next.hidePrivate && records.people.some((person) => person.private && person.id === selectedPersonId)) {
+        setSelectedPersonId(null)
+      }
+      setStatus('Einstellung gespeichert')
+    } catch (error) {
+      setStatus(`Einstellung konnte nicht gespeichert werden: ${errorMessage(error)}`)
+    }
+  }
+
+  async function sourcesChanged(message: string, deleted?: Pick<DeletedRecord, 'kind' | 'id'>) {
+    const [sourceRecords, deletedRecords] = await Promise.all([
+      window.api.listSources(), window.api.listDeletedRecords()
+    ])
+    setRecords((current) => ({ ...current, sourceRecords, deletedRecords }))
+    if (deleted) setUndo({ ...deleted, message })
+    setStatus(message)
+  }
+
+  async function mediaChanged(message: string, deleted?: Pick<DeletedRecord, 'kind' | 'id'>) {
+    const [mediaRecords, deletedRecords] = await Promise.all([loadMedia(), window.api.listDeletedRecords()])
+    setRecords((current) => ({ ...current, mediaRecords, deletedRecords }))
+    if (deleted) setUndo({ ...deleted, message })
+    setStatus(message)
+  }
+
+  function rememberChange(event: SyntheticEvent) {
+    const target = event.target as Element
+    const form = target.closest('.person-form, .relationship-panel, .inline-form, .merge-form')
+    if (form && (event.type !== 'click' || target.closest('.link-button'))) changedForm.current = form
+  }
+
+  /** Fragt nach, bevor nicht gespeicherte Eingaben verloren gehen. */
+  function mayLeave(): boolean {
+    if (changedForm.current?.isConnected
+      && !window.confirm('Ihre Eingaben sind noch nicht gespeichert. Trotzdem verlassen und verwerfen?')) return false
+    changedForm.current = null
+    setStatus('Bereit')
+    return true
+  }
+
+  function open(next: View) {
+    if (!mayLeave()) return
+    const left = window.scrollY
+    setMenuOpen(false)
+    setHistory((entries) => [
+      ...entries.slice(1 - maxHistory, -1), { ...entries[entries.length - 1], scroll: left }, { view: next, scroll: 0 }
+    ])
+  }
+
+  function openMenu(page: MenuPage) {
+    if (!mayLeave()) return
+    setMenuOpen(false)
+    setHistory([{ view: { page }, scroll: 0 }])
+  }
+
+  /** Verlässt die Seite nach dem Speichern oder auf „Zurück“. */
+  function leave() {
+    changedForm.current = null
+    setHistory((entries) => entries.length > 1 ? entries.slice(0, -1) : [{ view: { page: activeMenu }, scroll: 0 }])
+  }
+
+  const goBack = (): void => {
+    if (mayLeave()) leave()
+  }
+
+  const openPerson = (personId: string): void => open({ page: 'person', personId })
+
+  function showPeople(filter: Partial<PersonFilter>) {
+    if (!mayLeave()) return
+    setPeopleList({ ...peopleList, filter: { ...emptyFilter, ...filter }, page: 1 })
+    open({ page: 'people' })
+  }
+
+  function showInTree(personId: string) {
+    if (!mayLeave()) return
+    setSelectedPersonId(personId)
+    setTree({ ...tree, collapsedRootId: null })
+    setTreeFocus(treeFocus + 1)
+    if (view.page !== 'tree') open({ page: 'tree' })
+  }
+
+  async function savePerson(person: Person) {
+    try {
+      const saved = person.id ? await window.api.updatePerson(person) : await window.api.createPerson(person)
+      await refresh()
+      setStatus(person.id ? 'Person erfolgreich geändert' : 'Person erfolgreich angelegt')
+      changedForm.current = null
+      if (settings.hidePrivate && person.private) {
+        setStatus('Person gespeichert. Sie ist privat und deshalb ausgeblendet.')
+        setHistory([{ view: { page: 'people' }, scroll: 0 }])
+      } else if (person.id) leave()
+      else setHistory((entries) => [...entries.slice(0, -1), { view: { page: 'person', personId: saved.id }, scroll: 0 }])
+    } catch (error) {
+      setStatus(`Person konnte nicht gespeichert werden: ${errorMessage(error)}`)
+    }
+  }
+
+  async function deletePerson(person: Person) {
+    if (!window.confirm(`${displayName(person)} wirklich aus dem Stammbaum entfernen?`)) return
+    try {
+      await window.api.deletePerson(person.id)
+      setUndo({ kind: 'person', id: person.id, message: 'Person entfernt' })
+      setStatus(`${displayName(person)} wurde entfernt`)
+      forgetPerson(person.id)
+      await refresh()
+    } catch (error) {
+      setStatus(`Person konnte nicht entfernt werden: ${errorMessage(error)}`)
+    }
+  }
+
+  /** Nimmt eine entfernte Person aus Auswahl, Filter und „Zurück“. */
+  function forgetPerson(personId: string) {
+    if (selectedPersonId === personId) setSelectedPersonId(null)
+    if (tree.collapsedRootId === personId) setTree({ ...tree, collapsedRootId: null })
+    if (peopleList.filter.branch?.personId === personId) {
+      setPeopleList({ ...peopleList, filter: { ...peopleList.filter, branch: undefined } })
+    }
+    changedForm.current = null
+    setHistory((entries) => {
+      const remaining = entries.filter((entry) => !('personId' in entry.view) || entry.view.personId !== personId)
+      return remaining.length > 0 ? remaining : [{ view: { page: 'people' }, scroll: 0 }]
+    })
+  }
+
+  async function mergePeople(first: Person, second: Person, choices: MergeChoices) {
+    try {
+      const { personId, removedId } = await window.api.mergePeople(first.id, second.id, choices)
+      await refresh()
+      forgetPerson(removedId)
+      const isHidden = settings.hidePrivate && (first.private || second.private)
+      setHistory((entries) => {
+        const remaining = entries.filter(({ view: { page, ...rest } }) =>
+          page !== 'merge' && !(page === 'person' && 'personId' in rest && rest.personId === personId))
+        const next: View = isHidden ? { page: 'people' } : { page: 'person', personId }
+        return [...remaining, { view: next, scroll: 0 }]
+      })
+      setUndo({ kind: 'person', id: removedId, message: 'Einträge zusammengeführt', done: 'Zusammenführen wurde rückgängig gemacht' })
+      setStatus('Beide Einträge wurden zusammengeführt')
+    } catch (error) {
+      setStatus(`Zusammenführen nicht möglich: ${errorMessage(error)}`)
+    }
+  }
+
+  async function restore(kind: Undo['kind'], id: string, message: string) {
+    try {
+      if (kind === 'person') await window.api.restorePerson(id)
+      else await window.api.restoreRecord(kind, id)
+      if (undo?.id === id) setUndo(null)
+      await refresh()
+      setStatus(message)
+    } catch (error) {
+      setStatus(`Wiederherstellung fehlgeschlagen: ${errorMessage(error)}`)
+    }
+  }
+
+  function renderDeleted(of: 'people' | 'sources' | 'media') {
+    if (of === 'people') {
+      return (
+        <DeletedPage key={of} title="Entfernte Personen"
+          hint="Beim Wiederherstellen kehren auch die Beziehungen, Belege und Medien der Person zurück. Wird ein Zusammenführen getrennt, bleibt bei der anderen Person, was Sie dort seither geändert haben."
+          items={deletedPeople.map((person) => {
+            const target = person.mergedInto && [...people, ...deletedPeople].find(({ id }) => id === person.mergedInto)
+            return {
+              id: person.id, name: listName(person), deletedAt: person.deletedAt,
+              detail: [
+                formatLifeDates(person), person.birthPlace,
+                person.mergedInto && `· zusammengeführt mit ${target ? displayName(target) : 'einer anderen Person'}`
+              ].filter(Boolean).join(' '),
+              ...(person.mergedInto ? { action: 'Wieder trennen' } : {}),
+              onRestore: () => restore('person', person.id, `${displayName(person)} wurde ${
+                person.mergedInto ? 'wieder getrennt' : 'wiederhergestellt'}`)
+            }
+          })} />
+      )
+    }
+    const nameOf = (id: string): string | undefined => {
+      const relationship = relationships.find((entry) => entry.id === id)
+      const names = [id, relationship?.fromPersonId, relationship?.toPersonId]
+        .flatMap((personId) => people.find((person) => person.id === personId) ?? []).map(displayName)
+      return names.join(' und ') || undefined
+    }
+    return (
+      <DeletedPage key={of} title={of === 'media' ? 'Gelöschte Medien' : 'Gelöschte Quellen und Belege'}
+        hint={of === 'media' ? 'Beim Wiederherstellen kehren auch die Zuordnungen des Mediums zurück.'
+          : 'Mit einer Quelle kehren auch die Belege zurück, die mit ihr gelöscht wurden.'}
+        items={deletedRecords.filter(({ kind }) => (kind === 'media') === (of === 'media')).map((record) => ({
+          id: record.id, name: `${record.kind === 'citation' ? 'Beleg für ' : ''}${record.title}`,
+          deletedAt: record.deletedAt,
+          detail: [record.detail, ...record.kind === 'source' ? [] : record.owners.map(nameOf)].filter(Boolean).join(' · '),
+          onRestore: () => restore(record.kind, record.id, `${recordLabels[record.kind]} wiederhergestellt`)
+        }))} />
+    )
+  }
+
+  async function saveRelationship(relationship: Relationship, newPerson?: Person) {
+    const others = relationships.filter((entry) => entry.id !== relationship.id
+      && entry.type !== relationship.type && samePair(entry, relationship))
+    if (others.length > 0 && !window.confirm('Zwischen diesen beiden Personen gibt es schon eine andere Beziehung: '
+      + `${others.map(({ type }) => relationshipLabels[type]).join(', ')}. Trotzdem speichern?`)) return
+    try {
+      if (relationship.id) await window.api.updateRelationship(relationship)
+      else await window.api.createRelationship(relationship, newPerson)
+      await refresh()
+      setStatus(relationship.id ? 'Beziehung erfolgreich geändert' : 'Beziehung erfolgreich gespeichert')
+      leave()
+    } catch (error) {
+      setStatus(`Beziehung konnte nicht gespeichert werden: ${errorMessage(error)}`)
+    }
+  }
+
+  async function removeRelationship(relationshipId: string) {
+    if (!window.confirm('Diese Beziehung wirklich entfernen?')) return
+    try {
+      await window.api.removeRelationship(relationshipId)
+      await refresh()
+      setStatus('Beziehung entfernt')
+    } catch (error) {
+      setStatus(`Beziehung konnte nicht entfernt werden: ${errorMessage(error)}`)
+    }
+  }
+
+  /** Nach einer Wiederherstellung oder in einem anderen Datenordner kann es alle gezeigten Einträge nicht mehr geben. */
+  async function databaseReplaced() {
+    setSelectedPersonId(null)
+    setUndo(null)
+    setRelationshipList(initialRelationshipList)
+    const restored = await window.api.getSettings()
+    setSettings(restored)
+    setTree({ ...initialTree, mode: restored.treeMode, steps: restored.treeMode === 'near' ? 2 : 0 })
+    setPeopleList({ ...initialPeopleList, size: restored.pageSize })
+    await refresh()
+  }
+
+  async function replaceBySync<T extends { status: SyncStatus }>(action: () => Promise<T>): Promise<T> {
+    return sync.locked(async () => {
+      const result = await action()
+      await databaseReplaced()
+      sync.setStatus(result.status)
+      return result
+    })
+  }
+
+  function renderSyncNotice() {
+    const { status: state } = sync
+    if (!state || state.state === 'off' || view.page === 'conflicts') return null
+    return (
+      <p className="hint sync-notice">
+        {describeState(state)}{' '}
+        {state.offer && !sync.question && (
+          <button type="button" className="link-button" onClick={() => void sync.run(true)}>Änderungen übernehmen</button>
+        )}{' '}
+        {state.open > 0 && (
+          <button type="button" className="link-button" onClick={() => open({ page: 'conflicts' })}>
+            {state.open === 1 ? '1 Angabe prüfen' : `${state.open} Angaben prüfen`}</button>
+        )}{' '}
+        {['locked', 'diverged', 'replaced', 'outdated', 'error'].includes(state.state) && view.page !== 'settings' && (
+          <button type="button" className="link-button" onClick={() => openMenu('settings')}>Zum Geräteabgleich</button>
+        )}
+      </p>
+    )
+  }
+
+  function renderRecords(owner: { personId: string } | { relationshipId: string }, details: ReturnType<typeof citableDetails>) {
+    const id = 'personId' in owner ? owner.personId : owner.relationshipId
+    return (
+      <>
+        <Citations owner={owner} citations={citationsByOwner.get(id)} sources={sourceRecords.sources}
+          details={details} onChanged={sourcesChanged} onError={setStatus} />
+        {canUseFiles && (
+          <MediaOfOwner owner={owner} links={mediaByOwner.get(id)} records={mediaRecords}
+            initiallyOpen={'personId' in owner} onChanged={mediaChanged} onError={setStatus} />
+        )}
+      </>
+    )
+  }
+
+  function renderPage() {
+    if (loading) return <p>Daten werden geladen …</p>
+    switch (view.page) {
+      case 'tree':
+        return (
+          <TreePage key={treeFocus} people={people} relationships={relationships} selectedPersonId={selectedPersonId}
+            state={tree} onState={setTree} onSelect={setSelectedPersonId} onOpen={openPerson}
+            onCreate={() => open({ page: 'person-form' })}
+            onImport={() => openMenu('transfer')} />
+        )
+      case 'people':
+        return (
+          <PeoplePage people={people} relationships={relationships} state={peopleList} onState={setPeopleList}
+            onOpen={openPerson} onCreate={() => open({ page: 'person-form' })}
+            deletedCount={deletedPeople.length} onShowDeleted={() => open({ page: 'deleted', of: 'people' })} />
+        )
+      case 'conflicts':
+        return (
+          <ConflictsPage key={sync.revision} hidePrivate={settings.hidePrivate} onOpenPerson={openPerson}
+            onMerge={(personId, otherId) => open({ page: 'merge', personId, otherId })}
+            onDecided={refresh} onStatus={setStatus} />
+        )
+      case 'deleted':
+        return renderDeleted(view.of)
+      case 'person': {
+        const person = people.find(({ id }) => id === view.personId)
+        if (!person) return <p>Diese Person ist nicht mehr vorhanden.</p>
+        return (
+          <PersonPage key={person.id} person={person} people={people} relationships={relationships} onOpen={openPerson}
+            onEdit={() => open({ page: 'person-form', personId: person.id })}
+            onDelete={() => deletePerson(person)}
+            onMerge={canUseFiles ? () => open({ page: 'merge', personId: person.id }) : undefined}
+            onShowInTree={() => showInTree(person.id)}
+            onShowBranch={(direction) => showPeople({ branch: { personId: person.id, direction } })}
+            onAddRelationship={(initial) => open({ page: 'relationship-form', initial })}
+            onEditRelationship={(relationshipId) => open({ page: 'relationship-form', relationshipId })}>
+            {(details) => renderRecords({ personId: person.id }, details)}
+          </PersonPage>
+        )
+      }
+      case 'person-form': {
+        const person = people.find(({ id }) => id === view.personId)
+        if (view.personId && !person) return <p>Diese Person ist nicht mehr vorhanden.</p>
+        return <PersonForm key={view.personId ?? 'new'} person={person} onSave={savePerson} onClose={goBack} />
+      }
+      case 'merge': {
+        const [person, other] = [view.personId, view.otherId].map((wanted) => people.find(({ id }) => id === wanted))
+        if (!person || (view.otherId && !other)) return <p>Diese Person ist nicht mehr vorhanden.</p>
+        return (
+          <MergePage person={person} other={other} people={people} relationships={relationships}
+            onSelect={(otherId) => open({ page: 'merge', personId: person.id, otherId })}
+            onMerge={(choices) => mergePeople(person, other!, choices)} onClose={goBack} />
+        )
+      }
+      case 'relationships':
+        return (
+          <RelationshipsPage people={people} relationships={relationships} state={relationshipList}
+            onState={setRelationshipList} onOpenPerson={openPerson}
+            onCreate={() => open({ page: 'relationship-form' })}
+            onEdit={(relationshipId) => open({ page: 'relationship-form', relationshipId })}
+            onRemove={removeRelationship}
+            renderDetails={(relationship) =>
+              renderRecords({ relationshipId: relationship.id }, citableDetails(relationship))} />
+        )
+      case 'relationship-form': {
+        const relationship = relationships.find(({ id }) => id === view.relationshipId)
+        if (view.relationshipId && !relationship) return <p>Diese Beziehung ist nicht mehr vorhanden.</p>
+        return (
+          <RelationshipPanel people={people} relationship={relationship} initial={view.initial}
+            onSave={saveRelationship} onClose={goBack} />
+        )
+      }
+      case 'sources':
+        // Beim Löschen zählen auch die Belege ausgeblendeter Personen.
+        return (
+          <SourceList sources={sourceRecords.sources} citations={records.sourceRecords.citations}
+            deletedCount={deletedRecords.filter(({ kind }) => kind !== 'media').length}
+            onShowDeleted={() => open({ page: 'deleted', of: 'sources' })}
+            onChanged={sourcesChanged} onError={setStatus} />
+        )
+      case 'media':
+        return (
+          <MediaList records={mediaRecords} people={people}
+            deletedCount={deletedRecords.filter(({ kind }) => kind === 'media').length}
+            onShowDeleted={() => open({ page: 'deleted', of: 'media' })} onChanged={mediaChanged} onError={setStatus}
+            onOpenPerson={openPerson} />
+        )
+      case 'backup':
+        return <BackupPanel onStatus={setStatus} onRestored={databaseReplaced} />
+      case 'settings':
+        return (
+          <SettingsPage settings={settings} place={place} onChange={changeSettings} onStatus={setStatus}
+            onDataChanged={databaseReplaced}>
+            {canSync && (
+              <SyncPanel place={place === 'server' ? 'server' : 'desktop'} status={sync.status} peopleCount={records.people.length} onRun={() => sync.run(true)}
+                onStatusChange={sync.setStatus} onStatus={setStatus} onReplace={replaceBySync} />
+            )}
+            {canSync && place === 'server' && <DeviceAccessPanel />}
+            {place === 'desktop' && <AiAccessPanel status={ai.status} onStatusChange={ai.setStatus} />}
+          </SettingsPage>
+        )
+      case 'help':
+        return <HelpPage place={place} />
+      case 'transfer':
+        return null
+    }
+  }
+
+  return (
+    <div className="app" ref={root}>
+      <a className="skip-link" href="#main" onClick={(event) => {
+        event.preventDefault()
+        content.current?.focus()
+      }}>Zum Inhalt springen</a>
+      <aside className="sidebar">
+        <h1>Ancestry Bonsai</h1>
+        <button type="button" className="mobile-menu-button" aria-expanded={menuOpen} aria-controls="main-navigation"
+          onClick={() => setMenuOpen(!menuOpen)}>Menü</button>
+        <nav id="main-navigation" className={menuOpen ? 'mobile-open' : ''} aria-label="Hauptnavigation">
+          {menu.map(({ page, label }) => (
+            <button key={page} type="button" aria-current={activeMenu === page ? 'page' : undefined}
+              onClick={() => openMenu(page)}>{label}</button>
+          ))}
+        </nav>
+        {session && <SessionPanel session={session} onStatus={setStatus} />}
+      </aside>
+      <main ref={content} tabIndex={-1} onChange={rememberChange} onClick={rememberChange}>
+        <header>
+          {history.length > 1 && <button type="button" onClick={goBack}>← Zurück</button>}
+          <PersonSearch people={people} onSelect={view.page === 'tree' ? showInTree : openPerson}
+            onShowAll={(query) => showPeople({ query })} />
+          <p role="status">{status}</p>
+        </header>
+        {session?.demo && (
+          <p className="hint">
+            Dies ist eine Demo mit erfundenen Figuren. Sie arbeiten auf Ihrer eigenen Kopie und können alles ausprobieren.
+            Nach einer Stunde ohne Nutzung wird sie gelöscht. Bitte keine echten Angaben eintragen.
+          </p>
+        )}
+        {renderSyncNotice()}
+        {sync.question && (
+          <SyncQuestion offer={sync.question} onApply={() => void sync.run(true)} onPostpone={sync.postpone} />
+        )}
+        {ai.news && view.page !== 'transfer' && (
+          <ProposalNotice proposal={ai.news} onOpen={() => openMenu('transfer')} onPostpone={ai.postpone} />
+        )}
+        {undo && (
+          <aside className="undo-notice" aria-label="Letzten Schritt rückgängig machen">
+            {undo.message}.
+            <div className="person-actions">
+              <button type="button"
+                onClick={() => restore(undo.kind, undo.id, undo.done ?? 'Löschung wurde rückgängig gemacht')}>Rückgängig</button>
+              <button type="button" onClick={() => setUndo(null)}>Ausblenden</button>
+            </div>
+          </aside>
+        )}
+        {hiddenCount > 0 && ['tree', 'people', 'relationships'].includes(view.page) && (
+          <p className="hint">
+            Ausgeblendete private Personen: {hiddenCount}.{' '}
+            <button type="button" className="link-button" onClick={() => openMenu('settings')}>Einstellungen</button>
+          </p>
+        )}
+        {renderPage()}
+        {/* Bleibt bestehen, damit eine begonnene Importprüfung beim Seitenwechsel erhalten bleibt. */}
+        <div hidden={view.page !== 'transfer'}>
+          <ImportPanel place={place} proposals={ai.status?.proposals} onStatus={setStatus} onImported={refresh}
+            onProposalsChanged={ai.reload} />
+          {canUseFiles && !loading && (
+            <ExportPanel key={`${settings.exportVersion} ${settings.exportPrivatePeople}`} people={records.people}
+              settings={settings} onStatus={setStatus} />
+          )}
+        </div>
+        {!canUseFiles && (
+          <p className="hint">
+            Export, Medien und Sicherung gibt es nur in der Desktop-Anwendung. Die Angaben hier liegen allein in
+            diesem Browser und gehen verloren, wenn dessen Websitedaten gelöscht werden.
+          </p>
+        )}
+      </main>
+    </div>
+  )
+}

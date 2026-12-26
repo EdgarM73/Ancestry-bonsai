@@ -1,0 +1,2759 @@
+0 HEAD
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 SOUR ANCESTRY_BONSAI_BEISPIEL
+1 SUBM @U1@
+1 LANG German
+1 NOTE Erfundene Beispieldaten für Tests: Figuren aus Tolkiens Mittelerde. E. Z. bis V. Z. = Erstes bis Viertes Zeitalter.
+0 @U1@ SUBM
+1 NAME Ancestry Bonsai
+0 @I1@ INDI
+1 NAME Finwë
+1 SEX M
+1 DEAT
+2 PLAC Formenos
+1 TITL Hoher König der Noldor
+1 FAMS @F1@
+1 FAMS @F2@
+1 SOUR @S@
+0 @I2@ INDI
+1 NAME Míriel
+1 NAME Serinde
+2 TYPE aka
+1 SEX F
+1 DEAT
+2 PLAC Aman
+1 FAMS @F1@
+1 SOUR @S@
+0 @I3@ INDI
+1 NAME Indis
+1 SEX F
+1 FAMS @F2@
+1 SOUR @S@
+0 @I4@ INDI
+1 NAME Feanor
+1 NAME Curufinwe
+2 TYPE birth
+1 SEX M
+1 BIRT
+2 PLAC Tirion
+1 DEAT
+2 PLAC Beleriand
+1 OCCU Schmied
+1 FAMC @F1@
+1 FAMS @F3@
+1 SOUR @S@
+0 @I5@ INDI
+1 NAME Nerdanel
+1 SEX F
+1 FAMS @F3@
+1 SOUR @S@
+0 @I6@ INDI
+1 NAME Maedhros
+1 SEX M
+1 DEAT Y
+1 FAMC @F3@
+1 SOUR @S@
+0 @I7@ INDI
+1 NAME Maglor
+1 SEX M
+1 FAMC @F3@
+1 SOUR @S@
+0 @I8@ INDI
+1 NAME Celegorm
+1 SEX M
+1 DEAT
+2 PLAC Menegroth
+1 FAMC @F3@
+1 SOUR @S@
+0 @I9@ INDI
+1 NAME Caranthir
+1 SEX M
+1 DEAT
+2 PLAC Menegroth
+1 FAMC @F3@
+1 SOUR @S@
+0 @I10@ INDI
+1 NAME Curufin
+1 SEX M
+1 DEAT
+2 PLAC Menegroth
+1 FAMC @F3@
+1 FAMS @F4@
+1 SOUR @S@
+0 @I11@ INDI
+1 NAME Amrod
+1 SEX M
+1 DEAT Y
+1 FAMC @F3@
+1 NOTE Zwillingsbruder von Amras.
+1 SOUR @S@
+0 @I12@ INDI
+1 NAME Amras
+1 SEX M
+1 DEAT Y
+1 FAMC @F3@
+1 NOTE Zwillingsbruder von Amrod.
+1 SOUR @S@
+0 @I13@ INDI
+1 NAME Celebrimbor
+1 SEX M
+1 DEAT
+2 DATE (1697 Z. Z.)
+2 PLAC Eregion
+1 OCCU Schmied der Elbenringe
+1 FAMC @F4@
+1 SOUR @S@
+1 SOUR @H@
+0 @I14@ INDI
+1 NAME Fingolfin
+1 SEX M
+1 DEAT
+2 DATE (456 E. Z.)
+2 PLAC Angband
+1 TITL Hoher König der Noldor
+1 FAMC @F2@
+1 FAMS @F5@
+1 SOUR @S@
+0 @I15@ INDI
+1 NAME Fingon
+1 SEX M
+1 DEAT
+2 DATE (472 E. Z.)
+1 TITL Hoher König der Noldor
+1 FAMC @F5@
+1 SOUR @S@
+0 @I16@ INDI
+1 NAME Turgon
+1 SEX M
+1 DEAT
+2 DATE (510 E. Z.)
+2 PLAC Gondolin
+1 TITL König von Gondolin
+1 FAMC @F5@
+1 FAMS @F6@
+1 SOUR @S@
+0 @I17@ INDI
+1 NAME Elenwe
+1 SEX F
+1 DEAT
+2 PLAC Helcaraxe
+1 FAMS @F6@
+1 SOUR @S@
+0 @I18@ INDI
+1 NAME Aredhel
+1 SEX F
+1 DEAT
+2 DATE (400 E. Z.)
+2 PLAC Gondolin
+1 FAMC @F5@
+1 FAMS @F7@
+1 SOUR @S@
+0 @I19@ INDI
+1 NAME Eol
+1 SEX M
+1 DEAT
+2 DATE (400 E. Z.)
+2 PLAC Gondolin
+1 OCCU Schmied
+1 FAMS @F7@
+1 SOUR @S@
+0 @I20@ INDI
+1 NAME Maeglin
+1 SEX M
+1 BIRT
+2 DATE (320 E. Z.)
+2 PLAC Nan Elmoth
+1 DEAT
+2 DATE (510 E. Z.)
+2 PLAC Gondolin
+1 FAMC @F7@
+1 SOUR @S@
+0 @I21@ INDI
+1 NAME Idril
+2 NICK Celebrindal
+1 SEX F
+1 FAMC @F6@
+1 FAMS @F14@
+1 SOUR @S@
+0 @I22@ INDI
+1 NAME Finarfin
+1 SEX M
+1 FAMC @F2@
+1 FAMS @F9@
+1 SOUR @S@
+0 @I23@ INDI
+1 NAME Olwe
+1 SEX M
+1 TITL König von Alqualonde
+1 FAMS @F8@
+1 NOTE Bruder von Thingol.
+1 SOUR @S@
+0 @I24@ INDI
+1 NAME Earwen
+1 SEX F
+1 FAMC @F8@
+1 FAMS @F9@
+1 SOUR @S@
+0 @I25@ INDI
+1 NAME Finrod /Felagund/
+1 SEX M
+1 DEAT
+2 DATE (465 E. Z.)
+2 PLAC Tol-in-Gaurhoth
+1 TITL König von Nargothrond
+1 FAMC @F9@
+1 SOUR @S@
+0 @I26@ INDI
+1 NAME Angrod
+1 SEX M
+1 DEAT
+2 DATE (455 E. Z.)
+1 FAMC @F9@
+1 SOUR @S@
+0 @I27@ INDI
+1 NAME Aegnor
+1 SEX M
+1 DEAT
+2 DATE (455 E. Z.)
+1 FAMC @F9@
+1 SOUR @S@
+0 @I28@ INDI
+1 NAME Galadriel
+1 SEX F
+1 TITL Herrin von Lothlórien
+1 EMIG
+2 DATE (September 3021 D. Z.)
+2 PLAC Graue Anfurten
+1 FAMC @F9@
+1 FAMS @F10@
+1 SOUR @S@
+1 SOUR @H@
+0 @I29@ INDI
+1 NAME Celeborn
+1 SEX M
+1 TITL Herr von Lothlórien
+1 FAMS @F10@
+1 SOUR @S@
+1 SOUR @H@
+0 @I30@ INDI
+1 NAME Celebrían
+1 SEX F
+1 EMIG
+2 DATE (2510 D. Z.)
+2 PLAC Graue Anfurten
+1 FAMC @F10@
+1 FAMS @F16@
+1 SOUR @H@
+0 @I31@ INDI
+1 NAME Elu /Thingol/
+1 NAME Elwe
+2 TYPE birth
+1 SEX M
+1 DEAT
+2 PLAC Menegroth
+1 TITL König von Doriath
+1 FAMS @F11@
+1 SOUR @S@
+0 @I32@ INDI
+1 NAME Melian
+1 SEX F
+1 FAMS @F11@
+1 NOTE Eine Maia.
+1 SOUR @S@
+0 @I33@ INDI
+1 NAME Lúthien
+1 NAME Tinúviel
+2 TYPE aka
+1 SEX F
+1 BIRT
+2 PLAC Doriath
+1 DEAT Y
+1 FAMC @F11@
+1 FAMS @F12@
+1 SOUR @S@
+0 @I34@ INDI
+1 NAME Dior
+1 SEX M
+1 DEAT
+2 PLAC Menegroth
+1 TITL König von Doriath
+1 FAMC @F12@
+1 FAMS @F13@
+1 SOUR @S@
+0 @I35@ INDI
+1 NAME Nimloth
+1 SEX F
+1 DEAT
+2 PLAC Menegroth
+1 FAMS @F13@
+1 SOUR @S@
+0 @I36@ INDI
+1 NAME Eluréd
+1 SEX M
+1 DEAT Y
+1 FAMC @F13@
+1 SOUR @S@
+0 @I37@ INDI
+1 NAME Elurín
+1 SEX M
+1 DEAT Y
+1 FAMC @F13@
+1 SOUR @S@
+0 @I38@ INDI
+1 NAME Elwing
+1 SEX F
+1 FAMC @F13@
+1 FAMS @F15@
+1 SOUR @S@
+0 @I39@ INDI
+1 NAME Earendil
+1 SEX M
+1 BIRT
+2 DATE (503 E. Z.)
+2 PLAC Gondolin
+1 OCCU Seefahrer
+1 FAMC @F14@
+1 FAMS @F15@
+1 SOUR @S@
+0 @I40@ INDI
+1 NAME Elrond
+1 SEX M
+1 BIRT
+2 DATE (532 E. Z.)
+1 TITL Herr von Bruchtal
+1 EMIG
+2 DATE (September 3021 D. Z.)
+2 PLAC Graue Anfurten
+1 FAMC @F15@
+1 FAMS @F16@
+1 FAMS @F77@
+1 NOTE Zwillingsbruder von Elros.
+1 SOUR @S@
+1 SOUR @H@
+0 @I41@ INDI
+1 NAME Elladan
+1 SEX M
+1 BIRT
+2 DATE (130 D. Z.)
+1 FAMC @F16@
+1 NOTE Zwillingsbruder von Elrohir.
+1 SOUR @H@
+0 @I42@ INDI
+1 NAME Elrohir
+1 SEX M
+1 BIRT
+2 DATE (130 D. Z.)
+1 FAMC @F16@
+1 NOTE Zwillingsbruder von Elladan.
+1 SOUR @H@
+0 @I43@ INDI
+1 NAME Arwen
+1 NAME Undómiel
+2 TYPE aka
+1 SEX F
+1 BIRT
+2 DATE (241 D. Z.)
+1 DEAT
+2 DATE (121 V. Z.)
+2 PLAC Lothlórien
+1 TITL Königin von Gondor und Arnor
+1 FAMC @F16@
+1 FAMS @F78@
+1 SOUR @H@
+0 @I44@ INDI
+1 NAME Gil-galad
+1 SEX M
+1 DEAT
+2 DATE (3441 Z. Z.)
+2 PLAC Mordor
+1 TITL Hoher König der Noldor
+1 NOTE Tolkien nennt verschiedene Väter, deshalb hier ohne Eltern.
+1 SOUR @S@
+1 SOUR @H@
+0 @I45@ INDI
+1 NAME Oropher
+1 SEX M
+1 DEAT
+2 DATE (3434 Z. Z.)
+2 PLAC Mordor
+1 TITL König des Waldlandreichs
+1 FAMS @F17@
+1 SOUR @N@
+0 @I46@ INDI
+1 NAME Thranduil
+1 SEX M
+1 TITL König des Waldlandreichs
+1 FAMC @F17@
+1 FAMS @F18@
+1 SOUR @B@
+1 SOUR @H@
+0 @I47@ INDI
+1 NAME Legolas
+2 NICK Grünblatt
+1 SEX M
+1 FAMC @F18@
+1 SOUR @H@
+0 @I48@ INDI
+1 NAME Bregor
+1 SEX M
+1 DEAT Y
+1 FAMS @F19@
+1 SOUR @S@
+0 @I49@ INDI
+1 NAME Bregolas
+1 SEX M
+1 DEAT
+2 DATE (455 E. Z.)
+1 FAMC @F19@
+1 FAMS @F20@
+1 SOUR @S@
+0 @I50@ INDI
+1 NAME Barahir
+1 SEX M
+1 DEAT
+2 DATE (460 E. Z.)
+2 PLAC Dorthonion
+1 FAMC @F19@
+1 FAMS @F21@
+1 SOUR @S@
+0 @I51@ INDI
+1 NAME Emeldir
+1 SEX F
+1 FAMS @F21@
+1 SOUR @S@
+0 @I52@ INDI
+1 NAME Beren
+1 NAME Erchamion
+2 TYPE aka
+1 SEX M
+1 BIRT
+2 PLAC Dorthonion
+1 DEAT Y
+1 FAMS @F12@
+1 FAMC @F21@
+1 SOUR @S@
+0 @I53@ INDI
+1 NAME Baragund
+1 SEX M
+1 DEAT
+2 DATE (460 E. Z.)
+2 PLAC Dorthonion
+1 FAMC @F20@
+1 FAMS @F22@
+1 SOUR @S@
+0 @I54@ INDI
+1 NAME Belegund
+1 SEX M
+1 DEAT
+2 DATE (460 E. Z.)
+2 PLAC Dorthonion
+1 FAMC @F20@
+1 FAMS @F23@
+1 SOUR @S@
+0 @I55@ INDI
+1 NAME Hador
+2 NICK Goldscheitel
+1 SEX M
+1 DEAT
+2 DATE (455 E. Z.)
+2 PLAC Eithel Sirion
+1 FAMS @F24@
+1 SOUR @S@
+0 @I56@ INDI
+1 NAME Galdor
+1 SEX M
+1 DEAT
+2 DATE (462 E. Z.)
+2 PLAC Eithel Sirion
+1 FAMC @F24@
+1 FAMS @F25@
+1 SOUR @S@
+0 @I57@ INDI
+1 NAME Hareth
+1 SEX F
+1 FAMS @F25@
+1 SOUR @S@
+0 @I58@ INDI
+1 NAME Húrin
+1 NAME Thalion
+2 TYPE aka
+1 SEX M
+1 BIRT
+2 PLAC Dor-lómin
+1 DEAT Y
+1 FAMC @F25@
+1 FAMS @F26@
+1 SOUR @S@
+0 @I59@ INDI
+1 NAME Morwen
+1 NAME Eledhwen
+2 TYPE aka
+1 SEX F
+1 DEAT Y
+1 FAMC @F22@
+1 FAMS @F26@
+1 SOUR @S@
+0 @I60@ INDI
+1 NAME Túrin
+1 NAME Turambar
+2 TYPE aka
+1 SEX M
+1 BIRT
+2 PLAC Dor-lómin
+1 DEAT
+2 PLAC Cabed-en-Aras
+1 FAMC @F26@
+1 FAMS @F27@
+1 SOUR @S@
+1 SOUR @K@
+0 @I61@ INDI
+1 NAME Lalaith
+1 NAME Urwen
+2 TYPE birth
+1 SEX F
+1 BIRT
+2 PLAC Dor-lómin
+1 DEAT
+2 PLAC Dor-lómin
+1 FAMC @F26@
+1 SOUR @S@
+1 SOUR @K@
+0 @I62@ INDI
+1 NAME Nienor
+1 NAME Níniel
+2 TYPE aka
+1 SEX F
+1 BIRT
+2 PLAC Dor-lómin
+1 DEAT
+2 PLAC Cabed-en-Aras
+1 FAMC @F26@
+1 FAMS @F27@
+1 SOUR @S@
+1 SOUR @K@
+0 @I63@ INDI
+1 NAME Huor
+1 SEX M
+1 BIRT
+2 PLAC Dor-lómin
+1 DEAT
+2 DATE (472 E. Z.)
+2 PLAC Fen von Serech
+1 FAMC @F25@
+1 FAMS @F28@
+1 SOUR @S@
+0 @I64@ INDI
+1 NAME Rían
+1 SEX F
+1 DEAT Y
+1 FAMC @F23@
+1 FAMS @F28@
+1 SOUR @S@
+0 @I65@ INDI
+1 NAME Tuor
+1 SEX M
+1 FAMS @F14@
+1 FAMC @F28@
+1 SOUR @S@
+0 @I66@ INDI
+1 NAME Elros
+1 NAME Tar-Minyatur
+2 TYPE aka
+1 SEX M
+1 BIRT
+2 DATE (532 E. Z.)
+1 DEAT
+2 DATE (442 Z. Z.)
+2 PLAC Númenor
+1 TITL König von Númenor
+1 FAMC @F15@
+1 FAMS @F29@
+1 NOTE Zwillingsbruder von Elrond.
+1 SOUR @S@
+1 SOUR @N@
+0 @I67@ INDI
+1 NAME Vardamir
+2 NICK Nólimon
+1 SEX M
+1 BIRT
+2 PLAC Númenor
+1 DEAT
+2 PLAC Númenor
+1 FAMC @F29@
+1 FAMS @F30@
+1 SOUR @N@
+0 @I68@ INDI
+1 NAME Tar-Amandil
+1 SEX M
+1 BIRT
+2 PLAC Númenor
+1 DEAT
+2 PLAC Númenor
+1 TITL König von Númenor
+1 FAMC @F30@
+1 FAMS @F31@
+1 SOUR @N@
+0 @I69@ INDI
+1 NAME Tar-Elendil
+1 SEX M
+1 BIRT
+2 PLAC Númenor
+1 DEAT
+2 PLAC Númenor
+1 TITL König von Númenor
+1 FAMC @F31@
+1 FAMS @F32@
+1 SOUR @N@
+0 @I70@ INDI
+1 NAME Silmariën
+1 SEX F
+1 BIRT
+2 PLAC Númenor
+1 DEAT
+2 PLAC Númenor
+1 FAMC @F32@
+1 FAMS @F33@
+1 SOUR @N@
+0 @I71@ INDI
+1 NAME Elatan
+1 SEX M
+1 BIRT
+2 PLAC Númenor
+1 DEAT
+2 PLAC Númenor
+1 FAMS @F33@
+1 SOUR @N@
+0 @I72@ INDI
+1 NAME Valandil
+1 SEX M
+1 BIRT
+2 PLAC Númenor
+1 DEAT
+2 PLAC Númenor
+1 TITL Herr von Andúnië
+1 FAMC @F33@
+1 NOTE Vorfahr von Amandil; die Namen der Generationen dazwischen fehlen.
+1 SOUR @N@
+0 @I73@ INDI
+1 NAME Amandil
+1 SEX M
+1 BIRT
+2 PLAC Númenor
+1 DEAT Y
+1 TITL Herr von Andúnië
+1 FAMS @F34@
+1 NOTE Nachfahre Valandils von Andúnië; die Namen der Generationen dazwischen fehlen.
+1 SOUR @S@
+1 SOUR @H@
+0 @I74@ INDI
+1 NAME Elendil
+1 SEX M
+1 BIRT
+2 PLAC Númenor
+1 DEAT
+2 DATE (3441 Z. Z.)
+2 PLAC Mordor
+1 TITL Hoher König von Arnor und Gondor
+1 FAMC @F34@
+1 FAMS @F35@
+1 SOUR @S@
+1 SOUR @H@
+0 @I75@ INDI
+1 NAME Isildur
+1 SEX M
+1 BIRT
+2 PLAC Númenor
+1 DEAT
+2 DATE (2 D. Z.)
+2 PLAC Schwertelfelder
+1 TITL Hoher König von Arnor und Gondor
+1 FAMC @F35@
+1 FAMS @F36@
+1 SOUR @S@
+1 SOUR @H@
+0 @I76@ INDI
+1 NAME Anárion
+1 SEX M
+1 BIRT
+2 PLAC Númenor
+1 DEAT
+2 DATE (3440 Z. Z.)
+2 PLAC Mordor
+1 TITL König von Gondor
+1 FAMC @F35@
+1 SOUR @S@
+1 SOUR @H@
+0 @I77@ INDI
+1 NAME Elendur
+1 SEX M
+1 DEAT
+2 DATE (2 D. Z.)
+2 PLAC Schwertelfelder
+1 FAMC @F36@
+1 SOUR @N@
+0 @I78@ INDI
+1 NAME Aratan
+1 SEX M
+1 DEAT
+2 DATE (2 D. Z.)
+2 PLAC Schwertelfelder
+1 FAMC @F36@
+1 SOUR @N@
+0 @I79@ INDI
+1 NAME Ciryon
+1 SEX M
+1 DEAT
+2 DATE (2 D. Z.)
+2 PLAC Schwertelfelder
+1 FAMC @F36@
+1 SOUR @N@
+0 @I80@ INDI
+1 NAME Valandil
+1 SEX M
+1 BIRT
+2 PLAC Bruchtal
+1 DEAT
+2 DATE (249 D. Z.)
+1 TITL König von Arnor
+1 FAMC @F36@
+1 FAMS @F37@
+1 SOUR @H@
+0 @I81@ INDI
+1 NAME Eldacar
+1 SEX M
+1 DEAT Y
+1 TITL König von Arnor
+1 FAMC @F37@
+1 FAMS @F38@
+1 SOUR @H@
+0 @I82@ INDI
+1 NAME Arantar
+1 SEX M
+1 DEAT Y
+1 TITL König von Arnor
+1 FAMC @F38@
+1 FAMS @F39@
+1 SOUR @H@
+0 @I83@ INDI
+1 NAME Tarcil
+1 SEX M
+1 DEAT Y
+1 TITL König von Arnor
+1 FAMC @F39@
+1 FAMS @F40@
+1 SOUR @H@
+0 @I84@ INDI
+1 NAME Tarondor
+1 SEX M
+1 DEAT Y
+1 TITL König von Arnor
+1 FAMC @F40@
+1 FAMS @F41@
+1 SOUR @H@
+0 @I85@ INDI
+1 NAME Valandur
+1 SEX M
+1 DEAT Y
+1 TITL König von Arnor
+1 FAMC @F41@
+1 FAMS @F42@
+1 SOUR @H@
+0 @I86@ INDI
+1 NAME Elendur
+1 SEX M
+1 DEAT Y
+1 TITL König von Arnor
+1 FAMC @F42@
+1 FAMS @F43@
+1 SOUR @H@
+0 @I87@ INDI
+1 NAME Earendur
+1 SEX M
+1 DEAT
+2 DATE (861 D. Z.)
+1 TITL König von Arnor
+1 FAMC @F43@
+1 FAMS @F44@
+1 SOUR @H@
+0 @I88@ INDI
+1 NAME Amlaith
+1 SEX M
+1 DEAT Y
+1 TITL König von Arthedain
+1 FAMC @F44@
+1 FAMS @F45@
+1 SOUR @H@
+0 @I89@ INDI
+1 NAME Beleg
+1 SEX M
+1 DEAT Y
+1 TITL König von Arthedain
+1 FAMC @F45@
+1 FAMS @F46@
+1 SOUR @H@
+0 @I90@ INDI
+1 NAME Mallor
+1 SEX M
+1 DEAT Y
+1 TITL König von Arthedain
+1 FAMC @F46@
+1 FAMS @F47@
+1 SOUR @H@
+0 @I91@ INDI
+1 NAME Celepharn
+1 SEX M
+1 DEAT Y
+1 TITL König von Arthedain
+1 FAMC @F47@
+1 FAMS @F48@
+1 SOUR @H@
+0 @I92@ INDI
+1 NAME Celebrindor
+1 SEX M
+1 DEAT Y
+1 TITL König von Arthedain
+1 FAMC @F48@
+1 FAMS @F49@
+1 SOUR @H@
+0 @I93@ INDI
+1 NAME Malvegil
+1 SEX M
+1 DEAT Y
+1 TITL König von Arthedain
+1 FAMC @F49@
+1 FAMS @F50@
+1 SOUR @H@
+0 @I94@ INDI
+1 NAME Argeleb I.
+1 SEX M
+1 DEAT
+2 DATE (1356 D. Z.)
+1 TITL König von Arthedain
+1 FAMC @F50@
+1 FAMS @F51@
+1 SOUR @H@
+0 @I95@ INDI
+1 NAME Arveleg I.
+1 SEX M
+1 DEAT
+2 DATE (1409 D. Z.)
+2 PLAC Wetterspitze
+1 TITL König von Arthedain
+1 FAMC @F51@
+1 FAMS @F52@
+1 SOUR @H@
+0 @I96@ INDI
+1 NAME Araphor
+1 SEX M
+1 DEAT Y
+1 TITL König von Arthedain
+1 FAMC @F52@
+1 FAMS @F53@
+1 SOUR @H@
+0 @I97@ INDI
+1 NAME Argeleb II.
+1 SEX M
+1 DEAT Y
+1 TITL König von Arthedain
+1 FAMC @F53@
+1 FAMS @F54@
+1 SOUR @H@
+0 @I98@ INDI
+1 NAME Arvegil
+1 SEX M
+1 DEAT Y
+1 TITL König von Arthedain
+1 FAMC @F54@
+1 FAMS @F55@
+1 SOUR @H@
+0 @I99@ INDI
+1 NAME Arveleg II.
+1 SEX M
+1 DEAT Y
+1 TITL König von Arthedain
+1 FAMC @F55@
+1 FAMS @F56@
+1 SOUR @H@
+0 @I100@ INDI
+1 NAME Araval
+1 SEX M
+1 DEAT Y
+1 TITL König von Arthedain
+1 FAMC @F56@
+1 FAMS @F57@
+1 SOUR @H@
+0 @I101@ INDI
+1 NAME Araphant
+1 SEX M
+1 DEAT
+2 DATE (1964 D. Z.)
+1 TITL König von Arthedain
+1 FAMC @F57@
+1 FAMS @F58@
+1 SOUR @H@
+0 @I102@ INDI
+1 NAME Arvedui
+1 SEX M
+1 DEAT
+2 DATE (1975 D. Z.)
+2 PLAC Bucht von Forochel
+1 TITL König von Arthedain
+1 FAMC @F58@
+1 FAMS @F60@
+1 SOUR @H@
+0 @I103@ INDI
+1 NAME Ondoher
+1 SEX M
+1 DEAT
+2 DATE (1944 D. Z.)
+1 TITL König von Gondor
+1 FAMS @F59@
+1 SOUR @H@
+0 @I104@ INDI
+1 NAME Fíriel
+1 SEX F
+1 BIRT
+2 PLAC Gondor
+1 DEAT Y
+1 FAMC @F59@
+1 FAMS @F60@
+1 SOUR @H@
+0 @I105@ INDI
+1 NAME Aranarth
+1 SEX M
+1 DEAT
+2 DATE (2106 D. Z.)
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F60@
+1 FAMS @F61@
+1 SOUR @H@
+0 @I106@ INDI
+1 NAME Arahael
+1 SEX M
+1 DEAT Y
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F61@
+1 FAMS @F62@
+1 SOUR @H@
+0 @I107@ INDI
+1 NAME Aranuir
+1 SEX M
+1 DEAT Y
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F62@
+1 FAMS @F63@
+1 SOUR @H@
+0 @I108@ INDI
+1 NAME Aravir
+1 SEX M
+1 DEAT Y
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F63@
+1 FAMS @F64@
+1 SOUR @H@
+0 @I109@ INDI
+1 NAME Aragorn I.
+1 SEX M
+1 DEAT
+2 DATE (2327 D. Z.)
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F64@
+1 FAMS @F65@
+1 SOUR @H@
+0 @I110@ INDI
+1 NAME Araglas
+1 SEX M
+1 DEAT Y
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F65@
+1 FAMS @F66@
+1 SOUR @H@
+0 @I111@ INDI
+1 NAME Arahad I.
+1 SEX M
+1 DEAT Y
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F66@
+1 FAMS @F67@
+1 SOUR @H@
+0 @I112@ INDI
+1 NAME Aragost
+1 SEX M
+1 DEAT Y
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F67@
+1 FAMS @F68@
+1 SOUR @H@
+0 @I113@ INDI
+1 NAME Aravorn
+1 SEX M
+1 DEAT Y
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F68@
+1 FAMS @F69@
+1 SOUR @H@
+0 @I114@ INDI
+1 NAME Arahad II.
+1 SEX M
+1 DEAT Y
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F69@
+1 FAMS @F70@
+1 SOUR @H@
+0 @I115@ INDI
+1 NAME Arassuil
+1 SEX M
+1 DEAT Y
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F70@
+1 FAMS @F71@
+1 SOUR @H@
+0 @I116@ INDI
+1 NAME Arathorn I.
+1 SEX M
+1 DEAT
+2 DATE (2848 D. Z.)
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F71@
+1 FAMS @F72@
+1 SOUR @H@
+0 @I117@ INDI
+1 NAME Argonui
+1 SEX M
+1 DEAT
+2 DATE (2912 D. Z.)
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F72@
+1 FAMS @F73@
+1 SOUR @H@
+0 @I118@ INDI
+1 NAME Arador
+1 SEX M
+1 DEAT
+2 DATE (2930 D. Z.)
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F73@
+1 FAMS @F74@
+1 SOUR @H@
+0 @I119@ INDI
+1 NAME Arathorn II.
+1 SEX M
+1 BIRT
+2 DATE (2873 D. Z.)
+1 DEAT
+2 DATE (2933 D. Z.)
+1 TITL Stammesführer der Dúnedain
+1 FAMC @F74@
+1 FAMS @F76@
+1 SOUR @H@
+0 @I120@ INDI
+1 NAME Dírhael
+1 SEX M
+1 FAMS @F75@
+1 SOUR @H@
+0 @I121@ INDI
+1 NAME Ivorwen
+1 SEX F
+1 FAMS @F75@
+1 SOUR @H@
+0 @I122@ INDI
+1 NAME Gilraen
+2 NICK die Schöne
+1 SEX F
+1 BIRT
+2 DATE (2907 D. Z.)
+1 DEAT
+2 DATE (3007 D. Z.)
+1 FAMC @F75@
+1 FAMS @F76@
+1 SOUR @H@
+0 @I123@ INDI
+1 NAME Aragorn II.
+2 NICK Streicher
+1 NAME Elessar
+2 TYPE aka
+1 NAME Estel
+2 TYPE aka
+1 NAME Thorongil
+2 TYPE aka
+1 SEX M
+1 BIRT
+2 DATE (1. März 2931 D. Z.)
+1 DEAT
+2 DATE (1. März 120 V. Z.)
+2 PLAC Minas Tirith
+1 TITL König von Gondor und Arnor
+1 FAMC @F76@
+1 FAMC @F77@
+2 PEDI foster
+1 FAMS @F78@
+1 SOUR @H@
+0 @I124@ INDI
+1 NAME Eldarion
+1 SEX M
+1 TITL König von Gondor und Arnor
+1 FAMC @F78@
+1 SOUR @H@
+0 @I125@ INDI
+1 NAME Ecthelion II.
+1 SEX M
+1 BIRT
+2 DATE (2886 D. Z.)
+1 DEAT
+2 DATE (2984 D. Z.)
+1 TITL Truchsess von Gondor
+1 FAMS @F79@
+1 SOUR @H@
+0 @I126@ INDI
+1 NAME Denethor II.
+1 SEX M
+1 BIRT
+2 DATE (2930 D. Z.)
+1 DEAT
+2 DATE (15. März 3019 D. Z.)
+2 PLAC Minas Tirith
+1 TITL Truchsess von Gondor
+1 FAMC @F79@
+1 FAMS @F81@
+1 SOUR @H@
+0 @I127@ INDI
+1 NAME Adrahil
+1 SEX M
+1 BIRT
+2 DATE (2917 D. Z.)
+1 DEAT
+2 DATE (3010 D. Z.)
+1 TITL Fürst von Dol Amroth
+1 FAMS @F80@
+1 SOUR @H@
+0 @I128@ INDI
+1 NAME Finduilas
+1 SEX F
+1 BIRT
+2 DATE (2950 D. Z.)
+2 PLAC Dol Amroth
+1 DEAT
+2 DATE (2988 D. Z.)
+2 PLAC Minas Tirith
+1 FAMC @F80@
+1 FAMS @F81@
+1 SOUR @H@
+0 @I129@ INDI
+1 NAME Imrahil
+1 SEX M
+1 BIRT
+2 DATE (2955 D. Z.)
+2 PLAC Dol Amroth
+1 DEAT
+2 DATE (34 V. Z.)
+1 TITL Fürst von Dol Amroth
+1 FAMC @F80@
+1 FAMS @F82@
+1 SOUR @H@
+0 @I130@ INDI
+1 NAME Lothíriel
+1 SEX F
+1 BIRT
+2 PLAC Dol Amroth
+1 FAMC @F82@
+1 FAMS @F87@
+1 SOUR @H@
+0 @I131@ INDI
+1 NAME Boromir
+1 SEX M
+1 BIRT
+2 DATE (2978 D. Z.)
+2 PLAC Minas Tirith
+1 DEAT
+2 DATE (26. Februar 3019 D. Z.)
+2 PLAC Parth Galen
+1 FAMC @F81@
+1 SOUR @H@
+0 @I132@ INDI
+1 NAME Faramir
+1 SEX M
+1 BIRT
+2 DATE (2983 D. Z.)
+2 PLAC Minas Tirith
+1 DEAT
+2 DATE (82 V. Z.)
+1 TITL Fürst von Ithilien
+1 FAMC @F81@
+1 FAMS @F88@
+1 SOUR @H@
+0 @I133@ INDI
+1 NAME Thengel
+1 SEX M
+1 BIRT
+2 DATE (2905 D. Z.)
+1 DEAT
+2 DATE (2980 D. Z.)
+1 TITL König von Rohan
+1 FAMS @F83@
+1 SOUR @H@
+0 @I134@ INDI
+1 NAME Morwen
+1 NAME Stahlglanz
+2 TYPE aka
+1 SEX F
+1 BIRT
+2 PLAC Lossarnach
+1 DEAT Y
+1 FAMS @F83@
+1 SOUR @H@
+0 @I135@ INDI
+1 NAME Théoden
+1 SEX M
+1 BIRT
+2 DATE (2948 D. Z.)
+2 PLAC Gondor
+1 DEAT
+2 DATE (15. März 3019 D. Z.)
+2 PLAC Pelennor-Felder
+1 TITL König von Rohan
+1 BURI
+2 DATE (August 3019 D. Z.)
+2 PLAC Edoras
+1 FAMC @F83@
+1 FAMS @F84@
+1 FAMS @F86@
+1 SOUR @H@
+0 @I136@ INDI
+1 NAME Elfhild
+1 SEX F
+1 DEAT
+2 DATE (2978 D. Z.)
+1 FAMS @F84@
+1 SOUR @H@
+0 @I137@ INDI
+1 NAME Théodred
+1 SEX M
+1 BIRT
+2 DATE (2978 D. Z.)
+1 DEAT
+2 DATE (25. Februar 3019 D. Z.)
+2 PLAC Furten des Isen
+1 FAMC @F84@
+1 SOUR @H@
+0 @I138@ INDI
+1 NAME Théodwyn
+1 SEX F
+1 BIRT
+2 DATE (2963 D. Z.)
+1 DEAT
+2 DATE (3002 D. Z.)
+1 FAMC @F83@
+1 FAMS @F85@
+1 SOUR @H@
+0 @I139@ INDI
+1 NAME Éomund
+1 SEX M
+1 DEAT
+2 DATE (3002 D. Z.)
+1 OCCU Marschall der Mark
+1 FAMS @F85@
+1 SOUR @H@
+0 @I140@ INDI
+1 NAME Éomer
+1 SEX M
+1 BIRT
+2 DATE (2991 D. Z.)
+1 DEAT
+2 DATE (63 V. Z.)
+1 TITL König von Rohan
+1 FAMC @F85@
+1 FAMC @F86@
+2 PEDI foster
+1 FAMS @F87@
+1 SOUR @H@
+0 @I141@ INDI
+1 NAME Éowyn
+1 NAME Dernhelm
+2 TYPE aka
+1 SEX F
+1 BIRT
+2 DATE (2995 D. Z.)
+1 FAMC @F85@
+1 FAMC @F86@
+2 PEDI foster
+1 FAMS @F88@
+1 SOUR @H@
+0 @I142@ INDI
+1 NAME Elfwine
+1 SEX M
+1 TITL König von Rohan
+1 FAMC @F87@
+1 SOUR @H@
+0 @I143@ INDI
+1 NAME Elboron
+1 SEX M
+1 FAMC @F88@
+1 SOUR @P@
+0 @I144@ INDI
+1 NAME Bard
+1 SEX M
+1 DEAT
+2 DATE (2977 D. Z.)
+1 TITL König von Thal
+1 OCCU Bogenschütze
+1 FAMS @F89@
+1 SOUR @B@
+1 SOUR @H@
+0 @I145@ INDI
+1 NAME Bain
+1 SEX M
+1 DEAT
+2 DATE (3007 D. Z.)
+1 TITL König von Thal
+1 FAMC @F89@
+1 FAMS @F90@
+1 SOUR @H@
+0 @I146@ INDI
+1 NAME Brand
+1 SEX M
+1 DEAT
+2 DATE (17. März 3019 D. Z.)
+2 PLAC Thal
+1 TITL König von Thal
+1 FAMC @F90@
+1 FAMS @F91@
+1 SOUR @H@
+0 @I147@ INDI
+1 NAME Bard II.
+1 SEX M
+1 TITL König von Thal
+1 FAMC @F91@
+1 SOUR @H@
+0 @I148@ INDI
+1 NAME Beorn
+1 SEX M
+1 DEAT Y
+1 OCCU Hautwechsler
+1 FAMS @F92@
+1 SOUR @B@
+1 SOUR @H@
+0 @I149@ INDI
+1 NAME Grimbeorn
+1 SEX M
+1 FAMC @F92@
+1 SOUR @H@
+0 @I150@ INDI
+1 NAME Náin II.
+1 SEX M
+1 BIRT
+2 DATE (2338 D. Z.)
+1 DEAT
+2 DATE (2585 D. Z.)
+1 TITL König von Durins Volk
+1 FAMS @F93@
+1 SOUR @H@
+0 @I151@ INDI
+1 NAME Dáin I.
+1 SEX M
+1 BIRT
+2 DATE (2440 D. Z.)
+1 DEAT
+2 DATE (2589 D. Z.)
+2 PLAC Graues Gebirge
+1 TITL König von Durins Volk
+1 FAMC @F93@
+1 FAMS @F94@
+1 SOUR @H@
+0 @I152@ INDI
+1 NAME Borin
+1 SEX M
+1 BIRT
+2 DATE (2450 D. Z.)
+1 DEAT
+2 DATE (2711 D. Z.)
+1 FAMC @F93@
+1 FAMS @F101@
+1 SOUR @H@
+0 @I153@ INDI
+1 NAME Thrór
+1 SEX M
+1 BIRT
+2 DATE (2542 D. Z.)
+1 DEAT
+2 DATE (2790 D. Z.)
+2 PLAC Moria
+1 TITL König unter dem Berg
+1 FAMC @F94@
+1 FAMS @F95@
+1 SOUR @B@
+1 SOUR @H@
+0 @I154@ INDI
+1 NAME Frór
+1 SEX M
+1 BIRT
+2 DATE (2552 D. Z.)
+1 DEAT
+2 DATE (2589 D. Z.)
+2 PLAC Graues Gebirge
+1 FAMC @F94@
+1 SOUR @H@
+0 @I155@ INDI
+1 NAME Grór
+1 SEX M
+1 BIRT
+2 DATE (2563 D. Z.)
+1 DEAT
+2 DATE (2805 D. Z.)
+2 PLAC Eisenberge
+1 FAMC @F94@
+1 FAMS @F98@
+1 SOUR @H@
+0 @I156@ INDI
+1 NAME Thráin II.
+1 SEX M
+1 BIRT
+2 DATE (2644 D. Z.)
+1 DEAT
+2 DATE (2850 D. Z.)
+2 PLAC Dol Guldur
+1 TITL König von Durins Volk
+1 FAMC @F95@
+1 FAMS @F96@
+1 SOUR @B@
+1 SOUR @H@
+0 @I157@ INDI
+1 NAME Thorin II.
+2 NICK Eichenschild
+1 SEX M
+1 BIRT
+2 DATE (2746 D. Z.)
+2 PLAC Erebor
+1 DEAT
+2 DATE (2941 D. Z.)
+2 PLAC Erebor
+1 TITL König unter dem Berg
+1 FAMC @F96@
+1 SOUR @B@
+1 SOUR @H@
+0 @I158@ INDI
+1 NAME Frerin
+1 SEX M
+1 BIRT
+2 DATE (2751 D. Z.)
+1 DEAT
+2 DATE (2799 D. Z.)
+2 PLAC Azanulbizar
+1 FAMC @F96@
+1 SOUR @H@
+0 @I159@ INDI
+1 NAME Dís
+1 SEX F
+1 BIRT
+2 DATE (2760 D. Z.)
+1 FAMC @F96@
+1 FAMS @F97@
+1 SOUR @H@
+0 @I160@ INDI
+1 NAME Fíli
+1 SEX M
+1 BIRT
+2 DATE (2859 D. Z.)
+1 DEAT
+2 DATE (2941 D. Z.)
+2 PLAC Erebor
+1 FAMC @F97@
+1 SOUR @B@
+1 SOUR @H@
+0 @I161@ INDI
+1 NAME Kíli
+1 SEX M
+1 BIRT
+2 DATE (2864 D. Z.)
+1 DEAT
+2 DATE (2941 D. Z.)
+2 PLAC Erebor
+1 FAMC @F97@
+1 SOUR @B@
+1 SOUR @H@
+0 @I162@ INDI
+1 NAME Náin
+1 SEX M
+1 BIRT
+2 DATE (2665 D. Z.)
+1 DEAT
+2 DATE (2799 D. Z.)
+2 PLAC Azanulbizar
+1 FAMC @F98@
+1 FAMS @F99@
+1 SOUR @H@
+0 @I163@ INDI
+1 NAME Dáin II.
+2 NICK Eisenfuß
+1 SEX M
+1 BIRT
+2 DATE (2767 D. Z.)
+1 DEAT
+2 DATE (17. März 3019 D. Z.)
+2 PLAC Erebor
+1 TITL König unter dem Berg
+1 FAMC @F99@
+1 FAMS @F100@
+1 SOUR @B@
+1 SOUR @H@
+0 @I164@ INDI
+1 NAME Thorin III.
+2 NICK Steinhelm
+1 SEX M
+1 BIRT
+2 DATE (2866 D. Z.)
+1 TITL König unter dem Berg
+1 FAMC @F100@
+1 SOUR @H@
+0 @I165@ INDI
+1 NAME Farin
+1 SEX M
+1 BIRT
+2 DATE (2560 D. Z.)
+1 DEAT
+2 DATE (2803 D. Z.)
+1 FAMC @F101@
+1 FAMS @F102@
+1 SOUR @H@
+0 @I166@ INDI
+1 NAME Fundin
+1 SEX M
+1 BIRT
+2 DATE (2662 D. Z.)
+1 DEAT
+2 DATE (2799 D. Z.)
+2 PLAC Azanulbizar
+1 FAMC @F102@
+1 FAMS @F103@
+1 SOUR @H@
+0 @I167@ INDI
+1 NAME Gróin
+1 SEX M
+1 BIRT
+2 DATE (2671 D. Z.)
+1 DEAT
+2 DATE (2923 D. Z.)
+1 FAMC @F102@
+1 FAMS @F104@
+1 SOUR @H@
+0 @I168@ INDI
+1 NAME Balin
+1 SEX M
+1 BIRT
+2 DATE (2763 D. Z.)
+1 DEAT
+2 DATE (2994 D. Z.)
+2 PLAC Moria
+1 TITL Herr von Moria
+1 FAMC @F103@
+1 SOUR @B@
+1 SOUR @H@
+0 @I169@ INDI
+1 NAME Dwalin
+1 SEX M
+1 BIRT
+2 DATE (2772 D. Z.)
+1 DEAT
+2 DATE (3112 D. Z.)
+1 FAMC @F103@
+1 SOUR @B@
+1 SOUR @H@
+0 @I170@ INDI
+1 NAME Óin
+1 SEX M
+1 BIRT
+2 DATE (2774 D. Z.)
+1 DEAT
+2 DATE (2994 D. Z.)
+2 PLAC Moria
+1 FAMC @F104@
+1 SOUR @B@
+1 SOUR @H@
+0 @I171@ INDI
+1 NAME Glóin
+1 SEX M
+1 BIRT
+2 DATE (2783 D. Z.)
+1 DEAT
+2 DATE (15 V. Z.)
+1 FAMC @F104@
+1 FAMS @F105@
+1 SOUR @B@
+1 SOUR @H@
+0 @I172@ INDI
+1 NAME Gimli
+1 SEX M
+1 BIRT
+2 DATE (2879 D. Z.)
+1 TITL Herr der Glitzernden Höhlen
+1 FAMC @F105@
+1 SOUR @H@
+0 @I173@ INDI
+1 NAME Balbo /Beutlin/
+1 SEX M
+1 FAMS @F106@
+1 SOUR @H@
+0 @I174@ INDI
+1 NAME Berylla /Beutlin/
+1 NAME Berylla /Boffin/
+2 TYPE maiden
+1 SEX F
+1 FAMS @F106@
+1 SOUR @H@
+0 @I175@ INDI
+1 NAME Mungo /Beutlin/
+1 SEX M
+1 FAMC @F106@
+1 FAMS @F107@
+1 SOUR @H@
+0 @I176@ INDI
+1 NAME Laura /Beutlin/
+1 SEX F
+1 FAMS @F107@
+1 SOUR @H@
+0 @I177@ INDI
+1 NAME Ponto /Beutlin/
+1 SEX M
+1 FAMC @F106@
+1 FAMS @F108@
+1 SOUR @H@
+0 @I178@ INDI
+1 NAME Largo /Beutlin/
+1 SEX M
+1 FAMC @F106@
+1 FAMS @F113@
+1 SOUR @H@
+0 @I179@ INDI
+1 NAME Bungo /Beutlin/
+1 SEX M
+1 BIRT
+2 DATE (2846 D. Z.)
+1 DEAT
+2 DATE (2926 D. Z.)
+2 PLAC Hobbingen
+1 PROP Beutelsend
+1 FAMC @F107@
+1 FAMS @F109@
+1 SOUR @H@
+0 @I180@ INDI
+1 NAME Belladonna /Beutlin/
+1 NAME Belladonna /Tuk/
+2 TYPE maiden
+1 SEX F
+1 BIRT
+2 DATE (2852 D. Z.)
+1 DEAT
+2 DATE (2934 D. Z.)
+2 PLAC Hobbingen
+1 FAMS @F109@
+1 FAMC @F117@
+1 SOUR @H@
+0 @I181@ INDI
+1 NAME Bilbo /Beutlin/
+1 SEX M
+1 BIRT
+2 DATE (22. September 2890 D. Z.)
+2 PLAC Hobbingen
+1 OCCU Meisterdieb
+1 RESI
+2 PLAC Beutelsend, Hobbingen
+1 EMIG
+2 DATE (September 3021 D. Z.)
+2 PLAC Graue Anfurten
+1 FAMC @F109@
+1 FAMS @F110@
+1 SOUR @B@
+1 SOUR @H@
+0 @I182@ INDI
+1 NAME Longo /Beutlin/
+1 SEX M
+1 FAMC @F107@
+1 FAMS @F111@
+1 SOUR @H@
+0 @I183@ INDI
+1 NAME Camellia /Beutlin/
+1 SEX F
+1 FAMS @F111@
+1 SOUR @H@
+0 @I184@ INDI
+1 NAME Otho /Sackheim-Beutlin/
+1 SEX M
+1 FAMC @F111@
+1 FAMS @F112@
+1 SOUR @H@
+0 @I185@ INDI
+1 NAME Lobelia /Sackheim-Beutlin/
+1 NAME Lobelia /Straffgürtel/
+2 TYPE maiden
+1 SEX F
+1 DEAT
+2 DATE (3020 D. Z.)
+1 FAMS @F112@
+1 SOUR @H@
+0 @I186@ INDI
+1 NAME Lotho /Sackheim-Beutlin/
+2 NICK Pickel
+1 SEX M
+1 DEAT
+2 DATE (3019 D. Z.)
+2 PLAC Hobbingen
+1 FAMC @F112@
+1 SOUR @H@
+0 @I187@ INDI
+1 NAME Fosco /Beutlin/
+1 SEX M
+1 FAMC @F113@
+1 FAMS @F114@
+1 SOUR @H@
+0 @I188@ INDI
+1 NAME Ruby /Beutlin/
+1 NAME Ruby /Bolger/
+2 TYPE maiden
+1 SEX F
+1 FAMS @F114@
+1 SOUR @H@
+0 @I189@ INDI
+1 NAME Dora /Beutlin/
+1 SEX F
+1 FAMC @F114@
+1 SOUR @H@
+0 @I190@ INDI
+1 NAME Drogo /Beutlin/
+1 SEX M
+1 BIRT
+2 DATE (2908 D. Z.)
+1 DEAT
+2 DATE (2980 D. Z.)
+2 PLAC Brandywein
+1 FAMC @F114@
+1 FAMS @F116@
+1 SOUR @H@
+0 @I191@ INDI
+1 NAME Dudo /Beutlin/
+1 SEX M
+1 FAMC @F114@
+1 FAMS @F115@
+1 SOUR @H@
+0 @I192@ INDI
+1 NAME Daisy /Beutlin/
+1 SEX F
+1 FAMC @F115@
+1 SOUR @H@
+0 @I193@ INDI
+1 NAME Primula /Beutlin/
+1 NAME Primula /Brandybock/
+2 TYPE maiden
+1 SEX F
+1 BIRT
+2 DATE (2920 D. Z.)
+1 DEAT
+2 DATE (2980 D. Z.)
+2 PLAC Brandywein
+1 FAMS @F116@
+1 FAMC @F124@
+1 SOUR @H@
+0 @I194@ INDI
+1 NAME Frodo /Beutlin/
+1 NAME Herr /Unterberg/
+2 TYPE aka
+1 SEX M
+1 BIRT
+2 DATE (22. September 2968 D. Z.)
+1 RESI
+2 PLAC Beutelsend, Hobbingen
+1 EMIG
+2 DATE (September 3021 D. Z.)
+2 PLAC Graue Anfurten
+1 FAMC @F110@
+2 PEDI adopted
+1 FAMC @F116@
+1 SOUR @H@
+0 @I195@ INDI
+1 NAME Gerontius /Tuk/
+2 NICK der alte Tuk
+1 SEX M
+1 BIRT
+2 DATE (2790 D. Z.)
+1 DEAT
+2 DATE (2920 D. Z.)
+1 TITL Thain des Auenlands
+1 FAMS @F117@
+1 SOUR @H@
+0 @I196@ INDI
+1 NAME Adamanta /Tuk/
+1 NAME Adamanta /Pausbacken/
+2 TYPE maiden
+1 SEX F
+1 FAMS @F117@
+1 SOUR @H@
+0 @I197@ INDI
+1 NAME Isengrim III. /Tuk/
+1 SEX M
+1 TITL Thain des Auenlands
+1 FAMC @F117@
+1 SOUR @H@
+0 @I198@ INDI
+1 NAME Isumbras IV. /Tuk/
+1 SEX M
+1 TITL Thain des Auenlands
+1 FAMC @F117@
+1 FAMS @F118@
+1 SOUR @H@
+0 @I199@ INDI
+1 NAME Fortinbras II. /Tuk/
+1 SEX M
+1 TITL Thain des Auenlands
+1 FAMC @F118@
+1 FAMS @F119@
+1 SOUR @H@
+0 @I200@ INDI
+1 NAME Ferumbras III. /Tuk/
+1 SEX M
+1 TITL Thain des Auenlands
+1 FAMC @F119@
+1 SOUR @H@
+0 @I201@ INDI
+1 NAME Hildigrim /Tuk/
+1 SEX M
+1 FAMC @F117@
+1 FAMS @F120@
+1 SOUR @H@
+0 @I202@ INDI
+1 NAME Rosa /Tuk/
+1 NAME Rosa /Beutlin/
+2 TYPE maiden
+1 SEX F
+1 FAMC @F108@
+1 FAMS @F120@
+1 SOUR @H@
+0 @I203@ INDI
+1 NAME Donnamira /Boffin/
+1 NAME Donnamira /Tuk/
+2 TYPE maiden
+1 SEX F
+1 FAMC @F117@
+1 SOUR @H@
+0 @I204@ INDI
+1 NAME Mirabella /Brandybock/
+1 NAME Mirabella /Tuk/
+2 TYPE maiden
+1 SEX F
+1 FAMC @F117@
+1 FAMS @F124@
+1 SOUR @H@
+0 @I205@ INDI
+1 NAME Isengar /Tuk/
+1 SEX M
+1 FAMC @F117@
+1 SOUR @H@
+0 @I206@ INDI
+1 NAME Adalgrim /Tuk/
+1 SEX M
+1 FAMC @F120@
+1 FAMS @F121@
+1 SOUR @H@
+0 @I207@ INDI
+1 NAME Paladin II. /Tuk/
+1 SEX M
+1 BIRT
+2 DATE (2933 D. Z.)
+1 DEAT
+2 DATE (14 V. Z.)
+1 TITL Thain des Auenlands
+1 FAMC @F121@
+1 FAMS @F122@
+1 SOUR @H@
+0 @I208@ INDI
+1 NAME Eglantine /Tuk/
+1 SEX F
+1 FAMS @F122@
+1 SOUR @H@
+0 @I209@ INDI
+1 NAME Pearl /Tuk/
+1 SEX F
+1 FAMC @F122@
+1 SOUR @H@
+0 @I210@ INDI
+1 NAME Pimpernel /Tuk/
+1 SEX F
+1 FAMC @F122@
+1 SOUR @H@
+0 @I211@ INDI
+1 NAME Pervinca /Tuk/
+1 SEX F
+1 FAMC @F122@
+1 SOUR @H@
+0 @I212@ INDI
+1 NAME Peregrin I. /Tuk/
+2 NICK Pippin
+1 SEX M
+1 BIRT
+2 DATE (2990 D. Z.)
+1 TITL Thain des Auenlands
+1 FAMC @F122@
+1 FAMS @F123@
+1 SOUR @H@
+0 @I213@ INDI
+1 NAME Diamant /Tuk/
+1 SEX F
+1 FAMS @F123@
+1 SOUR @H@
+0 @I214@ INDI
+1 NAME Faramir I. /Tuk/
+1 SEX M
+1 TITL Thain des Auenlands
+1 FAMC @F123@
+1 FAMS @F131@
+1 SOUR @H@
+0 @I215@ INDI
+1 NAME Gorbadoc /Brandybock/
+1 SEX M
+1 TITL Herr von Bockland
+1 FAMS @F124@
+1 SOUR @H@
+0 @I216@ INDI
+1 NAME Rorimac /Brandybock/
+1 SEX M
+1 TITL Herr von Bockland
+1 FAMC @F124@
+1 FAMS @F125@
+1 SOUR @H@
+0 @I217@ INDI
+1 NAME Menegilda /Brandybock/
+1 SEX F
+1 FAMS @F125@
+1 SOUR @H@
+0 @I218@ INDI
+1 NAME Saradoc /Brandybock/
+1 SEX M
+1 TITL Herr von Bockland
+1 FAMC @F125@
+1 FAMS @F126@
+1 SOUR @H@
+0 @I219@ INDI
+1 NAME Esmeralda /Brandybock/
+1 NAME Esmeralda /Tuk/
+2 TYPE maiden
+1 SEX F
+1 FAMC @F121@
+1 FAMS @F126@
+1 SOUR @H@
+0 @I220@ INDI
+1 NAME Meriadoc /Brandybock/
+2 NICK Merry
+1 SEX M
+1 BIRT
+2 DATE (2982 D. Z.)
+1 TITL Herr von Bockland
+1 FAMC @F126@
+1 FAMS @F127@
+1 SOUR @H@
+0 @I221@ INDI
+1 NAME Estella /Brandybock/
+1 NAME Estella /Bolger/
+2 TYPE maiden
+1 SEX F
+1 FAMS @F127@
+1 SOUR @H@
+0 @I222@ INDI
+1 NAME Hamfast /Gamdschie/
+2 NICK der Ohm
+1 SEX M
+1 OCCU Gärtner
+1 FAMS @F128@
+1 SOUR @H@
+0 @I223@ INDI
+1 NAME Bell /Gamdschie/
+1 SEX F
+1 FAMS @F128@
+1 SOUR @H@
+0 @I224@ INDI
+1 NAME Hamson /Gamdschie/
+1 SEX M
+1 FAMC @F128@
+1 SOUR @H@
+0 @I225@ INDI
+1 NAME Halfred /Gamdschie/
+1 SEX M
+1 FAMC @F128@
+1 SOUR @H@
+0 @I226@ INDI
+1 NAME Daisy /Gamdschie/
+1 SEX F
+1 FAMC @F128@
+1 SOUR @H@
+0 @I227@ INDI
+1 NAME May /Gamdschie/
+1 SEX F
+1 FAMC @F128@
+1 SOUR @H@
+0 @I228@ INDI
+1 NAME Samweis /Gamdschie/
+2 NICK Sam
+1 SEX M
+1 BIRT
+2 DATE (2980 D. Z.)
+2 PLAC Hobbingen
+1 OCCU Gärtner
+1 TITL Bürgermeister von Michelbinge
+1 FAMC @F128@
+1 FAMS @F130@
+1 SOUR @H@
+0 @I229@ INDI
+1 NAME Marigold /Gamdschie/
+1 SEX F
+1 FAMC @F128@
+1 SOUR @H@
+0 @I230@ INDI
+1 NAME Tolman /Hüttinger/
+1 SEX M
+1 OCCU Bauer
+1 FAMS @F129@
+1 SOUR @H@
+0 @I231@ INDI
+1 NAME Rosie /Gamdschie/
+1 NAME Rosie /Hüttinger/
+2 TYPE maiden
+1 SEX F
+1 DEAT
+2 DATE (62 V. Z.)
+1 FAMC @F129@
+1 FAMS @F130@
+1 SOUR @H@
+0 @I232@ INDI
+1 NAME Elanor /Gamdschie/
+2 NICK die Schöne
+1 SEX F
+1 BIRT
+2 DATE (25. März 3021 D. Z.)
+1 FAMC @F130@
+1 FAMS @F132@
+1 SOUR @H@
+0 @I233@ INDI
+1 NAME Frodo /Gamdschie/
+1 SEX M
+1 FAMC @F130@
+1 SOUR @H@
+0 @I234@ INDI
+1 NAME Rosie /Gamdschie/
+1 SEX F
+1 FAMC @F130@
+1 SOUR @H@
+0 @I235@ INDI
+1 NAME Merry /Gamdschie/
+1 SEX M
+1 FAMC @F130@
+1 SOUR @H@
+0 @I236@ INDI
+1 NAME Pippin /Gamdschie/
+1 SEX M
+1 FAMC @F130@
+1 SOUR @H@
+0 @I237@ INDI
+1 NAME Goldlöckchen /Tuk/
+1 NAME Goldlöckchen /Gamdschie/
+2 TYPE maiden
+1 SEX F
+1 FAMC @F130@
+1 FAMS @F131@
+1 SOUR @H@
+0 @I238@ INDI
+1 NAME Hamfast /Gamdschie/
+1 SEX M
+1 FAMC @F130@
+1 SOUR @H@
+0 @I239@ INDI
+1 NAME Daisy /Gamdschie/
+1 SEX F
+1 FAMC @F130@
+1 SOUR @H@
+0 @I240@ INDI
+1 NAME Primrose /Gamdschie/
+1 SEX F
+1 FAMC @F130@
+1 SOUR @H@
+0 @I241@ INDI
+1 NAME Bilbo /Gamdschie/
+1 SEX M
+1 FAMC @F130@
+1 SOUR @H@
+0 @I242@ INDI
+1 NAME Ruby /Gamdschie/
+1 SEX F
+1 FAMC @F130@
+1 SOUR @H@
+0 @I243@ INDI
+1 NAME Robin /Gamdschie/
+1 SEX M
+1 FAMC @F130@
+1 SOUR @H@
+0 @I244@ INDI
+1 NAME Tolman /Gamdschie/
+2 NICK Tom
+1 SEX M
+1 FAMC @F130@
+1 SOUR @H@
+0 @I245@ INDI
+1 NAME Fastred
+1 SEX M
+1 FAMS @F132@
+1 SOUR @H@
+0 @I246@ INDI
+1 NAME Elfstan
+1 SEX M
+1 FAMC @F132@
+1 SOUR @H@
+0 @I247@ INDI
+1 NAME Gandalf
+1 NAME Mithrandir
+2 TYPE aka
+1 NAME Olórin
+2 TYPE aka
+1 SEX M
+1 OCCU Zauberer
+1 EMIG
+2 DATE (September 3021 D. Z.)
+2 PLAC Graue Anfurten
+1 SOUR @B@
+1 SOUR @H@
+0 @I248@ INDI
+1 NAME Saruman
+1 NAME Scharker
+2 TYPE aka
+1 SEX M
+1 DEAT
+2 DATE (3. November 3019 D. Z.)
+2 PLAC Hobbingen
+1 OCCU Zauberer
+1 SOUR @H@
+0 @I249@ INDI
+1 NAME Radagast
+1 SEX M
+1 OCCU Zauberer
+1 SOUR @B@
+1 SOUR @H@
+0 @I250@ INDI
+1 NAME Sauron
+2 NICK der Nekromant
+1 NAME Annatar
+2 TYPE aka
+1 SEX M
+1 DEAT
+2 DATE (25. März 3019 D. Z.)
+2 PLAC Mordor
+1 SOUR @S@
+1 SOUR @H@
+0 @I251@ INDI
+1 NAME Sméagol
+1 NAME Gollum
+2 TYPE aka
+1 SEX M
+1 DEAT
+2 DATE (25. März 3019 D. Z.)
+2 PLAC Schicksalsberg
+1 SOUR @B@
+1 SOUR @H@
+0 @I252@ INDI
+1 NAME Tom /Bombadil/
+1 SEX M
+1 FAMS @F133@
+1 SOUR @H@
+0 @I253@ INDI
+1 NAME Goldbeere
+1 SEX F
+1 FAMS @F133@
+1 NOTE Tochter der Flussfrau.
+1 SOUR @H@
+0 @I254@ INDI
+1 NAME Baumbart
+1 NAME Fangorn
+2 TYPE aka
+1 SEX M
+1 FAMS @F134@
+1 SOUR @H@
+0 @I255@ INDI
+1 NAME Fimbrethil
+1 SEX F
+1 FAMS @F134@
+1 NOTE Verschollene Entfrau.
+1 SOUR @H@
+0 @I256@ INDI
+1 NAME Ungoliant
+1 SEX F
+1 DEAT Y
+1 FAMS @F135@
+1 SOUR @S@
+0 @I257@ INDI
+1 NAME Kankra
+1 SEX F
+1 FAMC @F135@
+1 SOUR @H@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I4@
+0 @F2@ FAM
+1 HUSB @I1@
+1 WIFE @I3@
+1 CHIL @I14@
+1 CHIL @I22@
+0 @F3@ FAM
+1 HUSB @I4@
+1 WIFE @I5@
+1 CHIL @I6@
+1 CHIL @I7@
+1 CHIL @I8@
+1 CHIL @I9@
+1 CHIL @I10@
+1 CHIL @I11@
+1 CHIL @I12@
+0 @F4@ FAM
+1 HUSB @I10@
+1 CHIL @I13@
+0 @F5@ FAM
+1 HUSB @I14@
+1 CHIL @I15@
+1 CHIL @I16@
+1 CHIL @I18@
+0 @F6@ FAM
+1 HUSB @I16@
+1 WIFE @I17@
+1 CHIL @I21@
+0 @F7@ FAM
+1 HUSB @I19@
+1 WIFE @I18@
+1 CHIL @I20@
+0 @F8@ FAM
+1 HUSB @I23@
+1 CHIL @I24@
+0 @F9@ FAM
+1 HUSB @I22@
+1 WIFE @I24@
+1 CHIL @I25@
+1 CHIL @I26@
+1 CHIL @I27@
+1 CHIL @I28@
+0 @F10@ FAM
+1 HUSB @I29@
+1 WIFE @I28@
+1 CHIL @I30@
+0 @F11@ FAM
+1 HUSB @I31@
+1 WIFE @I32@
+1 CHIL @I33@
+0 @F12@ FAM
+1 HUSB @I52@
+1 WIFE @I33@
+1 CHIL @I34@
+0 @F13@ FAM
+1 HUSB @I34@
+1 WIFE @I35@
+1 CHIL @I36@
+1 CHIL @I37@
+1 CHIL @I38@
+0 @F14@ FAM
+1 HUSB @I65@
+1 WIFE @I21@
+1 CHIL @I39@
+0 @F15@ FAM
+1 HUSB @I39@
+1 WIFE @I38@
+1 CHIL @I40@
+1 CHIL @I66@
+0 @F16@ FAM
+1 HUSB @I40@
+1 WIFE @I30@
+1 CHIL @I41@
+1 CHIL @I42@
+1 CHIL @I43@
+1 MARR
+2 DATE (109 D. Z.)
+0 @F17@ FAM
+1 HUSB @I45@
+1 CHIL @I46@
+0 @F18@ FAM
+1 HUSB @I46@
+1 CHIL @I47@
+0 @F19@ FAM
+1 HUSB @I48@
+1 CHIL @I49@
+1 CHIL @I50@
+0 @F20@ FAM
+1 HUSB @I49@
+1 CHIL @I53@
+1 CHIL @I54@
+0 @F21@ FAM
+1 HUSB @I50@
+1 WIFE @I51@
+1 CHIL @I52@
+0 @F22@ FAM
+1 HUSB @I53@
+1 CHIL @I59@
+0 @F23@ FAM
+1 HUSB @I54@
+1 CHIL @I64@
+0 @F24@ FAM
+1 HUSB @I55@
+1 CHIL @I56@
+0 @F25@ FAM
+1 HUSB @I56@
+1 WIFE @I57@
+1 CHIL @I58@
+1 CHIL @I63@
+0 @F26@ FAM
+1 HUSB @I58@
+1 WIFE @I59@
+1 CHIL @I60@
+1 CHIL @I61@
+1 CHIL @I62@
+0 @F27@ FAM
+1 HUSB @I60@
+1 WIFE @I62@
+1 NOTE Geschwister, die nichts von ihrer Verwandtschaft wussten.
+0 @F28@ FAM
+1 HUSB @I63@
+1 WIFE @I64@
+1 CHIL @I65@
+0 @F29@ FAM
+1 HUSB @I66@
+1 CHIL @I67@
+0 @F30@ FAM
+1 HUSB @I67@
+1 CHIL @I68@
+0 @F31@ FAM
+1 HUSB @I68@
+1 CHIL @I69@
+0 @F32@ FAM
+1 HUSB @I69@
+1 CHIL @I70@
+0 @F33@ FAM
+1 HUSB @I71@
+1 WIFE @I70@
+1 CHIL @I72@
+0 @F34@ FAM
+1 HUSB @I73@
+1 CHIL @I74@
+0 @F35@ FAM
+1 HUSB @I74@
+1 CHIL @I75@
+1 CHIL @I76@
+0 @F36@ FAM
+1 HUSB @I75@
+1 CHIL @I77@
+1 CHIL @I78@
+1 CHIL @I79@
+1 CHIL @I80@
+0 @F37@ FAM
+1 HUSB @I80@
+1 CHIL @I81@
+0 @F38@ FAM
+1 HUSB @I81@
+1 CHIL @I82@
+0 @F39@ FAM
+1 HUSB @I82@
+1 CHIL @I83@
+0 @F40@ FAM
+1 HUSB @I83@
+1 CHIL @I84@
+0 @F41@ FAM
+1 HUSB @I84@
+1 CHIL @I85@
+0 @F42@ FAM
+1 HUSB @I85@
+1 CHIL @I86@
+0 @F43@ FAM
+1 HUSB @I86@
+1 CHIL @I87@
+0 @F44@ FAM
+1 HUSB @I87@
+1 CHIL @I88@
+0 @F45@ FAM
+1 HUSB @I88@
+1 CHIL @I89@
+0 @F46@ FAM
+1 HUSB @I89@
+1 CHIL @I90@
+0 @F47@ FAM
+1 HUSB @I90@
+1 CHIL @I91@
+0 @F48@ FAM
+1 HUSB @I91@
+1 CHIL @I92@
+0 @F49@ FAM
+1 HUSB @I92@
+1 CHIL @I93@
+0 @F50@ FAM
+1 HUSB @I93@
+1 CHIL @I94@
+0 @F51@ FAM
+1 HUSB @I94@
+1 CHIL @I95@
+0 @F52@ FAM
+1 HUSB @I95@
+1 CHIL @I96@
+0 @F53@ FAM
+1 HUSB @I96@
+1 CHIL @I97@
+0 @F54@ FAM
+1 HUSB @I97@
+1 CHIL @I98@
+0 @F55@ FAM
+1 HUSB @I98@
+1 CHIL @I99@
+0 @F56@ FAM
+1 HUSB @I99@
+1 CHIL @I100@
+0 @F57@ FAM
+1 HUSB @I100@
+1 CHIL @I101@
+0 @F58@ FAM
+1 HUSB @I101@
+1 CHIL @I102@
+0 @F59@ FAM
+1 HUSB @I103@
+1 CHIL @I104@
+0 @F60@ FAM
+1 HUSB @I102@
+1 WIFE @I104@
+1 CHIL @I105@
+1 MARR
+2 DATE (1940 D. Z.)
+0 @F61@ FAM
+1 HUSB @I105@
+1 CHIL @I106@
+0 @F62@ FAM
+1 HUSB @I106@
+1 CHIL @I107@
+0 @F63@ FAM
+1 HUSB @I107@
+1 CHIL @I108@
+0 @F64@ FAM
+1 HUSB @I108@
+1 CHIL @I109@
+0 @F65@ FAM
+1 HUSB @I109@
+1 CHIL @I110@
+0 @F66@ FAM
+1 HUSB @I110@
+1 CHIL @I111@
+0 @F67@ FAM
+1 HUSB @I111@
+1 CHIL @I112@
+0 @F68@ FAM
+1 HUSB @I112@
+1 CHIL @I113@
+0 @F69@ FAM
+1 HUSB @I113@
+1 CHIL @I114@
+0 @F70@ FAM
+1 HUSB @I114@
+1 CHIL @I115@
+0 @F71@ FAM
+1 HUSB @I115@
+1 CHIL @I116@
+0 @F72@ FAM
+1 HUSB @I116@
+1 CHIL @I117@
+0 @F73@ FAM
+1 HUSB @I117@
+1 CHIL @I118@
+0 @F74@ FAM
+1 HUSB @I118@
+1 CHIL @I119@
+0 @F75@ FAM
+1 HUSB @I120@
+1 WIFE @I121@
+1 CHIL @I122@
+0 @F76@ FAM
+1 HUSB @I119@
+1 WIFE @I122@
+1 CHIL @I123@
+1 MARR
+2 DATE (2929 D. Z.)
+0 @F77@ FAM
+1 HUSB @I40@
+1 CHIL @I123@
+0 @F78@ FAM
+1 HUSB @I123@
+1 WIFE @I43@
+1 CHIL @I124@
+1 ENGA
+2 DATE (2980 D. Z.)
+2 PLAC Lothlórien
+1 MARR
+2 DATE (Mittsommer 3019 D. Z.)
+2 PLAC Minas Tirith
+0 @F79@ FAM
+1 HUSB @I125@
+1 CHIL @I126@
+0 @F80@ FAM
+1 HUSB @I127@
+1 CHIL @I128@
+1 CHIL @I129@
+0 @F81@ FAM
+1 HUSB @I126@
+1 WIFE @I128@
+1 CHIL @I131@
+1 CHIL @I132@
+1 MARR
+2 DATE (2976 D. Z.)
+0 @F82@ FAM
+1 HUSB @I129@
+1 CHIL @I130@
+0 @F83@ FAM
+1 HUSB @I133@
+1 WIFE @I134@
+1 CHIL @I135@
+1 CHIL @I138@
+1 MARR
+2 DATE (2943 D. Z.)
+0 @F84@ FAM
+1 HUSB @I135@
+1 WIFE @I136@
+1 CHIL @I137@
+0 @F85@ FAM
+1 HUSB @I139@
+1 WIFE @I138@
+1 CHIL @I140@
+1 CHIL @I141@
+1 MARR
+2 DATE (2989 D. Z.)
+0 @F86@ FAM
+1 HUSB @I135@
+1 CHIL @I140@
+1 CHIL @I141@
+0 @F87@ FAM
+1 HUSB @I140@
+1 WIFE @I130@
+1 CHIL @I142@
+1 MARR
+2 DATE (3020 D. Z.)
+0 @F88@ FAM
+1 HUSB @I132@
+1 WIFE @I141@
+1 CHIL @I143@
+1 MARR
+2 DATE (3020 D. Z.)
+0 @F89@ FAM
+1 HUSB @I144@
+1 CHIL @I145@
+0 @F90@ FAM
+1 HUSB @I145@
+1 CHIL @I146@
+0 @F91@ FAM
+1 HUSB @I146@
+1 CHIL @I147@
+0 @F92@ FAM
+1 HUSB @I148@
+1 CHIL @I149@
+0 @F93@ FAM
+1 HUSB @I150@
+1 CHIL @I151@
+1 CHIL @I152@
+0 @F94@ FAM
+1 HUSB @I151@
+1 CHIL @I153@
+1 CHIL @I154@
+1 CHIL @I155@
+0 @F95@ FAM
+1 HUSB @I153@
+1 CHIL @I156@
+0 @F96@ FAM
+1 HUSB @I156@
+1 CHIL @I157@
+1 CHIL @I158@
+1 CHIL @I159@
+0 @F97@ FAM
+1 WIFE @I159@
+1 CHIL @I160@
+1 CHIL @I161@
+0 @F98@ FAM
+1 HUSB @I155@
+1 CHIL @I162@
+0 @F99@ FAM
+1 HUSB @I162@
+1 CHIL @I163@
+0 @F100@ FAM
+1 HUSB @I163@
+1 CHIL @I164@
+0 @F101@ FAM
+1 HUSB @I152@
+1 CHIL @I165@
+0 @F102@ FAM
+1 HUSB @I165@
+1 CHIL @I166@
+1 CHIL @I167@
+0 @F103@ FAM
+1 HUSB @I166@
+1 CHIL @I168@
+1 CHIL @I169@
+0 @F104@ FAM
+1 HUSB @I167@
+1 CHIL @I170@
+1 CHIL @I171@
+0 @F105@ FAM
+1 HUSB @I171@
+1 CHIL @I172@
+0 @F106@ FAM
+1 HUSB @I173@
+1 WIFE @I174@
+1 CHIL @I175@
+1 CHIL @I177@
+1 CHIL @I178@
+0 @F107@ FAM
+1 HUSB @I175@
+1 WIFE @I176@
+1 CHIL @I179@
+1 CHIL @I182@
+0 @F108@ FAM
+1 HUSB @I177@
+1 CHIL @I202@
+0 @F109@ FAM
+1 HUSB @I179@
+1 WIFE @I180@
+1 CHIL @I181@
+0 @F110@ FAM
+1 HUSB @I181@
+1 CHIL @I194@
+0 @F111@ FAM
+1 HUSB @I182@
+1 WIFE @I183@
+1 CHIL @I184@
+0 @F112@ FAM
+1 HUSB @I184@
+1 WIFE @I185@
+1 CHIL @I186@
+0 @F113@ FAM
+1 HUSB @I178@
+1 CHIL @I187@
+0 @F114@ FAM
+1 HUSB @I187@
+1 WIFE @I188@
+1 CHIL @I189@
+1 CHIL @I190@
+1 CHIL @I191@
+0 @F115@ FAM
+1 HUSB @I191@
+1 CHIL @I192@
+0 @F116@ FAM
+1 HUSB @I190@
+1 WIFE @I193@
+1 CHIL @I194@
+0 @F117@ FAM
+1 HUSB @I195@
+1 WIFE @I196@
+1 CHIL @I197@
+1 CHIL @I198@
+1 CHIL @I201@
+1 CHIL @I180@
+1 CHIL @I203@
+1 CHIL @I204@
+1 CHIL @I205@
+0 @F118@ FAM
+1 HUSB @I198@
+1 CHIL @I199@
+0 @F119@ FAM
+1 HUSB @I199@
+1 CHIL @I200@
+0 @F120@ FAM
+1 HUSB @I201@
+1 WIFE @I202@
+1 CHIL @I206@
+0 @F121@ FAM
+1 HUSB @I206@
+1 CHIL @I207@
+1 CHIL @I219@
+0 @F122@ FAM
+1 HUSB @I207@
+1 WIFE @I208@
+1 CHIL @I209@
+1 CHIL @I210@
+1 CHIL @I211@
+1 CHIL @I212@
+0 @F123@ FAM
+1 HUSB @I212@
+1 WIFE @I213@
+1 CHIL @I214@
+0 @F124@ FAM
+1 HUSB @I215@
+1 WIFE @I204@
+1 CHIL @I216@
+1 CHIL @I193@
+0 @F125@ FAM
+1 HUSB @I216@
+1 WIFE @I217@
+1 CHIL @I218@
+0 @F126@ FAM
+1 HUSB @I218@
+1 WIFE @I219@
+1 CHIL @I220@
+0 @F127@ FAM
+1 HUSB @I220@
+1 WIFE @I221@
+0 @F128@ FAM
+1 HUSB @I222@
+1 WIFE @I223@
+1 CHIL @I224@
+1 CHIL @I225@
+1 CHIL @I226@
+1 CHIL @I227@
+1 CHIL @I228@
+1 CHIL @I229@
+0 @F129@ FAM
+1 HUSB @I230@
+1 CHIL @I231@
+0 @F130@ FAM
+1 HUSB @I228@
+1 WIFE @I231@
+1 CHIL @I232@
+1 CHIL @I233@
+1 CHIL @I234@
+1 CHIL @I235@
+1 CHIL @I236@
+1 CHIL @I237@
+1 CHIL @I238@
+1 CHIL @I239@
+1 CHIL @I240@
+1 CHIL @I241@
+1 CHIL @I242@
+1 CHIL @I243@
+1 CHIL @I244@
+1 MARR
+2 DATE (1. Mai 3020 D. Z.)
+0 @F131@ FAM
+1 HUSB @I214@
+1 WIFE @I237@
+0 @F132@ FAM
+1 HUSB @I245@
+1 WIFE @I232@
+1 CHIL @I246@
+0 @F133@ FAM
+1 HUSB @I252@
+1 WIFE @I253@
+0 @F134@ FAM
+1 HUSB @I254@
+1 WIFE @I255@
+0 @F135@ FAM
+1 WIFE @I256@
+1 CHIL @I257@
+0 @S@ SOUR
+1 TITL Das Silmarillion
+1 AUTH J. R. R. Tolkien
+0 @H@ SOUR
+1 TITL Der Herr der Ringe, mit Anhängen
+1 AUTH J. R. R. Tolkien
+0 @B@ SOUR
+1 TITL Der kleine Hobbit
+1 AUTH J. R. R. Tolkien
+0 @N@ SOUR
+1 TITL Nachrichten aus Mittelerde
+1 AUTH J. R. R. Tolkien
+0 @K@ SOUR
+1 TITL Die Kinder Húrins
+1 AUTH J. R. R. Tolkien
+0 @P@ SOUR
+1 TITL The Peoples of Middle-earth
+1 AUTH J. R. R. Tolkien
+0 TRLR

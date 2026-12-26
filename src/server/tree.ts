@@ -1,0 +1,319 @@
+import type Database from 'better-sqlite3'
+import { randomUUID } from 'node:crypto'
+import {
+  existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync
+} from 'node:fs'
+import { readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { basename, join } from 'node:path'
+import type { BackupReport, ConflictDecision, GedcomExportOptions, GedcomExportReport, SyncStatus } from '../shared/types'
+import { readOnlyChannels } from '../shared/api'
+import { createBackup, validateAndRestore } from '../main/backup-service'
+import { databaseFileName } from '../main/data-location'
+import { openDatabase } from '../main/database'
+import type { EventLog } from '../main/event-log'
+import { assertExportOptions, exportGedcomFile } from '../main/gedcom-export-service'
+import { findMedia, listMedia } from '../main/media-db'
+import { previewMedia } from '../main/media-files'
+import { checkImport, databaseRequests, runImport, type PendingImport, type Requests } from '../main/requests'
+import { SyncService } from '../main/sync-service'
+import type { Accounts } from './accounts'
+import type { ServerConfig } from './config'
+import { exchangeFolder, type SyncDirectory } from './exchange'
+
+/** Eine Datei, die der Browser speichern soll. */
+export interface Download<T> {
+  report: T
+  /** Inhalt als Base64. */
+  content: string
+}
+
+export class ChangedElsewhere extends Error {
+  constructor(message: string, readonly revision: string) {
+    super(message)
+  }
+}
+
+const maxPending = 5
+const keptBackups = 14
+/** Wie in der Desktop-App: regelmäßig und kurz nach einer Änderung. */
+const [syncIntervalMs, syncSoonMs] = [60_000, 3000]
+const today = (): string => new Date().toISOString().slice(0, 10)
+
+/** Der Stammbaum des Servers: beantwortet die Anfragen aller Browser nacheinander. */
+export class Tree {
+  private database: Database.Database
+  private readonly databasePath: string
+  /** Für Dateien, die nur während einer Anfrage bestehen. */
+  private readonly workDir = mkdtempSync(join(tmpdir(), 'ancestry-bonsai-'))
+  private readonly pending = new Map<string, PendingImport>()
+  private readonly requests: Requests
+  private readonly started = randomUUID()
+  private changes = 0
+  private queue: Promise<unknown> = Promise.resolve()
+  /** Nimmt wie eine Desktop-App am Geräteabgleich teil, sobald ihn jemand im Browser einrichtet; fehlt in der Demo. */
+  private readonly sync?: SyncService
+  private syncTimer?: NodeJS.Timeout
+  private syncSoonTimer?: NodeJS.Timeout
+
+  constructor(
+    private readonly config: ServerConfig, private readonly log: EventLog, private readonly accounts?: Accounts,
+    /** Nur für die Demo: Anfangsstand und größte erlaubte Datenbank. */
+    initial?: Buffer, maxDatabaseBytes?: number
+  ) {
+    // Die Demo rührt den Datenordner nicht an.
+    const folder = config.demoFile ? this.workDir : config.dataDir
+    mkdirSync(folder, { recursive: true })
+    this.databasePath = join(folder, databaseFileName)
+    if (initial) writeFileSync(this.databasePath, initial, { flag: 'wx' })
+    this.database = openDatabase(this.databasePath)
+    if (maxDatabaseBytes) {
+      const pageSize = this.database.pragma('page_size', { simple: true }) as number
+      this.database.pragma(`max_page_count = ${Math.floor(maxDatabaseBytes / pageSize)}`)
+    }
+    this.requests = {
+      ...databaseRequests(() => this.database),
+      'media:list': () => {
+        const { folder: _folder, ...records } = listMedia(this.database)
+        return records
+      },
+      'media:preview': (mediaId: string) => previewMedia(findMedia(this.database, mediaId).file, config.mediaDir, true),
+      'gedcom:import': async (id: string, allowPartial: boolean, choices: Record<string, string>) => {
+        const report = await runImport(this.database, log, this.pending.get(id), id, allowPartial, choices)
+        this.pending.delete(id)
+        return report
+      },
+      'gedcom:export': (options: GedcomExportOptions, acceptLosses: boolean) => this.export(options, acceptLosses),
+      'backup:create': () => this.backUp(),
+      'tree:revision': () => null
+    }
+    if (config.syncDir) this.sync = this.createSync(config.syncDir)
+  }
+
+  private createSync(directory: SyncDirectory): SyncService {
+    const sync = new SyncService({
+      database: () => this.database, databasePath: () => this.databasePath,
+      configPath: () => join(this.config.dataDir, 'geraeteabgleich.json'),
+      deviceName: `Server ${new URL(this.config.origin).host}`,
+      selfName: 'Dieser Server',
+      // Hier gibt es keinen geschützten Speicher. Im selben Ordner liegt ohnehin der ganze Stammbaum unverschlüsselt.
+      keys: { protect: async (text) => text, reveal: async (text) => text },
+      fixedFolder: { path: () => exchangeFolder(directory), shared: directory.shared },
+      onSuccess: (action, details) => this.log.success('sync', action, details),
+      onFailure: (action, error) => this.log.failure('sync', action, error)
+    })
+    /** Was den ganzen Bestand austauscht, macht auch geprüfte Importe ungültig. */
+    const replacing = async <T>(action: Promise<T>): Promise<T> => {
+      const result = await action
+      this.pending.clear()
+      return result
+    }
+    Object.assign(this.requests, {
+      'sync:select-folder': () => {
+        if (!directory.shared) mkdirSync(directory.path, { recursive: true })
+        else if (!existsSync(directory.path)) throw new Error('Der eingestellte Abgleich-Ordner (SYNC_DIR) fehlt.')
+        return sync.selectFolder(directory.path)
+      },
+      'sync:set-up': (password: unknown) => sync.setUp(String(password)),
+      'sync:join': (password: unknown) => replacing(sync.join(password ? String(password) : undefined)),
+      'sync:publish': (password: unknown) => sync.publishForAll(password ? String(password) : undefined),
+      'sync:unlock': (password: unknown) => sync.unlock(String(password)),
+      'sync:leave': () => sync.leave(),
+      'sync:remove-device': (device: unknown) => sync.removeDevice(String(device)),
+      'sync:list-open': () => sync.listOpen(),
+      'sync:decide': (decision: ConflictDecision) => sync.decide(decision)
+    } satisfies Requests)
+    return sync
+  }
+
+  /**
+   * Legt eigene Änderungen ab und übernimmt fremde sofort: Am Server sitzt niemand, den man fragen könnte. Offene
+   * Browser schützt der hochgezählte Stand. Gesucht wird außerhalb der Warteschlange, damit ein langsames Laufwerk
+   * niemanden aufhält.
+   */
+  private async runSync(sync: SyncService): Promise<SyncStatus> {
+    const status = await sync.check()
+    if (status.incoming === 0) return status
+    return this.serial(async () => {
+      const next = await sync.apply()
+      if (next.state === 'ready') this.changes++
+      return next
+    })
+  }
+
+  /** Fehler stehen schon im Protokoll und im Zustand, den der Browser zeigt. */
+  private runSyncQuietly(): void {
+    if (this.sync) void this.runSync(this.sync).catch(() => {})
+  }
+
+  startSync(): void {
+    this.runSyncQuietly()
+    this.syncTimer = setInterval(() => this.runSyncQuietly(), syncIntervalMs)
+  }
+
+  syncSoon(): void {
+    if (!this.syncTimer) return
+    clearTimeout(this.syncSoonTimer)
+    this.syncSoonTimer = setTimeout(() => this.runSyncQuietly(), syncSoonMs)
+  }
+
+  get revision(): string {
+    return `${this.started}:${this.changes}`
+  }
+
+  private serial<T>(action: () => T | Promise<T>): Promise<T> {
+    const result = this.queue.then(action)
+    this.queue = result.catch(() => {})
+    return result
+  }
+
+  handles(channel: string): boolean {
+    return Object.hasOwn(this.requests, channel) || (this.sync !== undefined && this.isSyncRun(channel))
+  }
+
+  private isSyncRun(channel: string): boolean {
+    return channel === 'sync:check' || channel === 'sync:apply'
+  }
+
+  /** „known“ ist der Stand, den der Browser zuletzt geladen hat; nur auf diesem darf er etwas ändern. */
+  async answer(
+    channel: string, args: unknown[], accountId: string | undefined, known: string | undefined
+  ): Promise<{ result: unknown; revision: string }> {
+    if (this.sync && this.isSyncRun(channel)) return { result: await this.runSync(this.sync), revision: this.revision }
+    return this.serial(async () => {
+      if (this.accounts && accountId && channel === 'settings:get') {
+        return { result: this.accounts.readSettings(accountId), revision: this.revision }
+      }
+      if (this.accounts && accountId && channel === 'settings:save') {
+        this.accounts.saveSettings(accountId, args[0])
+        return { result: null, revision: this.revision }
+      }
+      const changing = !readOnlyChannels.has(channel)
+      if (changing && known !== this.revision) {
+        throw new ChangedElsewhere('Der Stammbaum wurde inzwischen an anderer Stelle geändert oder der Server neu '
+          + 'gestartet. Bitte prüfen Sie Ihre Angaben. Ein zweiter Versuch übernimmt, was Sie geändert haben.',
+            this.revision)
+      }
+      const result = await this.requests[channel](...args)
+      if (changing) {
+        this.changes++
+        this.syncSoon()
+      }
+      return { result: result ?? null, revision: this.revision }
+    })
+  }
+
+  checkGedcom(fileName: string, bytes: Buffer): Promise<{ result: unknown; revision: string }> {
+    return this.serial(() => {
+      const id = randomUUID()
+      const { preview, pending } = checkImport(this.database, id, basename(fileName), bytes)
+      const kept = this.config.demoFile ? 1 : maxPending
+      for (const key of [...this.pending.keys()].slice(0, Math.max(0, this.pending.size - kept + 1))) {
+        this.pending.delete(key)
+      }
+      this.pending.set(id, pending)
+      return { result: preview, revision: this.revision }
+    })
+  }
+
+  restore(bytes: Buffer): Promise<{ result: unknown; revision: string }> {
+    return this.serial(async () => {
+      const file = join(this.workDir, `${randomUUID()}.abk`)
+      try {
+        await writeFile(file, bytes, { flag: 'wx' })
+        const replace = (): ReturnType<typeof validateAndRestore> => validateAndRestore(
+          file, this.databasePath, () => this.database.close(), () => {
+            this.database = openDatabase(this.databasePath)
+            return this.database
+          }
+        )
+        const result = await this.log.run('backup', 'restore', () => this.sync ? this.sync.serial(replace) : replace(),
+          ({ people }) => ({ people }))
+        this.pending.clear()
+        this.changes++
+        return { result, revision: this.revision }
+      } finally {
+        await rm(file, { force: true })
+      }
+    })
+  }
+
+  private async export(
+    options: GedcomExportOptions, acceptLosses: boolean
+  ): Promise<Download<GedcomExportReport>> {
+    assertExportOptions(options)
+    const file = join(this.workDir, `${randomUUID()}.ged`)
+    try {
+      const report = await this.log.run('gedcom', 'export', () => exportGedcomFile(
+        this.database, file, options, acceptLosses === true
+      ), ({ people, families, losses }) => ({ version: options.version, people, families, losses: losses.length }))
+      return {
+        report: { ...report, filePath: `stammbaum-${today()}.ged` }, content: (await readFile(file)).toString('base64')
+      }
+    } finally {
+      await rm(file, { force: true })
+    }
+  }
+
+  private async backUp(): Promise<Download<BackupReport>> {
+    const file = join(this.workDir, `${randomUUID()}.abk`)
+    try {
+      const report = await this.log.run('backup', 'create', () => createBackup(this.database, file),
+        ({ people }) => ({ people }))
+      return {
+        report: { ...report, fileName: `ancestry-bonsai-${today()}.abk` },
+        content: (await readFile(file)).toString('base64')
+      }
+    } finally {
+      await rm(file, { force: true })
+    }
+  }
+
+  /** Legt je Tag eine Sicherung ab und behält die letzten; fremde Dateien im Ordner bleiben unberührt. */
+  backUpDaily(): Promise<void> {
+    const folder = this.config.backupDir
+    if (!folder || this.config.demoFile) return Promise.resolve()
+    return this.serial(async () => {
+      const name = `ancestry-bonsai-auto-${today()}.abk`
+      mkdirSync(folder, { recursive: true })
+      if (readdirSync(folder).includes(name)) return
+      await this.log.run('backup', 'daily', () => createBackup(this.database, join(folder, name)),
+        ({ people }) => ({ people }))
+      const own = readdirSync(folder).filter((file) => /^ancestry-bonsai-auto-\d{4}-\d\d-\d\d\.abk$/.test(file)).sort()
+      for (const old of own.slice(0, -keptBackups)) rmSync(join(folder, old), { force: true })
+    })
+  }
+
+  async loadDemo(): Promise<void> {
+    const file = this.config.demoFile
+    if (!file) return
+    const { result } = await this.checkGedcom(basename(file), readFileSync(file))
+    await this.answer('gedcom:import', [(result as { filePath: string }).filePath, false, {}], undefined, this.revision)
+  }
+
+  /** Der ganze Bestand als Datenbankdatei. */
+  snapshot(): Buffer {
+    return this.database.serialize()
+  }
+
+  isHealthy(): boolean {
+    try {
+      this.database.prepare('SELECT 1').get()
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  /** Wartet laufende Änderungen ab, damit ein Update nie mitten in eine fällt. */
+  async close(): Promise<void> {
+    clearInterval(this.syncTimer)
+    clearTimeout(this.syncSoonTimer)
+    this.syncTimer = undefined
+    await this.sync?.finish()
+    return this.serial(() => {
+      this.database.close()
+      rmSync(this.workDir, { recursive: true, force: true })
+    })
+  }
+}

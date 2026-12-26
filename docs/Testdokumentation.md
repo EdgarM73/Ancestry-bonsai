@@ -1,0 +1,656 @@
+# Testdokumentation Version 1
+
+Stand: 23.12.2026, Programmversion 1.0.0, Schema 9. Die Prüfungen vor den [Nachweisen für Version 1.0.0](#nachweise-für-version-100) liefen mit Version 0.1.0. Das Ergebnis der Abnahme steht im [Abnahmeprotokoll](Abnahmeprotokoll.md).
+
+- [Testumgebung](#testumgebung)
+- [Automatisierte Tests](#automatisierte-tests)
+- [Nachweise je Anforderung](#nachweise-je-anforderung)
+- [Import, Export und Sicherung mit dem Testbestand](#import-export-und-sicherung-mit-dem-testbestand)
+- [Geschwindigkeit](#geschwindigkeit)
+- [Barrierefreiheit](#barrierefreiheit)
+- [Pakete](#pakete)
+- [Vorprüfung macOS](#vorprüfung-macos)
+- [Nachprüfung zu A-12 und A-13](#nachprüfung-zu-a-12-und-a-13)
+- [Nachweise für Version 1.0.0](#nachweise-für-version-100)
+- [Geräteabgleich, Etappe 1](#geräteabgleich-etappe-1)
+- [Ubuntu-Desktop](#ubuntu-desktop)
+- [Umstieg von Version 1.0.0](#umstieg-von-version-100)
+- [Pakete 2.0.0](#pakete-200)
+- [Offene Prüfungen](#offene-prüfungen)
+
+## Testumgebung
+
+| | |
+|---|---|
+| Rechner | Intel Core i5-10500T, 16 GB Arbeitsspeicher |
+| Windows | Windows 11 Pro |
+| Linux | Ubuntu 24.04 in der Linux-Umgebung von Windows (WSL) |
+| macOS | MacBook Pro mit Apple M1 Pro, 16 GB Arbeitsspeicher, macOS 27.0.1, Node.js 24.24.0; [Vorprüfung](#vorprüfung-macos) des Stands `caea1c9` |
+
+Oberflächentests liefen in der echten App mit eigenen, leeren Datenordnern. Dateidialoge wurden dabei durch feste Antworten ersetzt.
+
+## Automatisierte Tests
+
+Für Version 2.0.0 liefen am 26.12.2026 unter Windows 463 Tests in 53 Dateien, alle bestanden, ebenso die Typprüfungen in `npm run build`. Unter Linux (WSL) bestanden 441 Tests; dort entfallen vier Tests für Windows, die Tests mit den Dateien in `test/import` und die Tests der [Beispielstammbäume](../test/beispiele), die erst nach diesem Stand hinzukamen. Unter macOS liefen zuletzt die 314 Tests der Version 1.0.0; alle bestanden.
+
+Tests mit dem echten Testbestand laufen mit jeder `.ged`-Datei, die in `test/import` liegt. Sie enthalten persönliche Daten und gehören nicht ins Repository.
+
+Die Testabdeckung erfüllt die Vorgaben aus Requirement.md, Abschnitt 11.1 ([Messung](#nachweise-für-version-100)).
+
+## Nachweise je Anforderung
+
+*Test* steht für automatisierte Tests, *App* für einen Durchlauf in der echten Oberfläche.
+
+| Anforderung | Nachweis | Ergebnis |
+|---|---|---|
+| M-001 bis M-004 Personen anlegen, ändern, löschen | Test `gedcom.test.ts`, `person-name.test.ts`; App per Tastatur | bestanden |
+| M-005 bis M-008 Beziehungen | Test `relationships.test.ts`, `relationship.test.ts`, `kinship.test.ts`; App | bestanden |
+| M-009 Stammbaum | Test `tree-layout.test.ts`; App | bestanden |
+| M-010 große Datenmengen | [Messung](#geschwindigkeit) | bestanden, siehe Hinweis zum Ausschnitt |
+| M-011 dauerhafte Speicherung | Test `database.test.ts`, `gedcom.test.ts`; App mit Neustart | bestanden |
+| M-012, M-013 Import und Importprobleme | Test `gedcom-import.test.ts`, `gedcom-validation.test.ts`, `gedcom-dedup.test.ts`; App | bestanden |
+| M-014, M-015 Export und Erhalt der Inhalte | Test `gedcom-export.test.ts`, `gedcom-preserve.test.ts`; App | erneuter Import bestanden; Lesbarkeit in einem anderen Programm offen |
+| M-016 Sicherung | Test `backup-service.test.ts`; App in leerer Installation | bestanden |
+| M-017 Windows | [Pakete](#pakete) | startet; nicht signiert |
+| M-018 Linux | [Pakete](#pakete) | startet in WSL und in Docker ([Starttest](#starttest-unter-linux)); 2.0.0-beta.4 im [Ubuntu-Desktop](#ubuntu-desktop) einer virtuellen Maschine geprüft |
+| M-019 macOS | [Vorprüfung macOS](#vorprüfung-macos) | startet, Abnahmeschritte 1 bis 9 bestanden; nicht signiert |
+| M-020 Docker (Version 2.1) | [Prüfung des Servers](#docker-version-21) | Server bestanden; Image und Container offen |
+| M-021 erweiterte Angaben | Test `details.test.ts`, `life-events.test.ts`, `notes.test.ts`; App | bestanden |
+| M-022 Zugänglichkeit | [Prüfung](#barrierefreiheit) | bestanden, Prüfung mit Vorleseprogramm offen |
+| M-023 Schutz des Bestands | Test `gedcom-import.test.ts`, `backup-service.test.ts`, `database.test.ts` | bestanden |
+| S-001 Suche und Filter | Test `person-search.test.ts`; Messung | bestanden |
+| S-002, S-003 Ansichten und Zweige | Test `tree-layout.test.ts`, `kinship.test.ts` | bestanden |
+| S-004 Sicherung im laufenden Betrieb | App | vollständige Sicherung bestanden; inkrementell nicht vorhanden |
+| S-005 Namensformen | Test `details.test.ts`, `media.test.ts` | bestanden |
+| S-006 Genauigkeit | Test `place-accuracy.test.ts`; App | Orte bestanden; Datum nur als freier Text |
+| S-007 Dubletten | Test `gedcom-dedup.test.ts` | gleiche Namen; ähnliche Schreibweisen werden nicht erkannt |
+| S-008 Anleitungen | [Installationsanleitung](Installation.md) | vorhanden, Freigabe offen |
+| S-009 Protokollierung | Test `event-log.test.ts` | bestanden |
+
+## Import, Export und Sicherung mit dem Testbestand
+
+Der Testbestand nach Requirement.md, Abschnitt 7.1, wurde am 23.12.2026 lokal in vier leeren Installationen geprüft: importiert, aus einer Sicherung wiederhergestellt und nach dem Export in beiden Versionen erneut importiert.
+
+| Anzahl | Import | nach Sicherung | nach Export 7.0 | nach Export 5.5.1 |
+|---|---:|---:|---:|---:|
+| Personen | 233 | 233 | 233 | 233 |
+| Familien (Importprüfung) | 79 | – | 79 | 79 |
+| mit Geschlecht | 233 | 233 | 233 | 233 |
+| mit Geburtsdatum | 180 | 180 | 180 | 180 |
+| mit Geburtsort | 107 | 107 | 107 | 107 |
+| verstorben | 85 | 85 | 85 | 85 |
+| mit Sterbedatum | 73 | 73 | 73 | 73 |
+| Eltern-Kind-Beziehungen | 291 | 291 | 291 | 291 |
+| Partnerschaften | 74 | 74 | 74 | 74 |
+| Heiraten / Scheidungen | 17 / 5 | 17 / 5 | 17 / 5 | 17 / 5 |
+| weitere Namen / Ereignisse | 76 / 25 | 76 / 25 | 76 / 25 | 76 / 25 |
+| Quellen / Belege | 18 / 196 | 18 / 196 | 18 / 196 | 18 / 196 |
+| Medien | 31 | 31 | 31 | 31 |
+
+Hier sind Anzahlen verglichen. Den Vergleich der Inhalte übernehmen die Rundlauftests in `gedcom-export.test.ts`. Die Importprüfung nennt für die Originaldatei 32 Medieneinträge, übernommen werden 31: Zwei Einträge verweisen auf dieselbe Datei und werden zusammengefasst.
+
+## Geschwindigkeit
+
+Gemessen im Entwicklungsstand der App unter Windows mit erfundenen Stammbäumen. Je Vorgang gab es fünf Durchläufe, beim Start drei (bei 20 MB einen); angegeben ist der langsamste.
+
+| Vorgang | Vorgabe | 233 Personen | 1.000 Personen | 30.000 Personen (20 MB) |
+|---|---:|---:|---:|---:|
+| Start bis alle Daten geladen sind | 3 s | 0,63 s | 0,82 s | 2,96 s |
+| Personenliste öffnen | 2 s | 0,03 s | 0,04 s | 0,08 s |
+| Suche | 2 s | 0,02 s | 0,02 s | 0,04 s |
+| Person im Baum auswählen | 1 s | 0,02 s | 0,11 s | 0,13 s |
+| Stammbaum anzeigen | 5 s | 0,10 s | 0,15 s | 0,16 s |
+| Import prüfen und übernehmen | 30 s | 0,21 s | 0,52 s | 20,9 s |
+
+Der Start der fertigen Windows-Pakete wurde mit 233 Personen eigens gemessen:
+
+| Paket | Vorgabe | langsamster von drei Starts |
+|---|---:|---:|
+| installierbare Version (Programm aus `win-unpacked`) | 3 s | 0,61 s |
+| portable Version | 3 s | **9,7 s, Vorgabe nicht erfüllt** |
+
+Die portable Datei entpackt sich bei jedem Start. Danach ist sie so schnell wie die installierte Version. Der allererste Start dauerte 10,5 Sekunden.
+
+**Hinweis zum Ausschnitt:** Ab 500 Personen zeigt der Baum nur die 500 Personen, die der ausgewählten am nächsten stehen. Die Zeiten für 1.000 und 30.000 Personen gelten für diesen Ausschnitt.
+
+Die Messung deckte zwei Schwächen auf, die behoben sind: Ein 20-MB-Import dauerte vorher länger als 50 Sekunden, weil die App bei jeder Beziehung alle vorhandenen neu las und Datenbankbefehle ständig neu vorbereitete. Je nach Auslastung des Rechners dauert er jetzt 13 bis 21 Sekunden.
+
+## Sicherheit und Datenschutz
+
+| Prüfung | Nachweis | Ergebnis |
+|---|---|---|
+| Fremde Seiten und Dateien lassen sich nicht im App-Fenster öffnen | Test `window-security.test.ts` | bestanden |
+| Medien öffnen keine fremden Rechner und keine Orte außerhalb des Medienordners | Test `media.test.ts` | bestanden |
+| Eingaben erzeugen keine zusätzlichen GEDCOM-Zeilen | Test `gedcom-export.test.ts` | bestanden |
+| Private Personen gelangen nicht in den Export | Test `gedcom-preserve.test.ts`, `sources.test.ts`, `notes.test.ts`, `media.test.ts` | bestanden |
+| Protokoll enthält keine Namen, Pfade oder Kennungen | Test `event-log.test.ts` | bestanden |
+| Beschädigte oder zu neue Sicherungen ändern nichts | Test `backup-service.test.ts` | bestanden |
+| Eigene Prüfung auf SQL-Injection und XSS, Messung des Netzwerkverkehrs | Tests `sql-injection.test.ts`, `pages.test.tsx` und [Prüfung in der App](#nachweise-für-version-100) | bestanden (Netzwerkverkehr nur unter macOS) |
+| Electron-Fuses | `npx @electron/fuses read` | macOS: bestanden ([Nachprüfung](#nachprüfung-zu-a-12-und-a-13)); Linux: bestanden ([Starttest](#starttest-unter-linux)); Windows: [gesetzt](#schutzeinstellungen-für-windows-und-linux), die portable Version [startet](#starttest-unter-windows), Sperren dort noch nicht geprüft (Abweichung A-12) |
+
+## Barrierefreiheit
+
+| Prüfung | Verfahren | Ergebnis |
+|---|---|---|
+| Tastatur | 13 Aufgaben nur mit Tastendrücken: Person anlegen und ändern, Kind anlegen, suchen, löschen und zurückholen, Import, Export, Stammbaum, Quelle, Sicherung, Einstellung, Hilfe, Menü überspringen | alle gelungen |
+| Sichtbarer Fokus | bei jedem angesprungenen Element geprüft | überall sichtbar, nie verdeckt |
+| Kontrast | Text mindestens 4,5:1, große Schrift und Feldränder 3:1, auf 12 Seiten und Formularen | erfüllt |
+| Beschriftungen, Überschriften, Verweise | eigenes Prüfskript auf denselben Seiten | keine Befunde |
+| Zoom | 200 Prozent und 320 Pixel Breite | nichts läuft seitlich über; der Stammbaum hat einen eigenen verschiebbaren Bereich |
+
+Behoben wurden dabei zu schwache Feldränder (2,5 bis 2,7:1) und der verlorene Fokus nach einem Seitenwechsel. Neu ist der Sprung **Zum Inhalt springen**.
+
+Bekannt ist: Nach **Rückgängig** und nach dem Speichern einer Quelle liegt der Fokus auf keinem Element. Der nächste Druck auf die Tabulatortaste macht an derselben Stelle der Seite weiter. Ein Vorleseprogramm könnte die Stelle verlieren.
+
+Das Prüfskript ersetzt kein vollständiges WCAG-Gutachten. Nicht geprüft sind Vorleseprogramme.
+
+## Pakete
+
+Gebaut am 23.12.2026 aus dem Programmstand `0a22fa8`. Jede geprüfte Variante lief mit erfundenen Daten in einem eigenen Datenordner: Import, Bilder, Sicherung und Neustart, unter Windows zusätzlich die Wiederherstellung in einem leeren Bestand.
+
+| Paket | Ergebnis |
+|---|---|
+| Windows, installierbar (`Ancestry Bonsai Setup 0.1.0.exe`) | Das enthaltene Programm läuft. Die Installation selbst wurde mit diesem Stand nicht ausgeführt, um die vorhandene Installation nicht zu verändern. |
+| Windows, portabel (`Ancestry Bonsai 0.1.0.exe`) | läuft, Daten liegen neben der Programmdatei |
+| Linux, AppImage | läuft in WSL |
+| Linux, deb | Das enthaltene Programm läuft in WSL, alle Abhängigkeiten sind verfügbar. Nicht installiert. |
+| macOS, App und DMG für Apple-Prozessoren | Stand `caea1c9` auf einem Mac gebaut. Die App aus `dist/mac-arm64` läuft, siehe [Vorprüfung macOS](#vorprüfung-macos). Die DMG-Datei wurde nicht installiert. |
+
+In der Linux-Umgebung bestanden mit diesem Stand 218 Tests. Zehn wurden übersprungen, weil sie den lokalen Testbestand brauchten.
+
+## Vorprüfung macOS
+
+Am 23.12.2026 auf dem Mac aus der [Testumgebung](#testumgebung) mit dem Stand `caea1c9`: `npm ci`, `npm test` und `npm run package:mac`. Danach liefen die Schritte 1 bis 9 des [Abnahmeprotokolls](Abnahmeprotokoll.md) mit der gebauten App `dist/mac-arm64/Ancestry Bonsai.app`.
+
+**Vorgehen:** Die App lief bei jedem Schritt mit `--user-data-dir` in einem neuen, leeren Ordner. Ein Vergleich der Dateiangaben vorher und nachher zeigt: Im Datenordner der installierten App änderte sich nur ein Grafik-Zwischenspeicher, den die gleichzeitig laufende installierte App selbst schreibt. Datenbank und alle anderen Dateien blieben unverändert. Gesteuert wurde die echte Oberfläche über die Entwicklerschnittstelle von Electron (`--remote-debugging-port`, `--inspect`). Datei-Dialoge lieferten feste Antworten. Rückfragen wurden mit Ja beantwortet, ihr Text festgehalten. Die Tastatur wurde mit echten Tastendrücken geprüft. Testbestand war `gramps-web-export-20261223124704.ged` (GEDCOM 7.0).
+
+**Automatisierte Tests:** 218 bestanden, 10 übersprungen. Die übersprungenen Tests erwarten die Dateien `gramps-web-export-20261222095747.ged` und `gramps-web-export-20261222100125.ged`. In `test/import` lag nur die neuere Datei. Der Rundlauf mit dem echten Testbestand ist unter macOS daher nur über die Oberfläche geprüft.
+
+**Paketbau:** Bau ohne Fehler. Die App ist ad hoc signiert und nicht notarisiert (Abweichung A-01). `npm ci` meldet 13 bekannte Schwachstellen in Abhängigkeiten (8 mittel, 5 hoch); sie wurden nicht einzeln bewertet.
+
+| Nr. | Schritt | Ergebnis |
+|---:|---|---|
+| 1 | Start ohne Daten | Hinweis „Noch kein Stammbaum vorhanden“; die Datenbank liegt im angegebenen leeren Ordner |
+| 2 | Import | ohne Fehlermeldung und ohne nicht auflösbare Referenzen; 233 Personen neu angelegt |
+| 3 | Importprüfung | 233 Personen, 79 Familien, 18 Quellen, 32 Medieneinträge |
+| 4 | Fünf Personen | per Skript mit der Originaldatei verglichen: Name, Geschlecht, Geburt und Tod mit Datum und Ort, Eltern, Partner, Kinder, Heirat. Alle fünf stimmen in allen Angaben überein; vier davon sind verstorben, drei haben eine Heirat. |
+| 5 | Person anlegen, ändern, löschen | Änderungen sofort sichtbar; Löschen fragt nach und lässt sich rückgängig machen |
+| 6 | Elternteil, Partner, Kind | über „Neue Person anlegen“ im Beziehungsformular angelegt; nach Beenden und Neustart alle drei Beziehungen vorhanden |
+| 7 | Sicherung | in einer zweiten leeren Installation wiederhergestellt; alle Anzahlen der folgenden Tabelle gleich |
+| 8 | Export | GEDCOM 7.0 und 5.5.1 in je einer leeren Installation importiert; je 237 Personen und 82 Familien, alle Anzahlen gleich |
+| 9 | Geschwindigkeit, Tastatur, Fehlermeldungen | siehe unten |
+
+Zu Schritt 7 und 8 enthielt der Bestand die 233 importierten und 4 in Schritt 5 und 6 angelegte Personen. Die 3 zusätzlichen Familien gehören zu diesen Testpersonen.
+
+| Anzahl | Import | Bestand vor Sicherung und Export | nach Sicherung | nach Export 7.0 | nach Export 5.5.1 |
+|---|---:|---:|---:|---:|---:|
+| Personen | 233 | 237 | 237 | 237 | 237 |
+| mit Geschlecht männlich oder weiblich | 224 | 224 | 224 | 224 | 224 |
+| mit Geburtsdatum / Geburtsort | 180 / 107 | 180 / 107 | 180 / 107 | 180 / 107 | 180 / 107 |
+| verstorben / mit Sterbedatum | 85 / 73 | 85 / 73 | 85 / 73 | 85 / 73 | 85 / 73 |
+| Eltern-Kind-Beziehungen | 291 | 293 | 293 | 293 | 293 |
+| Partnerschaften | 74 | 75 | 75 | 75 | 75 |
+| Heiraten / Scheidungen | 17 / 5 | 17 / 5 | 17 / 5 | 17 / 5 | 17 / 5 |
+| weitere Namen / Ereignisse | 76 / 25 | 76 / 25 | 76 / 25 | 76 / 25 | 76 / 25 |
+| Quellen / Belege / Medien | 18 / 196 / 31 | 18 / 196 / 31 | 18 / 196 / 31 | 18 / 196 / 31 | 18 / 196 / 31 |
+
+Die Zahlen des Imports stimmen mit der Prüfung unter Windows überein. Die dort genannten 233 Personen „mit Geschlecht“ schließen 9 Personen mit der Angabe „unbekannt“ ein.
+
+Vor dem Export meldet die App, was nicht übertragen wird: bei 7.0 eine gemeinsame Notiz (`SNOTE`, Abweichung A-13). Bei 5.5.1 kommen hinzu: 1 Art der Abstammung, 23 Erläuterungen im Wortlaut zu Datum und Abstammung, 2 Zeugen.
+
+**Geschwindigkeit** (Zeit vom Start des Programms, bis die Statuszeile „Bereit“ zeigt; bei den Vorgängen je fünf Durchläufe, angegeben ist der langsamste):
+
+| Vorgang | Vorgabe | gemessen |
+|---|---:|---:|
+| erster Start nach dem Bau, leerer Ordner | 3 s | **3,47 s, Vorgabe nicht erfüllt** (einmal gemessen, A-11) |
+| Start, leerer Ordner (drei neue Ordner) | 3 s | 0,43 s |
+| Start mit 233 Personen (drei Starts) | 3 s | 0,40 s |
+| Start mit 237 Personen nach Schritt 6 | 3 s | 0,72 s |
+| Import übernehmen, 233 Personen | 30 s | 0,05 s |
+| Personenliste öffnen | 2 s | 0,03 s |
+| Suche | 2 s | 0,01 s |
+| Stammbaum anzeigen | 5 s | 0,22 s |
+| Person im Baum auswählen | 1 s | 0,03 s |
+
+**Tastatur:** Der erste Tabulatorschritt erreicht „Zum Inhalt springen“, danach die Navigation, die Suche und den Inhalt. Eine Person ließ sich nur mit der Tastatur anlegen und speichern. Der Fokus war bei jedem angesprungenen Element sichtbar. Nach dem Speichern liegt er auf dem Inhaltsbereich, und der nächste Tabulatorschritt geht dort weiter.
+
+**Fehlermeldungen:**
+
+| Fall | Meldung | Daten |
+|---|---|---|
+| Person ohne Namen speichern | „Bitte mindestens einen Vor- oder Nachnamen angeben.“ am Feld, Fokus im Feld Vorname | nichts gespeichert |
+| Textdatei als GEDCOM importieren | „Prüfung fehlgeschlagen: Ungültige GEDCOM-Zeile 1.“ | keine Importprüfung, nichts übernommen |
+| Beschädigte Sicherung wiederherstellen | „Wiederherstellung fehlgeschlagen: Die Datei ist kein lesbares Sicherungsarchiv.“ | Bestand unverändert |
+
+Nicht geprüft wurden die Installation aus der DMG-Datei, der Start über den Finder mit der Warnung für nicht signierte Apps und Schritt 10.
+
+## Nachprüfung zu A-12 und A-13
+
+Am 23.12.2026 auf demselben Mac, nach der Vorprüfung, mit dem Stand `caea1c9` und den Korrekturen auf dem Branch `fix/a12-a13`. Wiederholt wurden nur die betroffenen Punkte, nicht die Schritte 1 bis 9. Jeder Start lief mit `--user-data-dir` in einem neuen, leeren Ordner.
+
+**A-12, gebaute App aus `dist/mac-arm64`:**
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npx @electron/fuses read` | `RunAsNode`, `EnableNodeOptionsEnvironmentVariable` und `EnableNodeCliInspectArguments` aus; `EnableEmbeddedAsarIntegrityValidation` und `OnlyLoadAppFromAsar` ein |
+| eigener Code über `ELECTRON_RUN_AS_NODE` oder `NODE_OPTIONS` | wird nicht ausgeführt |
+| Start mit `--inspect` | öffnet keine Schnittstelle |
+| Kopie der App mit verändertem Archiv, neu signiert | bricht beim Start ab |
+| Signatur und normaler Start | gültig; die App startet und zeigt den Hinweis auf den leeren Stammbaum |
+
+Weiter möglich ist `--remote-debugging-port`; damit wurde auch hier der Start gemessen. Die Schutzeinstellungen galten zu diesem Zeitpunkt nur für das Mac-Paket.
+
+**A-13, Oberfläche aus demselben Programmstand mit Electron aus `node_modules`, Dateidialoge mit festen Antworten:** Die Importprüfung nennt 1 Notiz ohne Bezug. Der Export enthält sie in 7.0 und 5.5.1 mit unverändertem Text. Beide Dateien ließen sich in je einer leeren Installation wieder importieren: 233 Personen, 79 Familien, 1 Notiz ohne Bezug. Beim Export nach 7.0 fehlt nichts mehr. Beim Export eines Zweigs wird die Notiz weggelassen und gemeldet; für private Personen prüft das ein automatisierter Test.
+
+### Erster Start aus der DMG-Datei
+
+Am 23.12.2026 auf demselben Mac mit dem Paket aus dem Programmstand `c24b762`. Die App wurde aus der DMG-Datei in einen Testordner kopiert, nicht nach „Programme“, damit die vorhandene Installation unverändert bleibt. Gemessen wurde vom Start des Programms, bis die Statuszeile „Bereit“ zeigt, jeweils mit `--user-data-dir` in einem neuen, leeren Ordner.
+
+| Vorgang | Vorgabe | gemessen |
+|---|---:|---:|
+| erster Start der kopierten App | 3 s | **6,6 s, Vorgabe nicht erfüllt** (einmal gemessen, A-11) |
+| drei weitere Starts | 3 s | 0,58 s |
+| erster Start nach zwei Paketbauten, App aus `dist/mac-arm64` | 3 s | 2,4 s und 2,2 s |
+
+Die DMG-Datei wurde auf demselben Mac gebaut. Die Warnung von macOS für heruntergeladene Apps und der Start über den Finder sind damit nicht geprüft.
+
+## Nachweise für Version 1.0.0
+
+Am 23.12.2026 auf dem Mac aus der [Testumgebung](#testumgebung) mit dem Stand `7fd6a0a`. Der Programmcode ist derselbe wie im Stand `c24b762`; neu sind Tests und Versionsnummer. Alle Läufe in der App nutzten erfundene Daten und `--user-data-dir` mit einem neuen Ordner. Die Schritte 1 bis 9 des Abnahmeprotokolls wurden nicht wiederholt.
+
+**Testabdeckung** (`npm run test:coverage`; der Befehl schlägt fehl, wenn eine Vorgabe verfehlt wird):
+
+| Bereich | Vorgabe | gemessen |
+|---|---:|---:|
+| Import, Export, Datenbank und Beziehungen, Zweige | 90 % | 94,5 % |
+| gesamter Code, Anweisungen | 70 % | 74,0 % |
+
+Welche Dateien zum ersten Bereich zählen, steht in `vitest.config.mts`. Ohne den Testbestand in `test/import` sind es 94,4 % und 74,0 %. `src/main/index.ts` mit den Aufrufen zwischen Oberfläche und Datenbank wird von keinem automatisierten Test ausgeführt.
+
+**SQL-Injection:** Fünf Angriffstexte in Namen, Notizen, Kennungen und Importdateien werden als Text gespeichert; Tabellen und vorhandene Personen bleiben unverändert (`sql-injection.test.ts`).
+
+**XSS:** Schadcode in den Textfeldern erscheint nur als Text. Automatisiert geprüft sind 14 Ansichten (`pages.test.tsx`), in der gebauten App 13 Ansichten einschließlich Personenformular und entfernter Personen. Nichts wurde ausgeführt, es entstanden keine fremden Elemente. Auch absichtlich gestartete Versuche blieben gesperrt: Netzabruf, fremdes Bild, eingefügtes Skript, `eval`, neues Fenster und Wechsel auf eine fremde Seite.
+
+**Netzwerkverkehr:** In einem Lauf durch alle Seiten mit eingetragenen Netzadressen als Mediendatei öffnete die gebaute App keine Verbindung außer der Schnittstelle, über die sie für die Prüfung gesteuert wurde. Grundlage sind das Netzprotokoll von Electron, die im Abstand von 0,7 Sekunden abgefragten offenen Verbindungen und ein eigener Testserver, bei dem kein Aufruf ankam. Import, Export und Sicherung liefen dabei nicht.
+
+**Speichermangel und Abbruch** (App aus demselben Programmstand mit Electron aus `node_modules`, Dateidialoge mit festen Antworten; dazu `write-failures.test.ts` und `damaged-data.test.ts`):
+
+| Fall | Ergebnis |
+|---|---|
+| Datenträger voll, Import von 20.000 Personen | Import abgelehnt, die 5 vorhandenen Personen bleiben, Datenbank unbeschädigt |
+| Datenträger voll, Sicherung und Export über vorhandene Dateien | abgelehnt, die alten Dateien bleiben erhalten, keine Reste |
+| danach wieder Platz | Import, Sicherung und Export gelingen |
+| App während des Imports hart beendet (`kill -9`, dreimal zu verschiedenen Zeitpunkten) | nach dem Neustart 5 Personen wie zuvor, Datenbank unbeschädigt, erneuter Import gelingt |
+
+**Meldung bei vollem Datenträger (A-14):** Sie war englisch und technisch und wurde danach korrigiert (`2ebc38f`). Mit diesem Stand über die Schaltflächen der Oberfläche geprüft: Sicherung, Export und Import melden „… fehlgeschlagen: Der Datenträger ist voll. Bitte geben Sie Speicherplatz frei und versuchen Sie es erneut.“ Alle Tests und die Vorgaben zur Testabdeckung sind auch damit erfüllt.
+
+**Paket:** `npm run package:mac` ohne Fehler, Signatur gültig, Version 1.0.0, Fremdcode über `ELECTRON_RUN_AS_NODE`, `NODE_OPTIONS` und `--inspect` gesperrt. Der erste Start nach dem Bau dauerte **3,4 s, Vorgabe von 3 s nicht erfüllt** (A-11), zwei weitere Starts je 0,4 s. Das Paket mit der Korrektur zu A-14 (`2ebc38f`) besteht dieselben Prüfungen; sein erster Start dauerte 3,8 s, weitere Starts 0,4 s.
+
+### Schutzeinstellungen für Windows und Linux
+
+Am 23.12.2026 mit dem Stand `20ce245`. Die Programme für Windows und Linux (x64) wurden auf dem Mac gebaut (`electron-builder --dir`) und nur untersucht, **nicht gestartet**. Installationspakete entstanden dabei nicht.
+
+| Prüfung | Windows | Linux |
+|---|---|---|
+| `RunAsNode`, `EnableNodeOptionsEnvironmentVariable`, `EnableNodeCliInspectArguments` | aus | aus |
+| `OnlyLoadAppFromAsar` | ein | ein |
+| `EnableEmbeddedAsarIntegrityValidation` | ein; die eingetragene Prüfsumme stimmt mit dem Programmarchiv überein | aus, weil Electron das Archiv dort nicht prüfen kann |
+
+Die Mac-App aus demselben Stand hat unveränderte Einstellungen, eine gültige Signatur und startet; Fremdcode bleibt gesperrt. Ihr erster Start dauerte 3,3 s (A-11), weitere 0,4 s. Alle 314 Tests bestehen.
+
+### Starttest unter Linux
+
+Am 23.12.2026 in Docker auf dem Mac, mit x64-Emulation, virtuellem Bildschirm und erfundenen Daten in neuen, leeren Ordnern. Zeiten sind wegen der Emulation nur Anhaltspunkte. Das `.deb` wurde auf dem Mac mit gz statt xz gepackt, weil dort `xz` fehlt; das endgültige Paket entsteht unter Linux.
+
+**Stand `e4c3c4d`, Ubuntu 24.04:**
+
+| Prüfung | Ergebnis |
+|---|---|
+| `.deb` auf einem System ohne Audiobibliothek installieren | **App startet nicht** (`undefined symbol: snd_device_name_get_hint`): `apt` wählte `liboss4-salsa-asound2` für `libasound2` (Abweichung A-15) |
+| `.deb` mit `libasound2t64` | startet in 3,5 s mit leerem Stammbaum; eine angelegte Person ist nach dem Neustart noch da |
+| AppImage | Inhalt startet und speichert; dafür entpackt und mit `--no-sandbox` gestartet, nicht als fertige Datei |
+| `ELECTRON_RUN_AS_NODE`, `NODE_OPTIONS`, `--inspect` (A-12) | gesperrt; in einer Kopie ohne die Schutzeinstellungen lief fremder Code über `ELECTRON_RUN_AS_NODE`, auch mit `NODE_OPTIONS`, und `--inspect` war offen |
+
+**Stand `f7639e7` mit korrigierter Abhängigkeit**, `.deb` jeweils auf einem frischen System installiert, gestartet, Person angelegt und neu gestartet:
+
+| System | Audiobibliothek | Ergebnis |
+|---|---|---|
+| Ubuntu 24.04 | `libasound2t64` | bestanden |
+| Ubuntu 22.04 | `libasound2` | bestanden |
+| Debian 12 | `libasound2` | bestanden |
+
+Nicht geprüft sind das Anwendungsmenü, die Bedienung auf einem echten Desktop und `npm test` unter Linux mit diesem Stand.
+
+### Starttest unter Windows
+
+Am 23.12.2026 mit dem Stand `34652af`. Der Auftraggeber hat die portable Version `Ancestry Bonsai 1.0.0.exe` unter Windows gestartet: **Sie startet.** Damit läuft die App dort auch mit eingeschalteter Prüfung des Programmarchivs. Startzeit, Windows-Version und weitere Schritte wurden nicht festgehalten.
+
+Die Datei wurde auf dem Mac gebaut, mit NSIS 3.12 (`-c.toolsets.nsis=1.2.1`, in electron-builder noch Beta), weil das übliche NSIS dort nicht läuft. Portable Version und Installationsdatei enthalten genau das gebaute Programm und keine Stammbaumdaten; die Prüfsumme passt zum Programmarchiv.
+
+Nicht geprüft sind die Installationsdatei, die Sperren für fremden Code und das Verhalten bei verändertem Programmarchiv.
+
+### Endgültige Pakete für Windows und Linux
+
+Gebaut am 23.12.2026 aus dem Stand `f6683ff`: Windows auf dem Windows-Rechner aus der [Testumgebung](#testumgebung), Linux in WSL (Ubuntu 24.04). Alle Läufe nutzten erfundene Daten in neuen, leeren Ordnern.
+
+**Automatisierte Tests:** 320 von 320 bestehen unter Windows, einschließlich der Tests mit dem echten Testbestand. In WSL ohne Testbestand bestehen 308 von 308.
+
+| Prüfung | Windows, Programm | Windows, portabel | Linux, deb | Linux, AppImage |
+|---|---|---|---|---|
+| Start, Person anlegen, zwei Neustarts | bestanden | bestanden | bestanden | bestanden |
+| langsamster von drei Starts (Vorgabe 3 s) | 1,5 s | **10,4 s** (A-09) | 0,7 s | 1,7 s |
+| Import, Bilder, Sicherung, Neustart (Kopie) | bestanden | nicht wiederholt | bestanden | bestanden |
+| Wiederherstellung in leerem Bestand (Kopie) | bestanden | nicht wiederholt | nicht geprüft | nicht geprüft |
+
+„Kopie“ heißt: dasselbe Programm mit geöffneten Schutzeinstellungen, weil sich die Dateidialoge sonst nicht steuern lassen. Das deb-Paket wurde in WSL entpackt, nicht installiert; seine Abhängigkeiten sind verfügbar.
+
+**Schutzeinstellungen (A-12), Windows und Linux:** `ELECTRON_RUN_AS_NODE`, `NODE_OPTIONS` und `--inspect` bewirken nichts. In der entsperrten Kopie lief fremder Code über `ELECTRON_RUN_AS_NODE`, und `--inspect` war offen; `NODE_OPTIONS` allein wirkte auch dort nicht. Unter Windows bricht der Start mit einem veränderten Programmarchiv ab („ASAR Integrity Violation“).
+
+**Setup:** Die Installationsdatei enthält genau das geprüfte Programm (Dateivergleich). Sie wurde nicht ausgeführt, um die vorhandene Installation nicht zu verändern.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai Setup 1.0.0.exe` | `186768a23503a5f8cef9b52a08c4a606013a779c1449ae37e9beb568d73f11f1` |
+| `Ancestry Bonsai 1.0.0.exe` | `42cbd51c20f6c412cf0efff1256c08a0b7044b54f5e808138703386385c9d09d` |
+| `Ancestry Bonsai-1.0.0.AppImage` | `cdffc41f24fdc0e11def03be935f29c1b9098bac9cc77bd4cc335ccd163e5f53` |
+| `ancestry-bonsai_1.0.0_amd64.deb` | `54e97d2c98b9953fcf498d48cb61b0f68c370c12b9ffc412b0ee7a8e261ed712` |
+
+## Geräteabgleich, Etappe 1
+
+Stand: 24.12.2026, Entwicklungsstand nach Version 1.0.0 mit Schema 10, unter Windows. Bis auf die Testdateien aus `test/import` sind alle Daten erfunden. Oberfläche, Ordner und Pakete der App waren nicht Teil der Prüfung.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npm test` | 361 von 361 Tests bestehen |
+| Zufällige Abläufe mit drei Geräten: 440 Abläufe mit je 70 Schritten, Pakete unvollständig, vertauscht und doppelt zugestellt | alle Geräte enden im selben gültigen Bestand, auch ein später hinzugekommenes viertes; alle Widersprüche lassen sich entscheiden |
+| Sechs absichtlich eingebaute Fehler, zum Beispiel Vorrang nach Eintreffen statt nach Zähler | alle fallen in den Tests auf |
+| Einrichten mit den beiden GEDCOM-Dateien aus `test/import`, je 233 Personen, nur im Arbeitsspeicher | Bestand unverändert, ein zweites Gerät erhält denselben |
+| Testabdeckung mit `npm run test:coverage` | Vorgaben erfüllt: 95,3 % der Zweige bei Import, Export, Datenbank und Beziehungen (Vorgabe 90 %), 77,3 % der Anweisungen insgesamt (Vorgabe 70 %). Die vier neuen Dateien für den Abgleich liegen zwischen 95,1 % und 100 % der Zweige |
+
+`npm test` führt jedes Mal 40 dieser Abläufe aus. Meldet er einen gescheiterten Ablauf, wiederholt `SYNC_SEED=<Nummer>` genau diesen; `SYNC_RUNS` erhöht die Anzahl.
+
+## Geräteabgleich, Etappe 2
+
+Stand: 24.12.2026, unter Windows, nur erfundene Daten.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Alle Tests mit `npm run test:coverage` | 401 von 401 bestehen, Vorgaben zur Testabdeckung erfüllt |
+| Mehrere Geräte mit echten Dateien in einem örtlichen Ordner | Arbeit ohne Verbindung, fehlende, halbe, vertauschte und umbenannte Dateien, falsches Kennwort, neuere Programmversion, kopierte Datenbank und wiederhergestellte Sicherung sind geprüft; der Bestand bleibt gültig |
+| Gebaute App zweimal gleichzeitig, über die Oberfläche bedient | Einrichten, Verbinden, Übernehmen, Warten bei offenem Formular, Widerspruch entscheiden, Ablegen beim Beenden, Neustart ohne Kennwort, Sicherung wiederherstellen, Stand für alle festlegen und Abgleich beenden gelingen |
+| App hart beendet, bei 5000 Personen: fünfmal beim Verbinden, viermal beim Übernehmen von 3000 weiteren | Bestand jedes Mal unverändert und Datenbank unbeschädigt; danach gelingt der Abgleich vollständig. Wird die App kurz nach dem Verbinden abgebrochen, fragt sie erneut nach dem Kennwort |
+| Sicherung mit Schema 9, wie Version 1.0.0 sie anlegt | lässt sich in einem neuen Datenordner wiederherstellen und als Grundlage einrichten |
+| Automatische Prüfung der Einstellungsseite auf Kontrast, Beschriftungen und Umbruch (1180, 590 und 320 Pixel) | keine Auffälligkeiten |
+| Portables Windows-Paket 2.0.0-beta.1 (25.12.2026) | startet, legt Daten neben der Programmdatei ab, behält sie nach dem Neustart; zwei Kopien des gepackten Programms gleichen über einen Ordner ab. SHA-256 `c7396ba3f8cfdf6a558e940f0c8a050eb3482bda254838c695312cc05342b88c` |
+| Dauer bei 5000 Personen | Einrichten 2,1 s, Verbinden 1,6 s, Durchlauf ohne Änderung unter 10 ms, nach dem Speichern 0,4 s, Übernehmen 0,8 s |
+
+**Praxistest des Auftraggebers (gemeldet am 25.12.2026):** Der Abgleich zwischen Windows und Mac über OneDrive hat funktioniert. Einzelne Schritte und Versionen der Betriebssysteme wurden nicht festgehalten.
+
+**Nicht geprüft:** Google Drive, längere Arbeit ohne Internet über einen Cloud-Dienst, Dateien, die nur online liegen, Linux einschließlich seines Schlüsselspeichers, der Schlüsselspeicher von macOS im Einzelnen, ein Installationspaket mit dem Abgleich, Vorleseprogramm.
+
+### Aufräumen, Geräte entfernen und Rückfrage
+
+Stand: 25.12.2026, unter Windows, nur erfundene Daten, örtlicher Ordner.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Alle Tests mit `npm run test:coverage` | 425 von 425 bestehen, Vorgaben zur Testabdeckung erfüllt |
+| Zufällige Abläufe mit bis zu vier Geräten, Aufräumen, Entfernen, Neustarts und neuen Geräten | 52 Abläufe enden auf allen Geräten und auf einem neu verbundenen gleich; keine Änderung fehlt |
+| Zufällige Abläufe, bei denen jedes Gerät eine eigene Ordnerkopie hat und Dateien verspätet und ungeordnet ankommen, wie bei einem Cloud-Dienst | 40 Abläufe enden gleich; keine Person fehlt |
+| Abbruch an jeder einzelnen Schreib- und Löschstelle des Aufräumens | ein neues Gerät erhält danach jedes Mal den vollständigen Bestand |
+| Neun absichtlich eingebaute Fehler | sieben fielen sofort auf; für die beiden übrigen wurden Tests ergänzt |
+| App hart beendet: viermal rund um das Schreiben des Gesamtstands bei 5101 Personen, viermal mitten im Löschen | Bestand unbeschädigt, das Aufräumen wird beim nächsten Start beendet, ein neues Gerät erhält alles |
+| Rückfrage in der gebauten App | erscheint von selbst, auch bei minimiertem Fenster (57 s nach der Änderung); „Später“, erneute Rückfrage, offenes Formular und Übernehmen gelingen |
+| Gerät über die Oberfläche entfernt und wieder verbunden | seine letzte Änderung bleibt erhalten |
+| Version 2.0.0-beta.1 an einem aufgeräumten Ordner | verbindet sich nicht, meldet einen unvollständigen Ordner und ändert nichts |
+| Umstieg eines verbundenen Paars von 2.0.0-beta.1 auf beta.2 | Daten und Abgleich laufen weiter; solange ein Gerät beta.1 benutzt, wird nichts gelöscht; danach haben beide alle 119 Personen |
+| Portables Windows-Paket 2.0.0-beta.2 (26.12.2026) | startet, legt Daten neben der Programmdatei ab, behält sie nach dem Neustart und beendet sich sauber; zwei Kopien des gepackten Programms gleichen über einen lokalen Ordner ab, die Rückfrage erscheint nach 58 s von selbst und übernimmt erst nach **Übernehmen**. SHA-256 `609feb32e57391615c1afd36ed50091dc748687c1cd2a629619b68ad0a690505` |
+| Dauer bei 5101 Personen | Gesamtstand schreiben oder prüfen etwa 0,4 s, Verbinden damit 5,2 s, Durchlauf ohne Änderung unter 10 ms |
+
+**Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Version 2.0.0-beta.2 ließ sich auf dem Mac bauen und starten. Die Rückfrage und das Übernehmen zwischen Windows und Mac haben funktioniert. Der verwendete Cloud-Dienst und die Versionen der Betriebssysteme wurden dabei nicht festgehalten.
+
+**Nicht geprüft:** Aufräumen über OneDrive oder einen anderen Cloud-Dienst, Aufräumen und Entfernen von Geräten auf dem Mac, Linux mit diesem Stand, Installationspakete.
+
+### Doppelte Personen zusammenführen
+
+Stand: 26.12.2026, unter Windows, nur erfundene Daten, örtlicher Ordner.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Alle Tests mit `npm run test:coverage` | 450 von 450 bestehen, Vorgaben zur Testabdeckung erfüllt |
+| Zusammenführen und Rückgängigmachen | alle Angaben beider Einträge bleiben erhalten, Gleiches erscheint einmal; danach ist der frühere Stand genau wiederhergestellt; spätere Änderungen bleiben |
+| Zwei Geräte: gleiches Paar zusammengeführt, entfernter Eintrag geändert, verbleibender Eintrag gelöscht | beide Geräte enden im selben Bestand, nichts geht unbemerkt verloren |
+| Zufällige Abläufe auf drei Geräten, auch mit Zusammenführen und Trennen | ein Ablauf blieb zunächst beim Abgleich stehen, wenn eine Partnerschaft auf beiden Geräten verschieden eingetragen war; behoben und mit einem Test abgesichert, danach enden 230 Abläufe auf allen Geräten gleich |
+| GEDCOM-Export und erneuter Import | Zusatzangaben beider Einträge stehen in der Datei; beide werden beim erneuten Import erkannt |
+| Acht absichtlich eingebaute Fehler | fünf fielen sofort auf; für die drei übrigen wurden Tests ergänzt |
+| Bedienung in der gebauten App | Auswahl, Vergleich, Rückgängig, Trennen, Ablehnung bei Vater und Kind, Nachfrage beim Verlassen; kein seitliches Verschieben bis 320 Pixel Breite |
+| Umstieg eines verbundenen Paars von 2.0.0-beta.2 | Daten und Abgleich laufen weiter; das Gerät mit beta.2 meldet, dass es die neue Fassung braucht, und behält seinen Stand; danach kommt das Zusammenführen an und lässt sich dort trennen |
+| Portables Windows-Paket 2.0.0-beta.3 (26.12.2026) | öffnet im selben Ordner die Daten von beta.2 und legt vorher eine Sicherung an; Zusammenführen bleibt nach dem Neustart erhalten und lässt sich trennen; die App beendet sich sauber. Mit dem entpackten Programm desselben Baus gelingen Umstieg eines beta.2-Paars, Zusammenführen über die Oberfläche, Abgleich über einen örtlichen Ordner und Übernehmen über die Rückfrage. SHA-256 `ef5f539df3f8ee8e6788f850e161d6b3ae47ded896a8013af8941d2ebeaabd3e` |
+
+**Bekannte Grenze:** Hatte ein Gerät die Partnerschaft der entfernten Person schon selbst bei der verbleibenden eingetragen und führen dann beide Geräte dasselbe Paar vor dem nächsten Abgleich zusammen, stehen Ereignisse und Belege dieser Partnerschaft danach doppelt da. Verloren geht nichts; das Überzählige lässt sich löschen.
+
+**Gefundener Mangel, behoben mit 2.0.0-beta.4:** Wurde dieselbe portable Windows-Datei ein zweites Mal gestartet, während sie schon lief, löschte ihr Starter Programmdateien der laufenden App aus dem temporären Ordner. Der Stammbaum liegt an anderer Stelle und war nicht betroffen. Beobachtet mit 2.0.0-beta.2; Version 1.0.0 und die übrigen älteren portablen Fassungen sind genauso gebaut. Jetzt entpackt sich jeder Start in einen eigenen Ordner, und ein zweiter Start zeigt nur das offene Fenster.
+
+| Prüfung am portablen Paket 2.0.0-beta.4 (26.12.2026) | Ergebnis |
+|---|---|
+| Alle Tests mit `npm run test:coverage` | 456 von 456 bestehen, Vorgaben zur Testabdeckung erfüllt |
+| Zwei weitere Starts bei minimiertem Fenster | beide beenden sich, das offene Fenster kommt nach vorn, alle 47 Programmdateien bleiben, die App arbeitet weiter |
+| Kopie in einem anderen Ordner | läuft daneben mit eigenem Stammbaum |
+| Schließen und sofort neu öffnen | die App startet und zeigt alle Personen |
+| Nach dem Beenden | keine Reste im temporären Ordner |
+| Umstieg von 2.0.0-beta.2, Zusammenführen, Neustart, Trennen | gelingt |
+
+SHA-256 `f51d18bfdc98f9d607bfa790b6cf8b46b064e4bbafcbf52733b7b5daf11012df`. **Grenze:** Eine ältere Fassung erkennt den zweiten Start nicht; sie muss geschlossen sein, bevor die neue im selben Ordner startet. **Nicht geprüft:** zweiter Start der installierten Windows-Version sowie auf macOS und Linux.
+
+**Nicht geprüft:** erneutes Zusammenführen über die Oberfläche nach einer gleichzeitigen Änderung (nur per Test), macOS, Linux, Installationspakete, Abgleich über einen Cloud-Dienst.
+
+### Ubuntu-Desktop
+
+Stand: 26.12.2026. Ubuntu 24.04.5 mit GNOME und Wayland, neu installiert in einer virtuellen Maschine ohne Grafikbeschleunigung, bedient über den Bildschirm, nur erfundene Daten. Geprüft mit den Linux-Paketen 2.0.0-beta.4.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `.deb` mit `apt` installieren | gelingt ohne zusätzliche Pakete; das AppArmor-Profil der App ist geladen |
+| Start aus dem Anwendungsmenü | die App läuft; der Prozessschutz von Chromium ist aktiv |
+| GEDCOM-Import, Export und Sicherung über die Dateidialoge | gelingen, Umlaute bleiben erhalten |
+| Geräteabgleich zwischen `.deb` und AppImage in getrennten Datenordnern | Einrichten und Verbinden gelingen; die Rückfrage erscheint von selbst, nach **Übernehmen** ist die neue Person da |
+| Schließen und neu starten | keine Prozesse bleiben zurück; alle Personen sind da, der Abgleich läuft ohne neue Kennworteingabe weiter |
+| Zweiter Start | beendet sich nach 0,3 s, es bleibt bei einem Hauptprozess |
+| AppImage | startet ohne zusätzliche Pakete, wegen einer Einstellung von Ubuntu aber mit `--no-sandbox`; deshalb wird das `.deb` empfohlen |
+
+**Gefunden und mit 2.0.0-beta.5 behoben:** Im Menü und in der Leiste stand ein Zahnrad statt des Symbols der App, weil das Paket es nur mit 1024 Pixeln enthielt. Mit 512 Pixeln erschien es in derselben Maschine richtig; die Pakete enthalten jetzt acht Größen von 16 bis 512. Außerdem fehlte im Text der Importprüfung ein Leerzeichen. Mit diesem Stand bestehen 457 Tests unter Windows und 441 unter Linux; dort entfallen vier Tests für Windows und die Tests mit den örtlichen GEDCOM-Dateien.
+
+| Linux-Paket 2.0.0-beta.5 | SHA-256 |
+|---|---|
+| `.deb` | `46002f2bf5c8df27dfbddeb010e266522bbae09c28c77567fdf7e7c393486df0` |
+| AppImage | `84ad8813f06c4055767e2d9b932fc53ca3d2f624b3d2b46246abd01c20a84867` |
+
+**Nicht geprüft:** die Pakete 2.0.0-beta.5 im Desktop, Aktualisieren und Entfernen des `.deb`, Wiederherstellen einer Sicherung im Desktop, Abgleich mit Windows oder Mac, echte Grafikkarte, andere Distributionen.
+
+### Umstieg von Version 1.0.0
+
+Stand: 26.12.2026, unter Windows, nur erfundene Daten: 20 Personen, 17 Beziehungen, Quellen, Belege, Medien, eine private und eine gelöschte Person, geänderte Einstellungen. Geprüft mit den entpackten Programmen der veröffentlichten Version 1.0.0 und von 2.0.0-beta.4 (dasselbe Datenformat wie beta.5); Dateidialoge bekamen feste Antworten.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Datenbank von 1.0.0 in der neuen Version öffnen | alle Angaben und Einstellungen sind gleich; vorher entsteht genau eine Sicherung `vor-migration-schema-9-….abk` |
+| Export mit GEDCOM 7.0 und 5.5.1 vor und nach dem Umstieg | gleicher Inhalt, abgesehen von Zeitpunkt und Programmversion |
+| Eigener Datenordner; portabler Datenordner neben der Programmdatei | werden gefunden, die Daten sind gleich |
+| Abgleich nach dem Umstieg | ist aus und lässt sich einrichten |
+| Version 1.0.0 mit der neuen Datenbank starten | sie meldet einen Fehler (Datenbank aus einer neueren Programmversion) und lässt die Datei unverändert |
+| Rückweg wie in der [Installationsanleitung](Installation.md#zurück-zu-version-100) mit der automatisch erstellten Sicherung | Stand von vor dem Umstieg ist vollständig wieder da |
+| Rückweg bei selbst gewähltem Datenordner | Version 1.0.0 meldet, dass der Stammbaum fehlt; mit **Standardordner verwenden** startet sie leer. Das Wiederherstellen wurde in diesem Fall nicht wiederholt |
+| Danach erneut umsteigen | gelingt; ein vorher eingerichteter Abgleich hält an und fragt nach |
+| Sicherung aus 1.0.0 in einer frischen neuen Version wiederherstellen | alle Angaben sind gleich |
+| Sicherung aus der neuen Version in 1.0.0 | wird abgelehnt |
+
+**Nicht geprüft:** das Setup über eine installierte Version 1.0.0 und zurück, Umstieg mit der gepackten portablen Datei, macOS und Linux. Das folgt mit den endgültigen Paketen.
+
+### Pakete 2.0.0
+
+Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Alle Tests unter Windows mit `--coverage` und unter Linux | bestanden, Vorgaben zur Testabdeckung erfüllt |
+| Portable Windows-Datei ersetzt die gepackte Version 1.0.0 im selben Ordner | Daten und Einstellungen gleich, Sicherung vorher angelegt; Start 9,7 s |
+| Zusammenführen, Neustart, Trennen | gelingt |
+| Zwei weitere Starts bei minimiertem Fenster | beide beenden sich, das Fenster erscheint wieder, alle 47 Programmdateien bleiben; nach dem Beenden keine Reste |
+| Verbundenes Paar von 2.0.0-beta.4 auf 2.0.0, örtlicher Ordner | gleicht ohne neues Einrichten weiter ab; Rückfrage nach 59 s |
+| Dieselbe Angabe auf beiden Geräten verschieden geändert | **1 Angabe prüfen** erscheint; nach der Entscheidung sind beide Geräte gleich |
+| Windows-Setup | nicht ausgeführt; entpackt stimmt jede Datei mit dem geprüften Programm überein |
+| `.deb` (entpackt) und AppImage in WSL | starten, legen Daten an und behalten sie; Import, Bilder und Sicherung gelingen; Fremdcode bleibt gesperrt |
+| Umstieg von 1.0.0 mit dem Programm aus dem `.deb` in WSL | Daten gleich, Sicherung vorher angelegt |
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.0.0.exe` | `883b4cbaf68553447ae3bbce2588718e52ba9758645ffd4e516a9a810db9ea1b` |
+| `Ancestry Bonsai Setup 2.0.0.exe` | `e80242232804bcb5e4b7c78636f37a466fb19f075b798c2774008085dbcff842` |
+| `ancestry-bonsai_2.0.0_amd64.deb` | `c7bd30988c3faa42da96284a4140fd10efaa28af346b8ad213332ce23709f9bf` |
+| `Ancestry Bonsai-2.0.0.AppImage` | `495d3ff993d54902b07df3a9c75b1df5a6e96ed3c99d6873f65135fe913b49eb` |
+| `Ancestry Bonsai-2.0.0-arm64.dmg`, vom Auftraggeber auf dem Mac gebaut | `d87b98d07c88f75db38d677f6845a73d8b7b8e34c05c571047cb816c0f70faf1` |
+
+**Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
+
+### Testpakete 2.1.0-beta.2
+
+Gebaut am 26.12.2026 aus `515b2ae` unter Windows und Ubuntu (WSL), nur mit erfundenen Daten geprüft. Neu gegenüber beta.1 ist der KI-Zugang. Vor dem Bau bestanden alle Tests: 561 unter Windows (einer entfällt) und 546 unter Linux (vier entfallen).
+
+| Prüfung | Windows, entpackt und portabel | Linux, `.deb` entpackt und AppImage |
+|---|---|---|
+| Abgleich mit einem Server auf demselben Rechner wie bei beta.1, 303 Personen auf beiden Seiten | bestanden | bestanden, nach dem Neustart mit Kennwort |
+| KI-Zugang: ab Werk aus, in den Einstellungen einschalten, genau drei Werkzeuge, suchen und lesen; private Personen fehlen | bestanden | bestanden |
+| Vorschlag in der App prüfen und bestätigen; vorher ändert sich nichts, danach kommt er über den Abgleich auf dem Server an | bestanden | bestanden |
+| Ohne oder mit falschem Schlüssel, unter fremdem Namen, von Webseiten | abgewiesen | abgewiesen |
+| Neustart mit gleicher Adresse und gleichem Schlüssel, Schlüssel erneuern, ausschalten; der Schlüssel ist nicht gespeichert | bestanden | bestanden |
+| Datenbestand aus 2.0.0 öffnen | bestanden, entpackt | bestanden, `.deb` |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt, `.deb` |
+
+Als Gegenstelle des KI-Zugangs diente der MCP-Client des offiziellen SDK.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.1.0-beta.2.exe` (portabel) | `fe389625a623e72cb2d5779db9688cb1b2140bc9ad38c96950db42d104914bfe` |
+| `Ancestry Bonsai Setup 2.1.0-beta.2.exe` | `ba692dd98a81b06cd70ffafb78ed32ad5629c582bf52b1df6e578ef704d0e485` |
+| `ancestry-bonsai_2.1.0-beta.2_amd64.deb` | `f3bef64fc938847d7bbf3507226a58c6812dfcfdccecc0bf670b2f19c4a31acc` |
+| `Ancestry Bonsai-2.1.0-beta.2.AppImage` | `6746b565e7a1564a6450857af2982a00d67d4b1e397bd97db1a5fddd53e232aa` |
+
+Unter macOS hat der Auftraggeber das Paket auf dem MacBook gebaut und gestartet; die App läuft. In einem eigenen Datenordner hat er sie über HTTPS mit dem Server auf dem NAS verbunden, mit Mittelerde. Je eine Änderung vom Mac und aus dem Browser kam auf der anderen Seite an: bestanden, im Datenbestand des Servers nachgesehen, ohne Fehler im Protokoll.
+
+**Nicht geprüft:** das Windows-Setup und das installierte `.deb`, unter macOS der KI-Zugang und der Abgleich nach einem Neustart der App, ein echtes KI-Programm.
+
+### Testpakete 2.1.0-beta.1
+
+Ersetzt durch beta.2.
+
+Gebaut am 26.12.2026 aus `d920890` unter Windows und Ubuntu (WSL), nur mit erfundenen Daten geprüft. Der Server lief dafür auf demselben Rechner.
+
+| Prüfung | Windows | Linux |
+|---|---|---|
+| Mit einem Verbindungscode über die Oberfläche verbinden, Mittelerde übernehmen, Änderungen in beide Richtungen (303 Personen auf beiden Seiten) | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Neustart der App | Abgleich läuft weiter | ohne Schlüsselbund fragt die App nach dem Kennwort; ein falsches lehnt sie ab |
+| Zugang widerrufen und erneuern; er ist nicht im Klartext gespeichert | bestanden | bestanden |
+| Datenbestand aus 2.0.0 öffnen | bestanden, entpackt | bestanden, `.deb` |
+| Fremden Code über das Programm ausführen | gesperrt | gesperrt |
+| Server auf dem NAS über HTTPS mit ungültigem Code ansprechen | erreicht und abgewiesen | nicht geprüft |
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.1.0-beta.1.exe` (portabel) | `e4989d703f02f2d7193bb87613dcf558c5cab282a06e2ad69c4fee1a40a6d667` |
+| `Ancestry Bonsai Setup 2.1.0-beta.1.exe` | `04a1e1746c60e6186b07861f546b58a130b002b8a81b928cc576009378466c29` |
+| `ancestry-bonsai_2.1.0-beta.1_amd64.deb` | `2a3d5b42cb854c85c16ac3264e81c978c3b3c6851483f4e6a2e9c19c6a3c8998` |
+| `Ancestry Bonsai-2.1.0-beta.1.AppImage` | `554545134ac1936f6e7f0574ba2ec4a9a5fe9138e1ec5bb3bba06438398ae6b9` |
+
+Abgleich der portablen Windows-Fassung mit dem Server auf dem NAS über HTTPS, mit Mittelerde und Änderungen in beide Richtungen: bestanden, durch den Auftraggeber. Im Protokoll des Servers steht kein Fehler.
+
+**Nicht geprüft:** das Windows-Setup und das installierte `.deb`, macOS.
+
+## Docker, Version 2.1
+
+Am 26.12.2026 mit den Beispielstammbäumen `star-wars.ged` (45 Personen, 16 Familien) und `mittelerde.ged` (257 Personen, 135 Familien). Das Image und die Demo liefen am selben Tag erstmals als Container auf dem NAS. Die Anmeldung lief in den automatischen Tests gegen einen nachgebauten Dienst, im Heimnetz mit Pocket ID 2.19.1. Unter Windows bestanden alle 492 Tests in 55 Dateien, unter Linux (WSL) 475; vier entfallen dort.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Beide Stammbäume hochladen, importieren, Server neu starten: alle Personen und Beziehungen vorhanden | bestanden (`server.test.ts`) |
+| Export als GEDCOM 7.0 und 5.5.1, die Datei erneut prüfen: gleiche Zahl an Personen und Familien | bestanden |
+| Sicherung herunterladen, Person löschen, wiederherstellen: Personen genau wie vorher, Anmeldung bleibt | bestanden |
+| Erste Anmeldung legt ein Konto an, zweite erkennt es; Neustart und Abmelden | bestanden |
+| Token mit falschem Aussteller, Empfänger, Ablauf, Nonce oder ohne Kennung; Rückkehr in fremdem Browser oder doppelt | abgelehnt |
+| Anfragen ohne Anmeldung oder von fremden Seiten, Zugriff auf Dateien außerhalb der Oberfläche und des Medienordners | abgelehnt |
+| Änderung auf veraltetem Stand | einmal abgelehnt, zweiter Versuch übernommen |
+| Sicherung aus einer Desktop-App mit Geräteabgleich auf dem Server wiederherstellen, dort ändern und zurückholen; das zweite Gerät erhält die Änderungen | bestanden (`desktop-backup.test.ts`) |
+| Tägliche Sicherung: nur eine je Tag, die letzten 14, fremde Dateien bleiben | bestanden |
+| Demo im Browser (Windows): 257 Personen, Person anlegen, fremde Änderung dazwischen, Import und Export, Sicherung und Wiederherstellung | bestanden |
+| Star Wars im Browser (Windows): 45 Personen, Beziehungen, Quellen und Baum | bestanden |
+| Demo: Neustart stellt den Anfangsstand her, Datenordner bleibt unberührt | bestanden |
+| Linux (WSL, Node.js 24, ohne Docker): bauen aus genau den Dateien, die Docker erhält, Demo starten, geordnet beenden; ohne Anmeldedaten kein Start | bestanden |
+| Image im Homelab über Komodo bauen und die Demo hinter SWAG starten: 268 MB, ohne Root, schreibgeschützt, ohne eigenen Port | bestanden |
+| Demo-Container neu starten: nach 2,6 Sekunden wieder bereit, eine angelegte Person ist danach weg, 257 Personen wie am Anfang | bestanden |
+| Adresse der Demo von außen, vor der Freigabe: nur die Standardseite des öffentlichen SWAG | bestanden |
+| Demo für fremde Besucher: eigene Kopie je Besucher, Grenzen für Besucher, Dateien und Datenbank, keine Sicherungen, keine Serverdateien als Bild | bestanden |
+| Demo über Rathole und den öffentlichen SWAG: Seite, eigene Kopie, Anlegen, gesperrte Sicherungen, zu große Datei; 375 Pixel Breite ohne Konsolenfehler | bestanden |
+| Begrenzung am öffentlichen SWAG: 150 schnelle Anfragen, 83 davon mit 429 abgewiesen, kurz darauf wieder normal erreichbar | bestanden |
+| Echter Stammbaum von außen: weiterhin nur die Standardseite des öffentlichen SWAG | bestanden |
+| Demo unter Last (Windows): 25 Besucher gleichzeitig, der 26. wird vertröstet; eine Datei mit 1 MB hält andere höchstens rund 1 Sekunde auf | bestanden |
+| Server mit Anmeldung und eingebundenen Ordnern auf dem NAS (Probelauf mit Platzhaltern): Neustart und Ersetzen des Containers erhalten die Daten, tägliche Sicherung wird angelegt | bestanden |
+| Derselbe Probelauf: Seite leitet zu Pocket ID weiter, mit der richtigen Rückkehradresse; Daten gibt es ohne Anmeldung nicht | bestanden |
+| Erste echte Anmeldung mit Pocket ID über SWAG: ohne erlaubte Gruppe abgewiesen, mit Gruppe angemeldet und Konto automatisch angelegt | bestanden, durch den Auftraggeber |
+| Server-Oberfläche bei 375 Pixeln Breite: alle neun Seiten ohne seitliches Scrollen, Person anlegen | bestanden; getrennte Überschrift „Gestorben“ behoben |
+| Desktop-App nach dem Umbau der gemeinsamen Datenlogik: Personen, Beziehungen, Löschen, Einstellungen, Exportprüfung | bestanden |
+
+### Abgleich zwischen Server und Desktop-App
+
+Geprüft am 26.12.2026 unter Windows, mit `server-sync.test.ts` und der echten Desktop-App gegen den gebauten Server.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Über einen Ordner, über die Webadresse und über die Webadresse in eine Freigabe: Anlegen, Ändern und Löschen in beiden Richtungen, danach auf beiden Seiten derselbe Bestand | bestanden |
+| Dieselbe Angabe verschieden geändert: auf dem Server entschieden, gilt auf dem Gerät | bestanden |
+| Aufräumen alter Dateien, danach ein weiteres Gerät verbinden | bestanden |
+| Fremde Änderung übernommen, während ein Browser einen älteren Stand zeigt: Speichern einmal abgelehnt | bestanden |
+| Dieselbe Person ist im Browser offen, während eine Änderung vom Laptop ankommt: Beide Änderungen bleiben (`server-drafts.test.ts`) | zuerst ging die vom Laptop verloren, behoben |
+| Wechsel von einem Cloud-Ordner zum Server | bestanden |
+| Neustart des Servers, Umzug des Ordners, wiederhergestellte Sicherung, falsches Kennwort, fehlender Ordner | bestanden |
+| Zugriff ohne oder mit falschem Zugang, mit der Anmeldung des Browsers, auf andere Dateien des Servers | abgelehnt |
+| Zugang widerrufen und mit neuem Code erneuern; Server zeitweise aus: keine Änderung verloren | bestanden |
+| Echte Desktop-App: über die Oberfläche mit Mittelerde verbinden (257 Personen), Änderung zum Server, Star Wars vom Server zur App (304 Personen auf beiden Seiten), Neustart der App | bestanden |
+| Abgleich-Code der veröffentlichten Version 2.0.0 über den Ordner, mit Aufräumen | bestanden |
+| Installation auf dem NAS von der Fassung ohne Abgleich aktualisiert: Konto und Datenbank erhalten | bestanden |
+| Abgleich-Adresse über den SWAG im Heimnetz, ohne Zugang: Lesen, Schreiben (60 MB) und Löschen erreichen den Server und werden dort abgewiesen; von außen nicht erreichbar | bestanden |
+| Alle Tests unter Linux (WSL) | bestanden, 512 Tests |
+| Seiten auf dem Server bei 375 Pixeln Breite | bestanden; dabei fehlten die Abgleich-Karten zuerst ganz, behoben |
+
+### KI-Zugang (MCP)
+
+Geprüft am 26.12.2026 unter Windows, mit `ai-access.test.ts` und der gebauten Desktop-App. Als Gegenstelle diente der MCP-Client des offiziellen SDK, kein echtes KI-Programm.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Ab Werk aus; eingeschaltet genau drei Werkzeuge; nach dem Ausschalten nicht mehr erreichbar | bestanden |
+| Ohne oder mit falschem Schlüssel, von Webseiten, unter fremdem Namen, übergroße Anfragen | abgelehnt |
+| Private Personen in Suche, Angehörigen und Vorschlägen | nicht enthalten |
+| Vorschlag mit neuen und vorhandenen Personen, Adoption, Pflege, Heirat, Beleg: vor der Bestätigung unverändert, danach vollständig | bestanden |
+| Zwei Eltern ohne genannte Partnerschaft werden kein Paar; gleichnamige Personen entscheidet der Benutzer | bestanden |
+| Fehlerhafte Vorschläge, etwa Kreise, unbekannte Kennungen oder Felder | mit Begründung abgelehnt |
+| Echte App: einschalten, suchen, vorschlagen, prüfen, bestätigen, Neustart mit demselben Schlüssel, ausschalten | bestanden, ohne Konsolenfehler |
+| Eintrag für Claude Code aus der gebauten App als `.mcp.json` gespeichert, mit Claude Code 2.1.358 und eigenen Einstellungen (nach beta.2 ergänzt) | verbindet sich nach der Erlaubnis; nur die Verbindung geprüft, kein Gespräch |
+| Direktes Ändern (nach beta.2 ergänzt), mit `ai-access.test.ts`: ohne Erlaubnis abgelehnt, auch nach einem Update; Personen und Beziehungen erstellen, ändern, löschen, Personen wiederherstellen; nicht genannte Angaben bleiben; private Personen unerreichbar | bestanden |
+| Direktes Ändern in der gebauten App: Schalter, 3 statt 11 Werkzeuge ohne Erlaubnis, Person anlegen und löschen, Anzeige lädt von selbst neu, Ablehnung bei offenem Formular | bestanden, ohne Konsolenfehler |
+
+## Offene Prüfungen
+
+- KI-Zugang mit einem echten KI-Programm und lokalen Modell, unter macOS
+- Abgleich mit dem Server: mit einer echten Freigabe, unter macOS nach einem Neustart der App, unter Linux gegen das NAS
+- Docker: Installation mit Anmeldung hinter Rathole, Bedienung auf einem echten Handy
+
+Der Auftraggeber hat am 23.12.2026 mitgeteilt, dass alles getestet ist, und die Version abgenommen. Einzelergebnisse zu den folgenden Punkten liegen nicht vor.
+
+| Prüfung | Wer |
+|---|---|
+| Fertige Pakete 2.0.0 im Ubuntu-Desktop, Aktualisieren und Entfernen des `.deb` | offen |
+| Mac-App aus einer heruntergeladenen DMG-Datei nach „Programme“ installieren und über den Finder starten (Warnung von macOS) | Auftraggeber |
+| Bedienung auf einem Linux-Rechner mit echter Grafikkarte; in einer virtuellen Maschine geprüft ([Ubuntu-Desktop](#ubuntu-desktop)) | Auftraggeber |
+| Exportierte Datei in einem anderen Stammbaumprogramm öffnen | Auftraggeber |
+| Aufgaben mit mindestens fünf technisch wenig versierten Personen (Requirement.md, Abschnitt 11) | Auftraggeber |
+| Bedienung mit einem Vorleseprogramm | offen |
+| Setup der Version 1.0.0 unter Windows ausführen und mit 2.0.0 aktualisieren | Auftraggeber |

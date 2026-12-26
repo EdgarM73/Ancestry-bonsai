@@ -1,0 +1,38 @@
+# Zusatz zu compose.yaml: hinter SWAG mit dem Mod „swag-auto-proxy“, ohne eigenen Port, Daten in einem Ordner des Rechners.
+#   docker compose -f compose.yaml -f compose.swag.yaml up -d
+# Die Werte kommen aus .env oder aus der Umgebung des Stacks (Komodo), siehe docs/Docker.md.
+services:
+  app:
+    container_name: ancestry
+    env_file: !reset []
+    environment:
+      ORIGIN: https://${APP_HOST:?APP_HOST fehlt}
+      OIDC_ISSUER: ${OIDC_ISSUER:?OIDC_ISSUER fehlt}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?OIDC_CLIENT_ID fehlt}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?OIDC_CLIENT_SECRET fehlt}
+      # Eine laufende Datenbank lässt sich nicht verlässlich als Datei kopieren, diese Sicherungen schon.
+      BACKUP_DIR: /sicherungen
+    ports: !reset []
+    # Beide Ordner müssen vorher bestehen und dem Benutzer 1000 gehören.
+    volumes: !override
+      - type: bind
+        source: ${APP_DATA:?APP_DATA fehlt}/data
+        target: /var/lib/ancestry-bonsai
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${APP_DATA}/sicherungen
+        target: /sicherungen
+        bind: { create_host_path: false }
+    networks: [swag]
+    labels:
+      swag: enable
+      swag_url: ${APP_HOST}
+      swag_port: "8080"
+      swag_proto: http
+      # Das Image wird selbst gebaut, in keiner Registry gibt es dafür Aktualisierungen.
+      wud.watch: "false"
+      diun.enable: "false"
+networks:
+  swag:
+    external: true
+    name: ${SWAG_NETWORK:?SWAG_NETWORK fehlt}

@@ -1,0 +1,13 @@
+# Zusatz für den Geräteabgleich über einen Ordner, den Desktop-Apps selbst erreichen, etwa eine Freigabe auf dem NAS:
+#   docker compose -f compose.yaml -f compose.abgleich.yaml up -d
+# Ohne diese Datei liegt der Abgleich im Datenordner des Servers und ist nur über dessen Webadresse erreichbar.
+services:
+  app:
+    environment:
+      SYNC_DIR: /abgleich
+    volumes:
+      # Der Ordner muss vorher bestehen; der Benutzer 1000 braucht Lese- und Schreibrechte.
+      - type: bind
+        source: ${SYNC_FOLDER:?SYNC_FOLDER fehlt}
+        target: /abgleich
+        bind: { create_host_path: false }

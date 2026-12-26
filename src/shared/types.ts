@@ -1,0 +1,429 @@
+/** Wie verlässlich ein Ort ist; ohne Angabe gilt er als genau oder nicht beurteilt. */
+export type PlaceAccuracy = 'approximate' | 'uncertain'
+
+/** Das Vorhandensein sagt aus, dass das Ereignis stattfand; Datum und Ort können unbekannt sein. */
+export interface LifeEvent {
+  date?: string
+  place?: string
+  placeAccuracy?: PlaceAccuracy
+  /** Freie Angabe zum Ereignis, etwa eine Todesart oder ein Hinweis auf die Verlässlichkeit. */
+  description?: string
+}
+
+/** Weiterer Name einer Person, etwa ein Geburts- oder Ehename. */
+export interface PersonName {
+  id: string
+  firstName: string
+  lastName: string
+  nickname?: string
+  /** Der im Alltag benutzte Vorname. */
+  callName?: string
+  /** Bekannte Arten stehen in nameTypeLabels; andere Texte sind erlaubt. */
+  type?: string
+}
+
+/** Ereignis oder Merkmal neben Geburt, Tod, Heirat und Scheidung. */
+export interface FurtherEvent {
+  id: string
+  /** GEDCOM-Kürzel, zum Beispiel BURI oder OCCU. */
+  type: string
+  /** Inhalt eines Merkmals, etwa die Berufsbezeichnung. */
+  value?: string
+  date?: string
+  place?: string
+  placeAccuracy?: PlaceAccuracy
+  description?: string
+  notes?: string
+}
+
+export interface Person {
+  id: string
+  firstName: string
+  lastName: string
+  birthDate?: string
+  birthPlace?: string
+  birthPlaceAccuracy?: PlaceAccuracy
+  birthDescription?: string
+  death?: LifeEvent
+  /** Darf mehrere Zeilen enthalten. */
+  notes?: string
+  nickname?: string
+  /** Der im Alltag benutzte Vorname. */
+  callName?: string
+  /** Art des Hauptnamens. */
+  nameType?: string
+  /** Beim Ändern bedeutet undefined „unverändert“, eine leere Liste entfernt alle. */
+  names?: PersonName[]
+  /** Beim Ändern bedeutet undefined „unverändert“, eine leere Liste entfernt alle. */
+  events?: FurtherEvent[]
+  sex?: string
+  private?: boolean
+}
+
+/** Aus dem Stammbaum entfernt, aber wiederherstellbar. */
+export interface DeletedPerson extends Person {
+  deletedAt: string
+  /** Mit dieser Person zusammengeführt; das Wiederherstellen nimmt diesen Schritt zurück. */
+  mergedInto?: string
+}
+
+/** Angaben, bei denen zwei Einträge derselben Person einander widersprechen können. */
+export type MergeField =
+  | 'name' | 'nickname' | 'callName' | 'sex' | 'birthDate' | 'birthPlace' | 'birthDescription'
+  | 'deathDate' | 'deathPlace' | 'deathDescription'
+
+/** Welche der beiden Personen bei einem Widerspruch recht hat. */
+export type MergeChoices = Partial<Record<MergeField, 'first' | 'second'>>
+
+export interface MergeResult {
+  personId: string
+  removedId: string
+}
+
+/** Gelöschte Quelle, gelöschter Beleg oder gelöschtes Medium. */
+export interface DeletedRecord {
+  kind: 'source' | 'citation' | 'media'
+  id: string
+  title: string
+  detail?: string
+  /** Personen und Partnerschaften, zu denen der Eintrag nach dem Wiederherstellen gehört. */
+  owners: string[]
+  deletedAt: string
+}
+
+export interface AppSettings {
+  treeMode: 'all' | 'near' | 'ancestors' | 'descendants'
+  pageSize: number
+  /** Blendet private Personen in der App aus; am Export ändert das nichts. */
+  hidePrivate: boolean
+  exportVersion: GedcomExportVersion
+  exportPrivatePeople: GedcomExportOptions['privatePeople']
+  logLevel: 'all' | 'errors' | 'off'
+}
+
+/** Nur in der Desktop-Anwendung. */
+export interface StorageInfo {
+  databasePath: string
+  portable: boolean
+  /** Ob in den Einstellungen ein eigener Datenordner gewählt wurde. */
+  customFolder: boolean
+  backupFolder?: string
+}
+
+export type SyncStateName =
+  /** Nicht eingerichtet. */
+  | 'off'
+  | 'ready'
+  /** Das Kennwort wird gebraucht, weil das Betriebssystem den Schlüssel nicht aufbewahrt. */
+  | 'locked'
+  | 'unreachable'
+  /** Ein anderes Gerät nutzt eine neuere Programmversion. */
+  | 'update'
+  /** Der geöffnete Bestand ist nicht der zuletzt abgeglichene, etwa nach dem Wiederherstellen einer Sicherung. */
+  | 'diverged'
+  /** Ein anderes Gerät hat seinen Stand für alle festgelegt. */
+  | 'replaced'
+  /** Aus der Geräteliste entfernt oder so lange nicht dabei, dass ältere Änderungen schon gelöscht sind. */
+  | 'outdated'
+  | 'error'
+
+export interface SyncDevice {
+  id: string
+  name: string
+  /** Tag des letzten Abgleichs; fehlt bei älteren Programmversionen. */
+  seenAt?: string
+}
+
+export interface SyncStatus {
+  state: SyncStateName
+  folder?: string
+  /** Zeitpunkt des letzten vollständigen Durchlaufs. */
+  checkedAt?: string
+  /** Gelesene Änderungen anderer Geräte, die sich jetzt übernehmen lassen. */
+  incoming: number
+  /** Dieselben Änderungen für die Rückfrage: von welchen Geräten, wie viele Einträge und woran man sie erkennt. */
+  offer?: { devices: string[]; records: number; id: string }
+  /** Änderungen, denen noch eine Datei fehlt. */
+  waiting: number
+  /** Widersprüche und möglicherweise doppelte Personen. */
+  open: number
+  /** Die anderen Geräte, die noch abgleichen. */
+  otherDevices: SyncDevice[]
+  /** Bei „off“: Dieser Bestand wurde schon einmal abgeglichen. */
+  wasSynced?: boolean
+  message?: string
+}
+
+/** Ein Gerät, das den Abgleich-Ordner eines Servers über dessen Webadresse benutzen darf. */
+export interface DeviceAccess {
+  id: string
+  name: string
+  /** Name des Kontos, das den Zugang angelegt hat. */
+  account: string
+  createdAt: string
+  /** Tag der letzten Benutzung. */
+  usedAt?: string
+}
+
+export interface SyncSelection {
+  folder: string
+  /** Ob in diesem Ordner bereits ein Abgleich liegt. */
+  exists: boolean
+}
+
+export interface SyncSetupResult {
+  status: SyncStatus
+  people: number
+  /** Einträge, die beim Einrichten bereinigt wurden. */
+  adjusted: number
+  backupPath?: string
+}
+
+export interface ConflictLine {
+  label: string
+  text: string
+}
+
+export interface ConflictChoice {
+  /** Der unveränderte Wert, mit dem sich diese Fassung wählen lässt. */
+  value: Array<string | number | null>
+  device: string
+  changedAt?: string
+  lines: ConflictLine[]
+}
+
+export interface OpenConflict {
+  kind: 'value' | 'deleted' | 'cycle' | 'partner'
+  table: string
+  id: string
+  /** Fehlt bei „deleted“ und „cycle“. */
+  group?: string
+  title: string
+  people: Array<{ id: string; name: string }>
+  /** Nur bei „deleted“: Name der Person, mit der diese auf einem Gerät zusammengeführt wurde. */
+  mergedInto?: string
+  private: boolean
+  /** Bei „value“ zuerst die vorläufig geltende Fassung; bei „partner“ nur die geltende. */
+  choices: ConflictChoice[]
+  /** Texte lassen sich auch untereinander übernehmen. */
+  isText: boolean
+}
+
+export interface PossibleDuplicate {
+  key: string
+  private: boolean
+  people: Array<{ id: string; name: string; detail: string }>
+}
+
+export interface OpenConflicts {
+  conflicts: OpenConflict[]
+  duplicates: PossibleDuplicate[]
+}
+
+export type ConflictDecision =
+  | { kind: 'value'; table: string; id: string; group: string; value: Array<string | number | null> }
+  | { kind: 'deletion'; table: string; id: string; keep: boolean }
+  | { kind: 'not-duplicate'; key: string }
+
+export interface DataFolderChange {
+  databasePath: string
+  people: number
+  /** Kopie des bisherigen Bestands; fehlt, wenn ein vorhandener Stammbaum geöffnet wurde. */
+  keptPath?: string
+}
+
+export interface GedcomImportSummary {
+  version: string
+  people: number
+  families: number
+  sources: number
+  media: number
+  /** Notizen, die in der Datei mit nichts verknüpft sind; die App kann sie nicht anzeigen. */
+  looseNotes: number
+  unsupportedTags: string[]
+}
+
+export interface GedcomImportPreview {
+  filePath: string
+  fileName: string
+  fileSize: number
+  summary: GedcomImportSummary
+  referenceIssues: GedcomReferenceIssue[]
+  duplicateCandidates: GedcomDuplicateCandidate[]
+  /** Nur beim Vorschlag einer KI: alles, was übernommen würde. */
+  proposal?: AiProposalDetails
+}
+
+/** Der Inhalt eines Vorschlags zum Nachlesen vor der Übernahme. */
+export interface AiProposalDetails {
+  title: string
+  source: string
+  people: Array<{ id: string; name: string; lines: string[] }>
+  relationships: string[]
+}
+
+export interface AiProposalSummary {
+  id: string
+  title: string
+  receivedAt: string
+  people: number
+  relationships: number
+}
+
+/** Der Zugang für KI-Programme; nur in der Desktop-Anwendung. */
+export interface AiAccessStatus {
+  enabled: boolean
+  /** Fehlt, solange der Zugang nicht läuft. */
+  url?: string
+  problem?: string
+  /** KI-Programme dürfen den Stammbaum ohne Importprüfung ändern. */
+  canWrite?: boolean
+  /** Zahl der Änderungen durch KI-Programme seit dem Start; fehlt, solange es keine gab. */
+  changes?: number
+  proposals: AiProposalSummary[]
+}
+
+/** Der Schlüssel ist nur direkt nach dem Anlegen bekannt. */
+export interface AiAccessChange {
+  status: AiAccessStatus
+  key?: string
+}
+
+export interface GedcomDuplicateCandidate {
+  sourceId: string
+  sourceName: string
+  candidates: Person[]
+  /** Aus einem früheren Import derselben Quelle bekannte Person; dient als Vorauswahl. */
+  suggestedPersonId?: string
+}
+
+export interface GedcomReferenceIssue {
+  recordId: string
+  tag: string
+  targetId: string
+  lineNumber: number
+}
+
+export interface GedcomImportReport extends GedcomImportSummary {
+  fileName: string
+  importedPeople: number
+  replacedPeople: number
+  skippedFamilies: number
+  referenceIssues: number
+  linkedPeople: number
+  skippedRelationships: number
+}
+
+export type GedcomExportVersion = '7.0' | '5.5.1'
+
+export interface GedcomExportOptions {
+  version: GedcomExportVersion
+  privatePeople: 'exclude' | 'replace' | 'include'
+  /** Fehlt beim Export des ganzen Stammbaums. */
+  branch?: { personId: string; direction: 'ancestors' | 'descendants' }
+}
+
+/** Angaben, die sich nicht in die neue Datei übertragen lassen. */
+export interface ExportLoss {
+  label: string
+  /** Fundstelle in GEDCOM-Kürzeln, zum Beispiel INDI.BIRT.ASSO. */
+  path: string
+  count: number
+}
+
+export interface GedcomExportCheck {
+  people: number
+  families: number
+  protectedPeople: number
+  losses: ExportLoss[]
+}
+
+export interface GedcomExportReport extends GedcomExportCheck {
+  filePath: string
+}
+
+export interface BackupReport {
+  fileName: string
+  people: number
+  createdAt: string
+  sha256: string
+}
+
+export interface Relationship {
+  id: string
+  type: 'parent_child' | 'partner' | 'adoptive_parent_child' | 'foster_parent_child'
+  fromPersonId: string
+  toPersonId: string
+  status: 'active' | 'ended' | 'unknown'
+  /** Nur bei Partnerschaften. */
+  marriage?: LifeEvent
+  /** Nur bei Partnerschaften. */
+  divorce?: LifeEvent
+  /** Nur bei Partnerschaften; darf mehrere Zeilen enthalten. */
+  notes?: string
+  /** Nur bei Partnerschaften; undefined bedeutet beim Ändern „unverändert“. */
+  events?: FurtherEvent[]
+}
+
+export interface Source {
+  id: string
+  title: string
+  author?: string
+  publication?: string
+  abbreviation?: string
+  text?: string
+  notes?: string
+}
+
+/** Angabe, die ein Beleg stützt; "general" gilt für die Person oder Partnerschaft insgesamt. */
+export type CitedFact = 'general' | 'name' | 'birth' | 'death' | 'marriage' | 'divorce' | 'event'
+
+/** Verbindet eine Quelle mit genau einer Person oder einer Partnerschaft. */
+export interface Citation {
+  id: string
+  sourceId: string
+  personId?: string
+  relationshipId?: string
+  fact: CitedFact
+  /** Der belegte weitere Name oder das belegte weitere Ereignis. */
+  detailId?: string
+  page?: string
+  date?: string
+  text?: string
+  /** GEDCOM-Stufe von 0 (unzuverlässig) bis 3 (unmittelbarer Beleg). */
+  quality?: number
+  notes?: string
+}
+
+export interface SourceRecords {
+  sources: Source[]
+  citations: Citation[]
+}
+
+/** Verweis auf eine Bild- oder andere Datei; die Datei selbst bleibt an ihrem Ort. */
+export interface Media {
+  id: string
+  title: string
+  /** Pfad oder Dateiname, wie er in der GEDCOM-Datei stand oder ausgewählt wurde. */
+  file: string
+  /** MIME-Typ, soweit bekannt. */
+  format?: string
+  notes?: string
+}
+
+/** Ordnet ein Medium genau einer Person oder einer Partnerschaft zu. */
+export interface MediaLink {
+  id: string
+  mediaId: string
+  personId?: string
+  relationshipId?: string
+}
+
+export interface MediaRecords {
+  media: Media[]
+  links: MediaLink[]
+  /** Hier sucht die App Dateien, die unter ihrem eigenen Pfad nicht zu finden sind. */
+  folder?: string
+}
+
+export type MediaPreview = { url: string } | { problem: string }

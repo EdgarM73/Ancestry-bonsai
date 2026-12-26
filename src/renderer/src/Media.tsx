@@ -1,0 +1,288 @@
+import { useEffect, useState } from 'react'
+import { errorMessage } from '../../shared/error-message'
+import { paginate } from '../../shared/paging'
+import { displayName } from '../../shared/person-name'
+import type { Media, MediaLink, MediaPreview, MediaRecords, Person } from '../../shared/types'
+import { FormActions, TextField, useSave } from './forms'
+import type { OnChanged } from './forms'
+import { NotesField } from './Notes'
+import { matchesQuery, Pager, SearchField } from './Paging'
+import { place } from './runtime'
+
+/** Auf dem Server legt dessen Betreiber den Medienordner fest. */
+const canChooseFiles = place !== 'server'
+
+type Owner = { personId: string } | { relationshipId: string }
+
+interface MediaFormProps {
+  media: Media
+  /** Ordnet das Medium beim Speichern zu; dann lässt sich auch ein vorhandenes auswählen. */
+  owner?: Owner
+  available?: Media[]
+  onChanged: OnChanged
+  onClose: () => void
+}
+
+function MediaForm({ media, owner, available = [], onChanged, onClose }: MediaFormProps) {
+  const [draft, setDraft] = useState(media)
+  const [existingId, setExistingId] = useState('')
+  const { error, saving, run } = useSave()
+  const change = (changes: Partial<Media>): void => setDraft({ ...draft, ...changes })
+  const title = owner ? 'Medium hinzufügen' : media.id ? 'Medium bearbeiten' : 'Medium anlegen'
+
+  const chooseFile = (): Promise<void> => run(async () => {
+    const file = await window.api.selectMediaFile()
+    if (file) change({ file })
+  }, true)
+
+  const save = (): Promise<void> => run(async () => {
+    let mediaId = existingId
+    if (!mediaId) {
+      const saved = await window.api.saveMedia(draft)
+      mediaId = saved.id
+      if (owner) {
+        // Schlägt die Zuordnung fehl, legt ein zweiter Versuch das Medium nicht noch einmal an.
+        setDraft(saved)
+      }
+    }
+    if (owner) await window.api.linkMedia({ mediaId, ...owner })
+    await onChanged(owner ? 'Medium hinzugefügt' : media.id ? 'Medium geändert' : 'Medium angelegt')
+    onClose()
+  })
+
+  return (
+    <div className="inline-form" role="group" aria-label={title}>
+      <div className="form-grid">
+        {available.length > 0 && (
+          <label className="wide-label">
+            Medium
+            <select value={existingId} onChange={(event) => setExistingId(event.target.value)}>
+              <option value="">Neues Medium …</option>
+              {available.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}</option>)}
+            </select>
+          </label>
+        )}
+        {!existingId && (
+          <>
+            <TextField wide label="Datei" value={draft.file} onChange={(file) => change({ file })} />
+            {canChooseFiles && (
+              <div className="wide-label">
+                <button type="button" className="link-button" onClick={chooseFile}>Datei auswählen</button>
+              </div>
+            )}
+            <TextField wide label="Titel" value={draft.title} onChange={(value) => change({ title: value })} />
+            <NotesField value={draft.notes ?? ''} onChange={(notes) => change({ notes })} />
+          </>
+        )}
+      </div>
+      <FormActions error={error} saving={saving} onSave={save} onClose={onClose} />
+    </div>
+  )
+}
+
+interface PreviewProps {
+  media: Media
+  folder: string | undefined
+}
+
+function Preview({ media, folder }: PreviewProps) {
+  const [preview, setPreview] = useState<MediaPreview | null>(null)
+  const [large, setLarge] = useState(false)
+
+  useEffect(() => {
+    let current = true
+    setPreview(null)
+    window.api.previewMedia(media.id)
+      .catch((error): MediaPreview => ({ problem: errorMessage(error) }))
+      .then((result) => {
+        if (current) setPreview(result)
+      })
+    return () => {
+      current = false
+    }
+  }, [media.id, media.file, folder])
+
+  if (!preview) return <p className="hint">Vorschau wird geladen …</p>
+  if ('problem' in preview) return <p className="hint">{preview.problem} ({media.file})</p>
+  return (
+    <button type="button" className="media-preview" aria-expanded={large}
+      aria-label={`${media.title} ${large ? 'verkleinern' : 'vergrößern'}`} onClick={() => setLarge(!large)}>
+      <img className={large ? 'large' : undefined} src={preview.url} alt={media.title}
+        onError={() => setPreview({ problem: 'Die Datei lässt sich nicht darstellen.' })} />
+    </button>
+  )
+}
+
+interface MediaOfOwnerProps {
+  owner: Owner
+  links: MediaLink[] | undefined
+  records: MediaRecords
+  initiallyOpen?: boolean
+  onChanged: OnChanged
+  onError: (message: string) => void
+}
+
+/** Medien einer Person oder Partnerschaft; Bilder werden erst beim Aufklappen gelesen. */
+export function MediaOfOwner(
+  { owner, links = [], records, initiallyOpen = false, onChanged, onError }: MediaOfOwnerProps
+) {
+  const [open, setOpen] = useState(initiallyOpen)
+  const [adding, setAdding] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const linked = links.flatMap((link) => {
+    const media = records.media.find((entry) => entry.id === link.mediaId)
+    return media ? [{ link, media }] : []
+  })
+  const linkedIds = new Set(linked.map(({ media }) => media.id))
+
+  async function unlink(link: MediaLink) {
+    if (!window.confirm('Dieses Medium hier entfernen? Der Eintrag und die Datei bleiben erhalten.')) return
+    try {
+      await window.api.unlinkMedia(link.id)
+      await onChanged('Zuordnung entfernt')
+    } catch (error) {
+      onError(`Zuordnung konnte nicht entfernt werden: ${errorMessage(error)}`)
+    }
+  }
+
+  return (
+    <>
+      {linked.length > 0 && (
+        <details className="notes" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+          <summary>Medien ({linked.length})</summary>
+          {open && linked.map(({ link, media }) => (
+            <div key={link.id} className="media-entry">
+              {editingId === media.id ? (
+                <MediaForm media={media} onChanged={onChanged} onClose={() => setEditingId(null)} />
+              ) : (
+                <>
+                  <p>{[media.title, media.notes].filter(Boolean).join('\n')}</p>
+                  <Preview media={media} folder={records.folder} />
+                  <button type="button" className="link-button"
+                    onClick={() => setEditingId(media.id)}>Medium bearbeiten</button>
+                  <button type="button" className="link-button" onClick={() => unlink(link)}>Zuordnung entfernen</button>
+                </>
+              )}
+            </div>
+          ))}
+        </details>
+      )}
+      {adding ? (
+        <MediaForm media={{ id: '', title: '', file: '' }} owner={owner}
+          available={records.media.filter((entry) => !linkedIds.has(entry.id))}
+          onChanged={onChanged} onClose={() => setAdding(false)} />
+      ) : (
+        <div>
+          <button type="button" className="link-button" onClick={() => setAdding(true)}>Medium hinzufügen</button>
+        </div>
+      )}
+    </>
+  )
+}
+
+interface MediaListProps {
+  deletedCount: number
+  onShowDeleted: () => void
+  records: MediaRecords
+  people: Person[]
+  onChanged: OnChanged
+  onError: (message: string) => void
+  onOpenPerson: (personId: string) => void
+}
+
+export function MediaList(
+  { records: { media, links, folder }, people, deletedCount, onShowDeleted, onChanged, onError, onOpenPerson }: MediaListProps
+) {
+  const [query, setQuery] = useState('')
+  const [pageNumber, setPageNumber] = useState(1)
+  /** Leere Kennung beim Anlegen. */
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const linksOf = (mediaId: string): MediaLink[] => links.filter((link) => link.mediaId === mediaId)
+  const personsOf = (mediaId: string): Person[] => linksOf(mediaId).flatMap(({ personId }) =>
+    people.find((person) => person.id === personId) ?? [])
+  const found = media.filter((entry) => matchesQuery(query, [
+    entry.title, entry.file, entry.notes, ...personsOf(entry.id).map(displayName)
+  ]))
+  // Jede Vorschau liest eine ganze Bilddatei, deshalb stehen hier weniger Einträge auf einer Seite.
+  const page = paginate(found, pageNumber, 12)
+
+  async function chooseFolder() {
+    try {
+      if (await window.api.selectMediaFolder()) await onChanged('Medienordner geändert')
+    } catch (error) {
+      onError(`Medienordner konnte nicht geändert werden: ${errorMessage(error)}`)
+    }
+  }
+
+  async function remove(entry: Media) {
+    const consequence = linksOf(entry.id).length === 0 ? '' : ' Es wird auch bei allen zugeordneten Einträgen entfernt.'
+    if (!window.confirm(`Medium „${entry.title}“ wirklich löschen?${consequence} Die Datei selbst bleibt erhalten.`)) return
+    try {
+      await window.api.deleteMedia(entry.id)
+      await onChanged('Medium gelöscht', { kind: 'media', id: entry.id })
+    } catch (error) {
+      onError(`Medium konnte nicht gelöscht werden: ${errorMessage(error)}`)
+    }
+  }
+
+  return (
+    <section className="media-page" aria-labelledby="media-title">
+      <h2 id="media-title">Medien ({found.length === media.length ? media.length : `${found.length} von ${media.length}`})</h2>
+      <p className="hint">
+        {folder
+          ? `Medienordner: ${folder}`
+          : canChooseFiles ? 'Liegen Bilder nicht mehr am ursprünglichen Ort, sucht die App sie im Medienordner.'
+          : 'Bilder zeigt die App, wenn sie im Medienordner des Servers liegen. Hochladen lassen sie sich hier noch nicht.'}
+      </p>
+      {canChooseFiles && (
+        <button type="button" className="link-button" onClick={chooseFolder}>Medienordner auswählen</button>
+      )}
+      {editingId === ''
+        ? <MediaForm media={{ id: '', title: '', file: '' }} onChanged={onChanged} onClose={() => setEditingId(null)} />
+        : <button type="button" className="link-button" onClick={() => setEditingId('')}>Medium anlegen</button>}
+      {deletedCount > 0 && (
+        <button type="button" className="link-button" onClick={onShowDeleted}>Gelöschte Medien ({deletedCount})</button>
+      )}
+      {media.length > 0 && (
+        <>
+          <div className="list-tools">
+            <SearchField label="Medien suchen" placeholder="Titel, Person, Notiz oder Datei" value={query}
+              onChange={(value) => {
+                setQuery(value)
+                setPageNumber(1)
+              }} />
+          </div>
+          {found.length === 0 && <p>Kein Medium passt zur Suche.</p>}
+          <ul className="media-grid">
+            {page.items.map((entry) => (
+              <li key={entry.id}>
+                {editingId === entry.id ? (
+                  <MediaForm media={entry} onChanged={onChanged} onClose={() => setEditingId(null)} />
+                ) : (
+                  <>
+                    <Preview media={entry} folder={folder} />
+                    <strong>{entry.title}</strong>
+                    {entry.notes && <p className="hint multiline">{entry.notes}</p>}
+                    <div>
+                      {personsOf(entry.id).map((person) => (
+                        <button key={person.id} type="button" className="link-button"
+                          onClick={() => onOpenPerson(person.id)}>{displayName(person)}</button>
+                      ))}
+                      {linksOf(entry.id).some((link) => link.relationshipId) && <span className="hint">Partnerschaft</span>}
+                      {linksOf(entry.id).length === 0 && <span className="hint">Nicht zugeordnet</span>}
+                    </div>
+                    <div className="person-actions">
+                      <button type="button" onClick={() => setEditingId(entry.id)}>Bearbeiten</button>
+                      <button type="button" onClick={() => remove(entry)}>Löschen</button>
+                    </div>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+          <Pager page={page} label="Medien" onPage={setPageNumber} />
+        </>
+      )}
+    </section>
+  )
+}

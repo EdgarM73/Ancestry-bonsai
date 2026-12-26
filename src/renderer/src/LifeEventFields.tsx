@@ -1,0 +1,71 @@
+import { placeAccuracyLabels } from '../../shared/life-event'
+import type { LifeEvent, PlaceAccuracy } from '../../shared/types'
+
+interface LifeEventFieldsProps {
+  label: string
+  dateLabel: string
+  placeLabel: string
+  descriptionLabel: string
+  value: LifeEvent | undefined
+  onChange: (value: LifeEvent | undefined) => void
+}
+
+interface PlaceAccuracyFieldProps {
+  /** Bezeichnung des Ortes, zum Beispiel „Sterbeort“. */
+  placeLabel: string
+  place: string | undefined
+  value: PlaceAccuracy | undefined
+  onChange: (value: PlaceAccuracy | undefined) => void
+}
+
+/** Erscheint erst, wenn ein Ort eingetragen ist. */
+export function PlaceAccuracyField({ placeLabel, place, value, onChange }: PlaceAccuracyFieldProps) {
+  if (!place?.trim()) return null
+  return (
+    <label>
+      {`Genauigkeit (${placeLabel})`}
+      <select value={value ?? ''} onChange={(event) => onChange(event.target.value as PlaceAccuracy || undefined)}>
+        <option value="">Genau oder keine Angabe</option>
+        {Object.entries(placeAccuracyLabels).map(([accuracy, label]) => (
+          <option key={accuracy} value={accuracy}>{label[0].toUpperCase() + label.slice(1)}</option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+/** Kontrollkästchen für das Ereignis; die Angaben dazu erscheinen erst danach und sind freiwillig. */
+export function LifeEventFields({
+  label, dateLabel, placeLabel, descriptionLabel, value, onChange
+}: LifeEventFieldsProps) {
+  return (
+    <>
+      <label className="checkbox-label">
+        <input type="checkbox" checked={value !== undefined}
+          onChange={(event) => onChange(event.target.checked ? {} : undefined)} />
+        {label}
+      </label>
+      {value && (
+        <>
+          <label>
+            {dateLabel}
+            <input value={value.date ?? ''}
+              onChange={(event) => onChange({ ...value, date: event.target.value })} />
+          </label>
+          <label>
+            {placeLabel}
+            <input value={value.place ?? ''}
+              onChange={(event) => onChange({ ...value, place: event.target.value })} />
+          </label>
+          <PlaceAccuracyField placeLabel={placeLabel} place={value.place} value={value.placeAccuracy}
+            onChange={(placeAccuracy) => onChange({ ...value, placeAccuracy })} />
+          <label className="wide-label">
+            {descriptionLabel}
+            <input value={value.description ?? ''}
+              onChange={(event) => onChange({ ...value, description: event.target.value })} />
+          </label>
+        </>
+      )}
+    </>
+  )
+}

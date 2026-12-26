@@ -1,0 +1,305 @@
+# Bedienungsanleitung
+
+Diese Anleitung beschreibt die Desktop-App für Windows, macOS und Linux. Benutzen Sie Ancestry Bonsai über einen Server im Browser, gilt sie ebenfalls; was dort anders ist, steht unter [Gemeinsam auf einem Server](#gemeinsam-auf-einem-server). Wie Sie die App einrichten, steht in der [Installationsanleitung](Installation.md). Eine Kurzfassung finden Sie in der App unter **Hilfe**.
+
+- [Der erste Stammbaum](#der-erste-stammbaum)
+- [Personen](#personen)
+- [Beziehungen](#beziehungen)
+- [Stammbaum ansehen](#stammbaum-ansehen)
+- [Quellen und Medien](#quellen-und-medien)
+- [Import](#import)
+- [Personen von einer KI übernehmen](#personen-von-einer-ki-übernehmen)
+- [Export](#export)
+- [Sichern und wiederherstellen](#sichern-und-wiederherstellen)
+- [Auf mehreren Computern arbeiten](#auf-mehreren-computern-arbeiten)
+- [Gemeinsam auf einem Server](#gemeinsam-auf-einem-server)
+- [Gelöschtes zurückholen](#gelöschtes-zurückholen)
+- [Private Personen](#private-personen)
+- [Einstellungen](#einstellungen)
+- [Bedienung mit der Tastatur](#bedienung-mit-der-tastatur)
+- [Unterschiede der Browser-Variante](#unterschiede-der-browser-variante)
+
+## Der erste Stammbaum
+
+**Sie fangen neu an:**
+
+1. Links **Personen** wählen und auf **Person anlegen** klicken.
+2. Vorname oder Nachname eintragen. Alles andere ist freiwillig.
+3. Auf **Speichern** klicken. Die Seite der Person öffnet sich.
+4. Dort mit **Elternteil hinzufügen**, **Partner hinzufügen** und **Kind hinzufügen** weitermachen. Sie können jeweils eine neue Person anlegen oder eine vorhandene auswählen.
+5. Unter **Stammbaum** das Ergebnis ansehen.
+
+**Sie haben schon einen Stammbaum in einem anderen Programm:** Exportieren Sie ihn dort als GEDCOM-Datei und lesen Sie weiter unter [Import](#import).
+
+Die App speichert beim Klick auf **Speichern** sofort. Verlassen Sie ein geändertes Formular, ohne zu speichern, fragt sie nach.
+
+## Personen
+
+### Angaben erfassen
+
+Das Formular zeigt zuerst Name, Geburtsdatum und Geburtsort. Unter **Weitere Angaben** folgen Geschlecht, Rufname, Spitzname, weitere Namen, Tod, weitere Ereignisse wie Beruf oder Bestattung und Notizen.
+
+- **Datum:** Sie dürfen frei schreiben, zum Beispiel `12.3.1900`, `1900`, `um 1900`, `vor 1900` oder `zwischen 1900 und 1910`.
+- **Ort:** Ist ein Ort eingetragen, können Sie ihn unter **Genauigkeit** als *ungefähr* oder *unsicher* kennzeichnen. Angezeigt wird dann zum Beispiel „Ulm (unsicher)“. Beim Geburtsort steht das Feld unter **Weitere Angaben**.
+- **Verstorben:** Das Kästchen genügt, wenn Sie nur wissen, dass jemand gestorben ist. Datum, Ort und Todesart sind freiwillig.
+
+### Personen finden
+
+Das Feld **Person finden** steht auf jeder Seite oben. Es sucht in Namen, Geburtsorten und Geburtsdaten.
+
+Unter **Personen** grenzen Sie die Liste mit Filtern ein, etwa nach Nachname, Geburtsjahr, Geburtsort, Geschlecht oder fehlenden Beziehungen. Sie können die Liste sortieren und festlegen, wie viele Personen auf eine Seite passen. **Vorfahren auflisten** und **Nachkommen auflisten** auf der Seite einer Person zeigen nur deren Zweig.
+
+### Ändern und löschen
+
+Auf der Seite der Person stehen **Bearbeiten** und **Löschen**. Beim Löschen verschwinden auch die Beziehungen der Person. Beides lässt sich [zurückholen](#gelöschtes-zurückholen).
+
+### Doppelte Personen zusammenführen
+
+Steht jemand zweimal im Stammbaum, wird daraus ein Eintrag:
+
+1. Die Seite der Person öffnen und **Zusammenführen** drücken.
+2. Den zweiten Eintrag wählen. Einträge mit demselben Namen stehen schon da; andere Schreibweisen findet die Suche.
+3. Beide Einträge stehen nebeneinander. Wo sie sich widersprechen, die richtige Angabe anklicken.
+4. **Zusammenführen** drücken.
+
+Alles Übrige wird ergänzt: Beziehungen, Ereignisse, Belege und Medien beider Einträge bleiben erhalten, Gleiches erscheint nur einmal. Notizen stehen untereinander. Ein nicht gewählter Name bleibt als weiterer Name erhalten; andere nicht gewählte Angaben stehen nur noch im entfernten Eintrag. War ein Eintrag privat, ist es auch der gemeinsame.
+
+Sind auch die Eltern doppelt eingetragen, führen Sie diese danach ebenso zusammen. Zwei Personen, zwischen denen eine Beziehung eingetragen ist oder von denen eine Vorfahr der anderen ist, lassen sich nicht zusammenführen.
+
+Direkt danach hilft **Rückgängig**. Später trennen Sie die Einträge unter **Entfernte Personen** mit **Wieder trennen**. Was Sie seit dem Zusammenführen geändert haben, bleibt dabei bei der verbliebenen Person. Haben Sie mehrere Einträge nacheinander zusammengeführt, trennen Sie den letzten zuerst.
+
+## Beziehungen
+
+Es gibt vier Arten: leibliche Eltern und Kinder, Ehe oder Partnerschaft, Adoption und Pflegebeziehung. Am einfachsten legen Sie sie auf der Seite einer Person an. Die Seite **Beziehungen** zeigt alle auf einmal.
+
+- **Bearbeiten** ändert Art und Status, bei Partnerschaften auch Heirat, Scheidung, Ereignisse und Notizen.
+- Sind Elternteil und Kind vertauscht, hilft beim Bearbeiten **Elternteil und Kind tauschen**.
+- Soll aus einer Partnerschaft eine andere Art werden, müssen Heirat, Belege und Medien vorher entfernt sein. So geht nichts unbemerkt verloren.
+- Geschwister müssen Sie nicht eintragen. Die App erkennt sie an den gemeinsamen Eltern.
+- Eine einzeln entfernte Beziehung lässt sich nicht zurückholen.
+
+## Stammbaum ansehen
+
+- **Auswählen:** Ein Klick wählt eine Person aus, ein Doppelklick öffnet ihre Seite.
+- **Verschieben:** Mit der Maus ziehen oder scrollen.
+- **Zoomen:** Mit **−** und **+** oder mit Strg und Mausrad. **Ganzer Baum** zeigt alles, **Zur Auswahl** springt zur gewählten Person.
+- **Ansicht:** *Gesamt*, *Nahe Familie*, *Ahnen* oder *Nachkommen* der gewählten Person, auf Wunsch nur einige Generationen.
+- **Zweig ausblenden:** Verbirgt die Nachkommen der gewählten Person. Gelöscht wird dabei nichts.
+
+Durchgezogene Linien verbinden Eltern und Kinder, gestrichelte Partner, gepunktete Adoptiv- und Pflegefamilien. Bei mehr als 500 Personen zeigt der Baum die 500, die der ausgewählten Person am nächsten stehen. Wählen Sie eine andere Person, wandert der Ausschnitt mit.
+
+## Quellen und Medien
+
+**Quellen** halten fest, woher eine Angabe stammt, etwa aus einem Kirchenbuch. Auf der Seite einer Person verbindet **Beleg hinzufügen** eine Quelle mit einer Angabe wie Geburt oder Name. Seite, Abschrift und Verlässlichkeit können Sie ergänzen.
+
+**Medien** sind Bilder und Dokumente. Die App speichert nur den Verweis auf die Datei, nicht die Datei selbst. Verschieben oder löschen Sie die Bilder deshalb nicht. Liegen sie nach einem Import an einem anderen Ort, geben Sie den Ordner unter **Medien** mit **Medienordner auswählen** an.
+
+## Import
+
+1. Unter **Import und Export** auf **GEDCOM-Datei importieren** klicken und die Datei auswählen.
+2. Die **Importprüfung** kontrollieren. Sie zeigt GEDCOM-Version, Anzahl der Personen und Familien und erkannte Probleme. Sie nennt auch Notizen, die in der Datei mit nichts verknüpft sind und deshalb nicht angezeigt werden. Bis hierhin ändert sich nichts.
+3. Unter **Mögliche Dubletten** entscheiden, ob eine Person neu angelegt oder mit einer vorhandenen verbunden wird.
+4. Auf **Import bestätigen** klicken. Fehlt der Datei ein Teil der Verweise, heißt der Knopf **Teilimport mit ausgelassenen Beziehungen bestätigen**.
+
+Unterstützt werden GEDCOM 7.0, 5.5.1 und 5.5 in der Kodierung UTF-8. Lesen Sie dieselbe Datei später erneut ein, erkennt die App die Personen wieder. Angaben, die Sie geändert haben, überschreibt sie nicht. Bricht ein Import ab, bleibt der bisherige Stammbaum unverändert.
+
+Bewahren Sie die Originaldatei zusätzlich auf.
+
+## Personen von einer KI übernehmen
+
+Ein KI-Programm auf Ihrem Computer kann ein Dokument lesen, etwa einen Kirchenbuchauszug, und der App daraus Personen und Beziehungen vorschlagen. Das gibt es nur in der Desktop-App. Sie brauchen dafür ein Programm, das MCP über HTTP unterstützt, zum Beispiel LM Studio oder Claude Code, und darin ein Modell, das Werkzeuge aufrufen kann. Für Scans und Fotos muss es auch Bilder verstehen.
+
+**Einrichten:**
+
+1. Unter **Einstellungen → KI-Zugang (MCP)** auf **Einschalten** klicken.
+2. Unter **KI-Programm** Ihr Programm wählen, den angezeigten Eintrag kopieren und dort einfügen, bei LM Studio in die Datei `mcp.json`. Er enthält den Zugangsschlüssel und ist nur einmal zu sehen. Haben Sie ihn verloren, legen Sie mit **Neuen Schlüssel anlegen** einen anderen an.
+
+**Claude Code**, auch im Code-Bereich von Claude Desktop:
+
+1. In der App unter **KI-Programm** den Punkt **Claude Code** wählen und den Eintrag kopieren.
+2. Einen neuen, leeren Ordner anlegen und den Eintrag dort als Datei `.mcp.json` speichern. Der Name beginnt mit einem Punkt und darf nicht auf `.txt` enden.
+3. Diesen Ordner in Claude Code mit einer neuen Sitzung öffnen und den Zugang erlauben, wenn Claude danach fragt.
+
+Die Datei enthält den Zugangsschlüssel. Geben Sie den Ordner nicht weiter und legen Sie ihn nicht in ein Git-Projekt. Claude rechnet nicht auf Ihrem Computer: Was es im Stammbaum liest, geht an den Anbieter Anthropic. Im normalen Chat von Claude und über dessen **Connectors** funktioniert dieser Weg nicht.
+
+**Benutzen:**
+
+1. Ancestry Bonsai geöffnet lassen, im KI-Programm das Dokument anhängen und zum Beispiel schreiben: „Übernimm die Personen aus diesem Dokument in meinen Stammbaum.“
+2. In der App erscheint ein Hinweis. Unter **Import und Export** bei dem Vorschlag auf **Prüfen** klicken.
+3. Alle Angaben mit dem Dokument vergleichen. Bei gleichnamigen Personen entscheiden Sie, ob es dieselbe ist.
+4. **Import bestätigen** oder den Vorschlag **verwerfen**.
+
+- Ohne die Erlaubnis aus dem nächsten Abschnitt kann die KI nichts selbst speichern, ändern oder löschen.
+- Bei Personen, die schon im Stammbaum stehen, kommen nur neue Beziehungen dazu, keine neuen Angaben.
+- Als privat gekennzeichnete Personen sieht die KI nicht. Alles andere kann sie lesen. Nutzt Ihr KI-Programm ein Modell im Internet, gehen diese Angaben an dessen Anbieter.
+- Nicht bestätigte Vorschläge verschwinden, wenn Sie die App schließen.
+
+**Direktes Ändern erlauben:**
+
+Unter **Einstellungen → KI-Zugang (MCP)** können Sie zusätzlich **Direktes Ändern erlauben** ankreuzen. Dann legt die KI Personen und Beziehungen auf Ihren Auftrag sofort an, ändert oder löscht sie, ohne Prüfung in der App. Ab Werk ist das aus. Legen Sie vorher am besten eine [Sicherung](#sichern-und-wiederherstellen) an, denn eine KI kann sich irren.
+
+- Gelöschte Personen stehen unter **Personen** bei den entfernten Personen und lassen sich wiederherstellen. Gelöschte Beziehungen und überschriebene Angaben kehren nicht von selbst zurück; die KI bekommt aber den Stand davor genannt.
+- Solange in der App ein Formular offen ist, lehnt sie Änderungen der KI ab.
+- Private Personen kann die KI auch damit weder sehen noch ändern. Quellen, Medien und das Zusammenführen bleiben Ihnen vorbehalten.
+- Schalten Sie den KI-Zugang aus, endet auch diese Erlaubnis.
+- Sieht das KI-Programm die neuen Werkzeuge nicht, verbinden Sie es neu oder beginnen Sie dort eine neue Sitzung.
+
+## Export
+
+1. Unter **Import und Export** die **Version** wählen: *GEDCOM 7.0*, oder *5.5.1* für ältere Programme.
+2. Festlegen, was mit privaten Personen geschieht: weglassen, durch „Privat“ ersetzen oder mit allen Angaben exportieren.
+3. Den **Umfang** wählen: ganzer Stammbaum, Vorfahren oder Nachkommen einer Person.
+4. Auf **Speicherort wählen und exportieren** klicken. Lässt sich etwas nicht mitgeben, zeigt die App vorher eine Liste.
+
+**Die Datei ist nicht verschlüsselt und enthält persönliche Angaben.** Geben Sie sie nur an Menschen weiter, denen Sie vertrauen.
+
+## Sichern und wiederherstellen
+
+**Sicherung erstellen** speichert den ganzen Stammbaum in einer `.abk`-Datei. Sichern Sie regelmäßig und bewahren Sie die Datei an einem anderen Ort auf, etwa auf einem USB-Stick. Bilddateien sind nicht enthalten und müssen eigens kopiert werden. Die Sicherung ist nicht verschlüsselt.
+
+**Sicherung wiederherstellen** ersetzt den ganzen Stammbaum durch den Stand der Sicherung. Die App prüft die Datei vorher. Ist sie beschädigt oder stammt sie aus einer neueren Programmversion, bleibt alles, wie es ist.
+
+Mit einer Sicherung ziehen Sie auch einmalig auf einen [anderen Computer](Installation.md#stammbaum-auf-einen-anderen-computer-übernehmen) um.
+
+## Auf mehreren Computern arbeiten
+
+Mit dem Geräteabgleich halten Sie denselben Stammbaum auf mehreren eigenen Computern aktuell. Jeder Computer behält seinen vollständigen Stammbaum. Die App legt nur die Änderungen verschlüsselt in einem gemeinsamen Ordner ab, zum Beispiel in OneDrive, Google Drive oder auf einem Netzlaufwerk. Ohne Internet arbeiten Sie normal weiter.
+
+Der Abgleich ist für die Geräte **einer** Person gedacht. Für die gemeinsame Arbeit mehrerer Personen gibt es den [Server](#gemeinsam-auf-einem-server); auch er kann am Abgleich teilnehmen.
+
+### Einrichten
+
+Beginnen Sie auf dem Computer, dessen Stammbaum gelten soll:
+
+1. Unter **Sicherung** eine Sicherung erstellen.
+2. Unter **Einstellungen → Geräteabgleich** auf **Gemeinsamen Ordner auswählen** klicken.
+3. Ein Kennwort mit mindestens zwölf Zeichen festlegen und **Einrichten** drücken. Bewahren Sie es gut auf: Die App kann es nicht wiederherstellen.
+4. Bei einem Cloud-Dienst den Ordner so einstellen, dass er immer offline verfügbar ist (OneDrive unter Windows: Rechtsklick, **Immer auf diesem Gerät behalten**). Warten, bis alles hochgeladen ist.
+
+Auf jedem weiteren Computer:
+
+1. Denselben Ordner auswählen.
+2. Das Kennwort eingeben und **Gerät verbinden** drücken.
+
+**Ein dort schon vorhandener Stammbaum wird ersetzt.** Vorher entsteht eine Sicherung. Zwei getrennt gepflegte Stammbäume führt der Abgleich nicht zusammen. Entscheiden Sie deshalb vorher, welcher gelten soll.
+
+### Über einen eigenen Server
+
+Ab Version 2.1 geht es auch ohne gemeinsamen Ordner, wenn Sie einen Server mit der [Docker-Version](Docker.md#abgleich-mit-desktop-apps) haben:
+
+1. Im Browser auf dem Server unter **Einstellungen → Desktop-Apps verbinden** einen Namen für das Gerät eingeben, einen Verbindungscode anlegen und kopieren. Er ist nur einmal zu sehen.
+2. In der Desktop-App unter **Einstellungen → Geräteabgleich** den Code einfügen und **Mit Server verbinden** drücken.
+3. Wie oben beschrieben das Kennwort festlegen oder eingeben.
+
+Damit auch der Server denselben Stammbaum zeigt, drücken Sie dort unter **Einstellungen → Geräteabgleich** auf **Abgleich einrichten**. Alle Geräte eines Abgleichs müssen denselben Ort benutzen: entweder alle OneDrive oder alle den Server.
+
+### Im Alltag
+
+Eigene Änderungen legt die App beim Start, kurz nach dem Speichern und beim Beenden selbst im Ordner ab. Jede Minute sucht sie nach Änderungen anderer Geräte und fragt nach:
+
+- **Übernehmen** holt die Änderungen. Speichern oder schließen Sie vorher ein offenes Formular.
+- **Später** lässt alles, wie es ist. Mit **Jetzt abgleichen** unter **Einstellungen → Geräteabgleich** holen Sie die Änderungen jederzeit nach.
+
+Schalten Sie einen Computer erst aus, wenn der Cloud-Dienst alles hochgeladen hat. Die App kann das nicht erkennen.
+
+Importieren Sie eine GEDCOM-Datei nur auf einem Gerät, sonst können Personen doppelt erscheinen. Sie lassen sich [zusammenführen](#doppelte-personen-zusammenführen).
+
+### Dieselbe Angabe verschieden geändert
+
+Haben Sie verschiedene Angaben geändert, gelten beide Änderungen. Haben zwei Geräte **dieselbe** Angabe verschieden geändert, erscheint oben zum Beispiel **1 Angabe prüfen**. Ein Klick zeigt beide Fassungen; bei der richtigen drücken Sie **Diese Fassung verwenden**. Ihre Entscheidung gilt für alle Geräte. Bis dahin können Sie weiterarbeiten.
+
+### Wenn der Abgleich anhält
+
+| Meldung | Was Sie tun können |
+|---|---|
+| Der gemeinsame Ordner ist nicht erreichbar | Weiterarbeiten. Der Abgleich läuft weiter, sobald der Ordner wieder da ist. |
+| Der Abgleich über den Server ruht | Weiterarbeiten. Nennt die App einen ungültigen Zugang, auf dem Server einen neuen Verbindungscode anlegen, unter **Einstellungen → Geräteabgleich** einfügen und **Verbindung erneuern** drücken. |
+| Bitte das Kennwort eingeben | Kennwort eingeben und **Entsperren** drücken. |
+| Der geöffnete Stammbaum ist nicht der zuletzt abgeglichene | Das geschieht nach dem Wiederherstellen einer Sicherung. **Neuesten Stand aus dem Abgleich holen** übernimmt den Stand der anderen Geräte. **Diesen Stand für alle Geräte festlegen** macht die Sicherung zur Grundlage für alle. |
+| Ein anderes Gerät hat seinen Stand für alle festgelegt | **Festgelegten Stand übernehmen**. Was nur auf diesem Gerät stand, bleibt in der Sicherung, die dabei entsteht. |
+| Holen Sie den neuesten Stand (etwa nachdem das Gerät entfernt wurde) | **Neuesten Stand aus dem Abgleich holen** verbindet das Gerät wieder. Vorher entsteht eine Sicherung. |
+
+Benutzt ein anderes Gerät eine neuere Version, bittet die App um eine Aktualisierung. Ihre eigenen Änderungen gehen dabei nicht verloren.
+
+### Gerät entfernen oder Abgleich beenden
+
+- **Entfernen** neben einem Gerät streicht es aus der Liste. Tun Sie das bei Geräten, die Sie nicht mehr benutzen. Alte Dateien im Ordner räumt die App erst auf, wenn alle Geräte der Liste sie übernommen haben. Das Kennwort bleibt gültig: Hat jemand Fremdes das Gerät, schützt das Entfernen die Dateien im Ordner nicht.
+- **Abgleich auf diesem Gerät beenden** lässt den Stammbaum auf dem Gerät und den Ordner unverändert.
+
+### Was der Abgleich nicht leistet
+
+- **Bilddateien und Einstellungen** werden nicht abgeglichen. Kopieren Sie den Bilderordner eigens.
+- **Er ersetzt keine Sicherung:** Auch ein Löschen wird übertragen.
+- Der Cloud-Anbieter sieht Größe und Zeitpunkt der Dateien, aber keine Inhalte.
+
+## Gemeinsam auf einem Server
+
+Ab Version 2.1 kann Ancestry Bonsai auf einem eigenen Server laufen. Alle, die sich dort anmelden dürfen, arbeiten im Browser am selben Stammbaum, auch auf dem Handy. Wie der Server eingerichtet wird, steht unter [Docker](Docker.md).
+
+### Anmelden
+
+Öffnen Sie die Adresse, die Sie vom Betreiber bekommen haben. Sie melden sich mit dem Anmeldedienst des Betreibers an, zum Beispiel Pocket ID. Beim ersten Mal entsteht Ihr Konto von selbst. Nach sieben Tagen melden Sie sich neu an. Mit **Abmelden** beenden Sie die Sitzung vorher, etwa an einem fremden Computer.
+
+**Jedes Konto sieht und ändert den ganzen Stammbaum**, auch private Personen.
+
+### Gleichzeitig arbeiten
+
+Änderungen der anderen erscheinen nach spätestens einer Minute, aber nicht, solange bei Ihnen ein Formular offen ist. Hat inzwischen jemand etwas geändert, weist die App beim Speichern darauf hin. Prüfen Sie dann Ihre Angaben und speichern Sie noch einmal. Übernommen wird dann, was Sie im Formular geändert haben; alles andere bleibt auf dem neuen Stand. Haben beide dieselbe Angabe geändert, gilt Ihre.
+
+### Vorhandenen Stammbaum übernehmen
+
+1. In der Desktop-App ab Version 2.0.0 unter **Sicherung** eine Sicherung erstellen.
+2. Auf dem Server unter **Sicherung** diese Datei wiederherstellen. **Sie ersetzt den Stammbaum aller, die den Server benutzen.**
+3. Die Zahl der Personen und Beziehungen vergleichen.
+
+Zurück geht es genauso. Danach sind es zwei getrennte Stammbäume. Möchten Sie an beiden Stellen weiterarbeiten, richten Sie statt des Umzugs den [Abgleich über den Server](#über-einen-eigenen-server) ein.
+
+### Was anders ist
+
+- **Dateien:** Import und Wiederherstellen laden eine Datei hoch, Export und Sicherung laden eine herunter.
+- **Bilder:** Die App zeigt nur Bilder aus dem Medienordner, den der Betreiber eingerichtet hat. Hochladen geht noch nicht.
+- **Einstellungen** gelten für Ihr Konto, nicht für alle.
+- **Geräteabgleich:** Fremde Änderungen übernimmt der Server ohne Rückfrage. Widersprüche entscheidet, wer sie zuerst öffnet.
+- **Einen Datenordner** können Sie dort nicht wählen.
+
+## Gelöschtes zurückholen
+
+Direkt nach dem Löschen genügt **Rückgängig**. Später finden Sie Personen, Quellen, Belege und Medien auf der jeweiligen Seite über **Entfernte Personen** oder **Gelöschte …**.
+
+Nicht zurückholen lassen sich einzeln entfernte Beziehungen und einzeln gelöste Zuordnungen von Medien.
+
+## Private Personen
+
+Kennzeichnen Sie lebende Personen im Formular mit **Person als privat kennzeichnen**. Beim Export werden sie dann weggelassen oder ersetzt, wenn Sie nichts anderes wählen. Unter **Einstellungen** können Sie private Personen auch in der App ausblenden, etwa wenn jemand mit auf den Bildschirm sieht.
+
+Die Kennzeichnung verschlüsselt nichts. Datenbank und Sicherung enthalten weiterhin alle Angaben.
+
+## Einstellungen
+
+| Bereich | Was Sie dort festlegen |
+|---|---|
+| Darstellung | Ansicht des Stammbaums beim Start, Personen je Seite |
+| Datenschutz | Private Personen ausblenden |
+| Vorgaben für den Export | GEDCOM-Version und Umgang mit privaten Personen |
+| Speicherorte | Datenordner öffnen oder [ändern](Installation.md#datenordner-ändern), Ordner für Sicherungen |
+| Geräteabgleich | Stammbaum auf [mehreren Computern](#auf-mehreren-computern-arbeiten) aktuell halten |
+| KI-Zugang (MCP) | [KI-Programme](#personen-von-einer-ki-übernehmen) auf diesem Computer zulassen oder aussperren |
+| Protokoll | Umfang der Fehleraufzeichnung, Protokoll öffnen oder leeren |
+
+## Bedienung mit der Tastatur
+
+| Taste | Wirkung |
+|---|---|
+| Tabulator, Umschalt + Tabulator | Zum nächsten oder vorigen Element |
+| Eingabe | Knopf auslösen, Suche bestätigen |
+| Leertaste | Kästchen an- oder abwählen, Knopf auslösen |
+| Pfeiltasten | Auswahlliste ändern; im Stammbaum verschieben |
+| + und − im Stammbaum | Vergrößern, verkleinern |
+| 0 im Stammbaum | Ganzen Baum zeigen |
+| Escape in der Suche | Suchtext löschen |
+
+Der erste Druck auf die Tabulatortaste zeigt **Zum Inhalt springen** und überspringt damit das Menü. Statt des Doppelklicks im Stammbaum wählen Sie eine Person mit der Eingabetaste aus und gehen dann zu **Details öffnen**. In großen Stammbäumen kommen Sie über **Person finden** schneller ans Ziel als mit der Tabulatortaste.
+
+## Unterschiede der Browser-Variante
+
+Die vorbereitete Browser-Variante ist noch nicht zur Veröffentlichung vorgesehen. Export, Medien, Sicherung, Geräteabgleich und das Zusammenführen doppelter Personen fehlen dort. Die Angaben liegen nur im Speicher des Browsers und gehen verloren, wenn dessen Websitedaten gelöscht werden.

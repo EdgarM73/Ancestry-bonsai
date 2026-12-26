@@ -1,0 +1,22 @@
+# Zusatz zu compose.demo.yaml: Demo hinter SWAG mit dem Mod „swag-auto-proxy“, ohne eigenen Port.
+#   docker compose -f compose.demo.yaml -f compose.demo.swag.yaml up -d
+# DEMO_HOST ist der Name im Heimnetz, SWAG_NETWORK das Docker-Netz, in dem auch SWAG hängt.
+services:
+  demo:
+    container_name: ancestry-demo
+    environment:
+      ORIGIN: https://${DEMO_HOST:?DEMO_HOST fehlt}
+    ports: !reset []
+    networks: [swag]
+    labels:
+      swag: enable
+      swag_url: ${DEMO_HOST}
+      swag_port: "8080"
+      swag_proto: http
+      # Das Image wird selbst gebaut, in keiner Registry gibt es dafür Aktualisierungen.
+      wud.watch: "false"
+      diun.enable: "false"
+networks:
+  swag:
+    external: true
+    name: ${SWAG_NETWORK:?SWAG_NETWORK fehlt}

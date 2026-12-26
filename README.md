@@ -1,0 +1,213 @@
+# Ancestry Bonsai
+
+Ancestry Bonsai ist eine lokale Desktop-Anwendung für übersichtliche Stammbäume. Das Projekt basiert auf Electron, React, TypeScript und SQLite.
+
+## Aktueller Stand
+
+Aktuell ist Version 2.0.0. Neu sind der Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
+
+- lokale SQLite-Persistenz
+- eigene Seiten für Stammbaum, Personen, Beziehungen, Quellen, Medien, Import und Export, Sicherung, Einstellungen und Hilfe
+- Abgleich desselben Stammbaums zwischen mehreren eigenen Computern über einen gemeinsamen Ordner, verschlüsselt und mit Rückfrage
+- Zusammenführen doppelter Personen, das sich zurücknehmen lässt
+- KI-Zugang (MCP) in der Desktop-App: KI-Programme auf demselben Computer schlagen Personen aus Dokumenten vor, gespeichert wird erst nach einer Prüfung; direktes Ändern nur mit eigener Erlaubnis
+- eine Personenliste mit Filtern, Sortierung und seitenweiser Anzeige sowie eine Detailseite je Person
+- Anlegen, Bearbeiten, Löschen und Wiederherstellen von Personen, Quellen, Belegen und Medien, auch später über eigene Listen
+- Genauigkeit von Ortsangaben („ungefähr“ oder „unsicher“) bei allen Ereignissen
+- frei wählbaren Datenordner in den Einstellungen (nicht bei der portablen Version)
+- örtliches Protokoll für die Fehlersuche ohne Namen, Notizen und Dateipfade
+- Suche nach Namen, Geburtsort und Geburtsdatum
+- Eltern-Kind-, Partner-, Adoptiv- und Pflegebeziehungen
+- Stammbaumansicht für alle, die nahe Familie, Ahnen oder Nachkommen, begrenzbar auf wenige Generationen
+- Auswahl, Zoom und temporäres Ausblenden von Zweigen
+- Importprüfung und bestätigten Import von GEDCOM-Dateien
+- Unterstützung der Versionserkennung für GEDCOM 7.0 (einschließlich 7.0.x), 5.5.1 und 5.5, jeweils in UTF-8
+- GEDCOM-Export (7.0 und 5.5.1) des ganzen Stammbaums oder eines Familienzweigs mit Verlustbericht
+- einen Importbericht mit Personen-, Familien- und Warnungsangaben
+- SQLite-Sicherungen und Wiederherstellung mit ersten Fehlerfalltests
+- Bedienung aller Kernaufgaben mit der Tastatur
+- Testskripte für GEDCOM-Parsing und SQLite-Neuladevorgänge
+- Paket-Skripte für Windows, Linux und macOS sowie eine [Installationsanleitung](docs/Installation.md) für alle drei Systeme
+
+Noch nicht vollständig implementiert oder nachgewiesen sind unter anderem
+die Anzeige von Archiven und Zeugen
+und die produktive Signierung der Pakete.
+Die vorbereitete Web-/Mobilvariante ist nicht funktionsgleich mit der
+Desktopversion und noch nicht für die Veröffentlichung geeignet: Export, Medien und
+Sicherung fehlen dort, und die Angaben liegen nur im Speicher des Browsers. GEDCOM-Dateien
+lassen sich importieren; sie werden im Browser verarbeitet und nicht hochgeladen.
+
+Version 2.1 mit [Docker](docs/Docker.md) ist in Arbeit: ein Server mit Anmeldung über Pocket ID, auf dem mehrere
+am selben Stammbaum arbeiten und der sich mit Desktop-Apps abgleicht, und eine Demo mit Mittelerde. Beides läuft als
+Container beim Auftraggeber; die [Demo](https://ancestry-demo.akkaya.info) lässt sich ohne Anmeldung ausprobieren
+([Versionshinweise](docs/Versionshinweise-2.1.0.md)).
+
+## Dokumentation
+
+- [Bedienungsanleitung](docs/Bedienungsanleitung.md)
+- [Installationsanleitung](docs/Installation.md)
+- [Docker](docs/Docker.md)
+- [Datenmodell](docs/Datenmodell.md)
+- [Testdokumentation](docs/Testdokumentation.md)
+- [Abnahmeprotokoll](docs/Abnahmeprotokoll.md)
+- [Anforderungen](Requirement.md)
+- [Konzept Geräteabgleich](docs/Konzept-Geraeteabgleich.md) (technischer Aufbau; zwischen Windows und Mac über OneDrive erprobt)
+
+## Voraussetzungen
+
+- Node.js 24 oder neuer
+- npm 11 oder neuer
+- Windows, Linux oder macOS
+
+## Installation
+
+Wie die fertige App auf Windows, macOS und Linux eingerichtet und wie sie dort gebaut wird, steht in der
+[Installationsanleitung](docs/Installation.md). Für die Entwicklung genügt:
+
+```powershell
+npm ci
+```
+
+Ein C++-Compiler ist nicht nötig: `better-sqlite3` bringt fertige Bausteine mit. Deshalb sind Installationsskripte in `package.json` unter `allowScripts` gesperrt und `npmRebuild` ist ausgeschaltet.
+
+## Entwicklung
+
+```powershell
+npm run dev
+npm test
+npm run build
+npm start
+```
+
+`npm run dev` startet die Anwendung mit Hot Reload. `npm start` startet die gebaute Vorschau.
+
+## Datenordner
+
+Ein in den Einstellungen gewählter Datenordner steht in `speicherort.json` im Benutzerprofil der App, nicht in der Datenbank. Fehlt die Datei, gilt der Standardordner. Beim Umzug bleibt der bisherige Bestand als `ancestry-bonsai-verschoben-….sqlite` am alten Ort erhalten.
+
+## GEDCOM importieren
+
+1. Die Anwendung starten.
+2. **GEDCOM-Datei importieren** auswählen.
+3. Eine `.ged`- oder `.gedcom`-Datei auswählen.
+4. Die Importprüfung kontrollieren:
+   - GEDCOM-Version
+   - Anzahl Personen
+   - Anzahl Familien
+   - Dateigröße
+   - weitere erkannte Tags und Hinweise zum unterstützten Umfang
+5. Den Import mit **Import bestätigen** übernehmen.
+
+Der Import übernimmt alle Namen einer Person mit Art, Spitz- und Rufnamen, Geschlecht, Geburt, Tod,
+Heirat und Scheidung, weitere Ereignisse und Merkmale wie Bestattung, Beruf oder Wohnort
+(jeweils Datum, Ort und Beschreibung), Notizen sowie Familienbeziehungen. Namenszusätze wie
+„von“ und Zeugen eines Ereignisses zeigt die App nicht an, gibt sie beim Export aber weiter.
+Mehrere Notizen einer Person werden zu einem Text zusammengefasst; Notizen zu Orten
+werden nicht übernommen. Quellen erscheinen in einer eigenen Liste, ihre Belege mit Fundstelle
+und Verlässlichkeit bei der jeweiligen Person oder Partnerschaft. Beides lässt
+sich dort anlegen, ändern und löschen; eine umbenannte Quelle wird beim erneuten Import
+wiedererkannt. Von Medien werden Titel, Notiz und Dateipfad übernommen, die Dateien selbst bleiben an ihrem
+Ort. Archive zeigt die App nicht an. Der bestätigte
+Originalinhalt wird zusätzlich unverändert in SQLite gespeichert; beim Export ergänzt die App daraus,
+was sie selbst nicht kennt. Sterbedaten, Heirat,
+Scheidung, weitere Namen und Ereignisse, Beschreibungen, Notizen, Quellen, Medien und Rufnamen aus früheren Importen trägt die Anwendung beim ersten Start nach der
+Aktualisierung aus diesen Originaldateien nach. Bitte Originaldateien zusätzlich separat
+aufbewahren. Bei nicht auflösbaren Referenzen ist ein Teilimport erst nach
+ausdrücklicher Bestätigung möglich; Beziehungen betroffener Familien werden
+dabei ausgelassen. Bei gleichem Vor- und Nachnamen bereits vorhandener Personen
+ist vor dem Import eine Entscheidung erforderlich: neu anlegen oder mit einer
+vorhandenen Person verknüpfen. Vorhandene Angaben werden nicht überschrieben.
+Die Dublettensuche erkennt derzeit keine ähnlichen Schreibweisen. Bereits
+gespeicherte doppelte Personen lassen sich in der Desktop-App auf der Seite einer
+Person **zusammenführen** und später wieder trennen.
+
+Wird dieselbe Quelle erneut importiert, erkennt die Anwendung die Personen anhand
+der gespeicherten Zuordnung wieder, auch ohne vollständigen Namen, und wählt sie
+vor. Die Vorauswahl lässt sich in der Importprüfung ändern. In der Anwendung
+gelöschte Personen werden bei einem erneuten Import wieder angelegt.
+
+## GEDCOM exportieren
+
+Über **GEDCOM exportieren** Version und Umgang mit privaten Personen wählen, danach den Speicherort. Private Personen werden standardmäßig weggelassen; alternativ erscheinen sie als „Privat“ ohne weitere Angaben oder vollständig. Exportiert werden alle Namen, Geschlecht, Geburt, Tod, Heirat, Scheidung sowie weitere Ereignisse und Merkmale mit Beschreibung, Notizen, Quellen mit Belegen sowie Partner-, Eltern-, Adoptiv- und Pflegebeziehungen. Notizen und Quellen werden unverändert ausgegeben und können Angaben über private Personen enthalten; Quellen, die nur bei geschützten Personen vorkommen, werden weggelassen. Für Medien gilt dasselbe; von ihnen stehen nur Titel, Notiz und Dateipfad in der Datei, und der Pfad kann den Benutzernamen verraten. Freie Datumsangaben wie „um 1900“ werden in das GEDCOM-Format übersetzt oder als Text mitgegeben.
+
+Statt des ganzen Stammbaums lässt sich ein Zweig exportieren: eine Person mit ihren Vorfahren oder mit ihren Nachkommen, deren Partnern und den anderen Elternteilen der Kinder.
+
+Angaben aus importierten Dateien, die die App nicht anzeigt, etwa Zeugen, Namenszusätze, Koordinaten, Archive oder eigene Kürzel anderer Programme, werden an die zugehörige Person, Familie, Quelle oder das Ereignis angehängt, solange es diese in der App noch gibt. Verweise werden auf die neuen Kennungen umgeschrieben; Verweise auf nicht enthaltene oder geschützte Personen entfallen samt ihrem Text. Kopfdaten und Änderungszeitpunkte des anderen Programms werden nicht übernommen. Zwischen GEDCOM 7.0 und 5.5.1 lässt sich nicht alles übersetzen. Was fehlen würde, auch der Beziehungsstatus „Beendet“ ohne Scheidung, zeigt die App vorher an und exportiert erst nach einer Bestätigung. Ohne eigene Meldung entfällt nur der Status „Aktiv“.
+
+Die Datei enthält personenbezogene Daten unverschlüsselt. Für eine vollständige Sicherung die Funktion **Sicherung** verwenden.
+
+## Stammbäume und Beziehungen
+
+In der Ansicht **Stammbaum** können Gesamt-, Ahnen- und Nachkommensichten gewählt werden. Personen können per Auswahl hervorgehoben, Zweige temporär ausgeblendet und die Darstellung gezoomt werden.
+
+Generationen stehen untereinander, Paare nebeneinander. Die Ansicht lässt sich durch Ziehen, Bildlauf oder Pfeiltasten verschieben und mit den Schaltflächen, Strg + Mausrad oder den Tasten `+` und `-` zoomen; `0` zeigt den ganzen Baum. Bei mehr als 500 Personen erscheint ein Ausschnitt rund um die ausgewählte Person.
+
+Unter **Beziehung erfassen** lassen sich Eltern-Kind-, Partner-, Adoptiv- und Pflegebeziehungen erstellen. Duplikate und Vorfahr-/Nachfahrenkreise werden vor dem Speichern geprüft. Von der Seite einer Person aus lassen sich Eltern, Partner und Kinder hinzufügen und dabei auch neu anlegen. Über **Bearbeiten** lassen sich Heirat und Scheidung ergänzen, die Art ändern sowie Elternteil und Kind tauschen; andere Personen lassen sich nicht einsetzen. Trägt eine Partnerschaft noch Angaben wie Heirat, Belege oder Medien, müssen diese vor dem Wechsel zu einer anderen Art entfernt werden. Ein Ereignis kann auch ohne bekanntes Datum erfasst werden.
+
+## Medien
+
+Bilder erscheinen bei der Person oder Partnerschaft, sobald **Medien** aufgeklappt wird. Die App liest die Datei am
+genannten Pfad. Ist sie dort nicht, etwa nach einem Export aus Gramps Web, sucht sie den Dateinamen im
+**Medienordner**, der sich unter **Medien** auswählen lässt. Netzwerkpfade und Internetadressen aus Dateien werden aus
+Sicherheitsgründen nicht geöffnet; ein Medienordner im Netzwerk ist dagegen möglich. Sicherungen enthalten die
+Verweise, aber nicht die Bilddateien.
+
+## Sicherung
+
+Über **Sicherung** kann in der Desktop-App ein `.abk`-Archiv erstellt oder
+wiederhergestellt werden. Das Archiv enthält die SQLite-Datenbank einschließlich
+gespeicherter GEDCOM-Originale und ein Manifest mit Version, Personenanzahl
+und SHA-256-Prüfsumme. Die Wiederherstellung prüft diese Angaben und die
+SQLite-Integrität vor dem Austausch. Ein vollständiger Abnahmenachweis für alle
+Fehlerszenarien steht noch aus.
+
+## Einstellungen
+
+Unter **Einstellungen** lassen sich die Startansicht des Stammbaums, die Länge der Personenliste, Vorgaben für den Export und ein Ordner für Sicherungen festlegen sowie private Personen in der App ausblenden. Die Einstellungen stehen in der Datenbank und sind deshalb in Sicherungen enthalten; die Webvariante speichert sie im Browser.
+
+### Protokoll
+
+Neben der Datenbank liegt im Ordner `protokoll` die Datei `ancestry-bonsai.log` mit einem JSON-Eintrag je Zeile: Zeitpunkt (UTC), Bereich, Ereignis, Kennung des Eintrags, Ergebnis und Dauer. Festgehalten werden Start, Import, Export, Sicherung und Fehler. Fehlermeldungen werden vor dem ersten Zitat oder Pfad abgeschnitten, damit keine Stammdaten hineingelangen. Ab 1 MB beginnt eine neue Datei, die vorige bleibt als `ancestry-bonsai.1.log` erhalten. Umfang, Öffnen und Leeren stehen unter **Einstellungen**. Die Webvariante führt kein Protokoll.
+
+## Datenbankschema
+
+Das Schema steht als nummerierte Migrationen in `src/main/schema.ts`. Änderungen immer als neuen Eintrag anhängen, vorhandene nie anpassen. Beim Start wird eine ältere Datenbank automatisch aktualisiert; vorher entsteht neben der Datenbank eine Sicherung `vor-migration-schema-….abk`, die sich über **Sicherung** wiederherstellen lässt. Schlägt eine Migration fehl, bleibt der bisherige Stand erhalten.
+
+## Tests
+
+```powershell
+npm test
+npm run test:watch
+npm run test:coverage
+```
+
+Die Tests prüfen unter anderem die Erkennung beider GEDCOM-Versionen, das Auslesen von Personen und das Wiederladen aus einer SQLite-Datenbank. `npm run test:coverage` misst zusätzlich die Testabdeckung und schlägt fehl, wenn sie unter den Vorgaben aus Requirement.md, Abschnitt 11.1, liegt. Lokale GEDCOM-Dateien unter `test/import` werden, falls vorhanden, mitgeprüft, aber nicht in das Repository aufgenommen.
+
+Zum Ausprobieren und Testen liegen drei Stammbäume mit erfundenen Figuren unter `test/beispiele`: `star-wars.ged` (GEDCOM 7.0, 45 Personen), `mittelerde.ged` (GEDCOM 5.5.1, 257 Personen) und `game-of-thrones.ged` (GEDCOM 7.0, 174 Personen). Sie gehören zum Repository und enthalten keine Daten echter Familien.
+
+## Pakete erstellen
+
+```powershell
+npm run package:win
+npm run package:linux
+npm run package:mac
+```
+
+Die erzeugten Installationspakete werden in `dist/` abgelegt. macOS-Pakete lassen sich mit `npm run package:mac` nur auf einem Mac bauen. Sie sind ohne Apple-Zertifikat signiert (`"identity": "-"` in `package.json`); ohne diese Einstellung würde ein Paket ohne Zertifikat gar nicht signiert und auf Macs mit Apple-Chip nicht starten. Die einzelnen Schritte stehen in der [Installationsanleitung](docs/Installation.md).
+
+Die portable Windows-Version speichert ihre Daten im Ordner `Ancestry Bonsai Daten` neben der Programmdatei. Programmdatei und Ordner gehören zusammen und müssen gemeinsam kopiert werden, etwa auf einen USB-Stick. Gibt es auf dem Computer schon einen Stammbaum der installierten Version, bietet sie beim ersten Start an, ihn zu kopieren. Die installierte Version nutzt weiterhin `%APPDATA%\ancestry-bonsai`.
+
+## Datenschutz
+
+GEDCOM-Dateien und die lokale SQLite-Datenbank enthalten personenbezogene Daten. Diese werden standardmäßig lokal gespeichert und nicht automatisch übermittelt. Nur wenn Sie den Geräteabgleich einrichten, legt die App Änderungen verschlüsselt in dem Ordner ab, den Sie dafür wählen.
+
+Der KI-Zugang ist ab Werk aus. Eingeschaltet nimmt er nur Anfragen von diesem Computer mit gültigem Schlüssel an und liefert keine privaten Personen. Anlegen, ändern und löschen dürfen KI-Programme nur, wenn das eigens erlaubt ist; auch das ist ab Werk aus. Was das KI-Programm mit den übrigen Angaben macht, liegt außerhalb der App. In `ki-zugang.json` im Benutzerprofil (portable Version: im Datenordner) stehen Zustand, Erlaubnis zum Ändern, Port und die Prüfsumme des Schlüssels.
+
+Das Verzeichnis `test/import` ist durch `.gitignore` von Git ausgeschlossen. Importdateien dürfen ohne gesonderte Freigabe nicht veröffentlicht oder weitergegeben werden.
+
+## Projektstruktur
+
+- `src/main` - Electron-Hauptprozess und SQLite-Zugriff
+- `src/preload` - kontrollierte IPC-Schnittstelle zum Renderer
+- `src/renderer` - React-Benutzeroberfläche
+- `src/shared` - gemeinsame Typen, GEDCOM-Analyse und Tests

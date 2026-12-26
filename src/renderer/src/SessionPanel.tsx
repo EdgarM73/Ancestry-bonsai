@@ -1,0 +1,16 @@
+import { errorMessage } from '../../shared/error-message'
+import { signOut } from './server-api'
+import type { Session } from './server-api'
+
+/** Wer angemeldet ist; nur bei der Docker-Version. */
+export function SessionPanel({ session, onStatus }: { session: Session; onStatus: (status: string) => void }) {
+  if (!session.name) return null
+  return (
+    <div className="session">
+      <span>{session.name}</span>
+      <button type="button" onClick={() => {
+        signOut().catch((error) => onStatus(`Abmelden fehlgeschlagen: ${errorMessage(error)}`))
+      }}>Abmelden</button>
+    </div>
+  )
+}

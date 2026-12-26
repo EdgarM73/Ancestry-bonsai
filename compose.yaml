@@ -1,0 +1,30 @@
+# Ancestry Bonsai mit Docker, siehe docs/Docker.md
+#
+#   cp .env.example .env        # ausfüllen
+#   docker compose up -d        # der eigene Stammbaum, mit Anmeldung
+#
+#   docker compose -f compose.demo.yaml up -d    # die Demo, ohne Anmeldung und ohne .env
+services:
+  app:
+    image: ancestry-bonsai:2.1
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # Ohne Angabe nur auf diesem Rechner erreichbar, für einen Reverse Proxy davor.
+      - "${HOST_BIND:-127.0.0.1}:${HOST_PORT:-8080}:8080"
+    volumes:
+      - data:/var/lib/ancestry-bonsai
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    pids_limit: 128
+    logging:
+      driver: local
+      options: { max-size: "5m", max-file: "3" }
+
+volumes:
+  data:
+    name: ancestry-bonsai-data
