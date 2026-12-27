@@ -8,6 +8,7 @@ import { Notes } from './Notes'
 import { matchesQuery, Pager, SearchField } from './Paging'
 import { describeEvents } from './RelationshipPanel'
 import { relationshipLabels } from '../../shared/relationship'
+import { useEditing } from './permissions'
 
 export interface RelationshipListState {
   query: string
@@ -31,6 +32,7 @@ interface RelationshipsPageProps {
 }
 
 export function RelationshipsPage(props: RelationshipsPageProps) {
+  const editing = useEditing()
   const { people, relationships, state, onState, onOpenPerson } = props
   const names = useMemo(() => new Map(people.map((person) => [person.id, displayName(person)])), [people])
   const nameOf = (id: string): string => names.get(id) ?? id
@@ -48,8 +50,8 @@ export function RelationshipsPage(props: RelationshipsPageProps) {
       <div className="page-heading">
         <h2 id="relationships-list-title">Beziehungen ({found.length === relationships.length
           ? relationships.length : `${found.length} von ${relationships.length}`})</h2>
-        <button type="button" className="primary" onClick={props.onCreate} disabled={people.length === 0}>
-          Beziehung erfassen</button>
+        {editing && <button type="button" className="primary" onClick={props.onCreate} disabled={people.length === 0}>
+          Beziehung erfassen</button>}
       </div>
       {relationships.length === 0 ? <p>Noch keine Beziehungen vorhanden.</p> : (
         <>
@@ -78,10 +80,10 @@ export function RelationshipsPage(props: RelationshipsPageProps) {
                   <Notes text={relationship.notes} />
                   {relationship.type === 'partner' && props.renderDetails(relationship)}
                 </div>
-                <div className="person-actions">
+                {editing && <div className="person-actions">
                   <button type="button" onClick={() => props.onEdit(relationship.id)}>Bearbeiten</button>
                   <button type="button" onClick={() => props.onRemove(relationship.id)}>Entfernen</button>
-                </div>
+                </div>}
               </li>
             ))}
           </ul>

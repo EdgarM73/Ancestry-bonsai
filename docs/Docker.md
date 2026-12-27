@@ -1,6 +1,6 @@
 # Ancestry Bonsai mit Docker
 
-Stand: Version 2.1.0. Demo und Installation mit Anmeldung über Pocket ID laufen als Container auf einem NAS. Die [Demo](https://ancestry-demo.akkaya.info) ist seit dem 26.12.2026 auch aus dem Internet erreichbar. **Für die Installation mit echten Daten ist ein Zugang aus dem Internet noch nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
+Stand: Version 2.2.0. Demo und Installation mit Anmeldung über Pocket ID laufen als Container auf einem NAS. Die [Demo](https://ancestry-demo.akkaya.info) ist seit dem 26.12.2026 auch aus dem Internet erreichbar. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
 
 Mit Docker läuft Ancestry Bonsai auf einem eigenen Server und wird im Browser benutzt. Alle, die sich anmelden dürfen, arbeiten am selben Stammbaum.
 
@@ -35,8 +35,10 @@ Der erste Start legt einen leeren Stammbaum an.
 | Name | Bedeutung | Vorgabe |
 |---|---|---|
 | `ORIGIN` | Adresse im Browser. Stimmt sie nicht, lehnt der Server Anfragen ab. | `http://localhost:8080` |
+| `GUEST_ORIGIN` | Zweite Adresse, über die nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) geht, ab 2.2.0 | aus |
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Anmeldedienst. Fehlt etwas, startet der Server nicht. | – |
-| `OIDC_SCOPES` | Angefragte Angaben. Die E-Mail-Adresse braucht die App nicht. | `openid profile` |
+| `OIDC_SCOPES` | Angefragte Angaben. Die E-Mail-Adresse braucht die App nicht. Wer den Wert selbst setzt und Rollen benutzt, muss die Gruppen mit anfragen. | `openid profile`, mit Rollen zusätzlich `groups` |
+| `ROLE_ADMIN_GROUP`, `ROLE_EDITOR_GROUP`, `ROLE_VIEWER_GROUP` | Gruppen beim Anmeldedienst für [Rollen](#rollen), ab 2.2.0 | aus: Jedes Konto darf alles |
 | `DATA_DIR` | Datenordner | `/var/lib/ancestry-bonsai` |
 | `LISTEN_ADDRESS`, `PORT` | Adresse und Port im Container; `*` nimmt IPv4 und IPv6 an | `*`, `8080` |
 | `LOG_LEVEL` | `all`, `errors` oder `off`; Ausgabe mit `docker compose logs` | `all` |
@@ -86,9 +88,58 @@ Hinter SWAG kommt `compose.abgleich.yaml` als dritte Datei dazu. Der Benutzer 10
 ## Wer darf was
 
 - Wer sich beim Anmeldedienst für diese Anwendung anmelden darf, bekommt beim ersten Mal automatisch ein Konto.
-- **Jedes Konto darf alles sehen und ändern**, auch private Personen, und den ganzen Stammbaum wiederherstellen oder herunterladen. Rollen gibt es noch nicht.
+- **Ohne eingestellte Rollen darf jedes Konto alles sehen und ändern**, auch private Personen, und den ganzen Stammbaum wiederherstellen oder herunterladen.
 - Eine Anmeldung gilt sieben Tage. Wem der Zugang beim Anmeldedienst entzogen wird, kommt spätestens danach nicht mehr hinein. Sofort geht es so: Container anhalten, `konten.sqlite` samt `-wal` und `-shm` aus dem Datenordner entfernen, Container starten. Alle müssen sich dann neu anmelden; ihre Einstellungen gehen verloren, der Stammbaum nicht.
 - Gespeichert werden je Konto nur Kennung, Name und Einstellungen. Im Protokoll stehen keine Namen.
+
+### Rollen
+
+Ab Version 2.2.0 lassen sich drei Rollen über Gruppen beim Anmeldedienst vergeben:
+
+| | Ansehen | Bearbeiten | Verwalten |
+|---|---|---|---|
+| Stammbaum, Personen, Quellen und Bilder ansehen | ohne private Personen | ja, **auch private** | ja, **auch private** |
+| Personen, Beziehungen, Quellen und Medien ändern, löschen und wiederherstellen; Widersprüche entscheiden | – | ja | ja |
+| GEDCOM importieren und exportieren, Sicherung herunterladen und wiederherstellen | – | – | ja |
+| Geräteabgleich einrichten, Desktop-Apps verbinden und trennen | – | – | ja |
+| [Lesezugang mit Passwort](#lesezugang-mit-passwort) einrichten | – | – | ja |
+
+1. Beim Anmeldedienst je Rolle eine Gruppe anlegen, zum Beispiel `stammbaum_verwalten`, `stammbaum_bearbeiten` und `stammbaum_ansehen`, und sie für die Anwendung erlauben. In Pocket ID geht das beim Client. **Es zählt dort das Feld „Name“, nicht der Anzeigename;** Bindestriche werden darin zu Unterstrichen.
+2. Sich selbst in die Gruppe zum Verwalten aufnehmen, die anderen in die passende.
+3. Die Namen genau so einstellen und den Server neu starten:
+
+```ini
+ROLE_ADMIN_GROUP=stammbaum_verwalten
+ROLE_EDITOR_GROUP=stammbaum_bearbeiten
+ROLE_VIEWER_GROUP=stammbaum_ansehen
+```
+
+Nur `ROLE_ADMIN_GROUP` ist dabei Pflicht.
+
+- **Danach müssen sich alle neu anmelden.** Konten, Einstellungen und Stammbaum bleiben. Dasselbe gilt, wenn Sie die Namen später ändern.
+- Wer in keiner der Gruppen ist, bekommt keinen Zugang. Wer in mehreren ist, hat die mit den meisten Rechten.
+- Der Server erfährt die Gruppen nur bei der Anmeldung. **Eine entzogene Rolle wirkt erst bei der nächsten, spätestens nach sieben Tagen.**
+- Zugänge von Desktop-Apps gelten unabhängig von der Rolle. Trennen Sie diese eigens.
+- Kommt niemand mehr hinein, stimmt meist ein Gruppenname nicht. Im Protokoll steht dann `no-role` und ob der Anmeldedienst überhaupt Gruppen nennt.
+- Bei **Ansehen** schickt der Server private Personen gar nicht erst an den Browser, ebenso wenig ihre Beziehungen und Belege, Bilder, auf denen sie vermerkt sind, sowie Quellen und Bilder ohne sichtbare Verknüpfung.
+
+> **Vor dem Freigeben:** Kennzeichnen Sie lebende Personen als privat und sehen Sie Notizen durch. Steht der Name einer privaten Person in der Notiz einer anderen oder in einem Bildtitel, erkennt der Server das nicht. Das gilt auch später: Neu angelegte, importierte oder abgeglichene Personen sind sofort sichtbar, wenn sie nicht als privat gekennzeichnet sind.
+
+### Lesezugang mit Passwort
+
+Für Verwandte ohne Konto beim Anmeldedienst, ab Version 2.2.0. Sie öffnen `<ORIGIN>/ansehen`, geben ein gemeinsames Passwort ein und haben dann dieselben Rechte wie mit der Rolle **Ansehen**, nur ohne eigene Einstellungen. Das geht auch ohne eingestellte Rollen; dann darf jedes Konto das Passwort festlegen.
+
+- **Einrichten:** im Browser unter **Einstellungen → Lesezugang mit Passwort**. Ab Werk ist er aus.
+- **Ändern oder ausschalten** meldet alle Besucher sofort ab. Einzelne lassen sich nicht aussperren, und wer hineinsah, ist nicht erkennbar. Brauchen Sie das, geben Sie den Leuten Konten mit der Rolle **Ansehen**.
+- Der Server speichert nur einen Prüfwert des Passworts. Eine Anmeldung gilt sieben Tage.
+- Nach 20 Fehlversuchen in einer Viertelstunde nimmt der Server vorübergehend von niemandem mehr ein Passwort an. Schon angemeldete Besucher und die Anmeldung mit Konto sind davon nicht betroffen.
+- Der Server ist dort erreichbar, wo er es vorher war. Nur im Heimnetz erreichbar heißt: Auch Besucher müssen im Heimnetz sein.
+
+**Eigene Adresse für Besucher:** Mit `GUEST_ORIGIN` bekommt der Lesezugang eine zweite Adresse, zum Beispiel `https://familie.example.org`. So kann er aus dem Internet erreichbar sein, während die Adresse aus `ORIGIN` im Heimnetz bleibt.
+
+- Über die zweite Adresse geht nur das Ansehen mit Passwort. Anmeldung mit Konto, Änderungen und Geräteabgleich gibt es dort nicht. Unter `ORIGIN` bleibt alles wie bisher.
+- Beide Adressen führen zum selben Container und müssen beide mit `https://` beginnen. Der Reverse Proxy muss den Namen aus dem Browser als `Host` weitergeben; daran erkennt der Server die Adresse.
+- Leiten Sie von außen nur diesen Namen weiter und begrenzen Sie dort die Anfragen je Internetadresse. Nehmen Sie ein langes Passwort: Wer es kennt, sieht alle nicht privaten Personen.
 
 Ändern zwei Personen gleichzeitig etwas, lehnt der Server die spätere Änderung zunächst ab und weist darauf hin. Ein zweiter Versuch übernimmt nur, was dort geändert wurde; bei derselben Angabe gilt die spätere.
 
@@ -117,6 +168,8 @@ OIDC_ISSUER=https://id.example.org
 OIDC_CLIENT_ID=[[ANCESTRY_OIDC_CLIENT_ID]]
 OIDC_CLIENT_SECRET=[[ANCESTRY_OIDC_CLIENT_SECRET]]
 ```
+
+Für [Rollen](#rollen) kommen `ROLE_ADMIN_GROUP`, `ROLE_EDITOR_GROUP` und `ROLE_VIEWER_GROUP` dazu.
 
 ## Demo mit Mittelerde
 

@@ -7,6 +7,7 @@ import type { PersonFilter, PersonSort } from '../../shared/person-search'
 import { pageSizes } from '../../shared/settings'
 import type { Person, Relationship } from '../../shared/types'
 import { Pager, SearchField } from './Paging'
+import { useEditing } from './permissions'
 
 export interface PeopleListState {
   filter: PersonFilter
@@ -31,6 +32,7 @@ interface PeoplePageProps {
 }
 
 export function PeoplePage({ people, relationships, state, onState, onOpen, onCreate, ...props }: PeoplePageProps) {
+  const editing = useEditing()
   const { filter, sort, size, showFilters } = state
   const lastNames = useMemo(() => countLastNames(people), [people])
   const places = useMemo(
@@ -54,7 +56,7 @@ export function PeoplePage({ people, relationships, state, onState, onOpen, onCr
           {props.deletedCount > 0 && (
             <button type="button" onClick={props.onShowDeleted}>Entfernte Personen ({props.deletedCount})</button>
           )}
-          <button type="button" className="primary" onClick={onCreate}>Person anlegen</button>
+          {editing && <button type="button" className="primary" onClick={onCreate}>Person anlegen</button>}
         </div>
       </div>
       {people.length === 0 ? <p>Noch keine Personen vorhanden.</p> : (
@@ -136,7 +138,7 @@ export function PeoplePage({ people, relationships, state, onState, onOpen, onCr
                   <option value="none">Ohne Beziehungen</option>
                 </select>
               </label>
-              <label>
+              {editing && <label>
                 Privat
                 <select value={filter.privacy}
                   onChange={(event) => change({ privacy: event.target.value as PersonFilter['privacy'] })}>
@@ -144,7 +146,7 @@ export function PeoplePage({ people, relationships, state, onState, onOpen, onCr
                   <option value="private">Nur private</option>
                   <option value="public">Nur nicht private</option>
                 </select>
-              </label>
+              </label>}
             </div>
           )}
           {filter.branch && (

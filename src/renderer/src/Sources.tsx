@@ -8,6 +8,7 @@ import { FormActions, TextField, useSave } from './forms'
 import type { OnChanged } from './forms'
 import { NotesField } from './Notes'
 import { matchesQuery, Pager, SearchField } from './Paging'
+import { useEditing } from './permissions'
 
 interface CitationFormProps {
   citation: Citation
@@ -94,6 +95,7 @@ interface CitationsProps {
 /** Belege einer Person oder Partnerschaft; bearbeitet wird direkt an Ort und Stelle. */
 export function Citations({ owner, citations = [], sources, details, onChanged, onError }: CitationsProps) {
   const [editing, setEditing] = useState<Citation | null>(null)
+  const mayEdit = useEditing()
 
   async function remove(citation: Citation) {
     if (!window.confirm('Diesen Beleg wirklich entfernen? Die Quelle bleibt erhalten.')) return
@@ -121,8 +123,10 @@ export function Citations({ owner, citations = [], sources, details, onChanged, 
                   citation.text, citation.notes
                 ].filter(Boolean).join('\n')}
               </p>
-              <button type="button" className="link-button" onClick={() => setEditing(citation)}>Beleg bearbeiten</button>
-              <button type="button" className="link-button" onClick={() => remove(citation)}>Beleg entfernen</button>
+              {mayEdit && <>
+                <button type="button" className="link-button" onClick={() => setEditing(citation)}>Beleg bearbeiten</button>
+                <button type="button" className="link-button" onClick={() => remove(citation)}>Beleg entfernen</button>
+              </>}
             </div>
           ))}
         </details>
@@ -131,7 +135,7 @@ export function Citations({ owner, citations = [], sources, details, onChanged, 
         <CitationForm key={editing.id} citation={editing} sources={sources}
           facts={'personId' in owner ? personFacts : partnerFacts} details={details}
           onChanged={onChanged} onClose={() => setEditing(null)} />
-      ) : (
+      ) : mayEdit && (
         <div>
           <button type="button" className="link-button"
             onClick={() => setEditing({ id: '', sourceId: '', fact: 'general', ...owner })}>
@@ -186,6 +190,7 @@ interface SourceListProps extends SourceRecords {
 export function SourceList(
   { sources, citations, deletedCount, onShowDeleted, onChanged, onError }: SourceListProps
 ) {
+  const mayEdit = useEditing()
   /** Leere Kennung beim Anlegen. */
   const [editingId, setEditingId] = useState<string | null>(null)
   const counts = new Map<string, number>()
@@ -215,7 +220,7 @@ export function SourceList(
       <h2 id="sources-title">Quellen ({found.length === sources.length ? sources.length : `${found.length} von ${sources.length}`})</h2>
       {editingId === ''
         ? <SourceForm source={{ id: '', title: '' }} onChanged={onChanged} onClose={close} />
-        : <button type="button" className="link-button" onClick={() => setEditingId('')}>Quelle anlegen</button>}
+        : mayEdit && <button type="button" className="link-button" onClick={() => setEditingId('')}>Quelle anlegen</button>}
       {deletedCount > 0 && (
         <button type="button" className="link-button" onClick={onShowDeleted}>
           Gelöschte Quellen und Belege ({deletedCount})</button>
@@ -250,10 +255,10 @@ export function SourceList(
                         </details>
                       )}
                     </div>
-                    <div className="person-actions">
+                    {mayEdit && <div className="person-actions">
                       <button type="button" onClick={() => setEditingId(source.id)}>Bearbeiten</button>
                       <button type="button" onClick={() => remove(source)}>Löschen</button>
-                    </div>
+                    </div>}
                   </>
                 )}
               </li>

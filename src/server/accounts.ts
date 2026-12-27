@@ -1,13 +1,17 @@
 import Database from 'better-sqlite3'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import type { Role } from '../shared/roles'
 import { normalizeSettings, parseSettings } from '../shared/settings'
 import type { AppSettings, DeviceAccess } from '../shared/types'
+import type { RoleGroups } from './config'
+import { GuestAccess } from './guest-access'
 
 export const sessionDays = 7
 
 export interface Account {
   id: string
   name: string
+  role: Role
 }
 
 const hash = (token: string): string => createHash('sha256').update(token).digest('hex')
@@ -18,8 +22,13 @@ const hash = (token: string): string => createHash('sha256').update(token).diges
  */
 export class Accounts {
   private readonly database: Database.Database
+  /** Welche Gruppen beim Vergeben der Rolle galten. Ändern sie sich, ist jede ältere Anmeldung ungültig. */
+  private readonly rules: string
+  /** Besucher mit dem gemeinsamen Passwort; sie haben kein Konto. */
+  readonly guests: GuestAccess
 
-  constructor(path: string) {
+  constructor(path: string, private readonly roles?: RoleGroups) {
+    this.rules = roles ? JSON.stringify(roles) : ''
     this.database = new Database(path)
     this.database.pragma('journal_mode = WAL')
     this.database.pragma('foreign_keys = ON')
@@ -38,10 +47,33 @@ export class Accounts {
         name TEXT NOT NULL, created_at TEXT NOT NULL, used_at TEXT
       );
     `)
+    // Anmeldungen aus Version 2.1 kennen keine Rolle. Ohne eingestellte Gruppen gelten sie weiter.
+    const columns = this.database.pragma('table_info(sessions)') as Array<{ name: string }>
+    if (!columns.some(({ name }) => name === 'role')) {
+      this.database.exec(`
+        ALTER TABLE sessions ADD COLUMN role TEXT NOT NULL DEFAULT 'admin';
+        ALTER TABLE sessions ADD COLUMN rules TEXT NOT NULL DEFAULT '';
+      `)
+    }
+    this.guests = new GuestAccess(this.database)
+  }
+
+  /** Bei mehreren Gruppen zählt die mit den meisten Rechten. Ohne passende Gruppe gibt es keine Rolle. */
+  findRole(groups: string[] = []): Role | undefined {
+    return this.roles ? this.roles.find(({ group }) => groups.includes(group))?.role : 'admin'
+  }
+
+  /** Beendet alle Anmeldungen eines Kontos, das keine Rolle mehr hat. */
+  shutOut(issuer: string, subject: string): void {
+    this.database.prepare(`
+      DELETE FROM sessions WHERE account_id IN (SELECT id FROM accounts WHERE issuer = ? AND subject = ?)
+    `).run(issuer, subject)
   }
 
   /** Legt das Konto bei der ersten Anmeldung an. Wer hineindarf, entscheidet der Anmeldedienst. */
-  signIn(issuer: string, subject: string, name: string): { account: Account; isNew: boolean; token: string } {
+  signIn(
+    issuer: string, subject: string, name: string, role: Role
+  ): { account: Account; isNew: boolean; token: string } {
     return this.database.transaction(() => {
       const known = this.database.prepare('SELECT id FROM accounts WHERE issuer = ? AND subject = ?')
         .get(issuer, subject) as { id: string } | undefined
@@ -52,22 +84,26 @@ export class Accounts {
       `).run(id, issuer, subject, name, new Date().toISOString())
       const token = randomBytes(32).toString('base64url')
       this.database.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(Date.now())
-      this.database.prepare('INSERT INTO sessions (token_hash, account_id, expires_at) VALUES (?, ?, ?)')
-        .run(hash(token), id, Date.now() + sessionDays * 24 * 60 * 60 * 1000)
-      return { account: { id, name }, isNew: !known, token }
+      // Eine geänderte Rolle gilt sofort auch in den anderen Browsern dieses Kontos.
+      this.database.prepare('UPDATE sessions SET role = ? WHERE account_id = ? AND rules = ?').run(role, id, this.rules)
+      this.database.prepare('INSERT INTO sessions (token_hash, account_id, expires_at, role, rules) VALUES (?, ?, ?, ?, ?)')
+        .run(hash(token), id, Date.now() + sessionDays * 24 * 60 * 60 * 1000, role, this.rules)
+      return { account: { id, name, role }, isNew: !known, token }
     })()
   }
 
   find(token: string | undefined): Account | undefined {
     if (!token) return undefined
     return this.database.prepare(`
-      SELECT accounts.id, accounts.name FROM sessions JOIN accounts ON accounts.id = sessions.account_id
-      WHERE token_hash = ? AND expires_at > ?
-    `).get(hash(token), Date.now()) as Account | undefined
+      SELECT accounts.id, accounts.name, sessions.role FROM sessions JOIN accounts ON accounts.id = sessions.account_id
+      WHERE token_hash = ? AND expires_at > ? AND rules = ?
+    `).get(hash(token), Date.now(), this.rules) as Account | undefined
   }
 
   signOut(token: string | undefined): void {
-    if (token) this.database.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hash(token))
+    if (!token) return
+    this.database.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hash(token))
+    this.guests.signOut(token)
   }
 
   /** Zugang für ein Gerät zum Abgleich-Ordner. Ihn selbst kennt danach nur noch das Gerät. */
@@ -80,7 +116,7 @@ export class Accounts {
     return token
   }
 
-  /** Alle sehen alle Zugänge: Jeder Angemeldete darf auch sonst alles, und ein verlorenes Gerät soll jeder sperren können. */
+  /** Wer verwaltet, sieht alle Zugänge: Ein verlorenes Gerät soll jeder Verwalter sperren können. */
   listAccess(): DeviceAccess[] {
     const rows = this.database.prepare(`
       SELECT device_access.id, device_access.name, accounts.name AS account, device_access.created_at AS createdAt,

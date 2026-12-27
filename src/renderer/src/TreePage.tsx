@@ -6,6 +6,7 @@ import { displayName } from '../../shared/person-name'
 import type { Person, Relationship } from '../../shared/types'
 import { FamilyTree } from './FamilyTree'
 import { collectHiddenBranch } from './tree-layout'
+import { useEditing } from './permissions'
 
 export interface TreeState {
   mode: 'all' | KinDirection
@@ -25,10 +26,12 @@ interface TreePageProps {
   onSelect: (personId: string) => void
   onOpen: (personId: string) => void
   onCreate: () => void
-  onImport: () => void
+  /** Fehlt, wenn die Rolle keinen Import erlaubt. */
+  onImport?: () => void
 }
 
 export function TreePage(props: TreePageProps) {
+  const editing = useEditing()
   const { people, relationships, selectedPersonId, state, onState, onSelect, onOpen } = props
   const { mode, steps, collapsedRootId } = state
   // In der Gesamtansicht ändert eine neue Auswahl den Ausschnitt nicht.
@@ -50,10 +53,11 @@ export function TreePage(props: TreePageProps) {
       <section className="tree-view" aria-labelledby="tree-title">
         <h2 id="tree-title">Stammbaum</h2>
         <div className="empty-tree">
-          <p>Noch kein Stammbaum vorhanden. Legen Sie eine Person an oder importieren Sie eine GEDCOM-Datei.</p>
+          <p>Noch kein Stammbaum vorhanden.{editing && <> Legen Sie eine Person an{props.onImport
+            ? ' oder importieren Sie eine GEDCOM-Datei' : ''}.</>}</p>
           <div className="actions">
-            <button type="button" className="primary" onClick={props.onCreate}>Person anlegen</button>
-            <button type="button" onClick={props.onImport}>Zum Import</button>
+            {editing && <button type="button" className="primary" onClick={props.onCreate}>Person anlegen</button>}
+            {props.onImport && <button type="button" onClick={props.onImport}>Zum Import</button>}
           </div>
         </div>
       </section>

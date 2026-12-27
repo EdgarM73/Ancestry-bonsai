@@ -19,6 +19,7 @@ import { checkImport, databaseRequests, runImport, type PendingImport, type Requ
 import { SyncService } from '../main/sync-service'
 import type { Accounts } from './accounts'
 import type { ServerConfig } from './config'
+import { readPublicRecords } from './public-view'
 import { exchangeFolder, type SyncDirectory } from './exchange'
 
 /** Eine Datei, die der Browser speichern soll. */
@@ -33,6 +34,9 @@ export class ChangedElsewhere extends Error {
     super(message)
   }
 }
+
+/** Laufen außerhalb der Warteschlange, siehe „runSync“. */
+const syncRuns = ['sync:check', 'sync:apply']
 
 const maxPending = 5
 const keptBackups = 14
@@ -167,12 +171,16 @@ export class Tree {
     return result
   }
 
+  get channels(): string[] {
+    return [...Object.keys(this.requests), ...(this.sync ? syncRuns : [])]
+  }
+
   handles(channel: string): boolean {
-    return Object.hasOwn(this.requests, channel) || (this.sync !== undefined && this.isSyncRun(channel))
+    return this.channels.includes(channel)
   }
 
   private isSyncRun(channel: string): boolean {
-    return channel === 'sync:check' || channel === 'sync:apply'
+    return syncRuns.includes(channel)
   }
 
   /** „known“ ist der Stand, den der Browser zuletzt geladen hat; nur auf diesem darf er etwas ändern. */
@@ -200,6 +208,32 @@ export class Tree {
         this.syncSoon()
       }
       return { result: result ?? null, revision: this.revision }
+    })
+  }
+
+  /**
+   * Antworten für die Rolle „Ansehen“. Sie gehen nie über „requests“: Was hier fehlt, gibt es für sie nicht, auch wenn
+   * die Tabelle der Rechte einmal einen Fehler hat.
+   */
+  answerViewer(channel: string, args: unknown[]): Promise<{ result: unknown; revision: string }> {
+    return this.serial(async () => {
+      const answer = async (): Promise<unknown> => {
+        const read = (): ReturnType<typeof readPublicRecords> => readPublicRecords(this.database)
+        switch (channel) {
+          case 'people:list': return read().people
+          case 'relationships:list': return read().relationships
+          case 'sources:list': return read().sources
+          case 'media:list': return read().media
+          case 'media:preview': {
+            // Ein verborgenes Medium ist von einem unbekannten nicht zu unterscheiden.
+            if (!read().media.media.some(({ id }) => id === args[0])) throw new Error('Medium wurde nicht gefunden.')
+            return previewMedia(findMedia(this.database, String(args[0])).file, this.config.mediaDir, true)
+          }
+          case 'tree:revision': return null
+          default: throw new Error('Das ist mit der Rolle „Ansehen“ nicht möglich.')
+        }
+      }
+      return { result: await answer(), revision: this.revision }
     })
   }
 

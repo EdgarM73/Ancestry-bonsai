@@ -10,6 +10,12 @@ services:
       OIDC_ISSUER: ${OIDC_ISSUER:?OIDC_ISSUER fehlt}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?OIDC_CLIENT_ID fehlt}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?OIDC_CLIENT_SECRET fehlt}
+      # Zweite Adresse nur für den Lesezugang mit Passwort; leer heißt: keine.
+      GUEST_ORIGIN: ${GUEST_ORIGIN:-}
+      # Leer heißt: keine Rollen, jedes Konto darf alles.
+      ROLE_ADMIN_GROUP: ${ROLE_ADMIN_GROUP:-}
+      ROLE_EDITOR_GROUP: ${ROLE_EDITOR_GROUP:-}
+      ROLE_VIEWER_GROUP: ${ROLE_VIEWER_GROUP:-}
       # Eine laufende Datenbank lässt sich nicht verlässlich als Datei kopieren, diese Sicherungen schon.
       BACKUP_DIR: /sicherungen
       MEDIA_DIR: /bilder

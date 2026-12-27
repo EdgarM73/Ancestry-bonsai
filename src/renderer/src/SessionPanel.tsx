@@ -4,10 +4,10 @@ import type { Session } from './server-api'
 
 /** Wer angemeldet ist; nur bei der Docker-Version. */
 export function SessionPanel({ session, onStatus }: { session: Session; onStatus: (status: string) => void }) {
-  if (!session.name) return null
+  if (!session.name && !session.guest) return null
   return (
     <div className="session">
-      <span>{session.name}</span>
+      <span>{session.guest ? 'Nur ansehen' : session.name}</span>
       <button type="button" onClick={() => {
         signOut().catch((error) => onStatus(`Abmelden fehlgeschlagen: ${errorMessage(error)}`))
       }}>Abmelden</button>

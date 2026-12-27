@@ -9,6 +9,7 @@ import type { Person, Relationship } from '../../shared/types'
 import { DetailLines } from './DetailFields'
 import { describeEvents } from './RelationshipPanel'
 import { relationshipLabels } from '../../shared/relationship'
+import { useEditing } from './permissions'
 
 interface PersonPageProps {
   person: Person
@@ -28,6 +29,7 @@ interface PersonPageProps {
 }
 
 export function PersonPage(props: PersonPageProps) {
+  const editing = useEditing()
   const { person, people, relationships, onOpen, onAddRelationship, onEditRelationship } = props
   const family = useMemo(() => familyOf(person.id, people, relationships), [person.id, people, relationships])
   const birth = formatEvent({
@@ -57,13 +59,15 @@ export function PersonPage(props: PersonPageProps) {
                       : relationship.type === 'parent_child' ? '' : relationshipLabels[relationship.type]}
                   </div>
                 </div>
-                <button type="button" className="link-button" aria-label={`Beziehung zu ${displayName(relative)} bearbeiten`}
-                  onClick={() => onEditRelationship(relationship.id)}>Beziehung bearbeiten</button>
+                {editing && <button type="button" className="link-button" aria-label={`Beziehung zu ${displayName(relative)} bearbeiten`}
+                  onClick={() => onEditRelationship(relationship.id)}>Beziehung bearbeiten</button>}
               </li>
             ))}
           </ul>
         )}
-        <button type="button" className="link-button" onClick={() => onAddRelationship(initial)}>{addLabel}</button>
+        {editing
+          ? <button type="button" className="link-button" onClick={() => onAddRelationship(initial)}>{addLabel}</button>
+          : relatives.length === 0 && <p className="hint">Keine Angabe</p>}
       </div>
     )
   }
@@ -76,10 +80,10 @@ export function PersonPage(props: PersonPageProps) {
           <p className="hint">{formatLifeDates(person)}</p>
         </div>
         <div className="person-actions">
-          <button type="button" className="primary" onClick={props.onEdit}>Bearbeiten</button>
+          {editing && <button type="button" className="primary" onClick={props.onEdit}>Bearbeiten</button>}
           <button type="button" onClick={props.onShowInTree}>Im Stammbaum zeigen</button>
-          {props.onMerge && <button type="button" onClick={props.onMerge}>Zusammenführen</button>}
-          <button type="button" onClick={props.onDelete}>Löschen</button>
+          {editing && props.onMerge && <button type="button" onClick={props.onMerge}>Zusammenführen</button>}
+          {editing && <button type="button" onClick={props.onDelete}>Löschen</button>}
         </div>
       </div>
       <div className="person-columns">

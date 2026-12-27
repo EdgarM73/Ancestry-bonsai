@@ -5,11 +5,14 @@ import { errorMessage } from '../../shared/error-message'
 import { pageSizes } from '../../shared/settings'
 import type { AppSettings, DataFolderChange, StorageInfo } from '../../shared/types'
 import type { Place } from './runtime'
+import { useEditing } from './permissions'
 
 interface SettingsPageProps {
   settings: AppSettings
   /** Im Browser gibt es weder Export noch Sicherung; Speicherorte wählt man nur in der Desktop-App. */
   place: Place
+  /** Ohne das Recht zum Export fehlen auch dessen Vorgaben. */
+  canExport?: boolean
   onChange: (settings: AppSettings) => void
   onStatus: (status: string) => void
   /** Nach dem Wechsel des Datenordners sind alle Angaben neu zu laden. */
@@ -18,9 +21,12 @@ interface SettingsPageProps {
   children?: ReactNode
 }
 
-export function SettingsPage({ settings, place, onChange, onStatus, onDataChanged, children }: SettingsPageProps) {
+export function SettingsPage({
+  settings, place, canExport = place !== 'browser', onChange, onStatus, onDataChanged, children
+}: SettingsPageProps) {
   const [storage, setStorage] = useState<StorageInfo | null>(null)
   const [folderChange, setFolderChange] = useState<DataFolderChange | null>(null)
+  const editing = useEditing()
   const [movingData, setMovingData] = useState(false)
   const change = (changes: Partial<AppSettings>): void => onChange({ ...settings, ...changes })
 
@@ -88,7 +94,7 @@ export function SettingsPage({ settings, place, onChange, onStatus, onDataChange
           </label>
         </div>
       </section>
-      <section className="card" aria-labelledby="privacy-settings-title">
+      {editing && <section className="card" aria-labelledby="privacy-settings-title">
         <h3 id="privacy-settings-title">Datenschutz</h3>
         <label className="checkbox-label">
           <input type="checkbox" checked={settings.hidePrivate}
@@ -99,8 +105,8 @@ export function SettingsPage({ settings, place, onChange, onStatus, onDataChange
           Das ist nützlich, wenn andere mit auf den Bildschirm sehen. Die Angaben bleiben gespeichert und sind
           nicht verschlüsselt{place === 'browser' ? '.' : '; Sicherungen enthalten sie weiterhin.'}
         </p>
-      </section>
-      {place !== 'browser' && (
+      </section>}
+      {canExport && (
         <>
           <section className="card" aria-labelledby="export-settings-title">
             <h3 id="export-settings-title">Vorgaben für den Export</h3>

@@ -6,11 +6,16 @@ import { errorMessage } from '../shared/error-message'
 import { EventLog } from '../main/event-log'
 import { maxFileBytes } from '../main/sync-files'
 import { exchangeHeader } from '../main/sync-remote'
+import { isAllowed, requiredRole, type Role } from '../shared/roles'
+import { guestPath } from '../shared/guest-access'
+import { defaultSettings } from '../shared/settings'
+import type { GuestAccessStatus } from '../shared/types'
 import { exchangePath, formatConnectionCode } from '../shared/sync-place'
 import { Accounts, sessionDays, type Account } from './accounts'
 import type { ServerConfig } from './config'
 import { demoLimits, DemoTrees } from './demo'
 import { answerExchange } from './exchange'
+import { TooManyAttempts } from './guest-access'
 import { callbackPath, OidcLogin } from './oidc'
 import { ChangedElsewhere, Tree } from './tree'
 
@@ -31,6 +36,8 @@ class HttpError extends Error {
     super(message)
   }
 }
+
+class SignedOut extends HttpError {}
 
 function readCookies(request: IncomingMessage): Map<string, string> {
   return new Map((request.headers.cookie ?? '').split(';').map((entry) => {
@@ -60,11 +67,25 @@ function readPublicFiles(folder: string): Map<string, { type: string; body: Buff
   }))
 }
 
-function messagePage(title: string, message: string): string {
+/** Die Seite mit dem Passwortfeld darf als einzige ein Formular absenden, und nur an diesen Server. */
+const guestPagePolicy = contentSecurityPolicy.replace("form-action 'none'", "form-action 'self'")
+
+/** „content“ ist HTML und enthält deshalb nur feste Texte. */
+function simplePage(title: string, content: string): string {
   return `<!doctype html><html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} – Ancestry Bonsai</title></head>
-<body><h1>Ancestry Bonsai</h1><p>${message}</p><p><a href="/login">Anmelden</a></p></body></html>`
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} – Ancestry Bonsai</title>
+<link rel="stylesheet" href="/anmeldung.css"></head>
+<body><h1>Ancestry Bonsai</h1>${content}</body></html>`
 }
+
+const messagePage = (title: string, message: string, link = '/login'): string =>
+  simplePage(title, `<p>${message}</p><p><a href="${link}">Anmelden</a></p>`)
+
+const guestPage = (visiting: boolean, problem?: string): string => simplePage('Stammbaum ansehen', `<p>Mit dem Passwort, das Sie bekommen haben, können Sie den
+Stammbaum ansehen.</p>${problem ? `<p role="alert">${problem}</p>` : ''}
+<form method="post" action="${guestPath}"><label for="password">Passwort</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+<button type="submit">Stammbaum ansehen</button></form>${visiting ? '' : '\n<p><a href="/login">Mit eigenem Konto anmelden</a></p>'}`)
 
 export interface RunningServer {
   server: Server
@@ -84,7 +105,7 @@ export async function startServer(
   let accounts: Accounts | undefined
   if (config.oidc) {
     mkdirSync(config.dataDir, { recursive: true })
-    accounts = new Accounts(join(config.dataDir, 'konten.sqlite'))
+    accounts = new Accounts(join(config.dataDir, 'konten.sqlite'), config.oidc.roles)
   }
   const demo = config.demoFile ? await DemoTrees.load(config, log) : undefined
   const tree = demo ? undefined : new Tree(config, log, accounts)
@@ -93,7 +114,8 @@ export async function startServer(
 
   const secure = config.origin.startsWith('https:')
   // „__Host-“ verhindert, dass eine andere Anwendung derselben Domain das Cookie setzt.
-  const [sessionCookie, loginCookie, demoCookie] = ['bonsai-session', 'bonsai-login', 'bonsai-demo'].map((name) => secure ? `__Host-${name}` : name)
+  const [sessionCookie, loginCookie, demoCookie, guestCookie] = ['bonsai-session', 'bonsai-login', 'bonsai-demo', 'bonsai-gast']
+    .map((name) => secure ? `__Host-${name}` : name)
   const cookie = (name: string, value: string, maxAge: number): string =>
     `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? '; Secure' : ''}`
 
@@ -106,13 +128,23 @@ export async function startServer(
     response.writeHead(303, { Location: location, 'Set-Cookie': cookies }).end()
   }
 
+  const guestHost = config.guestOrigin && new URL(config.guestOrigin).host
+  /** Über die zweite Adresse gibt es nur den Lesezugang: keine Konten, keinen Abgleich, keine Änderungen. */
+  const isVisiting = (request: IncomingMessage): boolean =>
+    guestHost !== undefined && request.headers.host?.toLowerCase() === guestHost
+
   /** Fremde Seiten sollen im Namen eines angemeldeten Browsers nichts auslösen können. */
   function assertOwnPage(request: IncomingMessage): void {
     const { origin, host } = request.headers
-    const allowed = origin === config.origin
+    const own = isVisiting(request) ? config.guestOrigin : config.origin
+    const allowed = origin === own
       || (config.demoFile && origin && URL.canParse(origin) && new URL(origin).host === host)
-    if (!allowed) throw new HttpError(403, `Die Anfrage kommt nicht von der eingestellten Adresse ${config.origin}.`)
+    if (!allowed) throw new HttpError(403, `Die Anfrage kommt nicht von der eingestellten Adresse ${own}.`)
   }
+
+  /** Wer hier zuletzt mit dem Passwort hineinkam, landet nach dem Ablauf wieder dort statt beim Anmeldedienst. */
+  const loginPath = (request: IncomingMessage): string =>
+    isVisiting(request) || readCookies(request).has(guestCookie) ? guestPath : '/login'
 
   function findTree(request: IncomingMessage): Tree {
     if (tree) return tree
@@ -136,13 +168,35 @@ export async function startServer(
       sendJson(response, 200, { result: null })
       return
     }
-    const account: Account | undefined = accounts?.find(token)
-    if (accounts && !account) {
-      throw new HttpError(401, 'Ihre Anmeldung ist abgelaufen. Öffnen Sie die App in einem neuen Tab, melden Sie sich '
+    const visiting = isVisiting(request)
+    const account: Account | undefined = visiting ? undefined : accounts?.find(token)
+    const isGuest = !account && accounts !== undefined && accounts.guests.isSignedIn(token)
+    const role: Role | undefined = account?.role ?? (isGuest ? 'viewer' : undefined)
+    if (accounts && !role) {
+      // Nicht 401: Öffentliche Proxys zählen das oft als Angriff und sperren die ganze Internetadresse des Besuchers.
+      throw new SignedOut(visiting ? 403 : 401, 'Ihre Anmeldung ist abgelaufen. Öffnen Sie die App in einem neuen Tab, melden Sie sich '
         + 'dort an und versuchen Sie es hier erneut.')
     }
+    if (!requiredRole(channel)) throw new HttpError(404, 'Diese Funktion gibt es nur in der Desktop-App.')
+    // Besucher haben kein Konto, in dem Einstellungen stehen könnten.
+    if (role && (!isAllowed(role, channel) || (isGuest && channel === 'settings:save'))) {
+      const error = new HttpError(403, requiredRole(channel) === 'admin' ? 'Das dürfen nur Konten mit der Rolle „Verwalten“.'
+        : 'Hier können Sie den Stammbaum nur ansehen.')
+      log.failure(...channel.split(':', 2) as [string, string], error)
+      throw error
+    }
     if (channel === 'session:info') {
-      sendJson(response, 200, { result: { demo: Boolean(config.demoFile), ...(account ? { name: account.name } : {}) } })
+      sendJson(response, 200, {
+        result: { demo: Boolean(config.demoFile), ...(isGuest ? { guest: true, role } : account ? { name: account.name, role } : {}) }
+      })
+      return
+    }
+    if (accounts && channel.startsWith('guest:')) {
+      sendJson(response, 200, { result: await answerGuests(accounts, request, channel) })
+      return
+    }
+    if (isGuest && channel === 'settings:get') {
+      sendJson(response, 200, { result: defaultSettings })
       return
     }
     if (accounts && account && channel.startsWith('access:')) {
@@ -150,6 +204,10 @@ export async function startServer(
       return
     }
     const tree = findTree(request)
+    if (role === 'viewer' && !channel.startsWith('settings:')) {
+      sendJson(response, 200, await tree.answerViewer(channel, await readArguments(request)))
+      return
+    }
     const known = request.headers['x-revision']?.toString()
     if (channel === 'gedcom:select') {
       const name = decodeURIComponent(request.headers['x-file-name']?.toString() ?? '') || 'import.ged'
@@ -194,6 +252,72 @@ export async function startServer(
     }
   }
 
+  const withUrl = (status: Omit<GuestAccessStatus, 'url'>): GuestAccessStatus =>
+    ({ ...status, url: (config.guestOrigin ?? config.origin) + guestPath })
+
+  async function answerGuests(accounts: Accounts, request: IncomingMessage, channel: string): Promise<unknown> {
+    const [password] = await readArguments(request)
+    switch (channel) {
+      case 'guest:status': return withUrl(accounts.guests.status)
+      case 'guest:set-password': {
+        const status = await accounts.guests.setPassword(password)
+        log.success('auth', 'guest-password-set')
+        return withUrl(status)
+      }
+      case 'guest:remove': {
+        const status = accounts.guests.remove()
+        log.success('auth', 'guest-access-removed')
+        return withUrl(status)
+      }
+      default: throw new HttpError(404, 'Diese Funktion gibt es nicht.')
+    }
+  }
+
+  /** Anmeldung mit dem gemeinsamen Passwort. */
+  async function answerGuestLogin(accounts: Accounts, request: IncomingMessage, response: ServerResponse): Promise<void> {
+    const html = contentTypes['.html']
+    const visiting = isVisiting(request)
+    response.setHeader('Content-Security-Policy', guestPagePolicy)
+    // Mit „no-referrer“ schickt der Browser beim Absenden des Formulars „Origin: null“.
+    response.setHeader('Referrer-Policy', 'same-origin')
+    if (!accounts.guests.status.enabled) {
+      const message = 'Der Zugang mit Passwort ist ausgeschaltet.'
+      send(response, 404, html, visiting ? simplePage('Kein Zugang', `<p>${message}</p>`) : messagePage('Kein Zugang', message))
+      return
+    }
+    // Das Passwort würde die Anmeldung mit Konto ersetzen, auch in anderen Tabs mit offener Arbeit.
+    if (!visiting && accounts.find(readCookies(request).get(sessionCookie))) {
+      send(response, request.method === 'POST' ? 409 : 200, html, simplePage('Schon angemeldet',
+        `<p>Sie sind in diesem Browser mit Ihrem Konto angemeldet und brauchen kein Passwort.</p>
+<p>Möchten Sie sehen, was Besucher sehen, öffnen Sie diese Adresse in einem privaten Fenster.</p>
+<p><a href="/">Zum Stammbaum</a></p>`))
+      return
+    }
+    if (request.method !== 'POST') {
+      send(response, 200, html, guestPage(visiting))
+      return
+    }
+    assertOwnPage(request)
+    const password = new URLSearchParams((await readBody(request, 10_000)).toString('utf8')).get('password')
+    try {
+      const token = await accounts.guests.signIn(password)
+      if (!token) {
+        log.failure('auth', 'guest-sign-in', new Error('Das Passwort stimmt nicht.'))
+        send(response, 403, html, guestPage(visiting, 'Das Passwort stimmt nicht.'))
+        return
+      }
+      accounts.signOut(readCookies(request).get(sessionCookie))
+      log.success('auth', 'guest-signed-in')
+      redirect(response, '/', [
+        cookie(sessionCookie, token, sessionDays * dayMs / 1000), cookie(guestCookie, '1', 365 * dayMs / 1000)
+      ])
+    } catch (error) {
+      if (!(error instanceof TooManyAttempts)) throw error
+      log.failure('auth', 'guest-sign-in', error)
+      send(response, 429, html, guestPage(visiting, error.message))
+    }
+  }
+
   /**
    * Für Desktop-Apps, ohne Browser und Cookie: Es zählt allein der Zugang des Geräts. Er öffnet nur die verschlüsselten
    * Dateien, nicht den Stammbaum; dafür braucht das Gerät zusätzlich das Kennwort des Abgleichs.
@@ -217,10 +341,20 @@ export async function startServer(
   }
 
   async function answerPage(request: IncomingMessage, response: ServerResponse, url: URL): Promise<void> {
+    if (accounts && url.pathname === guestPath && ['GET', 'HEAD', 'POST'].includes(request.method ?? '')) {
+      await answerGuestLogin(accounts, request, response)
+      return
+    }
     if (request.method !== 'GET' && request.method !== 'HEAD') throw new HttpError(405, 'Nur GET ist erlaubt.')
     const html = contentTypes['.html']
+    const visiting = isVisiting(request)
+    if (visiting && url.pathname === '/login') {
+      redirect(response, guestPath)
+      return
+    }
     if (url.pathname === '/') {
-      if (accounts && !accounts.find(readCookies(request).get(sessionCookie))) redirect(response, '/login')
+      const token = readCookies(request).get(sessionCookie)
+      if (accounts && (visiting || !accounts.find(token)) && !accounts.guests.isSignedIn(token)) redirect(response, loginPath(request))
       else {
         if (demo && !DemoTrees.isVisitor(readCookies(request).get(demoCookie))) {
           response.setHeader('Set-Cookie', cookie(demoCookie, DemoTrees.newVisitor(), 24 * 60 * 60))
@@ -239,12 +373,24 @@ export async function startServer(
       }
       return
     }
-    if (login && accounts && url.pathname === callbackPath) {
+    if (login && accounts && !visiting && url.pathname === callbackPath) {
       try {
-        const { subject, name } = await login.finish(url.searchParams, readCookies(request).get(loginCookie))
-        const { isNew, token } = accounts.signIn(config.oidc!.issuer, subject, name)
+        const { subject, name, groups } = await login.finish(url.searchParams, readCookies(request).get(loginCookie))
+        const role = accounts.findRole(groups)
+        if (!role) {
+          accounts.shutOut(config.oidc!.issuer, subject)
+          log.failure('auth', 'no-role', new Error(groups ? 'Keine der Gruppen gehört zu einer Rolle.'
+            : 'Der Anmeldedienst nennt keine Gruppen.'))
+          response.setHeader('Set-Cookie', [cookie(sessionCookie, '', 0), cookie(loginCookie, '', 0)])
+          send(response, 403, html, messagePage('Kein Zugang', 'Ihr Konto hat hier noch keine Rolle. Bitte wenden Sie '
+            + 'sich an den Betreiber und melden Sie sich danach neu an.'))
+          return
+        }
+        const { isNew, token } = accounts.signIn(config.oidc!.issuer, subject, name, role)
         log.success('auth', isNew ? 'account-created' : 'signed-in')
-        redirect(response, '/', [cookie(sessionCookie, token, sessionDays * dayMs / 1000), cookie(loginCookie, '', 0)])
+        redirect(response, '/', [
+          cookie(sessionCookie, token, sessionDays * dayMs / 1000), cookie(loginCookie, '', 0), cookie(guestCookie, '', 0)
+        ])
       } catch (error) {
         log.failure('auth', 'finish', error)
         send(response, 400, html, messagePage('Anmeldung', 'Die Anmeldung hat nicht geklappt. Bitte versuchen Sie es noch einmal.'))
@@ -252,7 +398,7 @@ export async function startServer(
       return
     }
     if (url.pathname === '/logged-out') {
-      send(response, 200, html, messagePage('Abgemeldet', 'Sie sind abgemeldet.'))
+      send(response, 200, html, messagePage('Abgemeldet', 'Sie sind abgemeldet.', loginPath(request)))
       return
     }
     const file = url.pathname === '/server.html' ? undefined : files.get(url.pathname)
@@ -266,7 +412,7 @@ export async function startServer(
     response.setHeader('X-Content-Type-Options', 'nosniff')
     response.setHeader('Referrer-Policy', 'no-referrer')
     response.setHeader('Cache-Control', 'no-store')
-    if (demo) response.setHeader('X-Robots-Tag', 'noindex')
+    if (demo || isVisiting(request)) response.setHeader('X-Robots-Tag', 'noindex')
     let channel: string | undefined
     try {
       const target = request.url ?? '/'
@@ -278,7 +424,7 @@ export async function startServer(
       }
       channel = url.pathname.match(/^\/api\/([\w:-]+)$/)?.[1]
       if (channel) await answerApi(request, response, channel)
-      else if (url.pathname.startsWith(exchangePath)) await answerDevice(request, response, url.pathname.slice(exchangePath.length))
+      else if (!isVisiting(request) && url.pathname.startsWith(exchangePath)) await answerDevice(request, response, url.pathname.slice(exchangePath.length))
       else await answerPage(request, response, url)
     } catch (error) {
       const status = error instanceof HttpError ? error.status : error instanceof ChangedElsewhere ? 409 : 400
@@ -289,7 +435,10 @@ export async function startServer(
       }
       // Den Rest einer zu großen Datei nicht noch einlesen.
       if (status === 413) response.setHeader('Connection', 'close')
-      sendJson(response, status, { error: errorMessage(error), revision: error instanceof ChangedElsewhere ? error.revision : undefined })
+      sendJson(response, status, {
+        error: errorMessage(error), ...(error instanceof SignedOut ? { signedOut: true } : {}),
+        revision: error instanceof ChangedElsewhere ? error.revision : undefined
+      })
     }
   })
 

@@ -21,6 +21,8 @@ import { PersonPage } from './PersonPage'
 import { PersonSearch } from './PersonSearch'
 import { RelationshipPanel } from './RelationshipPanel'
 import { initialRelationshipList, RelationshipsPage } from './RelationshipsPage'
+import { GuestAccessPanel } from './GuestAccessPanel'
+import { canEdit, canManage, EditingContext } from './permissions'
 import { SettingsPage } from './SettingsPage'
 import { Citations, SourceList } from './Sources'
 import { DeviceAccessPanel } from './DeviceAccessPanel'
@@ -180,6 +182,10 @@ describe('Übrige Seiten', () => {
       <TreePage people={[]} relationships={[]} selectedPersonId={null} state={initialTree} onState={none} onSelect={none}
         onOpen={none} onCreate={none} onImport={none} />
     ), 'Noch kein Stammbaum vorhanden'],
+    ['Leerer Stammbaum ohne Recht zum Import', (
+      <TreePage people={[]} relationships={[]} selectedPersonId={null} state={initialTree} onState={none} onSelect={none}
+        onOpen={none} onCreate={none} />
+    ), 'Legen Sie eine Person an.'],
     ['Neue Person', <PersonForm onSave={later} onClose={none} />, 'Speichern'],
     ['Suche', <PersonSearch people={people} onSelect={none} onShowAll={none} />, 'search'],
     ['Sicherung', <BackupPanel onStatus={none} onRestored={later} />, 'Sicherung'],
@@ -212,6 +218,7 @@ describe('Übrige Seiten', () => {
     ['KI-Zugang mit belegter Adresse', (
       <AiAccessPanel status={{ enabled: true, problem: 'Adresse belegt', proposals: [] }} onStatusChange={none} />
     ), 'Adresse belegt'],
+    ['Lesezugang', <GuestAccessPanel livingCount={3} onShowLiving={none} />, 'ohne erfassten Tod: 3'],
     ['Zugänge auf dem Server', <DeviceAccessPanel />, 'Verbindungscode anlegen'],
     ['Zusammenführen mit Widerspruch', mergePage(person('b', { birthDate: '1901' })), 'Noch zu wählen: Geburtsdatum'],
     ['Angaben prüfen ohne private Personen', conflictList(true), 'weil sie private Personen betreffen: 1'],
@@ -221,6 +228,53 @@ describe('Übrige Seiten', () => {
     ['App beim Start', <App />, 'Daten werden geladen']
   ])('%s', (_name, page, expected) => {
     expect(renderToStaticMarkup(page)).toContain(expected)
+  })
+})
+
+describe('Seiten auf dem Server ohne die Rolle „Verwalten“', () => {
+  it('zeigen nichts zu Import, Export, Sicherung und Verbindungscodes', () => {
+    const help = (canManage: boolean): string => renderToStaticMarkup(<HelpPage place="server" canManage={canManage} />)
+    expect(help(true)).toMatch(/GEDCOM weitergeben[^]*Daten sichern/)
+    expect(help(false)).not.toMatch(/GEDCOM weitergeben|Daten sichern|Verbindungscode/)
+    const settings = (canExport: boolean): string => renderToStaticMarkup(
+      <SettingsPage settings={defaultSettings} place="server" canExport={canExport} onChange={none} onStatus={none}
+        onDataChanged={later} />)
+    expect(settings(true)).toContain('Vorgaben für den Export')
+    expect(settings(false)).not.toContain('Export')
+  })
+
+  it('erkennen die Rolle, sobald die Anmeldung geladen ist', () => {
+    const rights = (session?: Parameters<typeof canEdit>[0]): boolean[] => [canManage(session), canEdit(session)]
+    expect(rights()).toEqual([true, true])
+    expect(rights({ demo: true })).toEqual([true, true])
+    expect(rights({ demo: false, name: 'A' })).toEqual([false, false])
+    expect(rights({ demo: false, role: 'admin' })).toEqual([true, true])
+    expect(rights({ demo: false, role: 'editor' })).toEqual([false, true])
+    expect(rights({ demo: false, role: 'viewer', guest: true })).toEqual([false, false])
+  })
+
+  it('zeigen beim Ansehen keine Schaltfläche zum Ändern', () => {
+    const changing = />\s*(?:[^<]*(?:bearbeiten|hinzufügen|anlegen|erfassen|entfernen|Zusammenführen|auswählen)|Bearbeiten|Löschen|Entfernen)\s*<\/button>/
+    const shown: Array<[string, ReactNode]> = [
+      ['Person', personPage(people[0])],
+      ['Personen', <PeoplePage people={people} relationships={relationships} state={{ ...initialPeopleList, showFilters: true }}
+        onState={none} onOpen={none} onCreate={none} deletedCount={0} onShowDeleted={none} />],
+      ['Beziehungen', <RelationshipsPage people={people} relationships={relationships} state={initialRelationshipList}
+        onState={none} onOpenPerson={none} onCreate={none} onEdit={none} onRemove={none} renderDetails={() => null} />],
+      ['Quellen', <SourceList sources={sources} citations={citations} deletedCount={0} onShowDeleted={none}
+        onChanged={later} onError={none} />],
+      ['Medien', <MediaList records={mediaRecords} people={people} deletedCount={0} onShowDeleted={none} onChanged={later}
+        onError={none} onOpenPerson={none} />],
+      ['Leerer Stammbaum', <TreePage people={[]} relationships={[]} selectedPersonId={null} state={initialTree} onState={none}
+        onSelect={none} onOpen={none} onCreate={none} />]
+    ]
+    for (const [name, page] of shown) {
+      expect(renderToStaticMarkup(page), name).toMatch(changing)
+      expect(renderToStaticMarkup(<EditingContext value={false}>{page}</EditingContext>), name).not.toMatch(changing)
+    }
+    const help = renderToStaticMarkup(<EditingContext value={false}><HelpPage place="server" canManage={false} /></EditingContext>)
+    expect(help).toContain('aber nicht ändern')
+    expect(help).not.toMatch(/Erste Schritte|Beziehungen ändern|Zusammenführen|Gelöschtes/)
   })
 })
 

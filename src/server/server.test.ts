@@ -69,7 +69,7 @@ describe('Anmeldung', () => {
     const page = await client.open('/')
     expect(page.status).toBe(200)
     expect(await page.text()).toContain('Oberfläche')
-    expect(await client.call('session:info')).toEqual({ name: 'Frodo', demo: false })
+    expect(await client.call('session:info')).toEqual({ name: 'Frodo', role: 'admin', demo: false })
 
     issuer.claims = { name: 'Frodo Beutlin' }
     const second = new Client(server.origin)

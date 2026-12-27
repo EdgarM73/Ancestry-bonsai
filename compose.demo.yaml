@@ -3,7 +3,7 @@
 name: ancestry-bonsai-demo
 services:
   demo:
-    image: ancestry-bonsai:2.1
+    image: ancestry-bonsai:2.2
     build: .
     restart: unless-stopped
     environment:

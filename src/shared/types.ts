@@ -165,6 +165,15 @@ export interface DeviceAccess {
   usedAt?: string
 }
 
+/** Der Lesezugang mit gemeinsamem Passwort auf dem Server. */
+export interface GuestAccessStatus {
+  enabled: boolean
+  /** Adresse zum Weitergeben. */
+  url: string
+  /** Seit wann das jetzige Passwort gilt. */
+  changedAt?: string
+}
+
 export interface SyncSelection {
   folder: string
   /** Ob in diesem Ordner bereits ein Abgleich liegt. */

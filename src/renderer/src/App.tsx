@@ -19,8 +19,10 @@ import { Citations, SourceList } from './Sources'
 import { DeviceAccessPanel } from './DeviceAccessPanel'
 import { describeState, SyncPanel, SyncQuestion } from './SyncPanel'
 import { initialTree, TreePage } from './TreePage'
+import { GuestAccessPanel } from './GuestAccessPanel'
+import { canEdit, canManage, EditingContext } from './permissions'
 import { place } from './runtime'
-import { changedEvent, getSession } from './server-api'
+import { changedEvent } from './server-api'
 import type { Session } from './server-api'
 import { SessionPanel } from './SessionPanel'
 import { useSync } from './useSync'
@@ -30,7 +32,7 @@ import { citableDetails } from '../../shared/details'
 import { errorMessage } from '../../shared/error-message'
 import { formatLifeDates } from '../../shared/life-event'
 import { displayName, listName } from '../../shared/person-name'
-import { emptyFilter } from '../../shared/person-search'
+import { applyFilter, emptyFilter } from '../../shared/person-search'
 import type { PersonFilter } from '../../shared/person-search'
 import { relationshipLabels, samePair } from '../../shared/relationship'
 import { defaultSettings } from '../../shared/settings'
@@ -79,6 +81,11 @@ const menu: Array<{ page: MenuPage; label: string }> = [
   { page: 'settings', label: 'Einstellungen' },
   { page: 'help', label: 'Hilfe' }
 ]
+
+const managerPages: MenuPage[] = ['transfer', 'backup']
+
+/** Nicht private Personen ohne erfassten Tod. */
+const perhapsLiving: Partial<PersonFilter> = { life: 'living', privacy: 'public' }
 
 const maxHistory = 50
 
@@ -144,7 +151,8 @@ function groupByOwner<T extends { personId?: string; relationshipId?: string }>(
   return owners
 }
 
-export function App() {
+/** „session“ gibt es nur auf dem Server. */
+export function App({ session }: { session?: Session }) {
   const [records, setRecords] = useState<AllRecords>(noRecords)
   const [settings, setSettings] = useState(defaultSettings)
   const { people, relationships, sourceRecords, mediaRecords, deletedPeople, deletedRecords } = useMemo(
@@ -169,9 +177,10 @@ export function App() {
   const content = useRef<HTMLElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const refreshCount = useRef(0)
-  const [session, setSession] = useState<Session | null>(null)
-  /** Die Demo hat keinen Abgleich; auf dem Server steht das erst mit der Anmeldung fest. */
-  const canSync = place === 'desktop' || (place === 'server' && session !== null && !session.demo)
+  const isManager = canManage(session)
+  const isEditor = canEdit(session)
+  /** Die Demo hat keinen Abgleich, und wer nur ansieht, hat damit nichts zu tun. */
+  const canSync = place === 'desktop' || (place === 'server' && isEditor && !session?.demo)
   const sync = useSync({ enabled: canSync, root, onApplied: refresh, onStatus: setStatus })
   const ai = useAiAccess(place === 'desktop', (editing) => {
     refresh().then(() => setStatus(editing
@@ -191,7 +200,6 @@ export function App() {
   // Mit Docker können mehrere gleichzeitig arbeiten.
   useEffect(() => {
     if (place !== 'server') return
-    getSession().then(setSession).catch((error) => setStatus(errorMessage(error)))
     const reload = (): void => void refresh().catch((error) => setStatus(errorMessage(error)))
     window.addEventListener(changedEvent, reload)
     return () => window.removeEventListener(changedEvent, reload)
@@ -227,8 +235,8 @@ export function App() {
       window.api.listRelationships(),
       window.api.listSources(),
       loadMedia(),
-      window.api.listDeletedPeople(),
-      window.api.listDeletedRecords()
+      isEditor ? window.api.listDeletedPeople() : [],
+      isEditor ? window.api.listDeletedRecords() : []
     ])
     // Ein späterer Aufruf hat neuere Angaben, auch wenn er früher fertig war.
     if (count === refreshCount.current) setRecords({ people, relationships, sourceRecords, mediaRecords, deletedPeople, deletedRecords })
@@ -506,9 +514,10 @@ export function App() {
           <button type="button" className="link-button" onClick={() => open({ page: 'conflicts' })}>
             {state.open === 1 ? '1 Angabe prüfen' : `${state.open} Angaben prüfen`}</button>
         )}{' '}
-        {['locked', 'diverged', 'replaced', 'outdated', 'error'].includes(state.state) && view.page !== 'settings' && (
+        {['locked', 'diverged', 'replaced', 'outdated', 'error'].includes(state.state) && (!isManager
+          ? 'Bitte geben Sie das an die Person weiter, die den Server verwaltet.' : view.page !== 'settings' && (
           <button type="button" className="link-button" onClick={() => openMenu('settings')}>Zum Geräteabgleich</button>
-        )}
+        ))}
       </p>
     )
   }
@@ -535,7 +544,7 @@ export function App() {
           <TreePage key={treeFocus} people={people} relationships={relationships} selectedPersonId={selectedPersonId}
             state={tree} onState={setTree} onSelect={setSelectedPersonId} onOpen={openPerson}
             onCreate={() => open({ page: 'person-form' })}
-            onImport={() => openMenu('transfer')} />
+            onImport={isManager ? () => openMenu('transfer') : undefined} />
         )
       case 'people':
         return (
@@ -618,25 +627,29 @@ export function App() {
         return <BackupPanel onStatus={setStatus} onRestored={databaseReplaced} />
       case 'settings':
         return (
-          <SettingsPage settings={settings} place={place} onChange={changeSettings} onStatus={setStatus}
+          <SettingsPage settings={settings} place={place} canExport={canUseFiles && isManager} onChange={changeSettings} onStatus={setStatus}
             onDataChanged={databaseReplaced}>
-            {canSync && (
+            {canSync && isManager && (
               <SyncPanel place={place === 'server' ? 'server' : 'desktop'} status={sync.status} peopleCount={records.people.length} onRun={() => sync.run(true)}
                 onStatusChange={sync.setStatus} onStatus={setStatus} onReplace={replaceBySync} />
             )}
-            {canSync && place === 'server' && <DeviceAccessPanel />}
+            {canSync && isManager && place === 'server' && <DeviceAccessPanel />}
+            {canSync && isManager && place === 'server' && (
+              <GuestAccessPanel onShowLiving={() => showPeople(perhapsLiving)}
+                livingCount={applyFilter(records.people, [], { ...emptyFilter, ...perhapsLiving }).length} />
+            )}
             {place === 'desktop' && <AiAccessPanel status={ai.status} onStatusChange={ai.setStatus} />}
           </SettingsPage>
         )
       case 'help':
-        return <HelpPage place={place} />
+        return <HelpPage place={place} canManage={isManager} />
       case 'transfer':
         return null
     }
   }
 
   return (
-    <div className="app" ref={root}>
+    <EditingContext value={isEditor}><div className="app" ref={root}>
       <a className="skip-link" href="#main" onClick={(event) => {
         event.preventDefault()
         content.current?.focus()
@@ -646,7 +659,8 @@ export function App() {
         <button type="button" className="mobile-menu-button" aria-expanded={menuOpen} aria-controls="main-navigation"
           onClick={() => setMenuOpen(!menuOpen)}>Menü</button>
         <nav id="main-navigation" className={menuOpen ? 'mobile-open' : ''} aria-label="Hauptnavigation">
-          {menu.map(({ page, label }) => (
+          {menu.filter(({ page }) => (isManager || !managerPages.includes(page))
+            && (page !== 'settings' || !session?.guest)).map(({ page, label }) => (
             <button key={page} type="button" aria-current={activeMenu === page ? 'page' : undefined}
               onClick={() => openMenu(page)}>{label}</button>
           ))}
@@ -691,14 +705,14 @@ export function App() {
         )}
         {renderPage()}
         {/* Bleibt bestehen, damit eine begonnene Importprüfung beim Seitenwechsel erhalten bleibt. */}
-        <div hidden={view.page !== 'transfer'}>
+        {isManager && <div hidden={view.page !== 'transfer'}>
           <ImportPanel place={place} proposals={ai.status?.proposals} onStatus={setStatus} onImported={refresh}
             onProposalsChanged={ai.reload} />
           {canUseFiles && !loading && (
             <ExportPanel key={`${settings.exportVersion} ${settings.exportPrivatePeople}`} people={records.people}
               settings={settings} onStatus={setStatus} />
           )}
-        </div>
+        </div>}
         {!canUseFiles && (
           <p className="hint">
             Export, Medien und Sicherung gibt es nur in der Desktop-Anwendung. Die Angaben hier liegen allein in
@@ -706,6 +720,6 @@ export function App() {
           </p>
         )}
       </main>
-    </div>
+    </div></EditingContext>
   )
 }

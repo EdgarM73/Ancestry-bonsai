@@ -4,7 +4,7 @@ Ancestry Bonsai ist eine lokale Desktop-Anwendung für übersichtliche Stammbäu
 
 ## Aktueller Stand
 
-Aktuell ist Version 2.1.0. Neu sind der Betrieb auf einem eigenen Server mit Docker und der KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
+Aktuell ist Version 2.2.0. Neu sind Rollen auf dem Server und ein Lesezugang mit Passwort für Verwandte ohne Konto; für den Mac bleibt es bei 2.1.0 ([Versionshinweise](docs/Versionshinweise-2.2.0.md)). Version 2.1.0 brachte den Betrieb auf einem eigenen Server mit Docker und den KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
 
 - lokale SQLite-Persistenz
 - eigene Seiten für Stammbaum, Personen, Beziehungen, Quellen, Medien, Import und Export, Sicherung, Einstellungen und Hilfe
@@ -51,6 +51,7 @@ arbeiten dort am selben Stammbaum, und der Server gleicht sich mit Desktop-Apps 
 - [Abnahmeprotokoll](docs/Abnahmeprotokoll.md)
 - [Anforderungen](Requirement.md)
 - [Konzept Geräteabgleich](docs/Konzept-Geraeteabgleich.md) (technischer Aufbau; zwischen Windows und Mac über OneDrive erprobt)
+- [Konzept Rollen und Rechte](docs/Konzept-Rollen.md) (umgesetzt bis auf die Kontenliste)
 
 ## Voraussetzungen
 

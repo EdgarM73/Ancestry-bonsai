@@ -1,5 +1,8 @@
 import { createApi, readOnlyChannels, type Api } from '../../shared/api'
-import type { BackupReport, DeviceAccess, GedcomExportReport, GedcomImportPreview } from '../../shared/types'
+import type { Role } from '../../shared/roles'
+import type {
+  BackupReport, DeviceAccess, GedcomExportReport, GedcomImportPreview, GuestAccessStatus
+} from '../../shared/types'
 import { chooseFile } from './choose-file'
 import { formSelector } from './form-selector'
 import { Drafts } from './server-drafts'
@@ -9,8 +12,12 @@ export const changedEvent = 'stammbaum-geaendert'
 const checkMs = 60 * 1000
 
 export interface Session {
-  /** Fehlt in der Demo, die keine Anmeldung hat. */
+  /** Fehlt in der Demo, die keine Anmeldung hat, und bei Besuchern mit dem gemeinsamen Passwort. */
   name?: string
+  /** Fehlt ebenfalls in der Demo; dort darf jeder alles. */
+  role?: Role
+  /** Mit dem gemeinsamen Passwort angemeldet, also ohne Konto und eigene Einstellungen. */
+  guest?: boolean
   demo: boolean
 }
 
@@ -18,6 +25,8 @@ interface Answer {
   result?: unknown
   error?: string
   revision?: string
+  /** Die Anmeldung gilt nicht mehr. */
+  signedOut?: boolean
 }
 
 /** Der zuletzt geladene Stand. Der Server lehnt Änderungen ab, die auf einem älteren beruhen. */
@@ -40,6 +49,8 @@ async function post(channel: string, body: BodyInit, headers: Record<string, str
     drafts.rejected()
     window.dispatchEvent(new Event(changedEvent))
   }
+  // Ohne offenes Formular geht nichts verloren. Sonst fragte die Seite immer weiter, und manche Proxys sperren dafür.
+  if (answer.signedOut && !document.querySelector(formSelector)) window.location.assign('/')
   if (!response.ok) throw new Error(answer.error ?? `Der Server antwortet mit Fehler ${response.status}.`)
   // Der Abgleich hat gerade fremde Änderungen übernommen.
   if (channel.startsWith('sync:') && readOnlyChannels.has(channel) && answer.revision !== known
@@ -105,6 +116,10 @@ export const listAccess = (): Promise<DeviceAccess[]> => invoke('access:list')
 /** Liefert den Verbindungscode; der Server kennt ihn danach nicht mehr. */
 export const createAccess = (name: string): Promise<string> => invoke('access:create', name)
 export const removeAccess = (id: string): Promise<void> => invoke('access:remove', id)
+
+export const getGuestAccess = (): Promise<GuestAccessStatus> => invoke('guest:status')
+export const setGuestPassword = (password: string): Promise<GuestAccessStatus> => invoke('guest:set-password', password)
+export const removeGuestAccess = (): Promise<GuestAccessStatus> => invoke('guest:remove')
 
 export async function signOut(): Promise<void> {
   await invoke('session:end')

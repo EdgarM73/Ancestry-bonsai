@@ -16,11 +16,20 @@ interface Discovery {
 export interface Identity {
   subject: string
   name: string
+  /** Nur gefüllt, wenn Rollen eingestellt sind; fehlt, wenn der Anmeldedienst keine Gruppen nennt. */
+  groups?: string[]
 }
 
 const random = (): string => randomBytes(32).toString('base64url')
 const text = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() ? value.trim().slice(0, 200) : undefined
+const groupsOf = (claims: Record<string, unknown>): string[] | undefined => {
+  const value = claims['groups']
+  if (typeof value === 'string') return [value]
+  return Array.isArray(value) ? value.filter((entry) => typeof entry === 'string') : undefined
+}
+const nameOf = (claims: Record<string, unknown>): string | undefined =>
+  text(claims['name']) ?? text(claims['preferred_username'])
 
 async function fetchJson(url: string, init: RequestInit = {}): Promise<Record<string, unknown>> {
   const response = await fetch(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(10_000) })
@@ -104,7 +113,14 @@ export class OidcLogin {
     const claims = this.checkToken(token['id_token'], discovery.issuer, flow.nonce)
     const subject = text(claims['sub'])
     if (!subject) throw new Error('Dem Token fehlt die Kennung.')
-    return { subject, name: await this.findName(claims, subject, discovery, token['access_token']) }
+    const wantsGroups = this.config.roles !== undefined
+    let [name, groups] = [nameOf(claims), wantsGroups ? groupsOf(claims) : undefined]
+    if (!name || (wantsGroups && !groups)) {
+      const info = await this.readUserInfo(subject, discovery, token['access_token'])
+      name ??= nameOf(info)
+      if (wantsGroups) groups ??= groupsOf(info)
+    }
+    return { subject, name: name ?? 'Ohne Namen', ...(groups ? { groups } : {}) }
   }
 
   private checkToken(token: unknown, issuer: string, nonce: string): Record<string, unknown> {
@@ -124,15 +140,12 @@ export class OidcLogin {
     return claims
   }
 
-  /** Nicht jeder Anbieter nennt den Namen im Token. */
-  private async findName(
-    claims: Record<string, unknown>, subject: string, discovery: Discovery, accessToken: unknown
-  ): Promise<string> {
-    const nameOf = (from: Record<string, unknown>): string | undefined => text(from['name'])
-      ?? text(from['preferred_username'])
-    const known = nameOf(claims)
-    if (known || !discovery.userinfo_endpoint || typeof accessToken !== 'string') return known ?? 'Ohne Namen'
+  /** Nicht jeder Anbieter nennt Name und Gruppen im Token. */
+  private async readUserInfo(
+    subject: string, discovery: Discovery, accessToken: unknown
+  ): Promise<Record<string, unknown>> {
+    if (!discovery.userinfo_endpoint || typeof accessToken !== 'string') return {}
     const info = await fetchJson(discovery.userinfo_endpoint, { headers: { Authorization: `Bearer ${accessToken}` } })
-    return (info['sub'] === subject ? nameOf(info) : undefined) ?? 'Ohne Namen'
+    return info['sub'] === subject ? info : {}
   }
 }

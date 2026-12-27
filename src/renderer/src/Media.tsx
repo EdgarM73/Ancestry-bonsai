@@ -8,6 +8,7 @@ import type { OnChanged } from './forms'
 import { NotesField } from './Notes'
 import { matchesQuery, Pager, SearchField } from './Paging'
 import { place } from './runtime'
+import { useEditing } from './permissions'
 
 /** Auf dem Server legt dessen Betreiber den Medienordner fest. */
 const canChooseFiles = place !== 'server'
@@ -128,6 +129,7 @@ export function MediaOfOwner(
 ) {
   const [open, setOpen] = useState(initiallyOpen)
   const [adding, setAdding] = useState(false)
+  const mayEdit = useEditing()
   const [editingId, setEditingId] = useState<string | null>(null)
   const linked = links.flatMap((link) => {
     const media = records.media.find((entry) => entry.id === link.mediaId)
@@ -158,9 +160,11 @@ export function MediaOfOwner(
                 <>
                   <p>{[media.title, media.notes].filter(Boolean).join('\n')}</p>
                   <Preview media={media} folder={records.folder} />
-                  <button type="button" className="link-button"
-                    onClick={() => setEditingId(media.id)}>Medium bearbeiten</button>
-                  <button type="button" className="link-button" onClick={() => unlink(link)}>Zuordnung entfernen</button>
+                  {mayEdit && <>
+                    <button type="button" className="link-button"
+                      onClick={() => setEditingId(media.id)}>Medium bearbeiten</button>
+                    <button type="button" className="link-button" onClick={() => unlink(link)}>Zuordnung entfernen</button>
+                  </>}
                 </>
               )}
             </div>
@@ -171,7 +175,7 @@ export function MediaOfOwner(
         <MediaForm media={{ id: '', title: '', file: '' }} owner={owner}
           available={records.media.filter((entry) => !linkedIds.has(entry.id))}
           onChanged={onChanged} onClose={() => setAdding(false)} />
-      ) : (
+      ) : mayEdit && (
         <div>
           <button type="button" className="link-button" onClick={() => setAdding(true)}>Medium hinzufügen</button>
         </div>
@@ -195,6 +199,7 @@ export function MediaList(
 ) {
   const [query, setQuery] = useState('')
   const [pageNumber, setPageNumber] = useState(1)
+  const mayEdit = useEditing()
   /** Leere Kennung beim Anlegen. */
   const [editingId, setEditingId] = useState<string | null>(null)
   const linksOf = (mediaId: string): MediaLink[] => links.filter((link) => link.mediaId === mediaId)
@@ -228,18 +233,18 @@ export function MediaList(
   return (
     <section className="media-page" aria-labelledby="media-title">
       <h2 id="media-title">Medien ({found.length === media.length ? media.length : `${found.length} von ${media.length}`})</h2>
-      <p className="hint">
+      {mayEdit && <p className="hint">
         {folder
           ? `Medienordner: ${folder}`
           : canChooseFiles ? 'Liegen Bilder nicht mehr am ursprünglichen Ort, sucht die App sie im Medienordner.'
           : 'Bilder zeigt die App, wenn sie im Medienordner des Servers liegen. Hochladen lassen sie sich hier noch nicht.'}
-      </p>
-      {canChooseFiles && (
+      </p>}
+      {canChooseFiles && mayEdit && (
         <button type="button" className="link-button" onClick={chooseFolder}>Medienordner auswählen</button>
       )}
       {editingId === ''
         ? <MediaForm media={{ id: '', title: '', file: '' }} onChanged={onChanged} onClose={() => setEditingId(null)} />
-        : <button type="button" className="link-button" onClick={() => setEditingId('')}>Medium anlegen</button>}
+        : mayEdit && <button type="button" className="link-button" onClick={() => setEditingId('')}>Medium anlegen</button>}
       {deletedCount > 0 && (
         <button type="button" className="link-button" onClick={onShowDeleted}>Gelöschte Medien ({deletedCount})</button>
       )}
@@ -271,10 +276,10 @@ export function MediaList(
                       {linksOf(entry.id).some((link) => link.relationshipId) && <span className="hint">Partnerschaft</span>}
                       {linksOf(entry.id).length === 0 && <span className="hint">Nicht zugeordnet</span>}
                     </div>
-                    <div className="person-actions">
+                    {mayEdit && <div className="person-actions">
                       <button type="button" onClick={() => setEditingId(entry.id)}>Bearbeiten</button>
                       <button type="button" onClick={() => remove(entry)}>Löschen</button>
-                    </div>
+                    </div>}
                   </>
                 )}
               </li>

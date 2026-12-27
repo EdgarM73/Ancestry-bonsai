@@ -240,7 +240,22 @@ Ab Version 2.1 kann Ancestry Bonsai auf einem eigenen Server laufen. Alle, die s
 
 Öffnen Sie die Adresse, die Sie vom Betreiber bekommen haben. Sie melden sich mit dem Anmeldedienst des Betreibers an, zum Beispiel Pocket ID. Beim ersten Mal entsteht Ihr Konto von selbst. Nach sieben Tagen melden Sie sich neu an. Mit **Abmelden** beenden Sie die Sitzung vorher, etwa an einem fremden Computer.
 
-**Jedes Konto sieht und ändert den ganzen Stammbaum**, auch private Personen.
+**Ohne Rollen sieht und ändert jedes Konto den ganzen Stammbaum**, auch private Personen.
+
+Ab Version 2.2.0 kann der Betreiber [Rollen](Docker.md#rollen) vergeben. Mit der Rolle **Bearbeiten** fehlen Import, Export, Sicherung, Geräteabgleich und das Verbinden von Desktop-Apps; das übernimmt, wer die Rolle **Verwalten** hat. Mit der Rolle **Ansehen** können Sie nichts ändern, und private Personen fehlen. Meldet die Seite, dass Ihr Konto noch keine Rolle hat, wenden Sie sich an den Betreiber.
+
+### Nur ansehen, mit Passwort
+
+Haben Sie eine Adresse mit `/ansehen` und ein Passwort bekommen, brauchen Sie kein Konto. Nach der Eingabe können Sie den Stammbaum, Personen, Quellen und Bilder ansehen und durchsuchen. Private Personen sind nicht enthalten.
+
+Wer verwaltet, richtet diesen Zugang unter **Einstellungen → Lesezugang mit Passwort** ein:
+
+1. Über **Diese Personen anzeigen** prüfen, wer noch lebt, und diese Personen als privat kennzeichnen.
+2. Ein Passwort mit mindestens acht Zeichen festlegen und notieren. Die App zeigt es später nicht mehr an.
+3. Die angezeigte Adresse in einem privaten Browserfenster öffnen und prüfen, was Besucher sehen. Im gewohnten Fenster bleiben Sie mit Ihrem Konto angemeldet.
+4. Adresse und Passwort weitergeben.
+
+**Passwort ändern** und **Ausschalten** melden alle Besucher sofort ab. Kennzeichnen Sie auch später hinzukommende lebende Personen als privat, sonst sehen Besucher sie sofort.
 
 ### Gleichzeitig arbeiten
 

@@ -93,18 +93,27 @@ export class Client {
     return copy
   }
 
+  get cookieHeader(): string {
+    return [...this.cookies].map((entry) => entry.join('=')).join('; ')
+  }
+
   async get(path: string): Promise<Response> {
     const url = new URL(path, this.origin)
     const own = url.origin === this.origin
     const response = await fetch(url, {
-      redirect: 'manual', headers: own ? { Cookie: [...this.cookies].map((entry) => entry.join('=')).join('; ') } : {}
+      redirect: 'manual', headers: own ? { Cookie: this.cookieHeader } : {}
     })
-    for (const cookie of own ? response.headers.getSetCookie() : []) {
+    if (own) this.keep(response)
+    return response
+  }
+
+  /** Merkt sich die Cookies einer Antwort. */
+  keep(response: Response): void {
+    for (const cookie of response.headers.getSetCookie()) {
       const [, name, value] = cookie.match(/^([^=]+)=([^;]*)/)!
       if (value) this.cookies.set(name, value)
       else this.cookies.delete(name)
     }
-    return response
   }
 
   /** Folgt allen Weiterleitungen, auch über den Anmeldedienst. */
@@ -121,7 +130,7 @@ export class Client {
       method: 'POST', body,
       headers: {
         Origin: this.origin, 'X-Revision': this.revision,
-        Cookie: [...this.cookies].map((entry) => entry.join('=')).join('; '), ...headers
+        Cookie: this.cookieHeader, ...headers
       }
     })
   }
@@ -147,6 +156,7 @@ export interface TestServer extends RunningServer {
   log: string[]
 }
 
+/** „{port}“ in den Einstellungen steht für den vergebenen Port. */
 export async function startTestServer(env: Record<string, string>): Promise<TestServer> {
   const publicDir = tempFolder()
   mkdirSync(join(publicDir, 'assets'))
@@ -159,8 +169,9 @@ export async function startTestServer(env: Record<string, string>): Promise<Test
   await new Promise((resolve) => probe.close(resolve))
   const origin = `http://127.0.0.1:${port}`
   const log: string[] = []
+  const given = Object.fromEntries(Object.entries(env).map(([name, value]) => [name, value.replace('{port}', String(port))]))
   const running = await startServer(
-    readConfig({ PORT: String(port), ORIGIN: origin, ...env }), publicDir, (line) => log.push(line))
+    readConfig({ PORT: String(port), ORIGIN: origin, ...given }), publicDir, (line) => log.push(line))
   let closed: Promise<void> | undefined
   const close = (): Promise<void> => closed ??= running.close()
     // Der Test soll nach einem Neustart keine Verbindung zum alten Server weiterverwenden.

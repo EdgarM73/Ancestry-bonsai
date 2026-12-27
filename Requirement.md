@@ -1065,7 +1065,7 @@ Abweichungen werden mit einer Abweichungs-ID, Auswirkung, Verantwortlichem und A
 | OP-07 Mehrere Partner- und Ehephasen im Datenmodell | Auftraggeber, Datenmodell | Ende Woche 3 | Grundsatz entschieden; Zuordnung und Kardinalitäten offen |
 | OP-08 Adoptiv- und Pflegebeziehungen für Release 1 bestätigen | Auftraggeber | Ende Woche 3 | offen |
 | OP-09 Genauigkeitsmodell für unvollständige und ungefähre Daten bestätigen | Auftraggeber, Entwicklung | Ende Woche 4 | offen |
-| OP-10 Rollen und Berechtigungen außerhalb eines lokalen Benutzers festlegen | Auftraggeber | Ende Woche 2 | Anmeldung entschieden (EV-05); Rollen offen, bis dahin darf jedes Konto alles |
+| OP-10 Rollen und Berechtigungen außerhalb eines lokalen Benutzers festlegen | Auftraggeber | Ende Woche 2 | Anmeldung entschieden (EV-05); Rollen am 27.12.2026 entschieden ([Konzept](docs/Konzept-Rollen.md)); Verwalten, Bearbeiten, Ansehen und ein Lesezugang mit gemeinsamem Passwort umgesetzt, Kontenliste offen |
 | OP-11 Umfassende Testgeräte und Referenzsysteme benennen | Qualitätssicherung | Ende Woche 5 | offen |
 | OP-12 Abnahmeperson und Abnahmekriterien schriftlich bestätigen | Auftraggeber | Ende Woche 2 | offen |
 | OP-13 Umgang mit nicht unterstützten GEDCOM-Tags festlegen | Auftraggeber, Entwicklung | Ende Woche 4 | Erhalt entschieden; Exportgrenzen offen |

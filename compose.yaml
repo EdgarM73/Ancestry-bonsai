@@ -6,7 +6,7 @@
 #   docker compose -f compose.demo.yaml up -d    # die Demo, ohne Anmeldung und ohne .env
 services:
   app:
-    image: ancestry-bonsai:2.1
+    image: ancestry-bonsai:2.2
     build: .
     restart: unless-stopped
     env_file: .env

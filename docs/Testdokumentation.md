@@ -17,6 +17,7 @@ Stand: 23.12.2026, Programmversion 1.0.0, Schema 9. Die Prüfungen vor den [Nach
 - [Umstieg von Version 1.0.0](#umstieg-von-version-100)
 - [Pakete 2.0.0](#pakete-200)
 - [Pakete 2.1.0](#pakete-210)
+- [Pakete 2.2.0](#pakete-220)
 - [Offene Prüfungen](#offene-prüfungen)
 
 ## Testumgebung
@@ -513,6 +514,27 @@ Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
 
 **Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
 
+### Pakete 2.2.0
+
+Gebaut am 27.12.2026 aus `af41a12` unter Windows und Ubuntu (WSL), nur mit erfundenen Daten geprüft. Vor dem Bau bestanden alle Tests: 626 unter Windows (einer entfällt), Vorgaben zur Testabdeckung erfüllt, und 611 unter Linux (vier entfallen). Für macOS gibt es kein Paket: Der Auftraggeber hat am 27.12.2026 entschieden, dass es dort bei 2.1.0 bleibt. Die Neuerungen betreffen den Server; ihre Prüfungen stehen unter [Rollen, Etappe 1](#rollen-etappe-1) und [Etappe 2](#rollen-etappe-2-und-lesezugang-mit-passwort).
+
+| Prüfung | Windows, entpackt und portabel | Linux, `.deb` entpackt und AppImage |
+|---|---|---|
+| Umstieg von 2.1.0: Bestand bleibt; die portable Datei ersetzt 2.1.0 im selben Ordner | bestanden | bestanden, `.deb` |
+| Abgleich mit einem Server auf demselben Rechner über die Webadresse: Bestand übernehmen, Änderungen in beide Richtungen, danach beide Seiten gleich | bestanden | bestanden |
+| KI-Zugang mit und ohne Erlaubnis zum direkten Ändern | bestanden | bestanden |
+| Neustart, Beenden ohne Reste, keine Konsolenfehler | bestanden | bestanden |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt |
+
+Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt jede Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert; geprüft ist das mit [2.1.0-beta.3](#testpakete-210-beta3).
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.2.0.exe` | `08cb4107fa4863746a77b5ce85f529f932ca43b0527682039c77c3307e8a979f` |
+| `Ancestry Bonsai Setup 2.2.0.exe` | `7c70e027297c1e442852c9cefc3a4028310b88cc41eddbb867bb20f0e9c9a0f5` |
+| `ancestry-bonsai_2.2.0_amd64.deb` | `4aacc692f0dd2d7a409c81774b171e07ee50857be5e0376a833fdee54fa1ac50` |
+| `Ancestry Bonsai-2.2.0.AppImage` | `6c586424bfdff9443def73f39c187e6f28c0bd504e3b40b7dddea610706635c5` |
+
 ### Pakete 2.1.0
 
 Gebaut am 27.12.2026 aus `5a7aa0d` unter Windows und Ubuntu (WSL), nur mit erfundenen Daten geprüft. Vor dem Bau bestanden alle Tests: 587 unter Windows mit `--coverage` (einer entfällt), Vorgaben zur Testabdeckung erfüllt, und 572 unter Linux (vier entfallen).
@@ -693,6 +715,47 @@ Geprüft am 26.12.2026 unter Windows, mit `server-sync.test.ts` und der echten D
 | Alle Tests unter Linux (WSL) | bestanden, 512 Tests |
 | Seiten auf dem Server bei 375 Pixeln Breite | bestanden; dabei fehlten die Abgleich-Karten zuerst ganz, behoben |
 
+### Rollen, Etappe 1
+
+Geprüft am 27.12.2026 unter Windows, mit `server-roles.test.ts` und dem gebauten Server im Browser. Der Anmeldedienst war nachgebaut.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Alle Tests | bestanden, 608 Tests, 1 übersprungen |
+| Rechtetabelle nennt genau die Anfragen, die der Server kennt | bestanden |
+| Beide Rollen mit allen Anfragen: Bearbeiten wird bei Import, Export, Sicherung, Abgleich und Zugängen mit 403 abgewiesen | bestanden |
+| Keine, falsch geschriebene oder unbrauchbare Gruppe | kein Zugang, mit Meldung; kein Konto angelegt |
+| Rolle eingeschaltet, geändert oder entzogen; Kontendatei aus 2.1 | alte Anmeldung ungültig, Bestand und Einstellungen erhalten |
+| Ohne eingestellte Gruppen | wie bisher, bestehende Anmeldungen gelten weiter |
+| Browser: Menü, Einstellungen und Hilfe je Rolle; Person als Bearbeiter angelegt | bestanden |
+| Installation auf dem NAS am 27.12.2026 auf diesen Stand (ad62083) aktualisiert, ohne eingestellte Gruppen: Start, Anmeldeschutz, Bestand, Konto und bestehende Anmeldungen erhalten | bestanden |
+| Echte Anmeldung über Pocket ID am 27.12.2026, Rollen eingeschaltet: Verwalten und Bearbeiten mit dem jeweils richtigen Menü | bestanden, durch den Auftraggeber |
+| Echte Anmeldung, solange die eingestellten Gruppennamen nicht zu denen in Pocket ID passten | abgewiesen; im Protokoll `no-role`, ohne Namen |
+
+### Rollen, Etappe 2, und Lesezugang mit Passwort
+
+Geprüft am 27.12.2026 unter Windows, mit `server-viewer.test.ts`, `server-roles.test.ts` und dem gebauten Server im Browser, nur mit erfundenen Daten. Der Anmeldedienst war nachgebaut.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Alle Tests | bestanden, 621 Tests, 1 übersprungen |
+| Private Personen, ihre Beziehungen, Belege, Quellen und Bilder in den Antworten auf alle Anfragen, außer Sicherung und Abgleich, die beim Ansehen abgewiesen werden | nicht enthalten, mit Konto und mit Passwort |
+| Bildvorschau über die Kennung eines verborgenen Bildes | abgewiesen wie bei einer unbekannten Kennung |
+| Alle Rollen und Besucher mit allen Anfragen | beim Ansehen nur die vorgesehenen erlaubt |
+| Passwort falsch, zu kurz, von einer fremden Seite gesendet; zu viele Versuche, auch gleichzeitig | abgewiesen; Passwort weder im Protokoll noch in der Datenbank |
+| Passwort geändert oder Zugang ausgeschaltet | Besucher sofort abgemeldet, Konten nicht |
+| Browser: Passwort festlegen, falsches und richtiges Passwort, alle Seiten beim Ansehen, Abmelden; Rolle Ansehen mit Konto | bestanden; „Nicht bekannt“ bei fehlenden Angehörigen in „Keine Angabe“ geändert |
+| `/ansehen` im selben Browser wie die Anmeldung mit Konto | ersetzte zuerst die Anmeldung, sodass Einstellungen im offenen Tab abgelehnt wurden (vom Auftraggeber gefunden); behoben, das Konto bleibt angemeldet |
+| Browser: Demo und Server ohne eingestellte Rollen | wie bisher; in der Demo gibt es keinen Lesezugang |
+| Installation auf dem NAS am 27.12.2026 auf diesen Stand (0a99c27) aktualisiert: Start, Anmeldeschutz, Bestand, Rollen und bestehende Anmeldung erhalten; `/ansehen` meldet über den SWAG, dass der Zugang ausgeschaltet ist | bestanden |
+| Lesezugang auf dem NAS mit Passwort, private Personen verborgen | vom Auftraggeber am 27.12.2026 bestätigt |
+| Zweite Adresse nur für Besucher (`GUEST_ORIGIN`), mit Tests und im Browser gegen den gebauten Server: Passwortseite ohne Kontoanmeldung, Ansehen, Änderungen und Geräteabgleich gesperrt, Anmeldung mit Konto dort nicht anerkannt | bestanden, 626 Tests, 1 übersprungen |
+| Installation auf dem NAS am 27.12.2026 auf diesen Stand (b1dfc6d) aktualisiert, mit zweiter Adresse, im Container geprüft: dort nur das Ansehen mit Passwort; Bestand, Einstellungen und Anmeldungen erhalten | bestanden |
+| Zweite Adresse am 27.12.2026 aus dem Internet freigeschaltet, über zwei Reverse Proxys und einen Tunnel: Passwortseite, Sperre aller anderen Seiten und Anfragen, Bremse für Passwortversuche, Zertifikat, Kopfzeilen | bestanden |
+| Anmeldung mit dem echten Passwort auf einem Handy ohne WLAN | vom Auftraggeber am 27.12.2026 bestätigt |
+| Zugang ausgeschaltet, während ein Besucher die Seite offen hat | Seite wechselt zur Passwortseite und fragt nicht weiter; mit offenem Formular bleibt sie stehen |
+| Echte Anmeldung über Pocket ID mit der Rolle Ansehen | noch offen |
+
 ### KI-Zugang (MCP)
 
 Geprüft am 26.12.2026 unter Windows, mit `ai-access.test.ts` und der gebauten Desktop-App. Als Gegenstelle diente der MCP-Client des offiziellen SDK, kein echtes KI-Programm.
@@ -714,6 +777,7 @@ Geprüft am 26.12.2026 unter Windows, mit `ai-access.test.ts` und der gebauten D
 
 - KI-Zugang mit einem lokalen Modell; ein echtes KI-Programm hat der Auftraggeber mit 2.1.0-beta.3 erprobt
 - Abgleich mit dem Server: mit einer echten Freigabe, unter macOS nach einem Neustart der App, unter Linux gegen das NAS
+- Rolle Ansehen mit echter Anmeldung über Pocket ID
 - Docker: Installation mit Anmeldung hinter Rathole, Bedienung auf einem echten Handy
 
 Der Auftraggeber hat am 23.12.2026 mitgeteilt, dass alles getestet ist, und die Version abgenommen. Einzelergebnisse zu den folgenden Punkten liegen nicht vor.
