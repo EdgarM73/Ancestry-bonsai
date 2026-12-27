@@ -2,6 +2,8 @@
 
 Diese Anleitung gilt für Windows, macOS und Linux. Den Betrieb mit Docker gibt es ab Version 2.1; er steht in einer [eigenen Anleitung](Docker.md).
 
+Die fertigen Pakete stehen auf der [Download-Seite](https://github.com/EdgarM73/Ancestry-bonsai/releases/latest). Selbst gebaute Pakete haben im Dateinamen Leerzeichen, wo dort Punkte stehen, zum Beispiel `Ancestry Bonsai 2.1.0.exe`.
+
 - [Windows](#windows)
 - [macOS](#macos)
 - [Linux](#linux)
@@ -17,8 +19,8 @@ Voraussetzung ist Windows 10 oder neuer mit 64 Bit. Es gibt zwei Varianten:
 
 | Variante | Datei | Geeignet für |
 |---|---|---|
-| Installation | `Ancestry Bonsai Setup 2.1.0.exe` | den festen Einsatz auf einem Computer |
-| Portabel | `Ancestry Bonsai 2.1.0.exe` | USB-Stick oder Nutzung ohne Installation |
+| Installation | `Ancestry.Bonsai.Setup.2.1.0.exe` | den festen Einsatz auf einem Computer |
+| Portabel | `Ancestry.Bonsai.2.1.0.exe` | USB-Stick oder Nutzung ohne Installation |
 
 Die Versionsnummer im Dateinamen kann abweichen.
 
@@ -51,10 +53,8 @@ Voraussetzung ist macOS 13 (Ventura) oder neuer. Das Paket muss zum Chip des Mac
 
 | Mac | Datei |
 |---|---|
-| Apple-Chip (M1 oder neuer) | `Ancestry Bonsai-2.1.0-arm64.dmg` |
-| Intel-Prozessor | `Ancestry Bonsai-2.1.0.dmg` |
-
-Fehlt ein passendes Paket, lässt es sich auf dem Mac [selbst bauen](#app-selbst-bauen).
+| Apple-Chip (M1 oder neuer) | `Ancestry.Bonsai-2.1.0-arm64.dmg` |
+| Intel-Prozessor | kein fertiges Paket; die App lässt sich auf dem Mac [selbst bauen](#app-selbst-bauen), geprüft ist das nicht |
 
 ### Installieren
 
@@ -84,7 +84,7 @@ Voraussetzung ist ein 64-Bit-System (x86_64) mit grafischer Oberfläche. Geprüf
 | Variante | Datei | Geeignet für |
 |---|---|---|
 | Paket | `ancestry-bonsai_2.1.0_amd64.deb` | Ubuntu, Debian und verwandte Systeme |
-| AppImage | `Ancestry Bonsai-2.1.0.AppImage` | andere Systeme oder Nutzung ohne Installation |
+| AppImage | `Ancestry.Bonsai-2.1.0.AppImage` | andere Systeme oder Nutzung ohne Installation |
 
 ### Paket installieren
 
@@ -101,8 +101,8 @@ sudo apt install ./ancestry-bonsai_2.1.0_amd64.deb
 Die Datei ausführbar machen und starten:
 
 ```sh
-chmod +x "Ancestry Bonsai-2.1.0.AppImage"
-"./Ancestry Bonsai-2.1.0.AppImage"
+chmod +x Ancestry.Bonsai-2.1.0.AppImage
+./Ancestry.Bonsai-2.1.0.AppImage
 ```
 
 Ein AppImage richtet keine Systembibliotheken ein. Auf Ubuntu 24.04 und neuer startet es wegen einer Sicherheitseinstellung des Systems außerdem ohne den Prozessschutz von Chromium (`--no-sandbox`). Verwenden Sie dort das `.deb`-Paket, damit der Schutz aktiv ist.
