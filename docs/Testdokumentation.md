@@ -16,6 +16,7 @@ Stand: 23.12.2026, Programmversion 1.0.0, Schema 9. Die Prüfungen vor den [Nach
 - [Ubuntu-Desktop](#ubuntu-desktop)
 - [Umstieg von Version 1.0.0](#umstieg-von-version-100)
 - [Pakete 2.0.0](#pakete-200)
+- [Pakete 2.1.0](#pakete-210)
 - [Offene Prüfungen](#offene-prüfungen)
 
 ## Testumgebung
@@ -512,7 +513,76 @@ Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
 
 **Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
 
+### Pakete 2.1.0
+
+Gebaut am 27.12.2026 aus `5a7aa0d` unter Windows und Ubuntu (WSL), nur mit erfundenen Daten geprüft. Vor dem Bau bestanden alle Tests: 587 unter Windows mit `--coverage` (einer entfällt), Vorgaben zur Testabdeckung erfüllt, und 572 unter Linux (vier entfallen).
+
+| Prüfung | Windows, entpackt und portabel | Linux, `.deb` entpackt und AppImage |
+|---|---|---|
+| Umstieg von 2.0.0: Bestand bleibt, der KI-Zugang ist aus; die portable Datei ersetzt 2.0.0 im selben Ordner | bestanden | bestanden, `.deb` |
+| Abgleich mit einem Server auf demselben Rechner über die Webadresse: Bestand übernehmen, Änderungen in beide Richtungen, danach beide Seiten gleich | bestanden | bestanden |
+| KI-Zugang mit und ohne Erlaubnis zum direkten Ändern, dieselben Prüfungen wie bei beta.3 | bestanden | bestanden |
+| Neustart, Beenden ohne Reste, keine Konsolenfehler | bestanden | bestanden |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt |
+
+Das Windows-Setup wurde mit dieser Version nicht ausgeführt; entpackt stimmt jede Datei mit dem geprüften Programm überein. Installieren, Aktualisieren und Entfernen sind mit [2.1.0-beta.3](#testpakete-210-beta3) geprüft. Seitdem änderten sich nur Texte und die Versionsnummer.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.1.0.exe` | `4aa9f540d206ebdd1073a212dcd9ac7e4585ec12505c971c95fec7bf082cf798` |
+| `Ancestry Bonsai Setup 2.1.0.exe` | `78a75c52c298e96de1a8a57b5203963a13302e6e344be3656d0c4169f73c9451` |
+| `ancestry-bonsai_2.1.0_amd64.deb` | `230495fb5f6ad76c3f55614b62d56863686460b1a4f73edd9903cbeb21754b28` |
+| `Ancestry Bonsai-2.1.0.AppImage` | `30586db2df1f7b383d38dff9e9d3801afa0524b8441262a81ece1f282055201c` |
+| `Ancestry Bonsai-2.1.0-arm64.dmg`, vom Auftraggeber auf dem Mac gebaut | `baf1a49b932582c8cd37b3c41ed0cc1c1fd2a4b94f8b78d3263bae9fa0de8903` |
+
+Unter macOS hat der Auftraggeber das Paket gebaut und gestartet; die App läuft. Weitere Prüfungen mit dieser Version wurden dort nicht gemeldet.
+
+### Testpakete 2.1.0-beta.3
+
+Ersetzt durch 2.1.0.
+
+Gebaut am 27.12.2026 aus `0ea9c4f` unter Windows und Ubuntu (WSL), nur mit erfundenen Daten geprüft. Neu gegenüber beta.2 ist das direkte Ändern über den KI-Zugang. Vor dem Bau bestanden alle Tests: 587 unter Windows (einer entfällt) und 572 unter Linux (vier entfallen).
+
+| Prüfung | Windows, entpackt und portabel | Linux, `.deb` entpackt und AppImage |
+|---|---|---|
+| KI-Zugang ab Werk aus; eingeschaltet drei Werkzeuge, Anlegen ohne Erlaubnis abgelehnt | bestanden | bestanden |
+| Mit Erlaubnis elf Werkzeuge: Personen anlegen, ändern, löschen und wiederherstellen, Beziehung anlegen und löschen; nicht genannte Angaben bleiben, die Anzeige lädt von selbst nach | bestanden | bestanden |
+| Ein Vorschlag wartet trotz Erlaubnis auf die Bestätigung; bei offenem Formular wird eine Änderung abgelehnt | bestanden | bestanden |
+| Falscher Schlüssel, Aufruf von einer Webseite, Löschen einer privaten Person | abgewiesen | abgewiesen |
+| Neustart mit gleicher Adresse, gleichem Schlüssel und gleicher Erlaubnis; Ausschalten beendet auch die Erlaubnis; der Schlüssel ist nicht gespeichert | bestanden | bestanden |
+| Umstieg von beta.2: Bestand und Schlüssel bleiben, direktes Ändern ist aus | bestanden, entpackt | bestanden, `.deb` |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt |
+
+Als Gegenstelle diente der MCP-Client des offiziellen SDK. Der Abgleich ist seit beta.2 unverändert und lief hier nur in den automatischen Tests.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.1.0-beta.3.exe` (portabel) | `49a6f8b50da51c871f516a29c527fffdf8ee6be2d0509035fe68b6dc2410ab04` |
+| `Ancestry Bonsai Setup 2.1.0-beta.3.exe` | `83a411f7b3690b32e42d6a498b40136a0a2078ba50ad2afd6b22f1347c72b365` |
+| `ancestry-bonsai_2.1.0-beta.3_amd64.deb` | `3d3345c353e563e6a8d932eeba6e4788c82e6d98398cf4c4714751beee1fe83a` |
+| `Ancestry Bonsai-2.1.0-beta.3.AppImage` | `8ead334abd0f994fb3445991919993ca87df43d0c9d1cbeac20cee6ce04def83` |
+| `Ancestry Bonsai-2.1.0-beta.3-arm64.dmg`, vom Auftraggeber auf dem Mac gebaut | `df5d2fcfcd87b6c813d55b7a008ed85f6db86142fb650d4d44ce7f58eff9f6ce` |
+
+**Praxistest des Auftraggebers (gemeldet am 27.12.2026):** Auf dem Mac startet die App mit dem bisherigen Bestand, der Abgleich läuft nach einem Neustart weiter, und der KI-Zugang lässt sich einschalten. Mit einem echten KI-Programm haben Suchen, Vorschlagen und direktes Ändern funktioniert. Programm, Modell, Betriebssystem und Ort des Abgleichs wurden nicht festgehalten.
+
+**Installiertes `.deb` (27.12.2026):** in der virtuellen Maschine mit [Ubuntu-Desktop](#ubuntu-desktop), nur mit erfundenen Daten.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Mit `apt` von 2.0.0-beta.4 auf 2.0.0 und weiter auf 2.1.0-beta.3 aktualisieren | gelingt ohne zusätzliche Pakete; eine in 2.0.0 angelegte Person bleibt erhalten |
+| Prozessschutz von Chromium und AppArmor-Profil in 2.1.0-beta.3 | aktiv, ohne `--no-sandbox` |
+| KI-Zugang | nach dem Aktualisieren aus; Einschalten, direktes Ändern erlauben und Ausschalten gelingen |
+| Mit `apt` entfernen | Programm, Menüeintrag, Symbol und AppArmor-Profil sind weg, der Stammbaum bleibt |
+| Neu installieren | die Daten sind wieder da |
+| Start aus dem Anwendungsmenü, Symbol, bisheriger Bestand | bestanden, durch den Auftraggeber |
+
+**Windows-Setup (gemeldet am 27.12.2026):** Installation und Start haben beim Auftraggeber funktioniert. Einzelergebnisse und die vorher installierte Version wurden nicht festgehalten.
+
+**Nicht geprüft:** Abgleich der fertigen Windows- und Linux-Pakete mit einem Server.
+
 ### Testpakete 2.1.0-beta.2
+
+Ersetzt durch beta.3.
 
 Gebaut am 26.12.2026 aus `515b2ae` unter Windows und Ubuntu (WSL), nur mit erfundenen Daten geprüft. Neu gegenüber beta.1 ist der KI-Zugang. Vor dem Bau bestanden alle Tests: 561 unter Windows (einer entfällt) und 546 unter Linux (vier entfallen).
 
@@ -639,7 +709,7 @@ Geprüft am 26.12.2026 unter Windows, mit `ai-access.test.ts` und der gebauten D
 
 ## Offene Prüfungen
 
-- KI-Zugang mit einem echten KI-Programm und lokalen Modell, unter macOS
+- KI-Zugang mit einem lokalen Modell; ein echtes KI-Programm hat der Auftraggeber mit 2.1.0-beta.3 erprobt
 - Abgleich mit dem Server: mit einer echten Freigabe, unter macOS nach einem Neustart der App, unter Linux gegen das NAS
 - Docker: Installation mit Anmeldung hinter Rathole, Bedienung auf einem echten Handy
 
@@ -647,7 +717,7 @@ Der Auftraggeber hat am 23.12.2026 mitgeteilt, dass alles getestet ist, und die 
 
 | Prüfung | Wer |
 |---|---|
-| Fertige Pakete 2.0.0 im Ubuntu-Desktop, Aktualisieren und Entfernen des `.deb` | offen |
+| `.deb` im Ubuntu-Desktop aktualisieren und entfernen | mit [2.1.0-beta.3](#testpakete-210-beta3) bestanden |
 | Mac-App aus einer heruntergeladenen DMG-Datei nach „Programme“ installieren und über den Finder starten (Warnung von macOS) | Auftraggeber |
 | Bedienung auf einem Linux-Rechner mit echter Grafikkarte; in einer virtuellen Maschine geprüft ([Ubuntu-Desktop](#ubuntu-desktop)) | Auftraggeber |
 | Exportierte Datei in einem anderen Stammbaumprogramm öffnen | Auftraggeber |

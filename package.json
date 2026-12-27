@@ -1,6 +1,6 @@
 {
   "name": "ancestry-bonsai",
-  "version": "2.1.0-beta.2",
+  "version": "2.1.0",
   "private": true,
   "description": "Lokaler, portabler Stammbaum",
   "main": "./out/main/index.js",

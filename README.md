@@ -4,7 +4,7 @@ Ancestry Bonsai ist eine lokale Desktop-Anwendung für übersichtliche Stammbäu
 
 ## Aktueller Stand
 
-Aktuell ist Version 2.0.0. Neu sind der Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
+Aktuell ist Version 2.1.0. Neu sind der Betrieb auf einem eigenen Server mit Docker und der KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
 
 - lokale SQLite-Persistenz
 - eigene Seiten für Stammbaum, Personen, Beziehungen, Quellen, Medien, Import und Export, Sicherung, Einstellungen und Hilfe
@@ -37,10 +37,9 @@ Desktopversion und noch nicht für die Veröffentlichung geeignet: Export, Medie
 Sicherung fehlen dort, und die Angaben liegen nur im Speicher des Browsers. GEDCOM-Dateien
 lassen sich importieren; sie werden im Browser verarbeitet und nicht hochgeladen.
 
-Version 2.1 mit [Docker](docs/Docker.md) ist in Arbeit: ein Server mit Anmeldung über Pocket ID, auf dem mehrere
-am selben Stammbaum arbeiten und der sich mit Desktop-Apps abgleicht, und eine Demo mit Mittelerde. Beides läuft als
-Container beim Auftraggeber; die [Demo](https://ancestry-demo.akkaya.info) lässt sich ohne Anmeldung ausprobieren
-([Versionshinweise](docs/Versionshinweise-2.1.0.md)).
+Mit [Docker](docs/Docker.md) läuft Ancestry Bonsai auf einem eigenen Server mit Anmeldung über Pocket ID. Mehrere
+arbeiten dort am selben Stammbaum, und der Server gleicht sich mit Desktop-Apps ab. Eine
+[Demo](https://ancestry-demo.akkaya.info) mit Mittelerde lässt sich ohne Anmeldung ausprobieren.
 
 ## Dokumentation
 

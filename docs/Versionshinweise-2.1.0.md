@@ -1,6 +1,6 @@
 # Versionshinweise 2.1.0
 
-**Noch nicht veröffentlicht.** Version 2.1.0 bringt Ancestry Bonsai auf den eigenen Server: Mehrere Personen arbeiten im Browser am selben Stammbaum.
+Version 2.1.0 bringt Ancestry Bonsai auf den eigenen Server: Mehrere Personen arbeiten im Browser am selben Stammbaum.
 
 ## Neu
 
@@ -16,7 +16,7 @@
 
 Neu ist unter **Einstellungen → Geräteabgleich** die Verbindung mit einem eigenen Server über dessen Webadresse. Wer nur über einen Ordner abgleicht, kann bei 2.0.0 bleiben; das Datenformat ist dasselbe.
 
-Ebenfalls neu ist der **KI-Zugang (MCP)**: Ein KI-Programm auf demselben Computer kann Personen suchen und lesen und aus einem Dokument neue vorschlagen. Gespeichert wird ein Vorschlag erst nach Ihrer Prüfung. Wer möchte, kann zusätzlich das direkte Anlegen, Ändern und Löschen erlauben (nach beta.2 ergänzt). Die App zeigt fertige Einträge für LM Studio und für Claude Code. Der Zugang ist ab Werk ausgeschaltet ([Anleitung](Bedienungsanleitung.md#personen-von-einer-ki-übernehmen)).
+Ebenfalls neu ist der **KI-Zugang (MCP)**: Ein KI-Programm auf demselben Computer kann Personen suchen und lesen und aus einem Dokument neue vorschlagen. Gespeichert wird ein Vorschlag erst nach Ihrer Prüfung. Wer möchte, kann zusätzlich das direkte Anlegen, Ändern und Löschen erlauben. Die App zeigt fertige Einträge für LM Studio und für Claude Code. Der Zugang ist ab Werk ausgeschaltet ([Anleitung](Bedienungsanleitung.md#personen-von-einer-ki-übernehmen)).
 
 ## Hinweise
 

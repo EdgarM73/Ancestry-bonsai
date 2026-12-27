@@ -1,6 +1,6 @@
 # Installationsanleitung
 
-Diese Anleitung gilt für Windows, macOS und Linux. Der Betrieb mit Docker kommt mit Version 2.1 und steht in einer [eigenen Anleitung](Docker.md).
+Diese Anleitung gilt für Windows, macOS und Linux. Den Betrieb mit Docker gibt es ab Version 2.1; er steht in einer [eigenen Anleitung](Docker.md).
 
 - [Windows](#windows)
 - [macOS](#macos)
@@ -17,8 +17,8 @@ Voraussetzung ist Windows 10 oder neuer mit 64 Bit. Es gibt zwei Varianten:
 
 | Variante | Datei | Geeignet für |
 |---|---|---|
-| Installation | `Ancestry Bonsai Setup 2.0.0.exe` | den festen Einsatz auf einem Computer |
-| Portabel | `Ancestry Bonsai 2.0.0.exe` | USB-Stick oder Nutzung ohne Installation |
+| Installation | `Ancestry Bonsai Setup 2.1.0.exe` | den festen Einsatz auf einem Computer |
+| Portabel | `Ancestry Bonsai 2.1.0.exe` | USB-Stick oder Nutzung ohne Installation |
 
 Die Versionsnummer im Dateinamen kann abweichen.
 
@@ -51,8 +51,8 @@ Voraussetzung ist macOS 13 (Ventura) oder neuer. Das Paket muss zum Chip des Mac
 
 | Mac | Datei |
 |---|---|
-| Apple-Chip (M1 oder neuer) | `Ancestry Bonsai-2.0.0-arm64.dmg` |
-| Intel-Prozessor | `Ancestry Bonsai-2.0.0.dmg` |
+| Apple-Chip (M1 oder neuer) | `Ancestry Bonsai-2.1.0-arm64.dmg` |
+| Intel-Prozessor | `Ancestry Bonsai-2.1.0.dmg` |
 
 Fehlt ein passendes Paket, lässt es sich auf dem Mac [selbst bauen](#app-selbst-bauen).
 
@@ -83,15 +83,15 @@ Voraussetzung ist ein 64-Bit-System (x86_64) mit grafischer Oberfläche. Geprüf
 
 | Variante | Datei | Geeignet für |
 |---|---|---|
-| Paket | `ancestry-bonsai_2.0.0_amd64.deb` | Ubuntu, Debian und verwandte Systeme |
-| AppImage | `Ancestry Bonsai-2.0.0.AppImage` | andere Systeme oder Nutzung ohne Installation |
+| Paket | `ancestry-bonsai_2.1.0_amd64.deb` | Ubuntu, Debian und verwandte Systeme |
+| AppImage | `Ancestry Bonsai-2.1.0.AppImage` | andere Systeme oder Nutzung ohne Installation |
 
 ### Paket installieren
 
 Im Ordner mit der Datei ein Terminal öffnen:
 
 ```sh
-sudo apt install ./ancestry-bonsai_2.0.0_amd64.deb
+sudo apt install ./ancestry-bonsai_2.1.0_amd64.deb
 ```
 
 `apt` richtet fehlende Systembibliotheken mit ein. Danach steht **Ancestry Bonsai** im Anwendungsmenü.
@@ -101,8 +101,8 @@ sudo apt install ./ancestry-bonsai_2.0.0_amd64.deb
 Die Datei ausführbar machen und starten:
 
 ```sh
-chmod +x "Ancestry Bonsai-2.0.0.AppImage"
-"./Ancestry Bonsai-2.0.0.AppImage"
+chmod +x "Ancestry Bonsai-2.1.0.AppImage"
+"./Ancestry Bonsai-2.1.0.AppImage"
 ```
 
 Ein AppImage richtet keine Systembibliotheken ein. Auf Ubuntu 24.04 und neuer startet es wegen einer Sicherheitseinstellung des Systems außerdem ohne den Prozessschutz von Chromium (`--no-sandbox`). Verwenden Sie dort das `.deb`-Paket, damit der Schutz aktiv ist.
@@ -116,27 +116,27 @@ Beide Varianten speichern die Daten in `~/.config/ancestry-bonsai`.
 
 ## Von Version 1.0.0 umsteigen
 
-Version 2.0.0 übernimmt den vorhandenen Stammbaum mit allen Angaben und Einstellungen. Beim ersten Start stellt sie die Datenbank auf ein neues Format um. **Version 1.0.0 kann sie danach nicht mehr öffnen.**
+Version 2.1.0 übernimmt den vorhandenen Stammbaum mit allen Angaben und Einstellungen. Beim ersten Start stellt sie, wie schon 2.0.0, die Datenbank auf ein neues Format um. **Version 1.0.0 kann sie danach nicht mehr öffnen.**
 
 1. In Version 1.0.0 unter **Sicherung** eine Sicherung erstellen und die Datei an einem anderen Ort aufbewahren.
 2. Die App schließen.
-3. Version 2.0.0 wie oben unter „Aktualisieren und entfernen“ für Ihr System einsetzen. Die portable Datei gehört in denselben Ordner wie die alte, neben `Ancestry Bonsai Daten`.
+3. Version 2.1.0 wie oben unter „Aktualisieren und entfernen“ für Ihr System einsetzen. Die portable Datei gehört in denselben Ordner wie die alte, neben `Ancestry Bonsai Daten`.
 4. Starten und unter **Personen** prüfen, ob alle da sind.
 
 Vor der Umstellung legt die App zusätzlich selbst eine Sicherung neben den Stammbaum. Sie heißt `vor-migration-schema-9-….abk`.
 
-Der [Geräteabgleich](Bedienungsanleitung.md#auf-mehreren-computern-arbeiten) ist nach dem Umstieg ausgeschaltet. Richten Sie ihn erst ein, wenn alle Ihre Computer Version 2.0.0 haben.
+Der [Geräteabgleich](Bedienungsanleitung.md#auf-mehreren-computern-arbeiten) ist nach dem Umstieg ausgeschaltet. Richten Sie ihn erst ein, wenn alle Ihre Computer Version 2.0.0 oder neuer haben.
 
 ### Zurück zu Version 1.0.0
 
-Änderungen, die Sie erst in Version 2.0.0 gemacht haben, gehen dabei nicht mit.
+Änderungen, die Sie erst in der neuen Version gemacht haben, gehen dabei nicht mit.
 
-1. In Version 2.0.0 unter **Einstellungen → Speicherorte** den Datenordner öffnen und die App schließen.
+1. In der neuen Version unter **Einstellungen → Speicherorte** den Datenordner öffnen und die App schließen.
 2. Die Datei `ancestry-bonsai.sqlite` in einen anderen Ordner verschieben, nicht löschen. Gibt es Dateien mit demselben Namen und der Endung `-wal` oder `-shm`, diese mit verschieben.
 3. Version 1.0.0 einsetzen und starten. Der Stammbaum ist zunächst leer. Hatten Sie einen eigenen Datenordner gewählt, meldet die App vorher, dass der Stammbaum nicht gefunden wurde. Wählen Sie dann **Standardordner verwenden**.
 4. Unter **Sicherung** auf **Sicherung wiederherstellen** klicken und die Sicherung von vor dem Umstieg wählen.
 
-Sicherungen aus Version 2.0.0 lassen sich in Version 1.0.0 nicht wiederherstellen.
+Sicherungen aus Version 2.0.0 und neuer lassen sich in Version 1.0.0 nicht wiederherstellen.
 
 ### Von einer Testversion umsteigen
 
