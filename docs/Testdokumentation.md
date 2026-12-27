@@ -686,6 +686,9 @@ Geprüft am 26.12.2026 unter Windows, mit `server-sync.test.ts` und der echten D
 | Echte Desktop-App: über die Oberfläche mit Mittelerde verbinden (257 Personen), Änderung zum Server, Star Wars vom Server zur App (304 Personen auf beiden Seiten), Neustart der App | bestanden |
 | Abgleich-Code der veröffentlichten Version 2.0.0 über den Ordner, mit Aufräumen | bestanden |
 | Installation auf dem NAS von der Fassung ohne Abgleich aktualisiert: Konto und Datenbank erhalten | bestanden |
+| Installation auf dem NAS am 27.12.2026 auf 2.1.0 aktualisiert: Start, Anmeldeschutz, Konto und Testdaten erhalten (Bestand vom Auftraggeber bestätigt) | bestanden |
+| Demo auf dem NAS auf 2.1.0 aktualisiert: im Heimnetz und öffentlich erreichbar, Mittelerde geladen | bestanden |
+| Bilderordner auf dem NAS eingebunden (`compose.swag.yaml`, nach 2.1.0 ergänzt): im Container lesbar, Schreiben abgelehnt, Bestand nach dem Neustart erhalten | bestanden; Anzeige eines Bildes dort noch nicht geprüft |
 | Abgleich-Adresse über den SWAG im Heimnetz, ohne Zugang: Lesen, Schreiben (60 MB) und Löschen erreichen den Server und werden dort abgewiesen; von außen nicht erreichbar | bestanden |
 | Alle Tests unter Linux (WSL) | bestanden, 512 Tests |
 | Seiten auf dem Server bei 375 Pixeln Breite | bestanden; dabei fehlten die Abgleich-Karten zuerst ganz, behoben |

@@ -104,7 +104,7 @@ Wird statt des Volumes ein Ordner des Rechners eingebunden, muss er dem Benutzer
 
 `compose.swag.yaml` ergänzt `compose.yaml` für SWAG mit dem Mod `swag-auto-proxy`: kein eigener Port, Daten in einem Ordner des Rechners und eine tägliche Sicherung in den Ordner daneben.
 
-1. Ordner anlegen; beide gehören dem Benutzer 1000: `<APP_DATA>/data` und `<APP_DATA>/sicherungen`.
+1. Ordner anlegen: `<APP_DATA>/data`, `<APP_DATA>/sicherungen` und `<APP_DATA>/bilder`. Die ersten beiden gehören dem Benutzer 1000, die Bilder muss er nur lesen können. Liegen die Bilder schon woanders, nennt `APP_BILDER` diesen Ordner; der Server ändert darin nichts.
 2. In Pocket ID einen Client anlegen, mit der Rückkehradresse `https://<APP_HOST>/login/oidc/callback` und den erlaubten Gruppen. Meldet Pocket ID später „You are not allowed to access this service“, fehlt dem Konto eine dieser Gruppen.
 3. In Komodo unter Settings → Variables zwei geheime Variablen anlegen: `ANCESTRY_OIDC_CLIENT_ID` und `ANCESTRY_OIDC_CLIENT_SECRET`.
 4. Einen Stack mit `compose.yaml` und `compose.swag.yaml` anlegen, „Run Build“ an, „Auto Pull“ aus. Umgebung:

@@ -12,8 +12,9 @@ services:
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?OIDC_CLIENT_SECRET fehlt}
       # Eine laufende Datenbank lässt sich nicht verlässlich als Datei kopieren, diese Sicherungen schon.
       BACKUP_DIR: /sicherungen
+      MEDIA_DIR: /bilder
     ports: !reset []
-    # Beide Ordner müssen vorher bestehen und dem Benutzer 1000 gehören.
+    # Die Ordner müssen vorher bestehen. „data“ und „sicherungen“ gehören dem Benutzer 1000, die Bilder muss er nur lesen können.
     volumes: !override
       - type: bind
         source: ${APP_DATA:?APP_DATA fehlt}/data
@@ -22,6 +23,11 @@ services:
       - type: bind
         source: ${APP_DATA}/sicherungen
         target: /sicherungen
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${APP_BILDER:-${APP_DATA}/bilder}
+        target: /bilder
+        read_only: true
         bind: { create_host_path: false }
     networks: [swag]
     labels:
