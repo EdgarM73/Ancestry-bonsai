@@ -1,3 +1,4 @@
+import { displayName } from './person-name'
 import type { Person, Relationship } from './types'
 
 /** „near“ folgt allen Beziehungen, auch Partnerschaften. */
@@ -48,6 +49,14 @@ export interface Family {
   partners: Relative[]
   children: Relative[]
   siblings: Person[]
+}
+
+/** Ein Merkmal, an dem sich Namensgleiche unterscheiden lassen, zum Beispiel „Kind von Hamfast und Bell“. */
+export function describeFamily({ parents, partners, children }: Family): string {
+  const [label, relatives] = parents.length > 0 ? ['Kind von', parents]
+    : partners.length > 0 ? ['Partner:', partners] : ['Elternteil von', children]
+  const names = relatives.slice(0, 2).map(({ person }) => displayName(person)).join(' und ')
+  return names && `${label} ${names}`
 }
 
 /** Die unmittelbare Familie einer Person; Geschwister teilen mindestens ein Elternteil. */

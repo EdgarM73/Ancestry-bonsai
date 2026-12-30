@@ -6,6 +6,7 @@ import { parentsKey, PreservedContent } from './gedcom-preserve'
 import type { PreservedOriginals } from './gedcom-preserve'
 import { collectKin } from './kinship'
 import { toFileExtension } from './media'
+import { protectPeople } from './private-people'
 import type {
   Citation, CitedFact, FurtherEvent, GedcomExportCheck, GedcomExportOptions, GedcomExportVersion, LifeEvent, Media, MediaRecords, Person,
   PersonName, Relationship, Source,
@@ -249,11 +250,7 @@ export function buildGedcom(
     branch.has(fromPersonId) && branch.has(toPersonId)) : everyRelationship
   const protectedPeople = privatePeople === 'include'
     ? 0 : allPeople.filter((person) => person.private).length
-  const people = privatePeople === 'exclude'
-    ? allPeople.filter((person) => !person.private)
-    : allPeople.map((person): Person => person.private && privatePeople === 'replace'
-      ? { id: person.id, firstName: 'Privat', lastName: '', private: true }
-      : person)
+  const people = protectPeople(allPeople, privatePeople)
   const personById = new Map(people.map((person) => [person.id, person]))
   const relationships = allRelationships.filter((relationship) =>
     personById.has(relationship.fromPersonId) && personById.has(relationship.toPersonId))

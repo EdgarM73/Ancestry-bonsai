@@ -15,6 +15,7 @@ import { MergePage } from './MergePage'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
 import { PersonSearch } from './PersonSearch'
+import { PrintPage } from './PrintPage'
 import { RelationshipPanel } from './RelationshipPanel'
 import { initialRelationshipList, RelationshipsPage } from './RelationshipsPage'
 import { SettingsPage } from './SettingsPage'
@@ -56,6 +57,7 @@ type View =
   | { page: Exclude<MenuPage, 'settings'> }
   /** Ohne Bereich die Übersicht. */
   | { page: 'settings'; section?: SettingsSection }
+  | { page: 'print' }
   | { page: 'conflicts' }
   | { page: 'matches' }
   | { page: 'match-data'; planned: boolean }
@@ -201,6 +203,7 @@ export function App({ session }: { session?: Session }) {
   const matching = useMatching(place === 'desktop')
   const previousView = useRef(view)
   const activeMenu: MenuPage = ['person', 'person-form', 'merge'].includes(view.page) ? 'people'
+    : view.page === 'print' ? 'tree'
     : view.page === 'deleted' ? view.of
     : ['conflicts', 'matches', 'match-data'].includes(view.page) ? 'settings' : view.page === 'relationship-form' ? 'relationships' : view.page as MenuPage
 
@@ -328,6 +331,15 @@ export function App({ session }: { session?: Session }) {
     setStatus('Bereit')
     return true
   }
+
+  // Beim Schließen und Neuladen fragt der Browser selbst, in der Desktop-App das Hauptprogramm.
+  useEffect(() => {
+    const ask = (event: BeforeUnloadEvent): void => {
+      if (changedForm.current?.isConnected) event.preventDefault()
+    }
+    window.addEventListener('beforeunload', ask)
+    return () => window.removeEventListener('beforeunload', ask)
+  }, [])
 
   function open(next: View) {
     if (!mayLeave()) return
@@ -622,7 +634,14 @@ export function App({ session }: { session?: Session }) {
           <TreePage key={treeFocus} people={people} relationships={relationships} selectedPersonId={selectedPersonId}
             state={tree} onState={setTree} onSelect={setSelectedPersonId} onOpen={openPerson}
             onCreate={() => open({ page: 'person-form' })}
-            onImport={isManager ? () => openMenu('transfer') : undefined} />
+            onImport={isManager ? () => openMenu('transfer') : undefined}
+            onPrint={inAndroidApp ? undefined : () => open({ page: 'print' })} />
+        )
+      case 'print':
+        return (
+          <PrintPage people={people} relationships={relationships} tree={tree} selectedPersonId={selectedPersonId}
+            settings={settings} onStatus={setStatus}
+            desktop={place === 'desktop' ? { print: window.api.printTree, savePdf: window.api.savePrintPdf } : undefined} />
         )
       case 'people':
         return (
@@ -686,7 +705,7 @@ export function App({ session }: { session?: Session }) {
         const relationship = relationships.find(({ id }) => id === view.relationshipId)
         if (view.relationshipId && !relationship) return <p>Diese Beziehung ist nicht mehr vorhanden.</p>
         return (
-          <RelationshipPanel people={people} relationship={relationship} initial={view.initial}
+          <RelationshipPanel people={people} relationships={relationships} relationship={relationship} initial={view.initial}
             onSave={saveRelationship} onClose={goBack} />
         )
       }
@@ -737,7 +756,7 @@ export function App({ session }: { session?: Session }) {
         content.current?.focus()
       }}>Zum Inhalt springen</a>
       <aside className="sidebar">
-        <h1>Ancestry Bonsai</h1>
+        <h1><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />Ancestry Bonsai</h1>
         <button type="button" className={`mobile-menu-button ${!mainTabs.includes(activeMenu) ? 'current' : ''}`}
           aria-expanded={menuOpen} aria-controls="main-navigation"
           onClick={() => setMenuOpen(!menuOpen)}>Menü</button>
@@ -749,7 +768,7 @@ export function App({ session }: { session?: Session }) {
               onClick={() => openMenu(page)}>{label}</button>
           ))}
         </nav>
-        {session && <SessionPanel session={session} onStatus={setStatus} />}
+        {session && <SessionPanel session={session} mayLeave={mayLeave} onStatus={setStatus} />}
       </aside>
       <main ref={content} className={`page-${view.page}`} tabIndex={-1} onChange={rememberChange} onClick={rememberChange}>
         <header>
@@ -790,7 +809,7 @@ export function App({ session }: { session?: Session }) {
             </div>
           </aside>
         )}
-        {hiddenCount > 0 && ['tree', 'people', 'relationships'].includes(view.page) && (
+        {hiddenCount > 0 && ['tree', 'print', 'people', 'relationships'].includes(view.page) && (
           <p className="hint">
             Ausgeblendete private Personen: {hiddenCount}.{' '}
             <button type="button" className="link-button" onClick={() => open({ page: 'settings' })}>Einstellungen</button>

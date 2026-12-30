@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Person, Relationship } from '../../shared/types'
 import {
-  cardHeight, cardWidth, collectHiddenBranch, layoutFamilyTree, peopleByProximity, type TreeLayout
+  cardHeight, cardWidth, collectHiddenBranch, layoutFamilyTree, limitPeople, peopleByProximity, selectVisible, type TreeLayout
 } from './tree-layout'
 
 function people(...ids: string[]): Person[] {
@@ -139,5 +139,27 @@ describe('Ausschnitt und Zweige', () => {
     ]
     expect([...collectHiddenBranch('A', new Set(['K', 'E']), relationships)].sort())
       .toEqual(['E', 'K', 'Q', 'S'])
+  })
+})
+
+describe('Ausschnitt des Stammbaums', () => {
+  const everyone = people('g', 'e', 'k', 'fremd')
+  const relationships = [relation('g', 'e'), relation('e', 'k')]
+  const shown = (state: Parameters<typeof selectVisible>[2], selected: string | null) =>
+    selectVisible(everyone, relationships, state, selected).map(({ id }) => id)
+
+  it('folgt Ansicht, Generationen und ausgeblendetem Zweig', () => {
+    expect(shown({ mode: 'all', steps: 0, collapsedRootId: null }, null)).toEqual(['g', 'e', 'k', 'fremd'])
+    expect(shown({ mode: 'ancestors', steps: 1, collapsedRootId: null }, 'k')).toEqual(['e', 'k'])
+    expect(shown({ mode: 'ancestors', steps: 1, collapsedRootId: null }, null)).toHaveLength(4)
+    expect(shown({ mode: 'all', steps: 0, collapsedRootId: 'e' }, null)).toEqual(['g', 'e', 'fremd'])
+  })
+
+  it('umfasst höchstens 500 Personen samt der ausgewählten', () => {
+    const many = people(...Array.from({ length: 501 }, (_, index) => `p${index}`))
+    expect(limitPeople(many.slice(0, 500), [], 'p3')).toEqual(many.slice(0, 500))
+    const limited = limitPeople(many, [], 'p500')
+    expect(limited).toHaveLength(500)
+    expect(limited[0].id).toBe('p500')
   })
 })

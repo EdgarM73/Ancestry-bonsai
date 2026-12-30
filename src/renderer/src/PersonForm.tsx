@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { personEventLabels, sexLabels } from '../../shared/details'
 import { normalizeEvent, normalizePlaceAccuracy } from '../../shared/life-event'
+import { lifeProblem } from '../../shared/date-check'
 import { hasName, missingNameMessage } from '../../shared/person-name'
 import type { Person } from '../../shared/types'
+import { DateField } from './DateField'
 import { EventsField, NamesField, NameTypeField } from './DetailFields'
 import { FormHeading } from './forms'
 import type { FormError } from './forms'
@@ -67,10 +69,7 @@ export function PersonForm({ person, onSave, onClose }: PersonFormProps) {
             aria-describedby={nameError ? 'name-error' : undefined}
             onChange={(event) => change({ lastName: event.target.value })} />
         </label>
-        <label>
-          Geburtsdatum
-          <input value={draft.birthDate ?? ''} onChange={(event) => change({ birthDate: event.target.value })} />
-        </label>
+        <DateField label="Geburtsdatum" value={draft.birthDate} onChange={(birthDate) => change({ birthDate })} />
         <label>
           Geburtsort
           <input value={draft.birthPlace ?? ''} onChange={(event) => change({ birthPlace: event.target.value })} />
@@ -110,7 +109,8 @@ export function PersonForm({ person, onSave, onClose }: PersonFormProps) {
               onChange={(event) => change({ birthDescription: event.target.value })} />
           </label>
           <LifeEventFields label="Verstorben" dateLabel="Sterbedatum" placeLabel="Sterbeort"
-            descriptionLabel="Todesart oder Beschreibung" value={draft.death} onChange={(death) => change({ death })} />
+            descriptionLabel="Todesart oder Beschreibung" value={draft.death} dateProblem={lifeProblem(draft)}
+            onChange={(death) => change({ death })} />
           <EventsField items={draft.events ?? []} labels={personEventLabels} onChange={(events) => change({ events })} />
           <NotesField value={draft.notes ?? ''} onChange={(notes) => change({ notes })} />
         </div>

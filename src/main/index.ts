@@ -2,7 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, net, safeStorage, shell } from 'el
 import { existsSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type Database from 'better-sqlite3'
@@ -31,6 +31,7 @@ import { SyncService } from './sync-service'
 import { claimInstance, instanceChannel } from './single-instance'
 import { protectWindow } from './window-security'
 import { assertExportOptions, exportGedcomFile } from './gedcom-export-service'
+import { finishPrint, printOptions } from './print'
 
 let database: Database.Database
 let databasePath = ''
@@ -256,6 +257,21 @@ function createWindow(): void {
   window.webContents.on('console-message', ({ level, lineNumber, sourceId }) => {
     if (level === 'error') log.failure('window', `console-${basename(sourceId)}:${lineNumber}`, undefined)
   })
+  // Ohne eigene Rückfrage bliebe das Fenster bei nicht gespeicherten Eingaben kommentarlos offen.
+  window.webContents.on('will-prevent-unload', (event) => {
+    const answer = dialog.showMessageBoxSync(window, {
+      type: 'question',
+      title: 'Ancestry Bonsai',
+      message: 'Ihre Eingaben sind noch nicht gespeichert.',
+      detail: 'Trotzdem verlassen und verwerfen?',
+      buttons: ['Weiter bearbeiten', 'Verwerfen'],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true
+    })
+    if (answer === 1) event.preventDefault()
+    else quitAfterClosing = false
+  })
   window.loadURL(appUrl)
 }
 
@@ -263,6 +279,8 @@ process.on('uncaughtExceptionMonitor', (error) => log.failure('app', 'uncaught',
 process.on('unhandledRejection', (error) => log.failure('app', 'unhandled', error))
 let readyToQuit = false
 let quitting = false
+/** „Beenden“ wartet, bis das Fenster zu ist. */
+let quitAfterClosing = false
 
 /** Holt das offene Fenster nach vorn. Liefert false, wenn die App gerade beendet wird. */
 function showWindow(): boolean {
@@ -302,6 +320,14 @@ async function isOnlyInstance(): Promise<boolean> {
 }
 
 app.on('before-quit', (event) => {
+  // Zuerst das Fenster: Es kann noch nach nicht gespeicherten Eingaben fragen, und dann muss alles weiterlaufen.
+  const windows = BrowserWindow.getAllWindows()
+  if (!readyToQuit && database && windows.length > 0) {
+    event.preventDefault()
+    quitAfterClosing = true
+    for (const window of windows) window.close()
+    return
+  }
   quitting = true
   if (readyToQuit || !database) return
   event.preventDefault()
@@ -537,6 +563,35 @@ app.whenReady().then(async () => {
     ), ({ people, families, losses }) => ({ version: options.version, people, families, losses: losses.length }))
   })
 
+  handle('print:start', (event, paper: unknown, landscape: unknown) => {
+    const options = printOptions(paper, landscape)
+    return log.run('print', 'start', () => new Promise<boolean>((done, fail) => {
+      event.sender.print(options, (success, reason) => {
+        try {
+          done(finishPrint(success, reason))
+        } catch (error) {
+          fail(error)
+        }
+      })
+    }), (printed) => ({ printed }))
+  })
+  handle('print:pdf', async (event) => {
+    const dialogOptions = {
+      title: 'Stammbaum als PDF speichern',
+      defaultPath: `stammbaum-${new Date().toISOString().slice(0, 10)}.pdf`,
+      filters: [{ name: 'PDF', extensions: ['pdf'] }]
+    }
+    const window = BrowserWindow.fromWebContents(event.sender)
+    const { canceled, filePath } = window
+      ? await dialog.showSaveDialog(window, dialogOptions)
+      : await dialog.showSaveDialog(dialogOptions)
+    if (canceled || !filePath) return null
+    assertNotActiveDatabase(filePath)
+    await log.run('print', 'pdf', async () =>
+      writeFile(filePath, await event.sender.printToPDF({ preferCSSPageSize: true, printBackground: true })))
+    return filePath
+  })
+
   void ai.start()
   createWindow()
   app.on('activate', () => {
@@ -545,5 +600,5 @@ app.whenReady().then(async () => {
 })
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
+  if (process.platform !== 'darwin' || quitAfterClosing) app.quit()
 })

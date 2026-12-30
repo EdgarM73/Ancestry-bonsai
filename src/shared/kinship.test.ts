@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { collectKin, familyOf } from './kinship'
+import { collectKin, describeFamily, familyOf } from './kinship'
 import type { Person, Relationship } from './types'
 
 const people: Person[] = ['opa', 'vater', 'mutter', 'kind', 'schwester', 'enkel', 'fremd']
@@ -24,6 +24,14 @@ describe('Verwandtschaft', () => {
   it('folgt im Umkreis auch Partnerschaften', () => {
     expect(kin('vater', 'near', 1)).toEqual(['kind', 'mutter', 'opa', 'vater'])
     expect(kin('fremd', 'near')).toEqual(['fremd'])
+  })
+
+  it('beschreibt Personen über Eltern, sonst Partner, sonst Kinder', () => {
+    const describe = (id: string) => describeFamily(familyOf(id, people, relationships))
+    expect(describe('kind')).toBe('Kind von vater und mutter')
+    expect(describe('mutter')).toBe('Partner: vater')
+    expect(describe('opa')).toBe('Elternteil von vater')
+    expect(describe('fremd')).toBe('')
   })
 
   it('endet auch bei widersprüchlichen Kreisen', () => {

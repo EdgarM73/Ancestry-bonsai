@@ -83,7 +83,7 @@ export function PersonPage(props: PersonPageProps) {
           {editing && <button type="button" className="primary" onClick={props.onEdit}>Bearbeiten</button>}
           <button type="button" onClick={props.onShowInTree}>Im Stammbaum zeigen</button>
           {editing && props.onMerge && <button type="button" onClick={props.onMerge}>Zusammenführen</button>}
-          {editing && <button type="button" onClick={props.onDelete}>Löschen</button>}
+          {editing && <button type="button" className="danger" onClick={props.onDelete}>Löschen</button>}
         </div>
       </div>
       <div className="person-columns">

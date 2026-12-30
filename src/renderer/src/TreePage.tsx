@@ -1,19 +1,11 @@
 import { useMemo } from 'react'
-import { collectKin } from '../../shared/kinship'
-import type { KinDirection } from '../../shared/kinship'
 import { formatLifeDates } from '../../shared/life-event'
 import { displayName } from '../../shared/person-name'
 import type { Person, Relationship } from '../../shared/types'
 import { FamilyTree } from './FamilyTree'
-import { collectHiddenBranch } from './tree-layout'
+import { selectVisible } from './tree-layout'
+import type { TreeState } from './tree-layout'
 import { useEditing } from './permissions'
-
-export interface TreeState {
-  mode: 'all' | KinDirection
-  /** 0 zeigt alle Generationen oder Schritte. */
-  steps: number
-  collapsedRootId: string | null
-}
 
 export const initialTree: TreeState = { mode: 'all', steps: 0, collapsedRootId: null }
 
@@ -28,6 +20,8 @@ interface TreePageProps {
   onCreate: () => void
   /** Fehlt, wenn die Rolle keinen Import erlaubt. */
   onImport?: () => void
+  /** Fehlt, wo sich nicht drucken lässt. */
+  onPrint?: () => void
 }
 
 export function TreePage(props: TreePageProps) {
@@ -36,16 +30,8 @@ export function TreePage(props: TreePageProps) {
   const { mode, steps, collapsedRootId } = state
   // In der Gesamtansicht ändert eine neue Auswahl den Ausschnitt nicht.
   const rootId = mode === 'all' ? null : selectedPersonId
-  const visiblePeople = useMemo(() => {
-    let hidden = new Set<string>()
-    if (collapsedRootId) {
-      const descendants = collectKin(collapsedRootId, relationships, 'descendants')
-      descendants.delete(collapsedRootId)
-      hidden = collectHiddenBranch(collapsedRootId, descendants, relationships)
-    }
-    const shown = mode !== 'all' && rootId ? collectKin(rootId, relationships, mode, steps || Infinity) : null
-    return people.filter(({ id }) => !hidden.has(id) && (!shown || shown.has(id)))
-  }, [people, relationships, mode, steps, rootId, collapsedRootId])
+  const visiblePeople = useMemo(() => selectVisible(people, relationships, { mode, steps, collapsedRootId }, rootId),
+    [people, relationships, mode, steps, rootId, collapsedRootId])
   const selected = people.find((person) => person.id === selectedPersonId)
 
   if (people.length === 0) {
@@ -101,6 +87,7 @@ export function TreePage(props: TreePageProps) {
           >
             {collapsedRootId ? 'Zweig einblenden' : 'Zweig ausblenden'}
           </button>
+          {props.onPrint && <button type="button" onClick={props.onPrint}>Drucken</button>}
         </div>
       </div>
       <p className="tree-selection" role="status">

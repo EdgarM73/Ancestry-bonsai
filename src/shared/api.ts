@@ -1,3 +1,4 @@
+import type { Paper } from './print-layout'
 import type {
   AiAccessChange, AiAccessStatus, AppSettings, BackupReport, Citation, ConflictDecision, DataFolderChange, DeletedPerson, DeletedRecord,
   GedcomExportCheck, GedcomExportOptions, GedcomExportReport, GedcomImportPreview, GedcomImportReport, MatchData, MatchDataEntry, MatchPartner, MatchPreview,
@@ -104,7 +105,11 @@ export function createApi(invoke: Invoke) {
     checkGedcomExport: (options: GedcomExportOptions): Promise<GedcomExportCheck> =>
       invoke('gedcom:check-export', options),
     exportGedcom: (options: GedcomExportOptions, acceptLosses: boolean): Promise<GedcomExportReport | null> =>
-      invoke('gedcom:export', options, acceptLosses)
+      invoke('gedcom:export', options, acceptLosses),
+    /** Nur Desktop: Druckt die gezeigten Blätter; false nach einem Abbruch. */
+    printTree: (paper: Paper, landscape: boolean): Promise<boolean> => invoke('print:start', paper, landscape),
+    /** Nur Desktop: Speichert die gezeigten Blätter und nennt die Datei; null nach einem Abbruch. */
+    savePrintPdf: (): Promise<string | null> => invoke('print:pdf')
   }
 }
 

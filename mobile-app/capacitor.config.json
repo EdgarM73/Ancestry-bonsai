@@ -4,7 +4,7 @@
   "webDir": "../out/renderer",
   "android": {
     "appendUserAgent": "AncestryBonsaiAndroid",
-    "backgroundColor": "#f4f7f4"
+    "backgroundColor": "#f7f5ef"
   },
   "plugins": {
     "SystemBars": { "style": "LIGHT" }

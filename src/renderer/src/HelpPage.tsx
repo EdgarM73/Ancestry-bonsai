@@ -58,7 +58,7 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
         <ol>
           <li>Unter „Personen“ mit „Person anlegen“ beginnen. Ein Vor- oder Nachname genügt.</li>
           <li>Auf der Seite der Person Eltern, Partner und Kinder hinzufügen. Dabei lässt sich eine vorhandene
-            Person auswählen oder eine neue anlegen.</li>
+            Person suchen oder eine neue anlegen.</li>
           <li>Unter „Stammbaum“ das Ergebnis ansehen.</li>
         </ol>
         {canManage && <p>Haben Sie schon einen Stammbaum in einem anderen Programm, exportieren Sie ihn dort als GEDCOM-Datei
@@ -96,6 +96,16 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
         </ul>
         <p>Bei mehr als 500 Personen erscheint ein Ausschnitt rund um die ausgewählte Person.</p>
       </Topic>
+      {!inAndroidApp && <Topic title="Stammbaum drucken">
+        <p>„Drucken“ über dem Stammbaum zeigt den eingestellten Ausschnitt als Blätter und nennt ihre Zahl. „Auf ein Blatt“
+          passt vor allem für Ahnen. „Gut lesbar, mehrere Blätter“ druckt in voller Größe zum Zusammenkleben; die Blätter
+          überlappen dafür um einen Zentimeter.</p>
+        {place === 'desktop'
+          ? <p>„Als PDF speichern“ legt die Blätter als Datei ab. „Ein großes Blatt (PDF)“ fasst alles auf einer Seite
+            zusammen, etwa für den Copyshop.</p>
+          : <p>Im Druckdialog des Browsers wählen Sie dasselbe Papier und 100 %. Dort lässt sich auch ein PDF speichern.</p>}
+        <p>Private Personen werden weggelassen, durch „Privat“ ersetzt oder mitgedruckt, je nach Auswahl auf der Seite. Das PDF ist nicht verschlüsselt.</p>
+      </Topic>}
       {editing && <Topic title="Gelöschtes zurückholen">
         <p>Direkt nach dem Löschen hilft „Rückgängig“. Später finden Sie Personen, Quellen, Medien und
           Belege auf der jeweiligen Seite über „Entfernte Personen“ oder „Gelöschte …“. Gelöschte

@@ -17,6 +17,7 @@ Stand: 23.12.2026, Programmversion 1.0.0, Schema 9. Die Prüfungen vor den [Nach
 - [Umstieg von Version 1.0.0](#umstieg-von-version-100)
 - [Pakete 2.0.0](#pakete-200)
 - [Pakete 2.1.0](#pakete-210)
+- [Pakete 2.5.0](#pakete-250)
 - [Pakete 2.3.0](#pakete-230)
 - [Pakete 2.2.0](#pakete-220)
 - [Einstellungen als Übersicht](#einstellungen-als-übersicht)
@@ -516,6 +517,38 @@ Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
 
 **Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
 
+### Pakete 2.5.0
+
+Gebaut am 30.12.2026 aus `4e73208` unter Windows und Ubuntu (WSL), nur mit erfundenen Daten geprüft. Danach änderten sich nur Texte in `docs` und `README.md`. Vor dem Bau bestanden alle Tests: 1079 unter Windows (einer entfällt), 1064 unter Linux (vier entfallen) und 617 für die Android-App (vier entfallen). Für macOS gibt es kein Paket.
+
+| Prüfung | Windows, entpackt und portabel | Linux, `.deb` entpackt und AppImage |
+|---|---|---|
+| Umstieg von 2.3.0: Bestand bleibt; bei der portablen Fassung im selben Ordner | bestanden | bestanden, `.deb` |
+| Abgleich mit einem Server auf demselben Rechner über die Webadresse, Änderungen in beide Richtungen | bestanden | bestanden |
+| KI-Zugang mit und ohne Erlaubnis zum direkten Ändern | bestanden | bestanden |
+| Neustart, Beenden, keine Konsolenfehler | bestanden | bestanden |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt |
+
+Das Windows-Setup stimmt entpackt Datei für Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert, das Drucken in den Linux-Paketen nicht geprüft. Die Android-App trägt dasselbe Zertifikat wie die bisherigen Ausgaben.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.5.0.exe` | `64c2db65d7c1f826c0e39ad038a22d7608f4bfcbbfaaab516d4821b4b7c543f1` |
+| `Ancestry Bonsai Setup 2.5.0.exe` | `8ccf8478c1028633cda43487b6d44ad102703926388d07a65742ad100b9aa567` |
+| `ancestry-bonsai_2.5.0_amd64.deb` | `92d0c0e9dff34113eeeca6554e05b8a1789c42ee30621425cc4a6cb329732382` |
+| `Ancestry Bonsai-2.5.0.AppImage` | `c40df833210de9d8c01d13c499bd1f8a1404b24e4e96af1011032a757a870595` |
+| `Ancestry Bonsai-2.5.0.apk` | `fcf5b202ceb9c23ce70d77dd33219ef005856dc1e111833f870ae194a6d8c50f` |
+
+**Am 30.12.2026 überall auf 2.5.0 aktualisiert:**
+
+| Wo | Ergebnis |
+|---|---|
+| Server, nach Sicherung | startet fehlerfrei; Zeilenzahl und Prüfsumme jeder Tabelle unverändert |
+| Demo | startet fehlerfrei, 257 Figuren und Druckseite vorhanden |
+| Windows-PC, Setup über 2.4.0 ausgeführt | installiertes Programm gleich dem geprüften; Zahl der Personen, Beziehungen, Medien und Quellen unverändert, Datenbank fehlerfrei |
+| Pixel 7a, dieselbe APK über 2.4.0 | startet ohne Absturz und zeigt den Stammbaum; Bestand nicht nachgezählt |
+| Abgleich nach den Updates | vom Auftraggeber bestätigt |
+
 ### Pakete 2.3.0
 
 Gebaut am 30.12.2026 aus `e8f7ad8` unter Windows und Ubuntu (WSL), nur mit erfundenen Daten geprüft. Danach änderten sich nur Texte in `docs`. Vor dem Bau bestanden alle Tests: 1009 unter Windows (einer entfällt), 994 unter Linux (vier entfallen) und 615 für die Android-App (vier entfallen). Für macOS gibt es kein Paket; der Auftraggeber hat entschieden, dass es dort beim Selbstbauen bleibt.
@@ -528,7 +561,7 @@ Gebaut am 30.12.2026 aus `e8f7ad8` unter Windows und Ubuntu (WSL), nur mit erfun
 | Neustart, Beenden, keine Konsolenfehler | bestanden | bestanden |
 | Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt |
 
-Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt jede Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert. Die Android-App ist mit demselben Zertifikat unterschrieben wie die bisherigen Ausgaben auf dem Pixel 7a (SHA-256 `53f61d5e…3026c8`).
+Das Windows-Setup wurde vor der Veröffentlichung nicht ausgeführt; entpackt stimmt jede Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert. Die Android-App ist mit demselben Zertifikat unterschrieben wie die bisherigen Ausgaben auf dem Pixel 7a (SHA-256 `53f61d5e…3026c8`).
 
 | Paket | SHA-256 |
 |---|---|
@@ -537,6 +570,18 @@ Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt jede Datei mit dem ge
 | `ancestry-bonsai_2.3.0_amd64.deb` | `c836714ce72e049eb87ec17e53ba1525a2b1e296e0896c8912d5ac32297febd4` |
 | `Ancestry Bonsai-2.3.0.AppImage` | `ccfa928c29ab71037158c6461298abbd6ccde02bf26952d54edb198a95ef9771` |
 | `Ancestry Bonsai-2.3.0.apk` | `f43d889d3300af7d8b6517c970aff47d968ca9d2102591cb43a65e86357dffd5` |
+
+**Veröffentlicht am 30.12.2026:** Die fünf Dateien lassen sich ohne Anmeldung abrufen und haben dieselben Prüfsummen. Der veröffentlichte Quelltext bestand als frische Kopie unter Windows 997 Tests (einer entfällt) und 603 für die Android-App (vier entfallen); App und Server ließen sich daraus bauen.
+
+**Am 30.12.2026 überall auf 2.3.0 aktualisiert:**
+
+| Wo | Ergebnis |
+|---|---|
+| Server, nach Sicherung | startet fehlerfrei; Zeilenzahl und Prüfsumme jeder Tabelle unverändert; von außen sind Lesezugang und KI-Zugang erreichbar, die Seite zum Erlauben bleibt gesperrt (404) |
+| Demo | startet fehlerfrei, Mittelerde geladen; Lesezugang, Einladungen und KI-Zugang gibt es dort nicht (404) |
+| Windows-PC, Setup über 2.3.0-beta.3 ausgeführt | installiertes Programm gleich dem geprüften; Zahl der Personen, Beziehungen, Medien und Quellen unverändert, Datenbank fehlerfrei |
+| Pixel 7a, Update von 2.2.0 | startet ohne Absturz; Bestand nicht nachgezählt |
+| Abgleich nach den Updates | vom Auftraggeber bestätigt |
 
 ### Pakete 2.2.0
 
@@ -897,10 +942,29 @@ Stand: 30.12.2026, Branch `einstellungen-uebersicht`. Die echte Oberfläche lief
 | Langsame Antwort nach „Zurück“ | der Zustand bleibt leer, nichts Veraltetes |
 | Volle Testläufe und Builds | 997 Tests bestanden, 1 übersprungen; mit den mobilen Einstellungen 603 bestanden, 4 übersprungen; Desktop und Server bauen fehlerfrei |
 
+## Stammbaum drucken
+
+Stand: 30.12.2026, Branch `stammbaum-drucken`, nur mit dem Demo-Stammbaum und erfundenen Personen. Die Seite wurde ferngesteuert, der Text der PDFs ausgelesen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Demo-Server mit den echten Sicherheitsregeln: Gesamt, Nahe Familie und Ahnen, je A4 und A3, ein Blatt und mehrere | Seitenzahl gleich der Anzeige, richtige Papiergröße, keine leere Seite, kein Verstoß gegen die Sicherheitsregeln |
+| Desktop-App mit eigenem Datenordner: großes Blatt mit 257 Personen | eine Seite, alle Namen vorhanden |
+| Private Person gewählt: weglassen, ersetzen, zeigen | Text und innerer Titel des PDFs enthalten genau das Gewählte |
+| Wechsel von „Mit allen Angaben“ zu „Weglassen“ nach geändertem Titel | nach Korrektur bestanden, der Titel wird zurückgesetzt |
+| Person mit drei Partnern | nach Korrektur bestanden; vorher fehlte die Linie unter der letzten Reihe |
+| Große Schrift am Bildschirm | der Ausdruck bleibt gleich |
+| 500 von 520 Personen auf rund 75 Blättern | Wechsel der Größe unter 0,2 Sekunden |
+| Abbruch und Fehler beim Drucken, Abbruch beim Speichern | richtige Meldung, mit nachgestelltem Druckdialog |
+| Echter Ausdruck aus dem Browser auf Papier, 30.12.2026 | vom Auftraggeber geprüft und bestätigt |
+| Druckdialog der Desktop-App 2.5.0 unter Windows, 30.12.2026 | vom Auftraggeber geprüft und bestätigt |
+| Unabhängige Prüfung | 6 Befunde, alle behoben |
+| Volle Testläufe und Builds | 1067 bestanden, 1 übersprungen; mit den mobilen Einstellungen 605 bestanden, 4 übersprungen; Desktop und Server bauen fehlerfrei |
+
 ## Offene Prüfungen
 
+- Drucken: Firefox, Safari, macOS und Linux
 - Einstellungen als Übersicht: auf dem echten Server mit einem Konto und mit einem Vorleseprogramm; Desktop-App und Pixel 7a sind geprüft
-- Android-App: Update auf eine höhere Version auf dem Handy
 - Einladungen: auf einem echten Handy, über den Reverse Proxy
 - Personenabgleich in der App: Pakete für macOS und Linux, echte Daten
 - Verwaltungsseiten des Personenabgleichs: vollständige Anmeldung über Pocket ID mit einem echten Konto

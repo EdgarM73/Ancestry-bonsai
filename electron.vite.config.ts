@@ -49,7 +49,7 @@ export default defineConfig({
           short_name: 'Stammbaum',
           description: 'Lokaler Familien- und Stammbaum',
           theme_color: '#176b4b',
-          background_color: '#f4f7f4',
+          background_color: '#f7f5ef',
           display: 'standalone',
           start_url: '/',
           scope: '/',

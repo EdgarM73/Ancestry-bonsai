@@ -1,5 +1,6 @@
 import { describeEvent, describeName, hasValue, nameTypeLabels } from '../../shared/details'
 import type { FurtherEvent, Person, PersonName } from '../../shared/types'
+import { DateField } from './DateField'
 import { PlaceAccuracyField } from './LifeEventFields'
 import { NotesField } from './Notes'
 
@@ -100,10 +101,7 @@ export function EventsField({ items, labels, onChange }: EventsFieldProps) {
                 <input value={event.value ?? ''} onChange={(input) => change({ value: input.target.value })} />
               </label>
             )}
-            <label>
-              Datum
-              <input value={event.date ?? ''} onChange={(input) => change({ date: input.target.value })} />
-            </label>
+            <DateField label="Datum" value={event.date} onChange={(date) => change({ date })} />
             <label>
               Ort
               <input value={event.place ?? ''} onChange={(input) => change({ place: input.target.value })} />

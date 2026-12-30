@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
+import { ageProblem } from '../../shared/date-check'
 import { formatEvent, formatLifeDates, normalizeEvent } from '../../shared/life-event'
-import { displayName, hasName, listName, missingNameMessage } from '../../shared/person-name'
-import { sortPeople } from '../../shared/person-search'
+import { displayName, hasName, missingNameMessage } from '../../shared/person-name'
 import { relationshipLabels } from '../../shared/relationship'
 import type { LifeEvent, Person, Relationship } from '../../shared/types'
 import { FormHeading } from './forms'
 import type { FormError } from './forms'
+import { DateField } from './DateField'
 import { LifeEventFields } from './LifeEventFields'
+import { PersonPicker } from './PersonPicker'
 import { partnerEventLabels, sexLabels } from '../../shared/details'
 import { EventsField } from './DetailFields'
 import { NotesField } from './Notes'
@@ -26,6 +28,7 @@ const newPersonOption = 'new'
 
 interface RelationshipPanelProps {
   people: Person[]
+  relationships: Relationship[]
   /** Fehlt beim Anlegen einer neuen Beziehung. */
   relationship?: Relationship
   /** Vorbelegung beim Anlegen, zum Beispiel von der Seite einer Person aus. */
@@ -35,7 +38,9 @@ interface RelationshipPanelProps {
   onClose: () => void
 }
 
-export function RelationshipPanel({ people, relationship, initial, onSave, onClose }: RelationshipPanelProps) {
+export function RelationshipPanel({
+  people, relationships, relationship, initial, onSave, onClose
+}: RelationshipPanelProps) {
   // Von der Seite der einzigen Person aus kann das Gegenüber nur neu sein.
   const preset = initial && people.length === 1 ? newPersonOption : ''
   const [newPerson, setNewPerson] = useState<Person>({ id: '', firstName: '', lastName: '' })
@@ -85,9 +90,18 @@ export function RelationshipPanel({ people, relationship, initial, onSave, onClo
     }, adding ? newPerson : undefined)
   }
 
-  const personOptions = useMemo(() => sortPeople(people, 'lastName').map((person) => (
-    <option key={person.id} value={person.id}>{[listName(person), formatLifeDates(person)].filter(Boolean).join(' ')}</option>
-  )), [people])
+  const warning = ageProblem(type, fromPerson, toPerson)
+
+  function renderPicker(label: string, personId: string, otherId: string, onChange: (personId: string) => void) {
+    const person = find(personId)
+    return (
+      <PersonPicker label={label} people={people.filter(({ id }) => id !== otherId)} relationships={relationships}
+        selected={personId === newPersonOption ? 'Neue Person'
+          : person && [displayName(person), formatLifeDates(person)].filter(Boolean).join(' ')}
+        onSelect={editing ? undefined : onChange} onClear={() => onChange('')}
+        onCreate={otherId === newPersonOption ? undefined : () => onChange(newPersonOption)} />
+    )
+  }
 
   return (
     <section className="relationship-panel" aria-labelledby="relationship-title">
@@ -112,22 +126,8 @@ export function RelationshipPanel({ people, relationship, initial, onSave, onClo
             <option value="unknown">Unbekannt</option>
           </select>
         </label>
-        <label>
-          {isPartner ? 'Erste Person' : 'Elternteil'}
-          <select value={fromPersonId} disabled={editing} onChange={(event) => setFromPersonId(event.target.value)}>
-            <option value="">Person auswählen</option>
-            {!editing && toPersonId !== newPersonOption && <option value={newPersonOption}>Neue Person anlegen</option>}
-            {personOptions}
-          </select>
-        </label>
-        <label>
-          {isPartner ? 'Zweite Person' : 'Kind'}
-          <select value={toPersonId} disabled={editing} onChange={(event) => setToPersonId(event.target.value)}>
-            <option value="">Person auswählen</option>
-            {!editing && fromPersonId !== newPersonOption && <option value={newPersonOption}>Neue Person anlegen</option>}
-            {personOptions}
-          </select>
-        </label>
+        {renderPicker(isPartner ? 'Erste Person' : 'Elternteil', fromPersonId, toPersonId, setFromPersonId)}
+        {renderPicker(isPartner ? 'Zweite Person' : 'Kind', toPersonId, fromPersonId, setToPersonId)}
         {editing && !isPartner && (
           <div>
             <button type="button" className="link-button" onClick={() => {
@@ -142,7 +142,7 @@ export function RelationshipPanel({ people, relationship, initial, onSave, onClo
             <div className="form-grid">
               <label>
                 Vorname
-                <input value={newPerson.firstName}
+                <input autoFocus value={newPerson.firstName}
                   onChange={(event) => setNewPerson({ ...newPerson, firstName: event.target.value })} />
               </label>
               <label>
@@ -150,11 +150,8 @@ export function RelationshipPanel({ people, relationship, initial, onSave, onClo
                 <input value={newPerson.lastName}
                   onChange={(event) => setNewPerson({ ...newPerson, lastName: event.target.value })} />
               </label>
-              <label>
-                Geburtsdatum
-                <input value={newPerson.birthDate ?? ''}
-                  onChange={(event) => setNewPerson({ ...newPerson, birthDate: event.target.value || undefined })} />
-              </label>
+              <DateField label="Geburtsdatum" value={newPerson.birthDate} problem={warning}
+                onChange={(birthDate) => setNewPerson({ ...newPerson, birthDate: birthDate || undefined })} />
               <label>
                 Geburtsort
                 <input value={newPerson.birthPlace ?? ''}
@@ -196,6 +193,7 @@ export function RelationshipPanel({ people, relationship, initial, onSave, onClo
           {toPerson ? displayName(toPerson) : 'Person 2'}
         </p>
       )}
+      {warning && !adding && <p role="status" className="field-warning">{warning}</p>}
       <div className="actions">
         <button type="button" onClick={onClose}>Abbrechen</button>
         <button type="button" className="primary" onClick={save}>Speichern</button>

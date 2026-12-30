@@ -1,5 +1,6 @@
 import { placeAccuracyLabels } from '../../shared/life-event'
 import type { LifeEvent, PlaceAccuracy } from '../../shared/types'
+import { DateField } from './DateField'
 
 interface LifeEventFieldsProps {
   label: string
@@ -7,6 +8,8 @@ interface LifeEventFieldsProps {
   placeLabel: string
   descriptionLabel: string
   value: LifeEvent | undefined
+  /** Hinweis aus dem Vergleich des Datums mit anderen Angaben. */
+  dateProblem?: string
   onChange: (value: LifeEvent | undefined) => void
 }
 
@@ -36,7 +39,7 @@ export function PlaceAccuracyField({ placeLabel, place, value, onChange }: Place
 
 /** Kontrollkästchen für das Ereignis; die Angaben dazu erscheinen erst danach und sind freiwillig. */
 export function LifeEventFields({
-  label, dateLabel, placeLabel, descriptionLabel, value, onChange
+  label, dateLabel, placeLabel, descriptionLabel, value, dateProblem, onChange
 }: LifeEventFieldsProps) {
   return (
     <>
@@ -47,11 +50,8 @@ export function LifeEventFields({
       </label>
       {value && (
         <>
-          <label>
-            {dateLabel}
-            <input value={value.date ?? ''}
-              onChange={(event) => onChange({ ...value, date: event.target.value })} />
-          </label>
+          <DateField label={dateLabel} value={value.date} problem={dateProblem}
+            onChange={(date) => onChange({ ...value, date })} />
           <label>
             {placeLabel}
             <input value={value.place ?? ''}

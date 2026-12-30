@@ -4,7 +4,7 @@ Ancestry Bonsai ist eine lokale Desktop-Anwendung für übersichtliche Stammbäu
 
 ## Aktueller Stand
 
-Aktuell ist Version 2.3.0. Neu sind eine App für Android, Einladungen per QR-Code, ein KI-Zugang auf dem Server und eine Übersicht in den Einstellungen; ein fertiges Mac-Paket gibt es nur für 2.1.0 ([Versionshinweise](docs/Versionshinweise-2.3.0.md)). Version 2.2.0 brachte Rollen auf dem Server und einen Lesezugang mit Passwort für Verwandte ohne Konto ([Versionshinweise](docs/Versionshinweise-2.2.0.md)). Version 2.1.0 brachte den Betrieb auf einem eigenen Server mit Docker und den KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
+Aktuell ist Version 2.5.0. Neu sind das Drucken des Stammbaums, auch als PDF, und Hilfen beim Eintragen von Personen; ein fertiges Mac-Paket gibt es nur für 2.1.0 ([Versionshinweise](docs/Versionshinweise-2.5.0.md)). Version 2.3.0 brachte eine App für Android, Einladungen per QR-Code, einen KI-Zugang auf dem Server und eine Übersicht in den Einstellungen ([Versionshinweise](docs/Versionshinweise-2.3.0.md)). Version 2.2.0 brachte Rollen auf dem Server und einen Lesezugang mit Passwort für Verwandte ohne Konto ([Versionshinweise](docs/Versionshinweise-2.2.0.md)). Version 2.1.0 brachte den Betrieb auf einem eigenen Server mit Docker und den KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
 
 - lokale SQLite-Persistenz
 - eigene Seiten für Stammbaum, Personen, Beziehungen, Quellen, Medien, Import und Export, Sicherung, Einstellungen und Hilfe
@@ -22,6 +22,7 @@ Aktuell ist Version 2.3.0. Neu sind eine App für Android, Einladungen per QR-Co
 - Eltern-Kind-, Partner-, Adoptiv- und Pflegebeziehungen
 - Stammbaumansicht für alle, die nahe Familie, Ahnen oder Nachkommen, begrenzbar auf wenige Generationen
 - Auswahl, Zoom und temporäres Ausblenden von Zweigen
+- Drucken des gezeigten Ausschnitts auf ein oder mehrere Blätter, in der Desktop-App auch als PDF, noch nicht in der Android-App
 - Importprüfung und bestätigten Import von GEDCOM-Dateien
 - Unterstützung der Versionserkennung für GEDCOM 7.0 (einschließlich 7.0.x), 5.5.1 und 5.5, jeweils in UTF-8
 - GEDCOM-Export (7.0 und 5.5.1) des ganzen Stammbaums oder eines Familienzweigs mit Verlustbericht

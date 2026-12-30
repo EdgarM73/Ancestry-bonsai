@@ -257,7 +257,7 @@ export function SourceList(
                     </div>
                     {mayEdit && <div className="person-actions">
                       <button type="button" onClick={() => setEditingId(source.id)}>Bearbeiten</button>
-                      <button type="button" onClick={() => remove(source)}>Löschen</button>
+                      <button type="button" className="danger" onClick={() => remove(source)}>Löschen</button>
                     </div>}
                   </>
                 )}

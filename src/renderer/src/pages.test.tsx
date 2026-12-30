@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { citableDetails, partnerEventLabels, personEventLabels } from '../../shared/details'
@@ -22,6 +22,7 @@ import { MergePage } from './MergePage'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
 import { PersonSearch } from './PersonSearch'
+import { PrintPage } from './PrintPage'
 import { RelationshipPanel } from './RelationshipPanel'
 import { initialRelationshipList, RelationshipsPage } from './RelationshipsPage'
 import { GuestAccessPanel } from './GuestAccessPanel'
@@ -94,6 +95,12 @@ const treePage = (state = initialTree, selected: string | null = 'a'): ReactNode
     onSelect={none} onOpen={none} onCreate={none} onImport={none} />
 )
 
+const desktopPrinter = { print: async () => true, savePdf: async () => null }
+const printPage = (more: Partial<ComponentProps<typeof PrintPage>> = {}): ReactNode => (
+  <PrintPage people={people} relationships={relationships} tree={initialTree} selectedPersonId="a" settings={defaultSettings}
+    onStatus={none} {...more} />
+)
+
 const syncStatus: SyncStatus = {
   state: 'ready', folder: attack, checkedAt: '2026-12-24T10:00:00.000Z', incoming: 1, waiting: 1, open: 1,
   otherDevices: [{ id: attack, name: attack, seenAt: '2026-12-25' }], message: attack
@@ -146,6 +153,8 @@ const settingsPage = (groups: SectionGroup[]): ReactNode => (
 )
 
 const pages: Array<[string, ReactNode]> = [
+  ['Stammbaum drucken', printPage({ settings: { ...defaultSettings, exportPrivatePeople: 'include' }, desktop: desktopPrinter,
+    tree: { ...initialTree, mode: 'near', steps: 2 } })],
   ['Stammbaum', treePage()],
   ['Stammbaum mit Vorfahren', treePage({ ...initialTree, mode: 'ancestors' }, 'c')],
   ['Stammbaum mit ausgeblendetem Zweig', treePage({ ...initialTree, collapsedRootId: 'a' })],
@@ -166,9 +175,9 @@ const pages: Array<[string, ReactNode]> = [
           details={citableDetails(relationship)} onChanged={later} onError={none} />
       )} />
   )],
-  ['Beziehungsformular', <RelationshipPanel people={people} relationship={partner} onSave={none} onClose={none} />],
+  ['Beziehungsformular', <RelationshipPanel people={people} relationships={relationships} relationship={partner} onSave={none} onClose={none} />],
   ['Neue Beziehung', (
-    <RelationshipPanel people={people} initial={{ type: 'parent_child', fromPersonId: 'a' }} onSave={none} onClose={none} />
+    <RelationshipPanel people={people} relationships={relationships} initial={{ type: 'parent_child', fromPersonId: 'a' }} onSave={none} onClose={none} />
   )],
   ['Quellen', (
     <SourceList sources={sources} citations={citations} deletedCount={1} onShowDeleted={none} onChanged={later} onError={none} />
@@ -214,12 +223,31 @@ describe('Seiten mit Schadcode in allen Angaben', () => {
 describe('Übrige Seiten', () => {
   it.each<[string, ReactNode]>([
     ['Person', <PersonForm person={people[0]} onSave={later} onClose={none} />],
-    ['Beziehung', <RelationshipPanel people={people} onSave={none} onClose={none} />]
+    ['Beziehung', <RelationshipPanel people={people} relationships={relationships} onSave={none} onClose={none} />]
   ])('bietet Speichern und Abbrechen oben und unten: %s', (_, page) => {
     const html = renderToStaticMarkup(page)
     expect(html.match(/>Speichern</g)).toHaveLength(2)
     expect(html.match(/>Abbrechen</g)).toHaveLength(2)
     expect(html.indexOf('>Speichern<')).toBeLessThan(html.indexOf('form-grid'))
+  })
+
+  it('zeigt am Datum ein Beispiel und bei unmöglichen Angaben stattdessen einen Hinweis', () => {
+    const form = (birthDate?: string, death?: string) => renderToStaticMarkup(
+      <PersonForm person={person('a', { birthDate, death: { date: death }, events: [] })} onSave={later} onClose={none} />)
+    expect(form().match(/Zum Beispiel 12\.3\.1900/g)).toHaveLength(2)
+    expect(form('31.02.1950')).toContain('Den 31.02.1950 gibt es nicht.')
+    expect(form('1950', '1900')).toContain('Der Tod läge vor der Geburt.')
+  })
+
+  it('bietet beim Hinzufügen Suche und neue Person an und beim Bearbeiten keine andere Auswahl', () => {
+    const add = renderToStaticMarkup(<RelationshipPanel people={people} relationships={relationships}
+      initial={{ type: 'parent_child', fromPersonId: 'a' }} onSave={none} onClose={none} />)
+    expect(add).toContain('aria-label="Kind suchen"')
+    expect(add).toContain('>Neue Person<')
+    expect(add).toContain('aria-label="Elternteil ändern"')
+    const edit = renderToStaticMarkup(<RelationshipPanel people={people} relationships={relationships}
+      relationship={relationships[1]} onSave={none} onClose={none} />)
+    expect(edit).not.toMatch(/ suchen"| ändern"|>Neue Person</)
   })
 
   it.each<[string, ReactNode, string]>([
@@ -476,5 +504,108 @@ describe('Eintrag für das KI-Programm', () => {
 
   it.each([['general' as const, server], ['claude-code' as const, { type: 'http', ...server }]])('%s', (program, expected) => {
     expect(JSON.parse(setupEntry(program, server.url, 'abc'))).toEqual({ mcpServers: { 'ancestry-bonsai': expected } })
+  })
+})
+
+describe('Stammbaum drucken', () => {
+  const anna: Person = { id: 'anna', firstName: 'Anna', lastName: 'Beispiel', birthDate: '1940' }
+  const clara: Person = { id: 'clara', firstName: 'Clara', lastName: 'Beispiel', birthDate: '1970', private: true }
+  const bert: Person = { id: 'bert', firstName: 'Bert', lastName: 'Beispiel', birthDate: '1999' }
+  const child = (fromPersonId: string, toPersonId: string): Relationship =>
+    ({ id: fromPersonId + toPersonId, type: 'parent_child', fromPersonId, toPersonId, status: 'unknown' })
+  const render = (privatePeople: 'exclude' | 'replace' | 'include', more: Partial<ComponentProps<typeof PrintPage>> = {}): string =>
+    renderToStaticMarkup(printPage({
+      people: [anna, clara, bert], relationships: [child('anna', 'clara'), child('clara', 'bert')], selectedPersonId: null,
+      settings: { ...defaultSettings, exportPrivatePeople: privatePeople }, ...more
+    }))
+
+  it('beginnt mit dem Knopf im Stammbaum, wenn es dort etwas zu drucken gibt', () => {
+    const tree = (shown: Person[], onPrint?: () => void): string => renderToStaticMarkup(
+      <TreePage people={shown} relationships={[]} selectedPersonId={null} state={initialTree} onState={none}
+        onSelect={none} onOpen={none} onCreate={none} onPrint={onPrint} />)
+    expect(tree([anna], none)).toContain('Drucken</button>')
+    expect(tree([anna])).not.toContain('Drucken</button>')
+    expect(tree([], none)).not.toContain('Drucken</button>')
+  })
+
+  it('steht in der Hilfe, passend zum Gerät', () => {
+    const help = (place: 'desktop' | 'server'): string => renderToStaticMarkup(helpPage(place))
+    expect(help('desktop')).toContain('„Als PDF speichern“ legt die Blätter als Datei ab')
+    expect(help('server')).toContain('Im Druckdialog des Browsers')
+    expect(help('server')).not.toContain('Ein großes Blatt')
+  })
+
+  it('nennt Ausschnitt, Personen und Blätter und zeigt sie', () => {
+    const html = render('include', { tree: { ...initialTree, mode: 'ancestors', steps: 1 }, selectedPersonId: 'bert' })
+    expect(html).toContain('Ahnen von Bert Beispiel, 1 Generation · 2 Personen')
+    expect(html).toContain('1 Blatt A4')
+    expect(html.match(/class="print-sheet"/g)).toHaveLength(1)
+    expect(html).toContain('value="Ahnen von Bert Beispiel"')
+  })
+
+  it('schützt private Personen wie der Export', () => {
+    expect(render('exclude')).not.toMatch(/Clara|1970/)
+    const replaced = render('replace')
+    expect(replaced).toContain('<strong>Privat</strong>')
+    expect(replaced).not.toMatch(/Clara|1970/)
+    const included = render('include')
+    expect(included).toContain('Clara Beispiel')
+    expect(included).toContain('role="alert"')
+  })
+
+  it.each(['exclude', 'replace'] as const)('verrät mit „%s“ auch die gewählte private Person nicht', (mode) => {
+    const html = render(mode, { tree: { ...initialTree, mode: 'ancestors' }, selectedPersonId: 'clara' })
+    expect(html).not.toContain('Clara')
+    expect(html).toContain('value="Stammbaum"')
+  })
+
+  it('schneidet die Linie unter einer Reihe von Partnern nicht ab', () => {
+    const partners = ['p1', 'p2', 'p3'].map((id): Person => ({ id, firstName: id, lastName: '' }))
+    const html = render('include', { people: [anna, ...partners], relationships: partners.map(({ id }): Relationship =>
+      ({ id, type: 'partner', fromPersonId: 'anna', toPersonId: id, status: 'unknown' })) })
+    expect(html).toMatch(/d="M\d+ 72v14H/)
+    expect(Number(html.match(/viewBox="0 0 [\d.]+ ([\d.]+)"><path/)![1])).toBeGreaterThanOrEqual(88)
+  })
+
+  it('bemerkt den Zerfall auch neben unverbundenen privaten Personen', () => {
+    const alone: Person = { id: 'x', firstName: 'Xaver', lastName: '', private: true }
+    expect(render('exclude', { people: [anna, clara, bert, alone] })).toContain('zerfällt der Baum in mehrere Teile')
+  })
+
+  it('druckt kein leeres Blatt', () => {
+    const html = render('exclude', { people: [clara], relationships: [], desktop: desktopPrinter })
+    expect(html).toContain('Im Ausschnitt bleibt niemand übrig.')
+    expect(html).not.toContain('print-sheet"')
+    expect(html.match(/<button[^>]*disabled=""/g)).toHaveLength(2)
+  })
+
+  it('warnt, wenn der Baum zerfällt', () => {
+    expect(render('exclude')).toContain('zerfällt der Baum in mehrere Teile')
+    expect(render('replace')).not.toContain('zerfällt')
+    expect(render('exclude', { people: [anna, bert] })).not.toContain('Private Personen (')
+  })
+
+  it('bietet im Browser nur den Druckdialog an', () => {
+    const desktop = render('include', { desktop: desktopPrinter })
+    expect(desktop).toContain('Als PDF speichern</button>')
+    expect(desktop).toContain('Ein großes Blatt (PDF)')
+    const browser = render('include')
+    expect(browser).not.toContain('Als PDF speichern</button>')
+    expect(browser).not.toContain('Ein großes Blatt')
+    expect(browser).toContain('Wählen Sie im Druckdialog dasselbe Papier und 100 %.')
+  })
+
+  it('bringt nichts vom Bildschirm auf das Papier', () => {
+    const html = render('include', { selectedPersonId: 'clara' })
+    const sheets = html.slice(html.indexOf('print-sheets'))
+    expect(sheets).toContain('Clara')
+    expect(sheets).not.toMatch(/selected|related|highlighted|<button/)
+  })
+
+  it('teilt breite Bäume auf und nennt die Lage', () => {
+    const children = Array.from({ length: 12 }, (_, index): Person => ({ id: `k${index}`, firstName: `Kind ${index}`, lastName: '' }))
+    const html = render('include', { people: [anna, ...children], relationships: children.map(({ id }) => child('anna', id)) })
+    expect(html).toMatch(/[23] Blätter A4/)
+    expect(html).toMatch(/Blatt 2 von [23] · Reihe 1, Spalte 2/)
   })
 })

@@ -323,7 +323,7 @@ export function MediaList(
                     </div>
                     {mayEdit && <div className="person-actions">
                       <button type="button" onClick={() => setEditingId(entry.id)}>Bearbeiten</button>
-                      <button type="button" onClick={() => remove(entry)}>Löschen</button>
+                      <button type="button" className="danger" onClick={() => remove(entry)}>Löschen</button>
                     </div>}
                   </>
                 )}

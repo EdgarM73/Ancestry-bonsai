@@ -4,9 +4,8 @@ import { formatLifeDates, shortenDate } from '../../shared/life-event'
 import { displayName } from '../../shared/person-name'
 import type { Person, Relationship } from '../../shared/types'
 import { useFontScale } from './font-scale'
-import { cardHeight, cardWidth, layoutFamilyTree, peopleByProximity } from './tree-layout'
+import { cardHeight, cardWidth, layoutFamilyTree, limitPeople, maxPeople } from './tree-layout'
 
-const maxPeople = 500
 const minScale = 0.05
 const maxScale = 2
 const readableScale = 0.6
@@ -45,6 +44,17 @@ function fingers(element: HTMLElement, touches: TouchList) {
   }
 }
 
+export function PersonCardText({ person }: { person: Person }) {
+  return (
+    <>
+      <strong>{displayName(person)}</strong>
+      {(person.birthDate || person.death) && (
+        <span>{person.death ? formatLifeDates(person, shortenDate) : person.birthDate}</span>
+      )}
+    </>
+  )
+}
+
 export function FamilyTree({ people, relationships, selectedPersonId, onSelect, onOpen }: FamilyTreeProps) {
   const viewport = useRef<HTMLDivElement>(null)
   const anchor = useRef<Anchor | null>(null)
@@ -56,10 +66,7 @@ export function FamilyTree({ people, relationships, selectedPersonId, onSelect, 
   // Nur bei mehr als 500 Personen hängt der Ausschnitt von der Auswahl ab.
   const sectionStart = people.length > maxPeople ? selectedPersonId : null
   const layout = useMemo(() => layoutFamilyTree(
-    people.length > maxPeople
-      ? peopleByProximity(people, relationships, sectionStart).slice(0, maxPeople)
-      : people,
-    relationships
+    limitPeople(people, relationships, sectionStart), relationships
   ), [people, relationships, sectionStart])
 
   const relatedIds = useMemo(() => new Set(relationships.flatMap((relationship) =>
@@ -301,10 +308,7 @@ export function FamilyTree({ people, relationships, selectedPersonId, onSelect, 
                 onClick={() => onSelect(person.id)}
                 onDoubleClick={() => onOpen(person.id)}
               >
-                <strong>{displayName(person)}</strong>
-                {(person.birthDate || person.death) && (
-                  <span>{person.death ? formatLifeDates(person, shortenDate) : person.birthDate}</span>
-                )}
+                <PersonCardText person={person} />
               </button>
             </foreignObject>
           ))}

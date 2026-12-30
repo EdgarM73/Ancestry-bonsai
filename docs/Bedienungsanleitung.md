@@ -6,6 +6,7 @@ Diese Anleitung beschreibt die Desktop-App für Windows, macOS und Linux. Benutz
 - [Personen](#personen)
 - [Beziehungen](#beziehungen)
 - [Stammbaum ansehen](#stammbaum-ansehen)
+- [Stammbaum drucken](#stammbaum-drucken)
 - [Quellen und Medien](#quellen-und-medien)
 - [Import](#import)
 - [Personen von einer KI übernehmen](#personen-von-einer-ki-übernehmen)
@@ -40,7 +41,7 @@ Diese Anleitung beschreibt die Desktop-App für Windows, macOS und Linux. Benutz
 
 Das Formular zeigt zuerst Name, Geburtsdatum und Geburtsort. Unter **Weitere Angaben** folgen Geschlecht, Rufname, Spitzname, weitere Namen, Tod, weitere Ereignisse wie Beruf oder Bestattung und Notizen.
 
-- **Datum:** Sie dürfen frei schreiben, zum Beispiel `12.3.1900`, `1900`, `um 1900`, `vor 1900` oder `zwischen 1900 und 1910`.
+- **Datum:** Sie dürfen frei schreiben, zum Beispiel `12.3.1900`, `1900`, `um 1900`, `vor 1900` oder `zwischen 1900 und 1910`. Gibt es einen Tag nicht, etwa den 31.02.1950, oder liegt der Tod vor der Geburt, erscheint ein Hinweis. Speichern können Sie trotzdem.
 - **Ort:** Ist ein Ort eingetragen, können Sie ihn unter **Genauigkeit** als *ungefähr* oder *unsicher* kennzeichnen. Angezeigt wird dann zum Beispiel „Ulm (unsicher)“. Beim Geburtsort steht das Feld unter **Weitere Angaben**.
 - **Verstorben:** Das Kästchen genügt, wenn Sie nur wissen, dass jemand gestorben ist. Datum, Ort und Todesart sind freiwillig.
 
@@ -51,6 +52,8 @@ Das Feld **Person finden** steht auf jeder Seite oben. Es sucht in Namen, Geburt
 Unter **Personen** grenzen Sie die Liste mit Filtern ein, etwa nach Nachname, Geburtsjahr, Geburtsort, Geschlecht oder fehlenden Beziehungen. Sie können die Liste sortieren und festlegen, wie viele Personen auf eine Seite passen. **Vorfahren auflisten** und **Nachkommen auflisten** auf der Seite einer Person zeigen nur deren Zweig.
 
 ### Ändern und löschen
+
+Verlassen Sie ein Formular mit nicht gespeicherten Angaben zu einer Person oder Beziehung, fragt die App nach, auch beim Schließen des Fensters oder beim Neuladen im Browser. Auf dem Handy gilt das nicht, wenn Sie die App aus der Übersicht der offenen Apps wischen.
 
 Auf der Seite der Person stehen **Bearbeiten** und **Löschen**. Beim Löschen verschwinden auch die Beziehungen der Person. Beides lässt sich [zurückholen](#gelöschtes-zurückholen).
 
@@ -73,6 +76,8 @@ Direkt danach hilft **Rückgängig**. Später trennen Sie die Einträge unter **
 
 Es gibt vier Arten: leibliche Eltern und Kinder, Ehe oder Partnerschaft, Adoption und Pflegebeziehung. Am einfachsten legen Sie sie auf der Seite einer Person an. Die Seite **Beziehungen** zeigt alle auf einmal.
 
+- **Person suchen:** Tippen Sie einen Teil des Namens, des Geburtsorts oder des Geburtsdatums ein. Bei jedem Treffer stehen Lebensdaten und Angehörige, damit Sie Namensgleiche unterscheiden können. **Neue Person** legt die Person gleich mit an.
+- Passen die Geburtsjahre von leiblichem Elternteil und Kind nicht zusammen, erscheint ein Hinweis. Speichern können Sie trotzdem.
 - **Bearbeiten** ändert Art und Status, bei Partnerschaften auch Heirat, Scheidung, Ereignisse und Notizen.
 - Sind Elternteil und Kind vertauscht, hilft beim Bearbeiten **Elternteil und Kind tauschen**.
 - Soll aus einer Partnerschaft eine andere Art werden, müssen Heirat, Belege und Medien vorher entfernt sein. So geht nichts unbemerkt verloren.
@@ -88,6 +93,22 @@ Es gibt vier Arten: leibliche Eltern und Kinder, Ehe oder Partnerschaft, Adoptio
 - **Zweig ausblenden:** Verbirgt die Nachkommen der gewählten Person. Gelöscht wird dabei nichts.
 
 Durchgezogene Linien verbinden Eltern und Kinder, gestrichelte Partner, gepunktete Adoptiv- und Pflegefamilien. Bei mehr als 500 Personen zeigt der Baum die 500, die der ausgewählten Person am nächsten stehen. Wählen Sie eine andere Person, wandert der Ausschnitt mit.
+
+## Stammbaum drucken
+
+Ab Version 2.5.0, noch nicht in der Android-App.
+
+1. Unter **Stammbaum** mit **Ansicht** und **Generationen** den Ausschnitt einstellen. Gedruckt wird, was der Baum zeigt.
+2. Auf **Drucken** klicken. Die Vorschau zeigt alle Blätter; darüber steht, wie viele es sind.
+3. **Titel**, **Papier** und **Größe** wählen:
+   - **Auf ein Blatt** verkleinert, bis alles passt. Das eignet sich vor allem für Ahnen.
+   - **Gut lesbar, mehrere Blätter** druckt in voller Größe zum Zusammenkleben. Die Blätter überlappen um einen Zentimeter, die Ecken sind markiert. Auf jedem stehen Nummer, Reihe und Spalte.
+   - **Ein großes Blatt (PDF)** fasst alles auf einer Seite zusammen, höchstens 5,08 m lang, etwa für den Copyshop. Das gibt es nur in der Desktop-App.
+4. Auf **Drucken** oder **Als PDF speichern** klicken. Im Druckdialog bei der Größe 100 % lassen, sonst passen die Blätter nicht aneinander.
+
+**Private Personen** werden weggelassen, durch „Privat“ ersetzt oder mit allen Angaben gedruckt. Vorbelegt ist die Einstellung für den Export. Zerfällt der Baum durch das Weglassen in Teile, weist die Seite darauf hin. **Das PDF ist nicht verschlüsselt.**
+
+Die farbige Hervorhebung der gewählten Person, der Zoom und die eingestellte Schriftgröße erscheinen nicht auf dem Papier. Bei mehr als 500 Personen druckt die App dieselben 500, die der Baum zeigt.
 
 ## Quellen und Medien
 
@@ -339,6 +360,7 @@ Zurück geht es genauso. Danach sind es zwei getrennte Stammbäume. Möchten Sie
 
 - **Dateien:** Import und Wiederherstellen laden eine Datei hoch, Export und Sicherung laden eine herunter.
 - **Bilder:** Die App zeigt nur Bilder aus dem Medienordner, den der Betreiber eingerichtet hat, und Fotos aus der Android-App. Im Browser hochladen geht noch nicht.
+- **Drucken:** Als PDF speichern Sie im Druckdialog des Browsers. Wählen Sie dort dasselbe Papier und 100 %. Ein großes Blatt gibt es nur in der Desktop-App; in der Android-App lässt sich noch nicht drucken.
 - **Einstellungen** gelten für Ihr Konto, nicht für alle.
 - **Geräteabgleich:** Fremde Änderungen übernimmt der Server ohne Rückfrage. Widersprüche entscheidet, wer sie zuerst öffnet.
 - **Einen Datenordner** können Sie dort nicht wählen.

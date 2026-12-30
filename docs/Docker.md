@@ -1,6 +1,6 @@
 # Ancestry Bonsai mit Docker
 
-Stand: Version 2.3.0. Demo und Installation mit Anmeldung über Pocket ID laufen als Container auf einem NAS. Die [Demo](https://ancestry-demo.akkaya.info) ist seit dem 26.12.2026 auch aus dem Internet erreichbar. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
+Stand: Version 2.5.0. Demo und Installation mit Anmeldung über Pocket ID laufen als Container auf einem NAS. Die [Demo](https://ancestry-demo.akkaya.info) ist seit dem 26.12.2026 auch aus dem Internet erreichbar. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
 
 Mit Docker läuft Ancestry Bonsai auf einem eigenen Server und wird im Browser benutzt. Alle, die sich anmelden dürfen, arbeiten am selben Stammbaum.
 

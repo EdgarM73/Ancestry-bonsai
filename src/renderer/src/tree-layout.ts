@@ -1,3 +1,5 @@
+import { collectKin } from '../../shared/kinship'
+import type { KinDirection } from '../../shared/kinship'
 import type { Person, Relationship } from '../../shared/types'
 
 export const cardWidth = 150
@@ -515,4 +517,37 @@ export function collectHiddenBranch(
   }
   const remaining = reach(new Set([...descendants].filter((id) => id !== rootId)))
   return new Set([...reach(new Set())].filter((id) => !remaining.has(id)))
+}
+
+export interface TreeState {
+  mode: 'all' | KinDirection
+  /** 0 zeigt alle Generationen oder Schritte. */
+  steps: number
+  collapsedRootId: string | null
+}
+
+/** Die Personen, die der Baum mit dieser Ansicht zeigt. */
+export function selectVisible(
+  people: Person[], relationships: Relationship[], { mode, steps, collapsedRootId }: TreeState,
+  selectedPersonId: string | null
+): Person[] {
+  let hidden = new Set<string>()
+  if (collapsedRootId) {
+    const descendants = collectKin(collapsedRootId, relationships, 'descendants')
+    descendants.delete(collapsedRootId)
+    hidden = collectHiddenBranch(collapsedRootId, descendants, relationships)
+  }
+  const shown = mode !== 'all' && selectedPersonId
+    ? collectKin(selectedPersonId, relationships, mode, steps || Infinity) : null
+  return people.filter(({ id }) => !hidden.has(id) && (!shown || shown.has(id)))
+}
+
+export const maxPeople = 500
+
+/** Höchstens „maxPeople“, beginnend bei der ausgewählten Person. */
+export function limitPeople(
+  people: Person[], relationships: Relationship[], selectedPersonId: string | null
+): Person[] {
+  return people.length > maxPeople
+    ? peopleByProximity(people, relationships, selectedPersonId).slice(0, maxPeople) : people
 }

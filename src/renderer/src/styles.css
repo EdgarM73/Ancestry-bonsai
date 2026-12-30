@@ -1,7 +1,7 @@
 :root {
   font-family: Inter, system-ui, sans-serif;
   color: #18322a;
-  background: #f4f7f4;
+  background: #f7f5ef;
 }
 
 body {
@@ -170,6 +170,54 @@ main {
   font-weight: 600;
 }
 
+.field-warning {
+  color: #7a4f24;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.date-field,
+.person-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.date-field p {
+  margin: 0;
+}
+
+.field-label {
+  font-weight: 700;
+}
+
+.picked-person,
+.picker-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.picked-person strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.picker-search input {
+  flex: 1;
+  min-width: 0;
+}
+
+.picker-search .search-hits {
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+}
+
 .search-label {
   display: flex;
   flex-direction: column;
@@ -290,7 +338,7 @@ main {
   overflow: auto;
   border: 1px solid #dbe5de;
   border-radius: 6px;
-  background: #f4f7f4;
+  background: #f7f5ef;
   cursor: grab;
 }
 
@@ -329,6 +377,11 @@ main {
   stroke-width: 4;
 }
 
+.tree-line.partner.highlighted {
+  stroke: #9a6a3c;
+  stroke-width: 5;
+}
+
 .tree-caption {
   fill: #18322a;
   font-weight: 700;
@@ -360,7 +413,7 @@ main {
   border: 2px solid #7b9285;
   border-radius: 8px;
   color: #18322a;
-  background: #f8fbf9;
+  background: #fdfcf8;
   font-size: 0.85rem;
   line-height: 1.2;
   text-align: center;
@@ -391,7 +444,7 @@ main {
   min-height: 200px;
   display: grid;
   place-items: center;
-  background: #f4f7f4;
+  background: #f7f5ef;
 }
 
 button {
@@ -409,6 +462,11 @@ button.primary {
   border-color: #176b4b;
   color: white;
   background: #176b4b;
+}
+
+button.danger {
+  border-color: #a12626;
+  color: #a12626;
 }
 
 :focus-visible {
@@ -542,6 +600,16 @@ h4 {
   margin-top: 1rem;
 }
 
+h2::after {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin-top: 0.25rem;
+  border-radius: 2px;
+  background: #9a6a3c;
+}
+
 .app {
   display: grid;
   grid-template-columns: 210px minmax(0, 1fr);
@@ -558,8 +626,16 @@ h4 {
 }
 
 .sidebar h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0 0.5rem 1.25rem;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
+}
+
+.sidebar h1 img {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .sidebar nav {
@@ -612,7 +688,7 @@ header {
   margin: 0 -1.5rem;
   padding: 0.6rem 1.5rem;
   border-bottom: 1px solid #c9d7ce;
-  background: #f4f7f4;
+  background: #f7f5ef;
 }
 
 header p[role='status'] {
@@ -889,6 +965,15 @@ button:disabled {
 }
 
 @media (max-width: 767px) {
+  /* Die untere Leiste verdeckte sonst das Ende der Liste. */
+  .picker-search {
+    flex-wrap: wrap;
+  }
+
+  .picker-search .search-hits {
+    position: static;
+  }
+
   .app {
     display: block;
   }
@@ -1529,4 +1614,119 @@ button:disabled {
   max-height: 60vh;
   margin: 0.75rem 0;
   background: #000;
+}
+
+.print-page .hint {
+  font-weight: 400;
+}
+
+.print-sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 320px));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.print-sheet {
+  display: block;
+  background: white;
+}
+
+/* Auf dem Papier gilt die Größe aus den Attributen des Blatts. */
+@media screen {
+  .print-sheet {
+    width: 100%;
+    height: auto;
+    border: 1px solid #c9d7ce;
+  }
+}
+
+/* Feste Größen statt „rem“: Die eingestellte Schriftgröße gilt für den Bildschirm, nicht für das Papier. */
+.print-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6px;
+  padding: 0 8px;
+  border: 2px solid #7b9285;
+  border-radius: 8px;
+  color: #18322a;
+  background: white;
+  font-size: 13.6px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.print-card strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+}
+
+.print-title {
+  overflow: hidden;
+  color: #18322a;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.print-caption {
+  font-size: 16px;
+}
+
+.print-note {
+  fill: #4a6358;
+  font-size: 10px;
+}
+
+.print-mark {
+  fill: none;
+  stroke: #7b9285;
+  stroke-width: 1;
+}
+
+@media print {
+  /* Nur die Druckseite: Andere Seiten druckt der Browser wie bisher. */
+  :root:has(.page-print),
+  :root:has(.page-print) body {
+    background: white;
+  }
+
+  .app:has(> .page-print) {
+    display: block;
+  }
+
+  .app:has(> .page-print) > :not(.page-print),
+  main.page-print > :not(.print-page),
+  .print-page > :not(.print-sheets) {
+    display: none;
+  }
+
+  main.page-print {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .print-sheets {
+    display: block;
+    margin: 0;
+  }
+
+  .print-sheet {
+    break-after: page;
+    break-inside: avoid;
+    print-color-adjust: exact;
+  }
+
+  .print-sheet:last-child {
+    break-after: auto;
+  }
 }
