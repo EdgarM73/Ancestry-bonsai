@@ -1,10 +1,10 @@
 import type { InvitedAccount } from '../../shared/invitation'
 import type {
-  AiAccessStatus, AppSettings, DeviceAccess, GuestAccessStatus, MatchStatus, ServerAiStatus, StorageInfo, SyncStatus
+  AiAccessStatus, AppSettings, DeviceAccess, GuestAccessStatus, MatchStatus, ReadAccess, ServerAiStatus, StorageInfo, SyncStatus
 } from '../../shared/types'
 import type { Place } from './runtime'
 
-export type SettingsSection = 'sync' | 'access' | 'invite' | 'guest' | 'match' | 'ai' | 'export' | 'storage' | 'log'
+export type SettingsSection = 'sync' | 'access' | 'invite' | 'guest' | 'match' | 'ai' | 'reader' | 'export' | 'storage' | 'log'
 
 export interface SectionContext {
   place: Place
@@ -33,6 +33,7 @@ export interface SectionSources {
   access: Loaded<DeviceAccess[]>
   invited: Loaded<InvitedAccount[]>
   guest: Loaded<GuestAccessStatus>
+  readers: Loaded<ReadAccess[]>
   /** null: Unter dieser Adresse gibt es den Bereich nicht. */
   serverAi: Loaded<ServerAiStatus | null>
   /** Beim vorigen Besuch gab es ihn; dann steht die Zeile schon vor der Antwort da. */
@@ -48,7 +49,7 @@ export interface SectionState {
 /** Hilfe, Anleitungen und ältere Apps nennen diese Namen als „Einstellungen → …“. */
 const titles: Record<SettingsSection, string> = {
   sync: 'Geräteabgleich', access: 'Geräte verbinden', invite: 'Verwandte und Bekannte einladen',
-  guest: 'Lesezugang mit Passwort', match: 'Personenabgleich', ai: 'KI-Zugang', export: 'Vorgaben für den Export',
+  guest: 'Lesezugang mit Passwort', match: 'Personenabgleich', ai: 'KI-Zugang', reader: 'Lesezugänge für Programme', export: 'Vorgaben für den Export',
   storage: 'Speicherorte', log: 'Protokoll'
 }
 
@@ -63,13 +64,13 @@ export function sectionGroups({ place, phone, isManager, hasAccount, demo }: Sec
   const managesServer = place === 'server' && isManager && !demo
   const shown: Record<SettingsSection, boolean> = {
     sync: desktop || phone || managesServer, access: managesServer, invite: managesServer, guest: managesServer,
-    match: desktop, ai: desktop || (place === 'server' && hasAccount), export: isManager, storage: desktop, log: desktop
+    match: desktop, ai: desktop || (place === 'server' && hasAccount), reader: managesServer, export: isManager, storage: desktop, log: desktop
   }
   const group = (title: string, sections: SettingsSection[]): SectionGroup =>
     ({ title, sections: sections.filter((section) => shown[section]) })
   return withoutEmpty([
     group('Eigene Geräte', ['sync', 'access']),
-    group('Personen und Programme', ['invite', 'guest', 'match', 'ai']),
+    group('Personen und Programme', ['invite', 'guest', 'match', 'ai', 'reader']),
     group('Daten', ['export', 'storage', 'log'])
   ])
 }
@@ -131,6 +132,7 @@ export function describeSection(section: SettingsSection, place: Place, sources:
       return describeLoaded(sources.serverAi, (status) =>
         status?.enabled ? `Eingeschaltet, Verbindungen: ${status.connections.length}` : onOff(false))
     case 'access': return describeLoaded(sources.access, ({ length }) => length ? `Zugänge: ${length}` : 'Noch keine Zugänge')
+    case 'reader': return describeLoaded(sources.readers, ({ length }) => length ? `Zugänge: ${length}` : 'Noch keine Zugänge')
     case 'invite':
       return describeLoaded(sources.invited, ({ length }) => length ? `Eingeladen: ${length}` : 'Noch niemand eingeladen')
     case 'guest': return describeLoaded(sources.guest, ({ enabled }) => onOff(enabled))

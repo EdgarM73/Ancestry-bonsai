@@ -7,14 +7,15 @@ import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type Database from 'better-sqlite3'
 import { errorMessage } from '../shared/error-message'
-import type { ConflictDecision, DataFolderChange, GedcomExportOptions, StorageInfo } from '../shared/types'
+import type { BackupReport, ConflictDecision, DataFolderChange, GedcomExportOptions, RestoreReport, StorageInfo } from '../shared/types'
 import { parseSettings } from '../shared/settings'
-import { findMedia, readMediaFolder, saveMediaFolder } from './media-db'
-import { previewMedia } from './media-files'
+import { copyRestoredPictures, pictureFolderName, restoredFolderName, restorePictures, storePictures } from './media-backup'
+import { findMedia, listStoredMedia, readMediaFolder, saveMediaFolder } from './media-db'
+import { findMediaFile, previewMedia, type MediaPlaces } from './media-files'
 import { readMetadata, saveMetadata } from './metadata'
 import { listPeople } from './people-db'
 import { AiAccess } from './ai-access'
-import { createBackup, validateAndRestore } from './backup-service'
+import { createBackup, readPictureList, validateAndRestore } from './backup-service'
 import {
   copyDatabase, countTransferablePeople, databaseFileName, inspectDatabase, isSameFolder, prepareDataFolder,
   readDataFolder, resolveDatabasePath, saveDataFolder, switchDatabase
@@ -176,6 +177,44 @@ function assertNotActiveDatabase(filePath: string): void {
   }
 }
 
+const mediaPlaces = (): MediaPlaces => (
+  { folder: readMediaFolder(database), restored: join(dirname(databasePath), restoredFolderName) })
+
+/** Legt die Bilder zuerst ab, damit die Sicherung nur nennt, was wirklich daneben liegt. */
+async function backUp(archivePath: string, withPictures: boolean): Promise<BackupReport> {
+  if (!withPictures) return createBackup(database, archivePath)
+  const places = mediaPlaces()
+  const { list, missing, problem } = await storePictures(
+    listStoredMedia(database), (medium) => findMediaFile(medium, places), join(dirname(archivePath), pictureFolderName))
+  const report = await createBackup(database, archivePath, list)
+  return { ...report, pictures: { saved: list.pictures.length, missing, problem } }
+}
+
+/** Fragt nach dem Ordner mit den Bildern, wenn er nicht neben der Sicherung liegt; „null“ heißt: nichts wiederherstellen. */
+async function askForPictures(sender: Electron.WebContents, archivePath: string): Promise<string | 'skipped' | null> {
+  const beside = join(dirname(archivePath), pictureFolderName)
+  if (existsSync(beside)) return beside
+  const options: Electron.MessageBoxOptions = {
+    type: 'question',
+    title: 'Ancestry Bonsai',
+    message: 'Zu dieser Sicherung gehören Bilder.',
+    detail: `Wo liegt der Ordner „${pictureFolderName}“? Ohne ihn stellt die App nur den Stammbaum wieder her.`,
+    buttons: ['Ordner auswählen', 'Ohne Bilder fortfahren', 'Abbrechen'],
+    defaultId: 0,
+    cancelId: 2,
+    noLink: true
+  }
+  const window = BrowserWindow.fromWebContents(sender)
+  const { response } = window ? await dialog.showMessageBox(window, options) : await dialog.showMessageBox(options)
+  if (response === 1) return 'skipped'
+  if (response !== 0) return null
+  const folder = await selectPath(sender, { title: `Ordner „${pictureFolderName}“ auswählen`, properties: ['openDirectory'] })
+  if (!folder) return null
+  // Vielleicht hat jemand den Ordner darüber gewählt.
+  const inside = join(folder, pictureFolderName)
+  return existsSync(inside) ? inside : folder
+}
+
 /** Wechselt in einen anderen Datenordner; liegt dort schon ein Stammbaum, entscheidet der Benutzer. */
 async function changeDataFolder(sender: Electron.WebContents, folder: string): Promise<DataFolderChange | null> {
   if (process.env['PORTABLE_EXECUTABLE_DIR']) {
@@ -206,6 +245,7 @@ async function changeDataFolder(sender: Electron.WebContents, folder: string): P
     const { response } = window ? await dialog.showMessageBox(window, options) : await dialog.showMessageBox(options)
     if (response !== 0) return null
   }
+  if (!useExisting) await copyRestoredPictures(dirname(databasePath), folder)
   const keptPath = await sync.serial(() => switchDatabase({
     currentPath: databasePath,
     targetPath,
@@ -398,7 +438,7 @@ app.whenReady().then(async () => {
   })
   // Die Oberfläche nennt nur das Medium; welche Datei gelesen wird, bestimmt der Hauptprozess.
   handle('media:preview', (_event, mediaId: string) =>
-    previewMedia(findMedia(database, mediaId).file, readMediaFolder(database)))
+    previewMedia(findMedia(database, mediaId), mediaPlaces()))
   handle('media:select-file', (event) => selectPath(event.sender, {
     title: 'Mediendatei auswählen',
     properties: ['openFile'],
@@ -412,7 +452,7 @@ app.whenReady().then(async () => {
     if (folder) saveMediaFolder(database, folder)
     return folder
   })
-  handle('backup:create', async (event) => {
+  handle('backup:create', async (event, withPictures: unknown) => {
     const window = BrowserWindow.fromWebContents(event.sender)
     const fileName = `ancestry-bonsai-${new Date().toISOString().slice(0, 10)}.abk`
     const folder = readMetadata(database, 'backup_folder')
@@ -430,7 +470,8 @@ app.whenReady().then(async () => {
         })
     if (result.canceled || !result.filePath) return null
     assertNotActiveDatabase(result.filePath)
-    return log.run('backup', 'create', () => createBackup(database, result.filePath), ({ people }) => ({ people }))
+    return log.run('backup', 'create', () => backUp(result.filePath, withPictures === true), ({ people, pictures }) => (
+      { people, ...(pictures && { pictures: pictures.saved, missing: pictures.missing.length, complete: !pictures.problem }) }))
   })
   handle('backup:restore', async (event) => {
     const window = BrowserWindow.fromWebContents(event.sender)
@@ -446,7 +487,11 @@ app.whenReady().then(async () => {
           filters: [{ name: 'Ancestry Bonsai Sicherung', extensions: ['abk'] }]
         })
     if (result.canceled || result.filePaths.length === 0) return null
-    return log.run('backup', 'restore', () => sync.serial(() => validateAndRestore(
+    // Vor dem Ersetzen: Eine unbrauchbare Liste oder ein Abbruch lässt den Bestand, wie er ist.
+    const list = readPictureList(result.filePaths[0])
+    const pictureFolder = list?.pictures.length ? await askForPictures(event.sender, result.filePaths[0]) : undefined
+    if (pictureFolder === null) return null
+    const restored: RestoreReport = await log.run('backup', 'restore', () => sync.serial(() => validateAndRestore(
       result.filePaths[0],
       databasePath,
       () => database.close(),
@@ -456,6 +501,17 @@ app.whenReady().then(async () => {
         return database
       }
     )), ({ people }) => ({ people }))
+    if (!list || !pictureFolder) return restored
+    if (pictureFolder === 'skipped') return { ...restored, pictures: 'skipped' }
+    const places = mediaPlaces()
+    try {
+      const pictures = await log.run('backup', 'restore-pictures', () => restorePictures(
+        list, pictureFolder, places.restored!, (medium) => findMediaFile(medium, places)
+      ), (counts) => ({ ...counts }))
+      return { ...restored, pictures }
+    } catch {
+      return { ...restored, pictures: 'failed' }
+    }
   })
 
   handle('sync:check', () => sync.check())

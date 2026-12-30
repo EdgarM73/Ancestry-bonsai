@@ -31,6 +31,20 @@ export function dateProblem(date: string | undefined): string | undefined {
   return undefined
 }
 
+export interface ExactDay { day: number; month: number; year: number }
+
+/** Nur, wenn die ganze Angabe ein genauer Tag ist; „um 12.3.1950“ und Zeiträume sind keiner. */
+export function readExactDay(date: string | undefined): ExactDay | undefined {
+  const text = date?.trim() ?? ''
+  for (const [pattern, read] of patterns) {
+    const [match] = text.matchAll(pattern)
+    if (match?.[0] !== text) continue
+    const [day, month, year] = read(match.slice(1))
+    return exists(day, month, year) ? { day, month, year } : undefined
+  }
+  return undefined
+}
+
 /** Jahr und Zeitrechnung; undefined, wenn die Angabe nach einer Seite offen ist oder kein vierstelliges Jahr enthält. */
 function comparableYear(date: string | undefined): { year: number; era: string } | undefined {
   const text = date?.trim() ?? ''
@@ -39,9 +53,13 @@ function comparableYear(date: string | undefined): { year: number; era: string }
   return match ? { year: Number(match[1]), era: match[2].trim() } : undefined
 }
 
-function yearsBetween(from: string | undefined, to: string | undefined): number | undefined {
+/** Vor Christus zählen die Jahre rückwärts. */
+const countsDown = /^(?:v\.?\s*(?:chr|u\.?\s*z)|vor\s+(?:chr|unserer)|b\.?\s*c)/i
+
+export function yearsBetween(from: string | undefined, to: string | undefined): number | undefined {
   const [start, end] = [comparableYear(from), comparableYear(to)]
-  return start && end && start.era === end.era ? end.year - start.year : undefined
+  if (!start || !end || start.era !== end.era) return undefined
+  return countsDown.test(start.era) ? start.year - end.year : end.year - start.year
 }
 
 export function lifeProblem({ birthDate, death }: Person): string | undefined {

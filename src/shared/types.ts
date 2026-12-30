@@ -1,3 +1,4 @@
+import type { AnniversaryKind } from './anniversaries'
 import type { Fact, FactKind } from './person-match'
 
 /** Wie verlässlich ein Ort ist; ohne Angabe gilt er als genau oder nicht beurteilt. */
@@ -101,6 +102,8 @@ export interface AppSettings {
   exportVersion: GedcomExportVersion
   exportPrivatePeople: GedcomExportOptions['privatePeople']
   logLevel: 'all' | 'errors' | 'off'
+  /** Auf der Seite „Bestand prüfen“ für richtig befunden; Kennungen aus „people-check“. */
+  checkedHints: string[]
 }
 
 /** Nur in der Desktop-Anwendung. */
@@ -165,6 +168,30 @@ export interface DeviceAccess {
   createdAt: string
   /** Tag der letzten Benutzung. */
   usedAt?: string
+}
+
+export type ReadAccessUse = 'programm' | 'kalender'
+
+export interface ReadAccessInput {
+  name: string
+  use: ReadAccessUse
+  kinds: AnniversaryKind[]
+  includePrivate: boolean
+  hideAge: boolean
+}
+
+/** Zugang eines Programms, das Jahrestage vom Server liest. */
+export interface ReadAccess extends ReadAccessInput {
+  id: string
+  /** Name des Kontos, das den Zugang angelegt hat. */
+  account: string
+  createdAt: string
+  /** Tag der letzten Benutzung. */
+  usedAt?: string
+  /** Das Konto hat die Rolle „Verwalten“ nicht mehr. */
+  dormant?: boolean
+  /** So viele Jahrestage der nächsten zwölf Monate fehlen, weil sie private Personen betreffen. */
+  hidden?: number
 }
 
 /** Der Lesezugang mit gemeinsamem Passwort auf dem Server. */
@@ -443,6 +470,15 @@ export interface BackupReport {
   people: number
   createdAt: string
   sha256: string
+  /** Fehlt bei Sicherungen ohne Bilder; „missing“ nennt die Titel der Medien, deren Datei nicht zu finden war. */
+  pictures?: { saved: number; missing: string[]; problem?: string }
+}
+
+export interface RestoreReport {
+  people: number
+  createdAt: string
+  /** Fehlt, wenn keine Bilder zur Sicherung gehören; „skipped“ heißt: der Benutzer hat darauf verzichtet. */
+  pictures?: { restored: number; missing: number } | 'skipped' | 'failed'
 }
 
 export interface Relationship {

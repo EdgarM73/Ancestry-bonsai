@@ -35,6 +35,11 @@ export function listMedia(database: Database.Database): MediaRecords {
   return { media, links, ...(folder ? { folder } : {}) }
 }
 
+/** Auch Medien gelöschter Personen, denn die lassen sich zurückholen. */
+export const listStoredMedia = (database: Database.Database): Array<Pick<Media, 'id' | 'title' | 'file'>> =>
+  database.prepare('SELECT id, title, file FROM media WHERE deleted_at IS NULL ORDER BY title, rowid')
+    .all() as Array<Pick<Media, 'id' | 'title' | 'file'>>
+
 export function findMedia(database: Database.Database, mediaId: string): Media {
   const row = database.prepare(
     'SELECT id, title, file, format, notes FROM media WHERE id = ? AND deleted_at IS NULL'

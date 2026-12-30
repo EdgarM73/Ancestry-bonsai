@@ -167,6 +167,8 @@ Akzeptanzkriterien gemäß Abschnitt 16.3 noch offen.
 | S-007 | Duplikate werden beim Import erkannt. | Personen mit identischen oder stark ähnlichen Schlüsselangaben werden vor dem Import als mögliche Dubletten angezeigt. |
 | S-008 | Installationsanleitungen werden bereitgestellt. | Für Windows, Linux und macOS existieren überprüfbare Schritt-für-Schritt-Anleitungen. |
 | S-009 | Die Anwendung besitzt eine lokale Protokollierung. | Fehler und Importaktionen werden mit Zeitstempel protokolliert, ohne sensible Stammdaten standardmäßig in die Logdatei zu schreiben. |
+| S-010 | Bilder können mitgesichert werden. | Nach dem Wiederherstellen auf einem anderen Computer zeigt die Desktop-App alle gesicherten Bilder bei der richtigen Person, auch bei gleichen Dateinamen. Nicht gefundene Dateien werden genannt. |
+| S-011 | Der ganze Bestand lässt sich auf unstimmige Angaben prüfen. | Unmögliche, unwahrscheinliche und fehlende Angaben sowie möglicherweise lebende, nicht private Personen werden aufgelistet; geprüfte Hinweise lassen sich ausblenden. |
 
 ### 5.3 Kann-Anforderungen
 
@@ -188,6 +190,7 @@ Diese Anforderungen behalten ihre IDs, gehören aber nicht zum Umfang und zur Ab
 | M-021 | KI-Programme können der Desktop-App über MCP Personen und Beziehungen vorschlagen (beauftragt am 26.12.2026). | Drei Werkzeuge: Personen suchen, Person lesen, Import vorschlagen. Ein Vorschlag wird erst nach Prüfung und Bestätigung gespeichert. Der Zugang ist ab Werk aus, nur auf demselben Computer und nur mit Schlüssel erreichbar; private Personen werden nicht ausgegeben. Die App ruft selbst keine KI auf. |
 | M-024 | KI-Programme können den Stammbaum über MCP direkt ändern, wenn der Benutzer es erlaubt (beauftragt am 26.12.2026). | Eigener Schalter, ab Werk aus, endet mit dem Ausschalten des Zugangs. Werkzeuge: Person erstellen, ändern, löschen und wiederherstellen, gelöschte Personen nennen, Beziehung erstellen, ändern und löschen. Private Personen bleiben unsichtbar und unveränderbar; nicht genannte Angaben bleiben erhalten; bei offenem Formular wird nichts geändert. |
 | M-025 | KI-Programme können den Stammbaum auf dem Server über MCP lesen, auch Claude im Web und auf dem Handy (beauftragt am 29.12.2026). | Zwei Werkzeuge: Personen suchen, Person lesen. Anmeldung mit OAuth und Bestätigung durch ein angemeldetes Konto unter der Hauptadresse; es gelten dessen Rolle und in jeder Rolle keine privaten Personen. Ab Werk aus, Verbindungen einzeln trennbar, nach 30 Tagen ohne Anmeldung ruhend. Vorschlagen und Ändern folgen in eigenen Etappen. |
+| M-026 | Programme im Haus können die nächsten Jahrestage vom Server lesen (beauftragt am 30.12.2026). | Geburtstage Lebender, Todestage, Hochzeitstage, auf Wunsch Gedenktage und weitere Tage, als JSON oder Kalender. Eigener Schlüssel je Programm, angelegt und einzeln entfernbar mit der Rolle „Verwalten“. Private Personen nur, wenn der Zugang es ausdrücklich erlaubt, und dann nur Name und Jahrestag. Nur unter der Hauptadresse, ab Werk kein Zugang. |
 
 ## 6. Funktionale Anforderungen
 
@@ -567,6 +570,7 @@ Die globale Suche findet Personen nach:
 - Geburtsort
 - Geburtsdatum
 - Zusammengesetzten Namen
+- ähnlich geschriebenen Namen, getrennt von den genauen Treffern
 
 Suchtreffer werden mit Vorname, Nachname und Lebensdaten dargestellt. Eine Auswahl öffnet die Personendetailansicht oder wählt die Person in der Baumansicht aus.
 
@@ -894,6 +898,7 @@ Vor einer Datenbankmigration wird empfohlen, eine Sicherung zu erstellen. Bei er
 | Docker-Volume-Schnittstelle (Release 2.1) | Ein-/Ausgang | Dateiverzeichnis | Persistente Datenhaltung außerhalb des Containers |
 | KI-Zugang (Release 2.1, nur Desktop) | Ein-/Ausgang | MCP über HTTP auf 127.0.0.1 | Personen suchen und lesen, Importe vorschlagen, mit eigener Erlaubnis direkt ändern; siehe M-021 und M-024 |
 | KI-Zugang des Servers (ab 2.3.0) | Ausgang | MCP über HTTPS mit OAuth 2.1 | Personen suchen und lesen; siehe M-025 |
+| Lesezugänge des Servers | Ausgang | JSON und iCalendar über HTTPS mit eigenem Schlüssel | Jahrestage lesen; siehe M-026 |
 | Benutzeroberflächenschnittstelle | Intern | Typisierte Anwendungsservices | UI-Zugriff auf Domänenoperationen |
 | Austauschplattform | Ausgeschlossen für Release 1 | Keine externe Schnittstelle | Spätere datensparsame Schnittstelle wird erst nach Datenschutzkonzept geplant |
 

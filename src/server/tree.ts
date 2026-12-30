@@ -6,17 +6,20 @@ import {
 import { readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
-import type { BackupReport, ConflictDecision, GedcomExportOptions, GedcomExportReport, SyncStatus } from '../shared/types'
+import type { BackupReport, ConflictDecision, GedcomExportOptions, GedcomExportReport, Media, Person, Relationship, SyncStatus } from '../shared/types'
 import { readOnlyChannels } from '../shared/api'
-import { createBackup, validateAndRestore } from '../main/backup-service'
+import { createBackup, readPictureList, validateAndRestore } from '../main/backup-service'
 import { databaseFileName } from '../main/data-location'
 import { openDatabase } from '../main/database'
 import type { EventLog } from '../main/event-log'
 import { assertExportOptions, exportGedcomFile } from '../main/gedcom-export-service'
-import { findMedia, listMedia } from '../main/media-db'
+import {
+  assertPictureList, pictureFolderName, restoredFolderName, restorePictures, storePictures, type FindFile, type PictureList
+} from '../main/media-backup'
+import { findMedia, listMedia, listStoredMedia } from '../main/media-db'
 import { isPhotoFile } from '../shared/media'
 import { storePhoto } from './photos'
-import { readPicture } from '../main/media-files'
+import { findMediaFile, readPicture, type MediaPlaces } from '../main/media-files'
 import { maxPictureBytes, openPhoto, sealPicture, toPreview, type Picture } from '../main/sync-pictures'
 import { checkImport, databaseRequests, runImport, type PendingImport, type Requests } from '../main/requests'
 import { desktopSync } from '../main/sync-desktop'
@@ -47,6 +50,9 @@ const syncRuns = ['sync:check', 'sync:apply']
 
 const maxPending = 5
 const keptBackups = 14
+/** Merkt sich im Datenordner, welche Bilder nach einem Wiederherstellen noch fehlen. */
+const wantedPicturesName = 'bilder-zurueckholen.json'
+const fingerprint = (media: Array<Pick<Media, 'id' | 'file'>>): string => JSON.stringify(media.map(({ id, file }) => [id, file]))
 /** Wie in der Desktop-App: regelmäßig und kurz nach einer Änderung. */
 const [syncIntervalMs, syncSoonMs] = [60_000, 3000]
 const today = (): string => new Date().toISOString().slice(0, 10)
@@ -64,6 +70,12 @@ export class Tree {
   private queue: Promise<unknown> = Promise.resolve()
   /** Nimmt wie eine Desktop-App am Geräteabgleich teil, sobald ihn jemand im Browser einrichtet; fehlt in der Demo. */
   private readonly sync?: SyncService
+  /** Kopiert Bilder außerhalb der Warteschlange, damit große Mengen niemanden aufhalten; eines nach dem anderen. */
+  private pictureWork: Promise<unknown> = Promise.resolve()
+  private daily?: Promise<void>
+  private closing = false
+  /** Die Bilder der zuletzt wiederhergestellten Sicherung. */
+  private wanted?: PictureList
   private syncTimer?: NodeJS.Timeout
   private syncSoonTimer?: NodeJS.Timeout
 
@@ -88,7 +100,7 @@ export class Tree {
         const { folder: _folder, ...records } = listMedia(this.database)
         return records
       },
-      'media:preview': async (mediaId: string) => toPreview(await this.readPicture(findMedia(this.database, mediaId).file)),
+      'media:preview': async (mediaId: string) => toPreview(await this.readPicture(findMedia(this.database, mediaId))),
       'gedcom:import': async (id: string, allowPartial: boolean, choices: Record<string, string>) => {
         const report = await runImport(this.database, log, this.pending.get(id), id, allowPartial, choices)
         this.pending.delete(id)
@@ -99,6 +111,7 @@ export class Tree {
       'tree:revision': () => null
     }
     if (config.syncDir) this.sync = this.createSync(config.syncDir)
+    if (!config.demoFiles) this.resumePictures()
   }
 
   private createSync(directory: SyncDirectory): SyncService {
@@ -169,13 +182,13 @@ export class Tree {
   async sealedPicture(mediaId: string): Promise<Buffer> {
     const key = Buffer.from(await this.shareSyncKey(), 'base64')
     const picture = await this.serial(async (): Promise<Picture> => {
-      let file: string
+      let medium: Media
       try {
-        file = findMedia(this.database, mediaId).file
+        medium = findMedia(this.database, mediaId)
       } catch {
         return { problem: 'Der Server kennt dieses Medium noch nicht.' }
       }
-      return this.readPicture(file, maxPictureBytes)
+      return this.readPicture(medium, maxPictureBytes)
     })
     return sealPicture(key, mediaId, picture)
   }
@@ -185,8 +198,60 @@ export class Tree {
     return join(this.config.dataDir, 'fotos')
   }
 
-  private readPicture(file: string, maxBytes?: number): Promise<Picture> {
-    return readPicture(file, isPhotoFile(file) && !this.config.demoFiles ? this.photoDir : this.config.mediaDir, true, maxBytes)
+  private readPicture(medium: Media, maxBytes?: number): Promise<Picture> {
+    return readPicture(medium, this.placesOf(medium.file), maxBytes)
+  }
+
+  private placesOf(file: string): MediaPlaces {
+    if (this.config.demoFiles) return { folder: this.config.mediaDir, onlyFolder: true }
+    return {
+      folder: isPhotoFile(file) ? this.photoDir : this.config.mediaDir,
+      onlyFolder: true,
+      restored: join(this.config.dataDir, restoredFolderName)
+    }
+  }
+
+  private copyPictures<T>(action: (find: FindFile) => Promise<T>): Promise<T> {
+    const result = this.pictureWork.then(() => action(async (medium) => {
+      if (this.closing) throw new Error('Der Server wird beendet.')
+      return findMediaFile(medium, this.placesOf(medium.file))
+    }))
+    this.pictureWork = result.catch(() => {})
+    return result
+  }
+
+  /** Fehlende Bilder holt der Server aus seinen täglichen Sicherungen; der Stammbaum ist davor schon benutzbar. */
+  private fetchPictures(list: PictureList | undefined): void {
+    const { backupDir, dataDir } = this.config
+    this.wanted = list
+    const path = join(dataDir, wantedPicturesName)
+    try {
+      // Was noch zu holen ist, übersteht so auch einen Neustart; eine frühere Liste gilt nicht mehr.
+      if (backupDir && list?.pictures.length) writeFileSync(path, JSON.stringify(list))
+      else rmSync(path, { force: true })
+    } catch (error) {
+      this.log.failure('backup', 'restore-pictures', error)
+    }
+    if (!backupDir || !list?.pictures.length) return
+    // Der Fehler steht schon im Protokoll.
+    void this.log.run('backup', 'restore-pictures', () => this.copyPictures((find) => restorePictures(
+      list, join(backupDir, pictureFolderName), join(dataDir, restoredFolderName), find
+    )), (counts) => ({ ...counts })).then(() => {
+      if (this.wanted === list) rmSync(path, { force: true })
+    }).catch(() => {})
+  }
+
+  private resumePictures(): void {
+    const path = join(this.config.dataDir, wantedPicturesName)
+    if (!this.config.backupDir || !existsSync(path)) return
+    try {
+      const list: unknown = JSON.parse(readFileSync(path, 'utf8'))
+      assertPictureList(list)
+      this.fetchPictures(list)
+    } catch (error) {
+      this.log.failure('backup', 'restore-pictures', error)
+      rmSync(path, { force: true })
+    }
   }
 
   /** Das Medium dazu kommt mit dem Abgleich, vielleicht erst später. */
@@ -277,7 +342,7 @@ export class Tree {
           case 'media:preview': {
             // Ein verborgenes Medium ist von einem unbekannten nicht zu unterscheiden.
             if (!read().media.media.some(({ id }) => id === args[0])) throw new Error('Medium wurde nicht gefunden.')
-            return toPreview(await this.readPicture(findMedia(this.database, String(args[0])).file))
+            return toPreview(await this.readPicture(findMedia(this.database, String(args[0]))))
           }
           case 'tree:revision': return null
           default: throw new Error('Das ist mit der Rolle „Ansehen“ nicht möglich.')
@@ -294,6 +359,18 @@ export class Tree {
         people: listPeople(this.database).filter((person) => !person.private), relationships: listRelationships(this.database)
       }
       return answerReadTool(tool, input, people, relationships)
+    })
+  }
+
+  /** Für Programme, die Jahrestage lesen. Ohne private Personen fehlt auch jede Beziehung, an der eine beteiligt ist. */
+  readAnniversaryRecords(includePrivate: boolean): Promise<{ people: Person[]; relationships: Relationship[] }> {
+    return this.serial(() => {
+      const people = listPeople(this.database).filter((person) => includePrivate || !person.private)
+      const shown = new Set(people.map(({ id }) => id))
+      return {
+        people, relationships: listRelationships(this.database)
+          .filter(({ fromPersonId, toPersonId }) => shown.has(fromPersonId) && shown.has(toPersonId))
+      }
     })
   }
 
@@ -315,6 +392,8 @@ export class Tree {
       const file = join(this.workDir, `${randomUUID()}.abk`)
       try {
         await writeFile(file, bytes, { flag: 'wx' })
+        // Vor dem Ersetzen: Eine unbrauchbare Liste lässt den Bestand, wie er ist.
+        const list = this.config.demoFiles ? undefined : readPictureList(file)
         const replace = (): ReturnType<typeof validateAndRestore> => validateAndRestore(
           file, this.databasePath, () => this.database.close(), () => {
             this.database = openDatabase(this.databasePath)
@@ -325,6 +404,7 @@ export class Tree {
           ({ people }) => ({ people }))
         this.pending.clear()
         this.changes++
+        if (!this.config.demoFiles) this.fetchPictures(list)
         return { result, revision: this.revision }
       } finally {
         await rm(file, { force: true })
@@ -367,15 +447,31 @@ export class Tree {
   backUpDaily(): Promise<void> {
     const folder = this.config.backupDir
     if (!folder || this.config.demoFiles) return Promise.resolve()
-    return this.serial(async () => {
-      const name = `ancestry-bonsai-auto-${today()}.abk`
+    // Dauert das Kopieren länger als bis zum nächsten Aufruf, bleibt es bei dem einen.
+    this.daily ??= this.backUpTo(folder).finally(() => { this.daily = undefined })
+    return this.daily
+  }
+
+  private async backUpTo(folder: string, attempt = 1): Promise<void> {
+    const name = `ancestry-bonsai-auto-${today()}.abk`
+    const media = await this.serial(() => {
       mkdirSync(folder, { recursive: true })
-      if (readdirSync(folder).includes(name)) return
-      await this.log.run('backup', 'daily', () => createBackup(this.database, join(folder, name)),
-        ({ people }) => ({ people }))
+      return readdirSync(folder).includes(name) ? undefined : listStoredMedia(this.database)
+    })
+    if (!media) return
+    const { list, missing, problem } = await this.copyPictures(
+      (find) => storePictures(media, find, join(folder, pictureFolderName)))
+    if (problem) this.log.failure('backup', 'daily-pictures', new Error(problem))
+    const saved = await this.serial(async () => {
+      // Etwa nach einem Wiederherstellen gehört die Liste zu einem anderen Bestand. Kopiert wird dann nur Neues.
+      if (attempt < 5 && fingerprint(listStoredMedia(this.database)) !== fingerprint(media)) return false
+      await this.log.run('backup', 'daily', () => createBackup(this.database, join(folder, name), list),
+        ({ people }) => ({ people, pictures: list.pictures.length, missing: missing.length }))
       const own = readdirSync(folder).filter((file) => /^ancestry-bonsai-auto-\d{4}-\d\d-\d\d\.abk$/.test(file)).sort()
       for (const old of own.slice(0, -keptBackups)) rmSync(join(folder, old), { force: true })
+      return true
     })
+    if (!saved) await this.backUpTo(folder, attempt + 1)
   }
 
   async loadDemo(file: string): Promise<void> {
@@ -402,6 +498,9 @@ export class Tree {
     clearInterval(this.syncTimer)
     clearTimeout(this.syncSoonTimer)
     this.syncTimer = undefined
+    this.closing = true
+    await this.pictureWork
+    await this.daily?.catch(() => {})
     await this.sync?.finish()
     return this.serial(() => {
       this.database.close()

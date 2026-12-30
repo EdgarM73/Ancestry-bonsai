@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { errorMessage } from '../../shared/error-message'
 import { familyOf } from '../../shared/kinship'
 import { formatLifeDates } from '../../shared/life-event'
@@ -7,6 +7,7 @@ import { displayName, listName } from '../../shared/person-name'
 import { filterPeople, sortPeople } from '../../shared/person-search'
 import type { MergeChoices, Person, Relationship } from '../../shared/types'
 import { SearchField } from './Paging'
+import { useSimilar } from './useSimilar'
 
 const maxHits = 20
 
@@ -34,7 +35,8 @@ export function MergePage(props: MergePageProps) {
 
 function MergeSelection({ person, people, onSelect, onClose }: MergePageProps) {
   const [query, setQuery] = useState('')
-  const others = people.filter(({ id }) => id !== person.id)
+  const others = useMemo(() => people.filter(({ id }) => id !== person.id), [people, person.id])
+  const similar = useSimilar(others, query)
   const nameOf = (entry: Person): string => displayName(entry).toLocaleLowerCase('de')
   const found = sortPeople(query.trim()
     ? filterPeople(others, query) : others.filter((entry) => nameOf(entry) === nameOf(person)), 'lastName')
@@ -46,21 +48,38 @@ function MergeSelection({ person, people, onSelect, onClose }: MergePageProps) {
         <p className="hint">{found.length > 0 ? 'Einträge mit demselben Namen:'
           : 'Kein anderer Eintrag trägt denselben Namen. Suchen Sie nach einer anderen Schreibweise.'}</p>
       )}
-      {query.trim() && found.length === 0 && <p>Nichts passt zur Suche.</p>}
-      <ul>
-        {found.slice(0, maxHits).map((entry) => (
-          <li key={entry.id}>
-            <div className="entry"><strong>{listName(entry)}</strong>{' '}
-              <span className="hint">{[formatLifeDates(entry), entry.birthPlace].filter(Boolean).join(' ')}</span></div>
-            <button type="button" aria-label={`Mit ${displayName(entry)} vergleichen`}
-              onClick={() => onSelect(entry.id)}>Vergleichen</button>
-          </li>
-        ))}
-      </ul>
-      {found.length > maxHits && <p className="hint">{found.length - maxHits} weitere Treffer; bitte genauer suchen.</p>}
+      <MergeHits query={query} found={found} similar={similar} onSelect={onSelect} />
       <button type="button" onClick={onClose}>Abbrechen</button>
     </div>
   )
+}
+
+export function MergeHits({ query, found, similar, onSelect }: {
+  query: string; found: Person[]; similar: Person[]; onSelect: (personId: string) => void
+}) {
+  const list = (entries: Person[]): ReactNode => (
+    <ul>
+      {entries.map((entry) => (
+        <li key={entry.id}>
+          <div className="entry"><strong>{listName(entry)}</strong>{' '}
+            <span className="hint">{[formatLifeDates(entry), entry.birthPlace].filter(Boolean).join(' ')}</span></div>
+          <button type="button" aria-label={`Mit ${displayName(entry)} vergleichen`}
+            onClick={() => onSelect(entry.id)}>Vergleichen</button>
+        </li>
+      ))}
+    </ul>
+  )
+  return (<>
+    {query.trim() && found.length === 0 && (
+      <p>{similar.length > 0 ? 'Kein Eintrag passt genau.' : 'Nichts passt zur Suche.'}</p>
+    )}
+    {list(found.slice(0, maxHits))}
+    {found.length > maxHits && <p className="hint">{found.length - maxHits} weitere Treffer; bitte genauer suchen.</p>}
+    {similar.length > 0 && (<>
+      <h3>Ähnlich geschrieben</h3>
+      {list(similar)}
+    </>)}
+  </>)
 }
 
 function MergeComparison({ person, other, people, relationships, onMerge, onClose }: MergePageProps & { other: Person }) {

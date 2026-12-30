@@ -29,6 +29,8 @@ export interface ServerConfig {
   /** Weitere erlaubte Rückkehradressen von KI-Programmen, genau wie eingestellt. */
   aiRedirectUris: string[]
   logLevel: AppSettings['logLevel']
+  /** Bestimmt, welcher Tag bei den Jahrestagen heute ist. */
+  timeZone: string
   backupDir?: string
   mediaDir?: string
   /** Ort des Geräteabgleichs; fehlt nur bei der Demo. */
@@ -130,6 +132,16 @@ export function readOidc(env: NodeJS.ProcessEnv): OidcConfig {
   }
 }
 
+function readTimeZone(env: NodeJS.ProcessEnv): string {
+  const timeZone = env['TZ']?.trim() || 'Europe/Berlin'
+  try {
+    new Intl.DateTimeFormat('de-DE', { timeZone })
+  } catch {
+    throw new Error('TZ ist keine bekannte Zeitzone.')
+  }
+  return timeZone
+}
+
 export function readConfig(env: NodeJS.ProcessEnv): ServerConfig {
   const address = env['LISTEN_ADDRESS']?.trim() || '127.0.0.1'
   const port = Number(env['PORT']?.trim() || 8080)
@@ -152,6 +164,7 @@ export function readConfig(env: NodeJS.ProcessEnv): ServerConfig {
     ...(demo ? {} : { aiOrigin: readAiOrigin(env, origin) }),
     aiRedirectUris: demo ? [] : readAiRedirectUris(env),
     logLevel,
+    timeZone: readTimeZone(env),
     ...(env['BACKUP_DIR']?.trim() ? { backupDir: env['BACKUP_DIR'].trim() } : {}),
     ...(env['MEDIA_DIR']?.trim() ? { mediaDir: env['MEDIA_DIR'].trim() } : {}),
     ...(demo ? {} : { syncDir: syncDir ? { path: syncDir, shared: true } : { path: join(dataDir, 'abgleich'), shared: false } }),

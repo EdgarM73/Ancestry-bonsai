@@ -2,7 +2,7 @@ import { createApi, readOnlyChannels, type Api } from '../../shared/api'
 import type { Invitation, InvitedAccount, InvitedRole } from '../../shared/invitation'
 import type { Role } from '../../shared/roles'
 import type {
-  BackupReport, DeviceAccess, GedcomExportReport, GedcomImportPreview, GuestAccessStatus, ServerAiStatus
+  BackupReport, DeviceAccess, GedcomExportReport, GedcomImportPreview, GuestAccessStatus, ReadAccess, ReadAccessInput, ServerAiStatus
 } from '../../shared/types'
 import { chooseFile } from './choose-file'
 import { formSelector } from './form-selector'
@@ -132,6 +132,11 @@ export const getServerAi = (): Promise<ServerAiStatus | null> => invoke('ai:stat
 export const enableServerAi = (): Promise<ServerAiStatus> => invoke('ai:enable')
 export const disableServerAi = (): Promise<ServerAiStatus> => invoke('ai:disable')
 export const removeAiConnection = (id: string): Promise<ServerAiStatus> => invoke('ai:remove', id)
+
+export const listReaders = (): Promise<ReadAccess[]> => invoke('reader:list')
+/** Liefert Schlüssel oder Kalenderadresse; der Server kennt sie danach nicht mehr. */
+export const createReader = (input: ReadAccessInput): Promise<{ id: string; url: string; key?: string }> => invoke('reader:create', input)
+export const removeReader = (id: string): Promise<void> => invoke('reader:remove', id)
 
 export const listInvited = (): Promise<InvitedAccount[]> => invoke('invite:list')
 export const createInvitation = (name: string, role: InvitedRole): Promise<Invitation> => invoke('invite:create', name, role)

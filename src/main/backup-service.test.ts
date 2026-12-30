@@ -1,11 +1,13 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import AdmZip from 'adm-zip'
 import type Database from 'better-sqlite3'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createBackup, validateAndRestore } from './backup-service'
+import { readZip } from '../mobile/zip'
+import { createBackup, readPictureList, validateAndRestore } from './backup-service'
 import { openDatabase } from './database'
+import { pictureListName, type PictureList } from './media-backup'
 import { createPerson } from './people-db'
 import { currentSchemaVersion } from './schema'
 
@@ -104,5 +106,58 @@ describe('Sicherung und Wiederherstellung', () => {
     } finally {
       if (database.open) database.close()
     }
+  })
+
+  describe('mit Bildern', () => {
+    const list: PictureList = {
+      format: 1, pictures: [{ mediaId: 'm', file: 'foto.jpg', name: 'foto.jpg', size: 4, sha256: 'a'.repeat(64) }]
+    }
+
+    it('enthält die Liste und bleibt für frühere Versionen und das Handy lesbar', async () => {
+      const { path, archive, database } = setup()
+      let current = database
+      try {
+        await createBackup(database, archive, list)
+        expect(readPictureList(archive)).toEqual(list)
+        const entries = readZip(readFileSync(archive), 1e9)
+        expect([...entries.keys()].sort()).toEqual(['ancestry-bonsai.sqlite', pictureListName, 'manifest.json'])
+        expect(JSON.parse(Buffer.from(await entries.get('manifest.json')!()).toString('utf8'))).toMatchObject({ formatVersion: 1 })
+        expect(await validateAndRestore(archive, path, () => current.close(), () => (current = openDatabase(path))))
+          .toMatchObject({ people: 1 })
+      } finally {
+        current.close()
+      }
+    })
+
+    it('hat ohne Bilder nur die bisherigen Einträge', async () => {
+      const { archive, database } = setup()
+      try {
+        await createBackup(database, archive)
+        expect(new AdmZip(archive).getEntries().map(({ entryName }) => entryName)).toEqual(['ancestry-bonsai.sqlite', 'manifest.json'])
+        expect(readPictureList(archive)).toBeUndefined()
+      } finally {
+        database.close()
+      }
+    })
+
+    it.each(['kein JSON', '{"format":1,"pictures":[{"name":"../x"}]}'])('lehnt die Liste „%s“ ab', async (content) => {
+      const { archive, database } = setup()
+      try {
+        await createBackup(database, archive, list)
+        const zip = new AdmZip(archive)
+        zip.updateFile(pictureListName, Buffer.from(content))
+        zip.writeZip(archive)
+        expect(() => readPictureList(archive)).toThrow('Die Liste der Bilder in dieser Sicherung ist unbrauchbar.')
+      } finally {
+        database.close()
+      }
+    })
+
+    it('meldet eine Datei, die kein Archiv ist', () => {
+      const { archive, database } = setup()
+      database.close()
+      writeFileSync(archive, 'kein Archiv')
+      expect(() => readPictureList(archive)).toThrow('Die Datei ist kein lesbares Sicherungsarchiv.')
+    })
   })
 })

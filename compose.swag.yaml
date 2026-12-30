@@ -15,6 +15,8 @@ services:
       # Adresse für KI-Programme; leer heißt: dieselbe wie ORIGIN.
       AI_ORIGIN: ${AI_ORIGIN:-}
       AI_REDIRECT_URIS: ${AI_REDIRECT_URIS:-}
+      # Bestimmt, welcher Tag bei den Jahrestagen heute ist. Nicht ${TZ}: Komodo setzt das für sich selbst, oft auf Weltzeit.
+      TZ: ${APP_TZ:-Europe/Berlin}
       # Leer heißt: keine Rollen, jedes Konto darf alles.
       ROLE_ADMIN_GROUP: ${ROLE_ADMIN_GROUP:-}
       ROLE_EDITOR_GROUP: ${ROLE_EDITOR_GROUP:-}
@@ -44,8 +46,9 @@ services:
       swag_url: ${APP_HOST}
       swag_port: "8080"
       swag_proto: http
+      # Beim Kalender steht der Schlüssel in der Adresse; er gehört in kein Protokoll von nginx.
       # SWAG macht in Weiterleitungen aus http:// sonst https://. Dann käme ein KI-Programm auf dem eigenen Computer nach dem Erlauben nicht zurück.
-      swag_server_custom_directive: 'location /oauth/ { include /config/nginx/proxy.conf; include /config/nginx/resolver.conf; set $$ancestry_ki http://ancestry:8080; proxy_pass $$ancestry_ki; location = /oauth/authorize { access_log off; proxy_redirect off; set $$ancestry_ki http://ancestry:8080; proxy_pass $$ancestry_ki; } }'
+      swag_server_custom_directive: 'location /oauth/ { include /config/nginx/proxy.conf; include /config/nginx/resolver.conf; set $$ancestry_ki http://ancestry:8080; proxy_pass $$ancestry_ki; location = /oauth/authorize { access_log off; proxy_redirect off; set $$ancestry_ki http://ancestry:8080; proxy_pass $$ancestry_ki; } } location /lesen/v1/kalender/ { access_log off; error_log /dev/null crit; include /config/nginx/proxy.conf; include /config/nginx/resolver.conf; set $$ancestry_lesen http://ancestry:8080; proxy_pass $$ancestry_lesen; }'
       # Das Image wird selbst gebaut, in keiner Registry gibt es dafür Aktualisierungen.
       wud.watch: "false"
       diun.enable: "false"

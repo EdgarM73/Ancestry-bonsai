@@ -188,13 +188,13 @@ describe('Medien und Rufnamen', () => {
     writeFileSync(join(folder, 'unter', 'tief.png'), png)
     writeFileSync(join(folder, 'text.png'), 'kein Bild')
     const found = { url: `data:image/png;base64,${png.toString('base64')}` }
-    expect(await previewMedia(join(folder, 'mein bild.png'), undefined)).toEqual(found)
+    expect(await previewMedia({ id: 'm', file: join(folder, 'mein bild.png') }, {})).toEqual(found)
     for (const file of [
       'mein bild.png', 'mein%20bild.png', '/app/media/mein bild.png', 'X:\\fehlt\\mein bild.png', 'unter/tief.png'
-    ]) expect(await previewMedia(file, folder), file).toEqual(found)
-    expect(await previewMedia('mein bild.png', undefined)).toEqual({ problem: 'Die Datei wurde nicht gefunden.' })
-    expect(await previewMedia('text.png', folder)).toEqual({ problem: 'Für diese Datei gibt es keine Vorschau.' })
-    expect(await previewMedia('unter', folder)).toEqual({ problem: 'Die Datei wurde nicht gefunden.' })
+    ]) expect(await previewMedia({ id: 'm', file }, { folder }), file).toEqual(found)
+    expect(await previewMedia({ id: 'm', file: 'mein bild.png' }, {})).toEqual({ problem: 'Die Datei wurde nicht gefunden.' })
+    expect(await previewMedia({ id: 'm', file: 'text.png' }, { folder })).toEqual({ problem: 'Für diese Datei gibt es keine Vorschau.' })
+    expect(await previewMedia({ id: 'm', file: 'unter' }, { folder })).toEqual({ problem: 'Die Datei wurde nicht gefunden.' })
   })
 
   it('öffnet weder fremde Rechner noch Orte außerhalb des Medienordners', async () => {
@@ -205,7 +205,7 @@ describe('Medien und Rufnamen', () => {
       ...(process.platform === 'win32' ? ['file://fremd/a.jpg'] : [])
     ]) {
       expect(mediaCandidates(file, folder).every((path) => path.startsWith(folder)), file).toBe(true)
-      expect(await previewMedia(file, folder), file).toHaveProperty('problem', expect.stringMatching(/Netzwerk|Internet/))
+      expect(await previewMedia({ id: 'm', file }, { folder }), file).toHaveProperty('problem', expect.stringMatching(/Netzwerk|Internet/))
     }
     expect(mediaCandidates('../geheim.jpg', folder)).toEqual([join(folder, 'geheim.jpg')])
     expect(mediaCandidates('..', folder)).toEqual([])

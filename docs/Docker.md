@@ -1,6 +1,6 @@
 # Ancestry Bonsai mit Docker
 
-Stand: Version 2.5.0. Die Installation mit Anmeldung über Pocket ID läuft als Container auf einem NAS. Die öffentliche [Demo](https://ancestry-demo.akkaya.info) läuft seit dem 30.12.2026 [bei Render](#demo-bei-render), vorher ebenfalls auf dem NAS. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
+Stand: Version 2.6.0. Die Installation mit Anmeldung über Pocket ID läuft als Container auf einem NAS. Die öffentliche [Demo](https://ancestry-demo.akkaya.info) läuft seit dem 30.12.2026 [bei Render](#demo-bei-render), vorher ebenfalls auf dem NAS. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
 
 Mit Docker läuft Ancestry Bonsai auf einem eigenen Server und wird im Browser benutzt. Alle, die sich anmelden dürfen, arbeiten am selben Stammbaum.
 
@@ -44,7 +44,8 @@ Der erste Start legt einen leeren Stammbaum an.
 | `DATA_DIR` | Datenordner | `/var/lib/ancestry-bonsai` |
 | `LISTEN_ADDRESS`, `PORT` | Adresse und Port im Container; `*` nimmt IPv4 und IPv6 an | `*`, `8080` |
 | `LOG_LEVEL` | `all`, `errors` oder `off`; Ausgabe mit `docker compose logs` | `all` |
-| `BACKUP_DIR` | Ordner für eine Sicherung je Tag, die letzten 14 bleiben | aus |
+| `TZ` | Zeitzone, nach der die [Lesezugänge](#lesezugänge-für-programme) den heutigen Tag bestimmen. Eine unbekannte hält den Start auf. | `Europe/Berlin` |
+| `BACKUP_DIR` | Ordner für eine Sicherung je Tag samt [Bildern](#daten-und-updates), die letzten 14 bleiben | aus |
 | `SYNC_DIR` | Ordner für den Geräteabgleich, zum Beispiel eine eingebundene Freigabe; er muss bestehen | `abgleich` im Datenordner |
 | `MEDIA_DIR` | Ordner mit Bildern, am besten schreibgeschützt eingebunden; verbundene Android-Apps bekommen sie verschlüsselt | aus |
 
@@ -108,6 +109,7 @@ Ab Version 2.2.0 lassen sich drei Rollen über Gruppen beim Anmeldedienst vergeb
 | [Lesezugang mit Passwort](#lesezugang-mit-passwort) einrichten, [Verwandte einladen](#einladungen) | – | – | ja |
 | Eigene [KI-Programme](#ki-zugang) verbinden und trennen; die KI liest nie private Personen | ja | ja | ja |
 | KI-Zugang ein- und ausschalten, Verbindungen aller Konten sehen und trennen | – | – | ja |
+| [Lesezugänge für Programme](#lesezugänge-für-programme) anlegen und entfernen | – | – | ja |
 
 1. Beim Anmeldedienst je Rolle eine Gruppe anlegen, zum Beispiel `stammbaum_verwalten`, `stammbaum_bearbeiten` und `stammbaum_ansehen`, und sie für die Anwendung erlauben. In Pocket ID geht das beim Client. **Es zählt dort das Feld „Name“, nicht der Anzeigename;** Bindestriche werden darin zu Unterstrichen.
 2. Sich selbst in die Gruppe zum Verwalten aufnehmen, die anderen in die passende.
@@ -196,11 +198,97 @@ Beim Reverse Proxy ist zu beachten:
 
 Ändern zwei Personen gleichzeitig etwas, lehnt der Server die spätere Änderung zunächst ab und weist darauf hin. Ein zweiter Versuch übernimmt nur, was dort geändert wurde; bei derselben Angabe gilt die spätere.
 
+### Lesezugänge für Programme
+
+Home Assistant, eigene Skripte und Kalenderprogramme können die nächsten Geburtstage, Todestage und Hochzeitstage lesen. Ändern können sie nichts. Ab Werk gibt es keinen Zugang.
+
+> **Nicht ins Internet freigeben.** Die Listen enthalten Namen und Geburtstage lebender Personen. Der Server beantwortet sie nur unter `ORIGIN`, nie unter `GUEST_ORIGIN` oder einer eigenen `AI_ORIGIN`. Google Kalender ruft Adressen aus der Cloud ab und geht deshalb nicht; ein Handy braucht das Heimnetz oder ein VPN.
+
+1. Unter **Einstellungen → Lesezugänge für Programme** einen Namen eingeben und die Verwendung wählen: **Programm (JSON)** oder **Kalender zum Abonnieren**.
+2. Die Jahrestage auswählen. Lebende Personen, die Sie als privat gekennzeichnet haben, erscheinen nur mit **Auch private Personen**.
+3. **Zugang anlegen** drücken und Schlüssel oder Adresse gleich übernehmen. Sie sind nur jetzt zu sehen.
+
+**Abfragen mit einem Programm:**
+
+```bash
+curl -H "Authorization: Bearer <Schlüssel>" "https://stammbaum.example.org/lesen/v1/jahrestage?tage=14"
+```
+
+| Angabe | Bedeutung | Vorgabe |
+|---|---|---|
+| `arten` | `geburtstag`, `todestag`, `hochzeitstag`, `gedenktag`, `weitere`; mehrere mit Komma | die ersten drei, soweit freigegeben |
+| `tage` | wie weit voraus, 0 bis 366; 0 heißt nur heute | 30 |
+| `anzahl` | höchstens so viele, 1 bis 500 | 100 |
+| `rund` | `1` zeigt nur runde Jahre: alle zehn Jahre, 25 und 75, beim Geburtstag auch 18 | aus |
+
+```json
+{
+  "stand": "2027-03-10",
+  "jahrestage": [
+    {
+      "art": "geburtstag", "datum": "2027-03-12", "inTagen": 2, "jahre": 40, "rund": true,
+      "personen": [{ "id": "6f1c…", "name": "Anna Probe" }],
+      "text": "Anna Probe wird 40"
+    }
+  ]
+}
+```
+
+Bei **Ohne Alter und Jahr** fehlen `jahre` und `rund`, und `rund=1` ist nicht möglich. In späteren Versionen können Angaben hinzukommen; die vorhandenen behalten unter `/lesen/v1/` ihre Bedeutung.
+
+| Antwort | Bedeutung |
+|---|---|
+| 400 | Eine Angabe stimmt nicht; der Text nennt den Grund |
+| 401 | Schlüssel fehlt, ist falsch oder wurde entfernt |
+| 403 | Zugang ruht, oder die Art ist nicht freigegeben |
+| 404 | Kalenderadresse gilt nicht mehr, oder die Anfrage kam nicht über `ORIGIN`. Der Reverse Proxy muss `Host` unverändert weitergeben, bei einem eigenen Port samt Port |
+| 500 | Der Server konnte den Stammbaum nicht lesen; Näheres steht in seinem Protokoll |
+
+**Home Assistant als Sensor,** Beispiel für `configuration.yaml`, geprüft mit 2026.12.4. In `secrets.yaml` steht `stammbaum_schluessel: "Bearer <Schlüssel>"`:
+
+```yaml
+rest:
+  - resource: https://stammbaum.example.org/lesen/v1/jahrestage?tage=30
+    headers:
+      Authorization: !secret stammbaum_schluessel
+    scan_interval: 3600
+    sensor:
+      - name: Nächster Jahrestag
+        availability: "{{ value_json is defined and value_json.jahrestage is defined }}"
+        value_template: "{{ value_json.jahrestage[0].text if value_json.jahrestage else 'keiner' }}"
+        json_attributes: [jahrestage]
+```
+
+Der Sensor zeigt den nächsten Jahrestag, sein Attribut `jahrestage` die ganze Liste. Ohne die Zeile `availability` stünde dort auch dann „keiner“, wenn der Zugang entfernt ist oder ruht. Nach dem ersten Eintragen von `rest:` Home Assistant neu starten.
+
+**Home Assistant als Kalender:** Einen Zugang mit der Verwendung **Kalender zum Abonnieren** anlegen und die Adresse in Home Assistant unter **Einstellungen → Geräte & Dienste** bei der Integration **Externer Kalender** (Remote Calendar) eintragen. YAML ist dafür nicht nötig.
+
+**Kalender:** Die Adresse im Kalenderprogramm abonnieren. Sie enthält ganztägige Termine für zwölf Monate. Wie oft das Programm nachsieht, bestimmt es selbst. Ändert sich ein Datum im Stammbaum, verschiebt sich der Termin.
+
+**Was gilt:**
+
+- **Wer die Kalenderadresse kennt, sieht die Termine.** Der Reverse Proxy soll `/lesen/v1/kalender/` deshalb in kein Protokoll schreiben, bei nginx mit `access_log off;` und `error_log /dev/null crit;`. `compose.swag.yaml` bringt das mit.
+- **Die Kalenderadresse immer mit `https://` eintragen,** nicht mit `http://` oder `webcal://`. Sonst fragt das Programm womöglich zuerst unverschlüsselt an. SWAG leitet dann zwar weiter, schreibt die Adresse samt Schlüssel aber ins Zugriffsprotokoll. Ist das passiert, entfernen Sie den Zugang und legen einen neuen an.
+- Sperren wie fail2ban zählen 401 als Angriff. Entfernen Sie einen Zugang, stellen Sie auch das Programm ab, sonst sperrt es sich womöglich selbst aus.
+- **Entfernen** wirkt sofort. Was ein Programm schon gelesen hat, bleibt dort.
+- Verliert ein Konto die Rolle **Verwalten**, ruhen seine Zugänge. Auch wenn Sie die Gruppen der Rollen einführen oder ändern, ruhen sie, bis sich das Konto neu anmeldet. Der Server erfährt das erst bei der nächsten Anmeldung dieses Kontos. **Soll ein Zugang sofort enden, entfernen Sie ihn.**
+- `konten.sqlite` enthält von den Schlüsseln nur Prüfsummen. Im Protokoll stehen Ereignisse (`"module":"read"`), aber keine Namen und keine Schlüssel.
+- Eine ältere Version kennt die Zugänge nicht; sie ruhen dort und gelten nach dem nächsten Update wieder. Wer das nicht will, entfernt sie vorher.
+
 ## Daten und Updates
 
-Alles liegt im Volume `ancestry-bonsai-data`: `ancestry-bonsai.sqlite` mit dem Stammbaum, `konten.sqlite` mit den Konten, `abgleich` mit den Dateien des Geräteabgleichs, dazu `fotos` mit neuen Fotos aus der Android-App. Diesen Ordner enthalten die Sicherungen der Datenbank nicht; sichern Sie ihn eigens. Das Volume bleibt bei Neustart und Update erhalten. Vor einer Änderung des Datenbankaufbaus legt der Server dort selbst eine Sicherung ab.
+Alles liegt im Volume `ancestry-bonsai-data`: `ancestry-bonsai.sqlite` mit dem Stammbaum, `konten.sqlite` mit den Konten, `abgleich` mit den Dateien des Geräteabgleichs, dazu `fotos` mit neuen Fotos aus der Android-App. Nach dem Wiederherstellen einer Sicherung kommt vielleicht `Wiederhergestellte Bilder` hinzu. Das Volume bleibt bei Neustart und Update erhalten. Vor einer Änderung des Datenbankaufbaus legt der Server dort selbst eine Sicherung ab.
 
 Ein Volume schützt nicht vor einem defekten Datenträger. Sichern Sie es zusätzlich oder setzen Sie `BACKUP_DIR` auf einen eigens eingebundenen Ordner.
+
+Mit `BACKUP_DIR` legt der Server jeden Tag eine Sicherung ab. In den Ordner `Ancestry Bonsai Bilder` daneben kopiert er alle Bilder aus `MEDIA_DIR` und `fotos`, die im Stammbaum vorkommen, jedes nur einmal. Planen Sie dafür so viel Platz ein, wie diese Bilder belegen. Der Server löscht dort keine Bilder, auch wenn sie im Stammbaum nicht mehr vorkommen. Reicht der Platz nicht, entsteht die Sicherung des Stammbaums trotzdem, solange sie noch hineinpasst; das Protokoll nennt den Fehler.
+
+So stellen Sie nach einem Ausfall alles wieder her:
+
+1. Den Server mit einem leeren Datenordner und demselben `BACKUP_DIR` starten.
+2. Im Browser unter **Sicherung** eine `.abk`-Datei aus diesem Ordner wiederherstellen. Fehlende Bilder holt der Server danach selbst; bei vielen dauert das etwas. Startet er dabei neu, macht er danach weiter.
+
+Ohne `BACKUP_DIR` kommt nur der Stammbaum zurück. Auch eine im Browser heruntergeladene Sicherung enthält keine Bilder; sichern Sie dann `fotos` und den Ordner aus `MEDIA_DIR` eigens.
 
 Wird statt des Volumes ein Ordner des Rechners eingebunden, muss er dem Benutzer mit der Nummer 1000 gehören.
 
@@ -222,7 +310,7 @@ OIDC_CLIENT_ID=[[ANCESTRY_OIDC_CLIENT_ID]]
 OIDC_CLIENT_SECRET=[[ANCESTRY_OIDC_CLIENT_SECRET]]
 ```
 
-Für [Rollen](#rollen) kommen `ROLE_ADMIN_GROUP`, `ROLE_EDITOR_GROUP` und `ROLE_VIEWER_GROUP` dazu, für den [KI-Zugang](#ki-zugang) `AI_ORIGIN`.
+Für [Rollen](#rollen) kommen `ROLE_ADMIN_GROUP`, `ROLE_EDITOR_GROUP` und `ROLE_VIEWER_GROUP` dazu, für den [KI-Zugang](#ki-zugang) `AI_ORIGIN`, für die [Lesezugänge](#lesezugänge-für-programme) außerhalb Mitteleuropas `APP_TZ`, zum Beispiel `Europe/London`. `TZ` wirkt hier nicht, denn Komodo benutzt es für sich selbst.
 
 ## Demo
 

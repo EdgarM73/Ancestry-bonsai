@@ -49,6 +49,8 @@ Das Formular zeigt zuerst Name, Geburtsdatum und Geburtsort. Unter **Weitere Ang
 
 Das Feld **Person finden** steht auf jeder Seite oben. Es sucht in Namen, Geburtsorten und Geburtsdaten.
 
+Unter den genauen Treffern steht **Ähnlich geschrieben**: Namen, die gleich klingen oder sich nur in ein, zwei Buchstaben unterscheiden. So finden Sie mit „Maier“ auch Meyer und mit „Hans“ auch Johann. Das gilt auch in der Personenliste, beim Hinzufügen einer Beziehung und beim Zusammenführen. Jahreszahlen müssen genau stimmen.
+
 Unter **Personen** grenzen Sie die Liste mit Filtern ein, etwa nach Nachname, Geburtsjahr, Geburtsort, Geschlecht oder fehlenden Beziehungen. Sie können die Liste sortieren und festlegen, wie viele Personen auf eine Seite passen. **Vorfahren auflisten** und **Nachkommen auflisten** auf der Seite einer Person zeigen nur deren Zweig.
 
 ### Ändern und löschen
@@ -62,7 +64,7 @@ Auf der Seite der Person stehen **Bearbeiten** und **Löschen**. Beim Löschen v
 Steht jemand zweimal im Stammbaum, wird daraus ein Eintrag:
 
 1. Die Seite der Person öffnen und **Zusammenführen** drücken.
-2. Den zweiten Eintrag wählen. Einträge mit demselben Namen stehen schon da; andere Schreibweisen findet die Suche.
+2. Den zweiten Eintrag wählen. Einträge mit demselben Namen stehen schon da; andere Schreibweisen findet die Suche unter **Ähnlich geschrieben**.
 3. Beide Einträge stehen nebeneinander. Wo sie sich widersprechen, die richtige Angabe anklicken.
 4. **Zusammenführen** drücken.
 
@@ -71,6 +73,21 @@ Alles Übrige wird ergänzt: Beziehungen, Ereignisse, Belege und Medien beider E
 Sind auch die Eltern doppelt eingetragen, führen Sie diese danach ebenso zusammen. Zwei Personen, zwischen denen eine Beziehung eingetragen ist oder von denen eine Vorfahr der anderen ist, lassen sich nicht zusammenführen.
 
 Direkt danach hilft **Rückgängig**. Später trennen Sie die Einträge unter **Entfernte Personen** mit **Wieder trennen**. Was Sie seit dem Zusammenführen geändert haben, bleibt dabei bei der verbliebenen Person. Haben Sie mehrere Einträge nacheinander zusammengeführt, trennen Sie den letzten zuerst.
+
+### Bestand prüfen
+
+**Bestand prüfen** über der Personenliste sucht im ganzen Stammbaum nach Angaben, die Sie sich ansehen sollten. Die App ändert dabei nichts.
+
+| Gruppe | Beispiele |
+|---|---|
+| Unmögliche Angaben | der 31. Februar, ein Tod vor der Geburt, Eltern unter 12 Jahren |
+| Unwahrscheinliche Angaben | ein Alter über 110 Jahren, eine Mutter über 55, eine Geburt nach dem Tod der Mutter, eine Heirat außerhalb des Lebens |
+| Vielleicht noch lebend und nicht privat | in den letzten 110 Jahren geboren, weder Tod noch Bestattung erfasst |
+| Lücken | ohne Beziehung, ohne Geburtsjahr |
+
+Ein Klick auf den Namen öffnet die Person. Stimmt eine Angabe, blenden Sie den Hinweis mit **Ist in Ordnung** aus; ändern sich die Angaben später, erscheint er wieder. **Wieder zeigen** holt alle ausgeblendeten zurück. Ausgeblendet wird nur auf diesem Gerät, auf einem Server nur für Ihr Konto.
+
+Angaben wie „vor 1900“ vergleicht die App nicht, Jahre aus eigenen Zeitrechnungen nur untereinander. Zählt eine eigene Zeitrechnung rückwärts, können bei vierstelligen Jahren falsche Hinweise erscheinen; vor Christus rechnet die App richtig. Sind private Personen [ausgeblendet](#private-personen), prüft sie diese nicht mit.
 
 ## Beziehungen
 
@@ -177,9 +194,13 @@ Unter **Einstellungen → KI-Zugang (MCP)** können Sie zusätzlich **Direktes �
 
 ## Sichern und wiederherstellen
 
-**Sicherung erstellen** speichert den ganzen Stammbaum in einer `.abk`-Datei. Sichern Sie regelmäßig und bewahren Sie die Datei an einem anderen Ort auf, etwa auf einem USB-Stick. Bilddateien sind nicht enthalten und müssen eigens kopiert werden. Die Sicherung ist nicht verschlüsselt.
+**Sicherung erstellen** speichert den ganzen Stammbaum in einer `.abk`-Datei. Sichern Sie regelmäßig und bewahren Sie die Datei an einem anderen Ort auf, etwa auf einem USB-Stick. Die Sicherung ist nicht verschlüsselt.
+
+In der Desktop-App sichert **Bilder und Dokumente mitsichern** auch die Dateien Ihrer Medien. Sie kommen in den Ordner `Ancestry Bonsai Bilder` neben der Sicherung. Bewahren Sie beides zusammen auf. Bei der nächsten Sicherung in denselben Ordner kommen nur neue Dateien hinzu. Dateien, die die App nicht findet, nennt sie danach. Dazu gehören auch Bilder, die nur auf Ihrem Server liegen, und Dateien mit einer Adresse im Netzwerk oder Internet. Der Browser und die Android-App sichern keine Bilder mit.
 
 **Sicherung wiederherstellen** ersetzt den ganzen Stammbaum durch den Stand der Sicherung. Die App prüft die Datei vorher. Ist sie beschädigt oder stammt sie aus einer neueren Programmversion, bleibt alles, wie es ist.
+
+Gehören Bilder zur Sicherung, holt die Desktop-App alle zurück, die auf dem Computer fehlen. Liegt der Ordner `Ancestry Bonsai Bilder` nicht neben der Sicherung, fragt sie danach; ohne ihn stellt sie nur den Stammbaum wieder her. Die Bilder liegen danach im Datenordner unter `Wiederhergestellte Bilder`. Lassen Sie diesen Ordner dort, sonst fehlen sie wieder.
 
 Mit einer Sicherung ziehen Sie auch einmalig auf einen [anderen Computer](Installation.md#stammbaum-auf-einen-anderen-computer-übernehmen) um.
 
@@ -338,6 +359,24 @@ Ab Version 2.3.0 kann ein KI-Programm wie Claude im Web, auf dem Handy oder Clau
 - Meldet die KI „Bitte melden Sie sich im Stammbaum neu an“, war Ihre letzte Anmeldung vor über 30 Tagen, oder der Betreiber hat die Gruppen geändert. Melden Sie sich im Browser ab und wieder an. Neu verbinden müssen Sie nichts.
 - Verbinden Sie dasselbe Programm noch einmal, kann in der Liste eine zweite Verbindung stehen. Trennen Sie die, die Sie nicht mehr benutzen.
 
+### Geburtstage in anderen Programmen anzeigen
+
+Wer den Server verwaltet, kann Programmen wie Home Assistant und dem Kalender im Handy die nächsten Jahrestage freigeben: unter **Einstellungen → Lesezugänge für Programme**. Die Schritte stehen in der [Docker-Anleitung](Docker.md#lesezugänge-für-programme).
+
+| Liste | Wer darin steht |
+|---|---|
+| Geburtstage | lebende Personen |
+| Todestage | verstorbene Personen |
+| Hochzeitstage | Paare, bei denen niemand verstorben ist, bis 80 Jahre nach der Heirat |
+| Gedenktage | Geburtstage Verstorbener und Hochzeitstage, wenn jemand verstorben ist |
+| Weitere Tage | Taufe, Kommunion, Konfirmation, Bar und Bat Mizwa, Segnung, Ordination, Abschluss und Verlobung |
+
+- **Nur genaue Tage zählen,** etwa „12.3.1950“. „um 1950“ und „März 1950“ erscheinen nicht.
+- **Als lebend gilt,** wer keinen Tod, keine Bestattung und keine Einäscherung eingetragen hat und vor höchstens 110 Jahren geboren ist. Fehlt bei jemandem der Tod, gratuliert die Liste ihm trotzdem. Sehen Sie deshalb vorher unter **Bestand prüfen** nach.
+- **Private Personen** fehlen, solange der Zugang sie nicht ausdrücklich erlaubt.
+- Wer am 29. Februar geboren ist, erscheint in anderen Jahren am 28.
+- Nach einer Scheidung oder Annullierung und bei beendeten Partnerschaften gibt es keinen Hochzeitstag.
+
 ### Gleichzeitig arbeiten
 
 Änderungen der anderen erscheinen nach spätestens einer Minute, aber nicht, solange bei Ihnen ein Formular offen ist. Hat inzwischen jemand etwas geändert, weist die App beim Speichern darauf hin. Prüfen Sie dann Ihre Angaben und speichern Sie noch einmal. Übernommen wird dann, was Sie im Formular geändert haben; alles andere bleibt auf dem neuen Stand. Haben beide dieselbe Angabe geändert, gilt Ihre.
@@ -391,6 +430,7 @@ Ab Version 2.3.0 beginnen die Einstellungen mit einer Übersicht. **Darstellung*
 | Lesezugang mit Passwort | Auf einem Server: den Stammbaum [ohne Konto](#nur-ansehen-mit-passwort) ansehen lassen |
 | Personenabgleich | [Gemeinsame Personen](#gemeinsame-personen-mit-anderen-finden) in fremden Stammbäumen finden |
 | KI-Zugang, auf dem Desktop „KI-Zugang (MCP)“ | [KI-Programme](#personen-von-einer-ki-übernehmen) auf diesem Computer zulassen oder aussperren; auf einem Server [KI-Programme verbinden](#mit-einer-ki-lesen) und trennen |
+| Lesezugänge für Programme | Auf einem Server: [Geburtstage und andere Jahrestage](#geburtstage-in-anderen-programmen-anzeigen) für Home Assistant oder einen Kalender freigeben |
 | Vorgaben für den Export | GEDCOM-Version und Umgang mit privaten Personen |
 | Speicherorte | Datenordner öffnen oder [ändern](Installation.md#datenordner-ändern), Ordner für Sicherungen |
 | Protokoll | Umfang der Fehleraufzeichnung, Protokoll öffnen oder leeren |

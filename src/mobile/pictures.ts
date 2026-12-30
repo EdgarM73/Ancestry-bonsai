@@ -2,6 +2,7 @@ import type Database from 'better-sqlite3'
 import { findMedia } from '../main/media-db'
 import { maxPictureBytes, toPreview, type Picture } from '../main/sync-pictures'
 import { SyncPlaceError } from '../main/sync-remote'
+import { shortHash } from '../shared/short-hash'
 import type { MediaPreview, OfflinePictures, StoredPicture, WaitingPhotos } from '../shared/types'
 
 /** Kleine Dateien neben der Datenbank. Sie gehören in keine Sicherung, denn der Server hat die Originale. */
@@ -25,15 +26,8 @@ export interface PictureSource {
 /** So lange fragt die Vorschau nicht erneut, wenn der Server nicht antwortet. Sonst wartete unterwegs jedes Bild einzeln. */
 const pauseMs = 60_000
 
-/** Kurzer Prüfwert des Dateinamens: Zeigt das Medium auf eine andere Datei, gilt das gespeicherte Bild nicht mehr. */
-function hashOf(text: string): string {
-  let hash = 0x811c9dc5
-  for (const byte of new TextEncoder().encode(text)) hash = Math.imul(hash ^ byte, 0x01000193) >>> 0
-  return hash.toString(16).padStart(8, '0')
-}
-
-/** Kennung, Prüfwert, Bildtyp und Länge. Nach einem Abbruch stimmt die Länge nicht, dann zählt die Datei nicht. */
-const startOf = (id: string, file: string): string => `${id}.${hashOf(file)}.`
+/** Kennung, Prüfwert des Dateinamens, Bildtyp und Länge. Zeigt das Medium auf eine andere Datei, gilt das gespeicherte Bild nicht mehr. Nach einem Abbruch stimmt die Länge nicht, dann zählt die Datei nicht. */
+const startOf = (id: string, file: string): string => `${id}.${shortHash(file)}.`
 const nameOf = (start: string, type: string, length: number): string => `${start}${type.replace('image/', '')}.${length}`
 
 export function createPictures({ database, load, local, store, shrink }: PictureSource) {

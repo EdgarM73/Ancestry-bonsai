@@ -1,11 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { describeFamily, familyOf } from '../../shared/kinship'
 import { formatLifeDates } from '../../shared/life-event'
-import { displayName } from '../../shared/person-name'
 import { filterPeople, sortPeople } from '../../shared/person-search'
 import type { Person, Relationship } from '../../shared/types'
-
-const maxHits = 8
+import { SearchHits } from './SearchHits'
+import { useSimilar } from './useSimilar'
 
 interface PersonPickerProps {
   label: string
@@ -37,6 +36,7 @@ export function PersonPicker({
   }, [selected])
 
   const hits = query.trim() ? sortPeople(filterPeople(people, query), 'lastName') : []
+  const similar = useSimilar(people, query)
   function finish(action: () => void) {
     moveFocus.current = true
     setQuery('')
@@ -68,19 +68,11 @@ export function PersonPicker({
             onCreate()
           }}>Neue Person</button>}
           {query.trim() && (
-            <div className="search-hits">
-              {hits.length === 0 && <p>Keine Treffer für „{query}“.</p>}
-              {hits.slice(0, maxHits).map((person) => (
-                <button key={person.id} type="button" onClick={() => finish(() => onSelect?.(person.id))}>
-                  <strong>{displayName(person)}</strong>{' '}
-                  <span className="hint">
-                    {[formatLifeDates(person), describeFamily(familyOf(person.id, people, relationships))]
-                      .filter(Boolean).join(' · ')}
-                  </span>
-                </button>
-              ))}
-              {hits.length > maxHits && <p>{hits.length - maxHits} weitere Treffer. Bitte genauer suchen.</p>}
-            </div>
+            <SearchHits query={query} hits={hits} similar={similar}
+              describe={(person) => [formatLifeDates(person), describeFamily(familyOf(person.id, people, relationships))]
+                .filter(Boolean).join(' · ')}
+              onSelect={(personId) => finish(() => onSelect?.(personId))}
+              more={(hidden) => <p>{hidden} weitere Treffer. Bitte genauer suchen.</p>} />
           )}
         </div>
       )}

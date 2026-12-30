@@ -1,8 +1,10 @@
-import { readFile, stat } from 'node:fs/promises'
+import { constants } from 'node:fs'
+import { access, readFile, stat } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fileNameOf, originalPath } from '../shared/media'
 import type { MediaPreview } from '../shared/types'
+import { readRestoredList } from './media-backup'
 import { toPreview, type Picture } from './sync-pictures'
 
 const maxPreviewSize = 40 * 1024 * 1024
@@ -57,28 +59,58 @@ export function imageType(bytes: Buffer): string | undefined {
   return undefined
 }
 
-export const previewMedia = async (file: string, folder: string | undefined, onlyFolder = false): Promise<MediaPreview> =>
-  toPreview(await readPicture(file, folder, onlyFolder))
+export interface MediaPlaces {
+  folder?: string
+  /** Vollständige Pfade zählen nicht; für den Server. */
+  onlyFolder?: boolean
+  /** Ordner mit wiederhergestellten Bildern und ihrer Liste. */
+  restored?: string
+}
 
-export async function readPicture(
-  file: string, folder: string | undefined, onlyFolder = false, maxBytes = maxPreviewSize
-): Promise<Picture> {
+export type FoundFile = { path: string; size: number } | { problem: string }
+
+/** Sucht am eigenen Pfad, dann unter den wiederhergestellten Bildern, zuletzt im Medienordner. */
+export async function findMediaFile(
+  { id, file }: { id: string; file: string }, { folder, onlyFolder, restored }: MediaPlaces
+): Promise<FoundFile> {
   const paths = readings(file)
   if (paths.some(isNetworkPath)) return { problem: 'Dateien auf anderen Rechnern im Netzwerk werden nicht geöffnet.' }
   if (paths.some(isWebAddress)) return { problem: 'Dateien aus dem Internet werden nicht geladen.' }
-  for (const candidate of mediaCandidates(file, folder, onlyFolder)) {
-    try {
-      const info = await stat(candidate)
-      if (!info.isFile()) continue
-      if (info.size > maxBytes) return { problem: 'Die Datei ist für eine Vorschau zu groß.' }
-      const bytes = await readFile(candidate)
-      const type = imageType(bytes)
-      return type
-        ? { type, bytes }
-        : { problem: 'Für diese Datei gibt es keine Vorschau.' }
-    } catch {
-      // Nicht vorhanden oder nicht lesbar: der nächste Ort zählt.
+  const lookUp = async (candidates: string[]): Promise<FoundFile | undefined> => {
+    for (const path of candidates) {
+      try {
+        const info = await stat(path)
+        if (!info.isFile()) continue
+        await access(path, constants.R_OK)
+        return { path, size: info.size }
+      } catch {
+        // Nicht vorhanden oder nicht lesbar: der nächste Ort zählt.
+      }
     }
+    return undefined
   }
-  return { problem: 'Die Datei wurde nicht gefunden.' }
+  const own = await lookUp(mediaCandidates(file, undefined, onlyFolder))
+  if (own) return own
+  const entry = restored ? (await readRestoredList(restored)).get(id) : undefined
+  return (restored && entry?.file === file ? await lookUp([join(restored, entry.name)]) : undefined)
+    ?? await lookUp(mediaCandidates(file, folder, onlyFolder))
+    ?? { problem: 'Die Datei wurde nicht gefunden.' }
+}
+
+export const previewMedia = async (medium: { id: string; file: string }, places: MediaPlaces): Promise<MediaPreview> =>
+  toPreview(await readPicture(medium, places))
+
+export async function readPicture(
+  medium: { id: string; file: string }, places: MediaPlaces, maxBytes = maxPreviewSize
+): Promise<Picture> {
+  const found = await findMediaFile(medium, places)
+  if ('problem' in found) return found
+  if (found.size > maxBytes) return { problem: 'Die Datei ist für eine Vorschau zu groß.' }
+  try {
+    const bytes = await readFile(found.path)
+    const type = imageType(bytes)
+    return type ? { type, bytes } : { problem: 'Für diese Datei gibt es keine Vorschau.' }
+  } catch {
+    return { problem: 'Die Datei wurde nicht gefunden.' }
+  }
 }

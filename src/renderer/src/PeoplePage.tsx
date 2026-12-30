@@ -8,6 +8,7 @@ import { pageSizes } from '../../shared/settings'
 import type { Person, Relationship } from '../../shared/types'
 import { Pager, SearchField } from './Paging'
 import { useEditing } from './permissions'
+import { useSimilar } from './useSimilar'
 
 export interface PeopleListState {
   filter: PersonFilter
@@ -29,6 +30,8 @@ interface PeoplePageProps {
   onCreate: () => void
   deletedCount: number
   onShowDeleted: () => void
+  /** Öffnet die Prüfung des ganzen Bestands. */
+  onCheck?: () => void
 }
 
 export function PeoplePage({ people, relationships, state, onState, onOpen, onCreate, ...props }: PeoplePageProps) {
@@ -39,6 +42,11 @@ export function PeoplePage({ people, relationships, state, onState, onOpen, onCr
     () => [...new Set(people.map((person) => person.birthPlace?.trim() ?? ''))].filter(Boolean).sort(), [people])
   const found = useMemo(
     () => sortPeople(applyFilter(people, relationships, filter), sort), [people, relationships, filter, sort])
+  // Beim Tippen ändert sich nur der Suchtext; dann bleibt das Verzeichnis der Namen gültig.
+  const filterKey = JSON.stringify({ ...filter, query: '' })
+  const allowed = useMemo(
+    () => applyFilter(people, relationships, { ...filter, query: '' }), [people, relationships, filterKey])
+  const similar = useSimilar(allowed, filter.query)
   const page = paginate(found, state.page, size)
   const filterCount = countFilters(filter)
   const limited = filterCount > 0 || Boolean(filter.query.trim())
@@ -55,6 +63,9 @@ export function PeoplePage({ people, relationships, state, onState, onOpen, onCr
         <div className="person-actions">
           {props.deletedCount > 0 && (
             <button type="button" onClick={props.onShowDeleted}>Entfernte Personen ({props.deletedCount})</button>
+          )}
+          {editing && props.onCheck && people.length > 0 && (
+            <button type="button" onClick={props.onCheck}>Bestand prüfen</button>
           )}
           {editing && <button type="button" className="primary" onClick={onCreate}>Person anlegen</button>}
         </div>
@@ -158,33 +169,43 @@ export function PeoplePage({ people, relationships, state, onState, onOpen, onCr
             </p>
           )}
           {found.length === 0 ? (
-            <p>Keine Person passt zu Suche und Filtern.</p>
+            <p>Keine Person passt {similar.length > 0 ? 'genau ' : ''}zu Suche und Filtern.</p>
           ) : (
-            <table className="people-table people-list">
-              <thead>
-                <tr><th>Name</th><th>Geboren</th><th>Gestorben</th><th className="wide-only">Geburtsort</th></tr>
-              </thead>
-              <tbody>
-                {page.items.map((person) => (
-                  <tr key={person.id} onClick={() => onOpen(person.id)}>
-                    <td>
-                      <button type="button" className="name-button" onClick={(event) => {
-                        event.stopPropagation()
-                        onOpen(person.id)
-                      }}>{listName(person)}</button>
-                      {person.private && <span className="badge">privat</span>}
-                    </td>
-                    <td>{person.birthDate}</td>
-                    <td>{person.death && (person.death.date ?? '†')}</td>
-                    <td className="wide-only">{formatPlace(person.birthPlace, person.birthPlaceAccuracy)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <PeopleTable people={page.items} onOpen={onOpen} />
           )}
           <Pager page={page} label="Personen" onPage={(next) => onState({ ...state, page: next })} />
+          {similar.length > 0 && (<>
+            <h3>Ähnlich geschrieben</h3>
+            <PeopleTable people={similar} onOpen={onOpen} />
+          </>)}
         </>
       )}
     </section>
+  )
+}
+
+function PeopleTable({ people, onOpen }: { people: Person[]; onOpen: (personId: string) => void }) {
+  return (
+    <table className="people-table people-list">
+      <thead>
+        <tr><th>Name</th><th>Geboren</th><th>Gestorben</th><th className="wide-only">Geburtsort</th></tr>
+      </thead>
+      <tbody>
+        {people.map((person) => (
+          <tr key={person.id} onClick={() => onOpen(person.id)}>
+            <td>
+              <button type="button" className="name-button" onClick={(event) => {
+                event.stopPropagation()
+                onOpen(person.id)
+              }}>{listName(person)}</button>
+              {person.private && <span className="badge">privat</span>}
+            </td>
+            <td>{person.birthDate}</td>
+            <td>{person.death && (person.death.date ?? '†')}</td>
+            <td className="wide-only">{formatPlace(person.birthPlace, person.birthPlaceAccuracy)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }

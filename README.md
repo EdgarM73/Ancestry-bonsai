@@ -4,7 +4,7 @@ Ancestry Bonsai ist eine lokale Desktop-Anwendung für übersichtliche Stammbäu
 
 ## Aktueller Stand
 
-Aktuell ist Version 2.5.0. Neu sind das Drucken des Stammbaums, auch als PDF, und Hilfen beim Eintragen von Personen; ein fertiges Mac-Paket gibt es nur für 2.1.0 ([Versionshinweise](docs/Versionshinweise-2.5.0.md)). Version 2.3.0 brachte eine App für Android, Einladungen per QR-Code, einen KI-Zugang auf dem Server und eine Übersicht in den Einstellungen ([Versionshinweise](docs/Versionshinweise-2.3.0.md)). Version 2.2.0 brachte Rollen auf dem Server und einen Lesezugang mit Passwort für Verwandte ohne Konto ([Versionshinweise](docs/Versionshinweise-2.2.0.md)). Version 2.1.0 brachte den Betrieb auf einem eigenen Server mit Docker und den KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
+Aktuell ist Version 2.6.0. Neu sind Bilder in der Sicherung, die Suche nach ähnlich geschriebenen Namen, eine Prüfung des ganzen Bestands und auf dem Server Jahrestage für Home Assistant und Kalender; ein fertiges Mac-Paket gibt es nur für 2.1.0 ([Versionshinweise](docs/Versionshinweise-2.6.0.md)). Version 2.5.0 brachte das Drucken des Stammbaums, auch als PDF, und Hilfen beim Eintragen von Personen ([Versionshinweise](docs/Versionshinweise-2.5.0.md)). Version 2.3.0 brachte eine App für Android, Einladungen per QR-Code, einen KI-Zugang auf dem Server und eine Übersicht in den Einstellungen ([Versionshinweise](docs/Versionshinweise-2.3.0.md)). Version 2.2.0 brachte Rollen auf dem Server und einen Lesezugang mit Passwort für Verwandte ohne Konto ([Versionshinweise](docs/Versionshinweise-2.2.0.md)). Version 2.1.0 brachte den Betrieb auf einem eigenen Server mit Docker und den KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
 
 - lokale SQLite-Persistenz
 - eigene Seiten für Stammbaum, Personen, Beziehungen, Quellen, Medien, Import und Export, Sicherung, Einstellungen und Hilfe
@@ -13,12 +13,14 @@ Aktuell ist Version 2.5.0. Neu sind das Drucken des Stammbaums, auch als PDF, un
 - KI-Zugang (MCP) in der Desktop-App: KI-Programme auf demselben Computer schlagen Personen aus Dokumenten vor, gespeichert wird erst nach einer Prüfung; direktes Ändern nur mit eigener Erlaubnis
 - eine [Android-App](docs/Installation.md#android), die offline bearbeitet und sich mit dem eigenen Server abgleicht
 - KI-Zugang auf dem Server: Claude im Web, auf dem Handy und andere Programme suchen und lesen nach einer Bestätigung im Browser ([Einrichtung](docs/Docker.md#ki-zugang))
+- Lesezugänge auf dem Server: Home Assistant, Skripte und Kalender zeigen die nächsten Geburtstage, Todestage und Hochzeitstage ([Einrichtung](docs/Docker.md#lesezugänge-für-programme))
 - eine Personenliste mit Filtern, Sortierung und seitenweiser Anzeige sowie eine Detailseite je Person
 - Anlegen, Bearbeiten, Löschen und Wiederherstellen von Personen, Quellen, Belegen und Medien, auch später über eigene Listen
 - Genauigkeit von Ortsangaben („ungefähr“ oder „unsicher“) bei allen Ereignissen
 - frei wählbaren Datenordner in den Einstellungen (nicht bei der portablen Version)
 - örtliches Protokoll für die Fehlersuche ohne Namen, Notizen und Dateipfade
-- Suche nach Namen, Geburtsort und Geburtsdatum
+- Suche nach Namen, Geburtsort und Geburtsdatum, auch bei ähnlicher Schreibweise
+- Prüfung des ganzen Bestands auf unmögliche, unwahrscheinliche und fehlende Angaben
 - Eltern-Kind-, Partner-, Adoptiv- und Pflegebeziehungen
 - Stammbaumansicht für alle, die nahe Familie, Ahnen oder Nachkommen, begrenzbar auf wenige Generationen
 - Auswahl, Zoom und temporäres Ausblenden von Zweigen
@@ -27,7 +29,7 @@ Aktuell ist Version 2.5.0. Neu sind das Drucken des Stammbaums, auch als PDF, un
 - Unterstützung der Versionserkennung für GEDCOM 7.0 (einschließlich 7.0.x), 5.5.1 und 5.5, jeweils in UTF-8
 - GEDCOM-Export (7.0 und 5.5.1) des ganzen Stammbaums oder eines Familienzweigs mit Verlustbericht
 - einen Importbericht mit Personen-, Familien- und Warnungsangaben
-- SQLite-Sicherungen und Wiederherstellung mit ersten Fehlerfalltests
+- SQLite-Sicherungen, in der Desktop-App und täglich auf dem Server samt Bildern, und Wiederherstellung mit ersten Fehlerfalltests
 - Bedienung aller Kernaufgaben mit der Tastatur
 - Testskripte für GEDCOM-Parsing und SQLite-Neuladevorgänge
 - Paket-Skripte für Windows, Linux und macOS sowie eine [Installationsanleitung](docs/Installation.md) für alle drei Systeme
@@ -155,7 +157,7 @@ Bilder erscheinen bei der Person oder Partnerschaft, sobald **Medien** aufgeklap
 genannten Pfad. Ist sie dort nicht, etwa nach einem Export aus Gramps Web, sucht sie den Dateinamen im
 **Medienordner**, der sich unter **Medien** auswählen lässt. Netzwerkpfade und Internetadressen aus Dateien werden aus
 Sicherheitsgründen nicht geöffnet; ein Medienordner im Netzwerk ist dagegen möglich. Sicherungen enthalten die
-Verweise, aber nicht die Bilddateien.
+Verweise; die Dateien legt die Desktop-App auf Wunsch in den Ordner `Ancestry Bonsai Bilder` daneben.
 
 ## Sicherung
 

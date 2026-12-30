@@ -2,7 +2,7 @@ import type { Paper } from './print-layout'
 import type {
   AiAccessChange, AiAccessStatus, AppSettings, BackupReport, Citation, ConflictDecision, DataFolderChange, DeletedPerson, DeletedRecord,
   GedcomExportCheck, GedcomExportOptions, GedcomExportReport, GedcomImportPreview, GedcomImportReport, MatchData, MatchDataEntry, MatchPartner, MatchPreview,
-  MatchStatus, Media, MediaLink, MediaPreview, MediaRecords, MergeChoices, MergeResult, OfflinePictures, OpenConflicts, Person, Relationship, Source, SourceRecords,
+  MatchStatus, Media, MediaLink, MediaPreview, MediaRecords, MergeChoices, MergeResult, OfflinePictures, OpenConflicts, Person, Relationship, RestoreReport, Source, SourceRecords,
   StorageInfo, StoredPicture, SyncSelection, SyncSetupResult, SyncStatus
 } from './types'
 
@@ -57,8 +57,9 @@ export function createApi(invoke: Invoke) {
       invoke('relationships:create', relationship, newPerson),
     updateRelationship: (relationship: Relationship): Promise<void> => invoke('relationships:update', relationship),
     removeRelationship: (relationshipId: string): Promise<void> => invoke('relationships:remove', relationshipId),
-    createBackup: (): Promise<BackupReport | null> => invoke('backup:create'),
-    restoreBackup: (): Promise<{ people: number; createdAt: string } | null> => invoke('backup:restore'),
+    /** Bilder sichert nur die Desktop-App; Server und Handy übergehen die Angabe. */
+    createBackup: (withPictures = false): Promise<BackupReport | null> => invoke('backup:create', withPictures),
+    restoreBackup: (): Promise<RestoreReport | null> => invoke('backup:restore'),
     checkSync: (): Promise<SyncStatus> => invoke('sync:check'),
     applySync: (): Promise<SyncStatus> => invoke('sync:apply'),
     selectSyncFolder: (): Promise<SyncSelection | null> => invoke('sync:select-folder'),
@@ -123,5 +124,5 @@ export const readOnlyChannels = new Set([
   'sync:check', 'sync:apply', 'sync:select-folder', 'sync:unlock', 'sync:leave', 'sync:remove-device', 'sync:list-open',
   'access:list', 'access:create', 'access:pair', 'access:remove',
   'invite:list', 'invite:create', 'invite:renew', 'invite:remove', 'guest:status', 'guest:set-password', 'guest:remove',
-  'ai:status', 'ai:enable', 'ai:disable', 'ai:remove'
+  'ai:status', 'ai:enable', 'ai:disable', 'ai:remove', 'reader:list', 'reader:create', 'reader:remove'
 ])

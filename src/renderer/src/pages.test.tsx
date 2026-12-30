@@ -3,11 +3,13 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { citableDetails, partnerEventLabels, personEventLabels } from '../../shared/details'
 import { emptyFilter } from '../../shared/person-search'
+import { checkPeople } from '../../shared/people-check'
 import { defaultSettings } from '../../shared/settings'
-import type { Citation, Media, MediaRecords, MatchPartner, MatchStatus, OpenConflict, Person, Relationship, ServerAiStatus, Source, SyncStatus } from '../../shared/types'
+import type { Citation, Media, MediaRecords, MatchPartner, MatchStatus, OpenConflict, Person, ReadAccess, ReadAccessInput, Relationship, ServerAiStatus, Source, SyncStatus } from '../../shared/types'
 import { AiAccessPanel, ProposalContent, ProposalList, ProposalNotice, setupEntry } from './AiAccess'
 import { App } from './App'
-import { BackupPanel } from './BackupPanel'
+import { BackupPanel, BackupResult, describeRestored } from './BackupPanel'
+import { CheckPage } from './CheckPage'
 import { ConflictList } from './ConflictsPage'
 import { DeletedPage } from './DeletedPage'
 import { ExportPanel } from './ExportPanel'
@@ -19,15 +21,18 @@ import { MatchDataSummary, MatchEntryView } from './MatchDataPage'
 import { PartnerCard } from './MatchesPage'
 import { MediaList, MediaOfOwner } from './Media'
 import { initialPeopleList, PeoplePage } from './PeoplePage'
-import { MergePage } from './MergePage'
+import { MergeHits, MergePage } from './MergePage'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
 import { PersonSearch } from './PersonSearch'
+import { SearchHits } from './SearchHits'
 import { PrintPage } from './PrintPage'
 import { RelationshipPanel } from './RelationshipPanel'
 import { initialRelationshipList, RelationshipsPage } from './RelationshipsPage'
 import { GuestAccessPanel } from './GuestAccessPanel'
 import { ServerAiView } from './ServerAiPanel'
+import { newReader, ReadAccessPanel, ReadAccessView } from './ReadAccessPanel'
+import type { Place } from './runtime'
 import { canEdit, canManage, EditingContext } from './permissions'
 import { SectionRows, SettingsPage } from './SettingsPage'
 import { ExportDefaultsPanel, LogPanel, StoragePanel } from './SettingsPanels'
@@ -73,6 +78,19 @@ const mediaRecords: MediaRecords = {
 }
 const none = (): void => {}
 const later = async (): Promise<void> => {}
+const searchHits = (hits: Person[], similar: Person[], query = attack) => (
+  <SearchHits query={query} hits={hits} similar={similar} describe={({ birthPlace }) => birthPlace ?? ''} onSelect={none}
+    more={(count) => <p>{count} weitere</p>} />
+)
+const named = (firstName: string, lastName: string, more: Partial<Person> = {}): Person => (
+  { id: firstName + lastName, firstName, lastName, birthDate: '', birthPlace: '', private: false, ...more } as Person)
+const checkPage = (people: Person[], checked: string[] = [], relationships: Relationship[] = []) => (
+  <CheckPage people={people} relationships={relationships} allRelationships={relationships} checked={checked} onChecked={later} onOpen={none} />
+)
+const backupPanel = (place: Place, mediaCount: number, waitingPhotos?: number) => (
+  <BackupPanel place={place} mediaCount={mediaCount} waitingPhotos={waitingPhotos} onStatus={none} onRestored={later} />
+)
+const backupReport = { fileName: 'x.abk', people: 2, createdAt: '2026-12-30T10:00:00.000Z', sha256: 'a' }
 
 const personPage = (shown: Person): ReactNode => (
   <PersonPage person={shown} people={people} relationships={relationships} onOpen={none} onEdit={none} onDelete={none}
@@ -130,6 +148,13 @@ const serverAi = (isManager: boolean, status: Partial<ServerAiStatus> = {}) => (
   <ServerAiView isManager={isManager} busy={false} onEnable={none} onDisable={none} onRemove={none} onCopy={none}
     status={{ enabled: true, url: 'https://familie.example.org/mcp', connections: [], ...status }} />
 )
+const readers = (more: Partial<ComponentProps<typeof ReadAccessView>> = {}): ReactNode => (
+  <ReadAccessView entries={[]} form={newReader} created={null} busy={false} onForm={none} onCreate={none} onCopy={none} onDone={none}
+    onRemove={none} {...more} />
+)
+const reader: ReadAccess = {
+  ...newReader, id: 'r', name: 'Anzeige', account: 'Frodo', createdAt: '2026-12-29T10:00:00.000Z'
+}
 const connection = { id: 'k', program: attack, own: true, createdAt: '2026-12-29T10:00:00.000Z' }
 const proposal = { id: 'k', title: attack, receivedAt: '2026-12-26T10:00:00.000Z', people: 1, relationships: 1 }
 
@@ -194,6 +219,9 @@ const pages: Array<[string, ReactNode]> = [
     <SyncQuestion offer={{ devices: [attack], records: 3, id: 'a:1' }} onApply={none} onPostpone={none} />
   )],
   ['KI-Zugang des Servers', serverAi(true, { url: attack, connections: [{ ...connection, id: attack, account: attack, dormant: true }] })],
+  ['Lesezugänge für Programme', readers({
+    entries: [{ ...reader, name: attack, account: attack }], created: { id: 'r1', name: attack, use: 'programm', url: attack, key: attack }
+  })],
   ['Personenabgleich mit Fehler', matchPanel({ keyHost: attack, exchangeHost: attack, problem: attack })],
   ['Treffer aus dem Personenabgleich', partnerCard({ allowed: true, contact: attack })],
   ['Hinweis auf einen KI-Vorschlag', <ProposalNotice proposal={proposal} onOpen={none} onPostpone={none} />],
@@ -232,6 +260,158 @@ describe('Übrige Seiten', () => {
     expect(html.indexOf('>Speichern<')).toBeLessThan(html.indexOf('form-grid'))
   })
 
+  it('listet Auffälliges nach Gruppen und nimmt Geprüftes heraus', () => {
+    const wrong = [
+      named('Anna', 'Falsch', { birthDate: '31.02.1850', death: {} }), named('Berta', 'Alt', { birthDate: '1700', death: { date: '1900' } }),
+      named('Carl', 'Jung', { birthDate: String(new Date().getFullYear() - 40) })
+    ]
+    const html = renderToStaticMarkup(checkPage(wrong))
+    expect(html).toContain('Bestand prüfen (3)')
+    const titles = ['Unmögliche Angaben (1)', 'Unwahrscheinliche Angaben (1)', 'Vielleicht noch lebend und nicht privat (1)', 'Lücken (3)']
+    const places = titles.map((title) => html.indexOf(title))
+    expect(places.every((place) => place >= 0)).toBe(true)
+    expect([...places].sort((left, right) => left - right)).toEqual(places)
+    expect(html.match(/<details[^>]*>/g)!.map((tag) => tag.includes('open'))).toEqual([true, true, true, false])
+    expect(html).toContain('aria-label="Anna Falsch: Ist in Ordnung"')
+    expect(html).toContain('Geburt: Den 31.02.1850 gibt es nicht.')
+    expect(html).toContain('Kennzeichnen Sie lebende Personen als privat, bevor Sie den Stammbaum freigeben.')
+    expect(html).not.toContain('ausgeblendet')
+
+    const first = checkPeople(wrong, [], new Date().getFullYear()).find(({ group }) => group === 'impossible')!
+    const checked = renderToStaticMarkup(checkPage(wrong, [first.key, 'gibt-es-nicht-mehr']))
+    expect(checked).toContain('Bestand prüfen (2)')
+    expect(checked).toContain('1 Hinweis ausgeblendet.')
+    expect(checked).toContain('>Wieder zeigen<')
+    expect(checked).not.toContain('Unmögliche Angaben')
+  })
+
+  it('nennt niemanden ohne Beziehung, dessen Verwandte ausgeblendet sind', () => {
+    const fine = named('Anna', 'Gut', { birthDate: '1800', death: {} })
+    const hidden: Relationship = { id: 'k', type: 'parent_child', fromPersonId: fine.id, toPersonId: 'privat', status: 'active' }
+    expect(renderToStaticMarkup(
+      <CheckPage people={[fine]} relationships={[]} allRelationships={[hidden]} checked={[]} onChecked={later} onOpen={none} />
+    )).not.toContain('Lücken')
+  })
+
+  it('sagt, wenn nichts auffällt', () => {
+    const fine = named('Anna', 'Gut', { birthDate: '1800', death: {} })
+    const html = renderToStaticMarkup(checkPage([fine]))
+    expect(html).toContain('Bestand prüfen (0)')
+    expect(html).toContain('Keine Auffälligkeiten gefunden.')
+    expect(html).toContain('Lücken (1)')
+    expect(html).not.toContain('Kennzeichnen Sie')
+  })
+
+  it('bietet die Prüfung nur zum Bearbeiten und nur mit Personen an', () => {
+    const list = (shown: Person[], onCheck?: () => void) => (
+      <PeoplePage people={shown} relationships={[]} state={initialPeopleList} onState={none} onOpen={none} onCreate={none}
+        deletedCount={0} onShowDeleted={none} onCheck={onCheck} />
+    )
+    expect(renderToStaticMarkup(list(people, none))).toContain('>Bestand prüfen<')
+    expect(renderToStaticMarkup(list([], none))).not.toContain('Bestand prüfen')
+    expect(renderToStaticMarkup(list(people))).not.toContain('Bestand prüfen')
+    expect(renderToStaticMarkup(<EditingContext value={false}>{list(people, none)}</EditingContext>)).not.toContain('Bestand prüfen')
+  })
+
+  it('trennt die Sätze über die Sicherung', () => {
+    expect(renderToStaticMarkup(backupPanel('desktop', 0))).toContain('Prüfsumme. Ist der Geräteabgleich')
+  })
+
+  it('erklärt den Bilderordner in der Hilfe nur dort, wo es ihn gibt', () => {
+    expect(renderToStaticMarkup(helpPage('desktop'))).toContain('Ancestry Bonsai Bilder')
+    for (const place of ['server', 'browser'] as const) {
+      const html = renderToStaticMarkup(helpPage(place))
+      expect(html).not.toContain('Ancestry Bonsai Bilder')
+      expect(html).toContain('Bilddateien sind darin nicht enthalten')
+    }
+  })
+
+  it('zeigt ähnliche Schreibweisen unter den genauen Treffern', () => {
+    const numbered = (name: string, count: number): Person[] =>
+      Array.from({ length: count }, (_, index) => named(`Nr${index + 1}`, name))
+    const html = (hits: Person[], similar: Person[]) => renderToStaticMarkup(searchHits(hits, similar, 'Maier'))
+    const both = html(numbered('Maier', 2), numbered('Meyer', 9))
+    expect(both.lastIndexOf('Maier')).toBeLessThan(both.indexOf('Ähnlich geschrieben'))
+    expect(both.indexOf('Ähnlich geschrieben')).toBeLessThan(both.indexOf('Meyer'))
+    // Zusammen höchstens acht, davon mindestens drei ähnliche.
+    const count = (text: string, name: string): number => text.split(` ${name}</strong>`).length - 1
+    expect([count(both, 'Maier'), count(both, 'Meyer')]).toEqual([2, 6])
+    const many = html(numbered('Maier', 20), numbered('Meyer', 9))
+    expect([count(many, 'Maier'), count(many, 'Meyer')]).toEqual([5, 3])
+    expect(many).toContain('15 weitere')
+    expect(count(html(numbered('Maier', 20), []), 'Maier')).toBe(8)
+    expect(html([], numbered('Meyer', 1))).toContain('Keine genauen Treffer für „Maier“.')
+    expect(html([], [])).toContain('Keine Treffer für „Maier“.')
+    expect(html([], [])).not.toContain('Ähnlich')
+  })
+
+  it('zeigt ähnliche Schreibweisen in der Personenliste, auch mit weiteren Filtern', () => {
+    const list = (filter: Partial<typeof emptyFilter>) => renderToStaticMarkup(
+      <PeoplePage people={[named('Anna', 'Maier', { sex: 'F' }), named('Berta', 'Meyer', { sex: 'F' }), named('Carl', 'Mayr', { sex: 'M' })]}
+        relationships={[]} state={{ ...initialPeopleList, filter: { ...emptyFilter, ...filter } }} onState={none} onOpen={none}
+        onCreate={none} deletedCount={0} onShowDeleted={none} />)
+    const found = list({ query: 'Maier' })
+    expect(found).toContain('Personen (1 von 3)')
+    expect(found).toMatch(/Maier, Anna.*Ähnlich geschrieben.*Meyer, Berta/s)
+    expect(found).toContain('Mayr, Carl')
+    const women = list({ query: 'Maier', sex: 'F' })
+    expect(women).toContain('Meyer, Berta')
+    expect(women).not.toContain('Mayr, Carl')
+    const nobody = list({ query: 'Maihr' })
+    expect(nobody).toContain('Keine Person passt genau zu Suche und Filtern.')
+    expect(nobody).toContain('Maier, Anna')
+    expect(list({ query: 'Xyz' })).toContain('Keine Person passt zu Suche und Filtern.')
+    expect(list({})).not.toContain('Ähnlich geschrieben')
+  })
+
+  it('zeigt ähnliche Schreibweisen beim Zusammenführen', () => {
+    const hits = (query: string, found: Person[], similar: Person[]) =>
+      renderToStaticMarkup(<MergeHits query={query} found={found} similar={similar} onSelect={none} />)
+    expect(hits('Maier', [], [named('Berta', 'Meyer')])).toMatch(/Kein Eintrag passt genau\..*Ähnlich geschrieben.*Mit Berta Meyer vergleichen/s)
+    expect(hits('Maier', [], [])).toContain('Nichts passt zur Suche.')
+    expect(hits('', [named('Berta', 'Meyer')], [])).not.toContain('Ähnlich')
+  })
+
+  it('bietet Bilder nur in der Desktop-App zum Mitsichern an, wenn es welche gibt', () => {
+    const [desktop, empty, server, phone] = [
+      backupPanel('desktop', 3), backupPanel('desktop', 0), backupPanel('server', 3), backupPanel('browser', 3, 2)
+    ].map((page) => renderToStaticMarkup(page))
+    expect(desktop).toMatch(/<input type="checkbox" checked=""\/> Bilder und Dokumente mitsichern/)
+    for (const html of [empty, server, phone]) expect(html).not.toContain('mitsichern')
+    expect(desktop).not.toContain('Bilddateien sind nicht enthalten')
+    for (const html of [server, phone]) expect(html).toContain('Bilddateien sind nicht enthalten')
+    expect(phone).toContain('2 neue Fotos hat Ihr Server noch nicht. Sie stehen in keiner Sicherung.')
+    expect(renderToStaticMarkup(backupPanel('browser', 3, 1))).toContain('1 neues Foto hat Ihr Server noch nicht. Es steht in keiner Sicherung.')
+    expect(renderToStaticMarkup(backupPanel('browser', 3, 0))).not.toContain('Ihr Server noch nicht')
+  })
+
+  it('nennt nach der Sicherung, wie viele Bilder dabei sind und welche fehlen', () => {
+    const result = (pictures?: ComponentProps<typeof BackupResult>['report']['pictures']) =>
+      renderToStaticMarkup(<BackupResult report={{ ...backupReport, pictures }} />)
+    expect(result()).not.toContain('Bilder')
+    expect(result({ saved: 3, missing: [] })).toContain('3 Bilder und Dokumente gesichert.')
+    expect(result({ saved: 1, missing: [] })).toContain('1 Bild oder Dokument gesichert.')
+    const many = result({ saved: 0, missing: Array.from({ length: 25 }, (_, index) => `Bild ${index + 1}.`) })
+    expect(many).toContain('25 nicht gefunden:')
+    expect(many).toContain('Bild 20.')
+    expect(many).not.toContain('Bild 21.')
+    expect(many).toContain('und 5 weitere')
+    expect(result({ saved: 1, missing: [], problem: 'Kein Platz' })).toMatch(/field-error[^>]*>Kein Platz/)
+  })
+
+  it('sagt nach dem Wiederherstellen, was aus den Bildern wurde', () => {
+    const text = (pictures?: Parameters<typeof describeRestored>[0]['pictures']) =>
+      describeRestored({ people: 5, createdAt: '', pictures })
+    const start = 'Sicherung wiederhergestellt: 5 Personen'
+    expect(text()).toBe(start)
+    expect(text({ restored: 3, missing: 0 })).toBe(`${start}, 3 Bilder zurückgeholt`)
+    expect(text({ restored: 0, missing: 1 })).toBe(`${start}, 1 Bild fehlt`)
+    expect(text({ restored: 1, missing: 2 })).toBe(`${start}, 1 Bild zurückgeholt, 2 Bilder fehlen`)
+    expect(text({ restored: 0, missing: 0 })).toBe(start)
+    expect(text('skipped')).toBe(`${start}, ohne Bilder`)
+    expect(text('failed')).toBe(`${start}, aber die Bilder konnten nicht zurückgeholt werden`)
+  })
+
   it('zeigt am Datum ein Beispiel und bei unmöglichen Angaben stattdessen einen Hinweis', () => {
     const form = (birthDate?: string, death?: string) => renderToStaticMarkup(
       <PersonForm person={person('a', { birthDate, death: { date: death }, events: [] })} onSave={later} onClose={none} />)
@@ -262,7 +442,15 @@ describe('Übrige Seiten', () => {
     ), 'Legen Sie eine Person an.'],
     ['Neue Person', <PersonForm onSave={later} onClose={none} />, 'Speichern'],
     ['Suche', <PersonSearch people={people} onSelect={none} onShowAll={none} />, 'search'],
-    ['Sicherung', <BackupPanel onStatus={none} onRestored={later} />, 'Sicherung'],
+    ['Bestand prüfen', checkPage([
+      person('a', { birthDate: `31.02.1850 ${attack}` }), person('b', { sex: 'F', birthDate: '1700' })
+    ], [], [{ id: 'k', type: 'parent_child', fromPersonId: 'b', toPersonId: 'a', status: 'active' }]), 'Unmögliche Angaben'],
+    ['Suchtreffer', searchHits([people[0]], [people[1]]), 'Ähnlich geschrieben'],
+    ['Treffer beim Zusammenführen', <MergeHits query={attack} found={[people[0]]} similar={[people[1]]} onSelect={none} />, 'Ähnlich geschrieben'],
+    ['Sicherung', backupPanel('desktop', 3), 'Bilder und Dokumente mitsichern'],
+    ['Ergebnis der Sicherung', (
+      <BackupResult report={{ ...backupReport, pictures: { saved: 1, missing: [attack], problem: attack } }} />
+    ), '1 nicht gefunden'],
     ['Import', <ImportPanel place="desktop" onStatus={none} onImported={later} />, 'GEDCOM-Datei importieren'],
     ['Export', (
       <ExportPanel people={people} settings={{ ...defaultSettings, exportPrivatePeople: 'include' }} onStatus={none} />
@@ -322,6 +510,14 @@ describe('Übrige Seiten', () => {
     ['KI-Verbindung ohne Benutzung', serverAi(false, { connections: [connection] }), 'noch nicht benutzt'],
     ['Ruhende KI-Verbindung', serverAi(false, { connections: [{ ...connection, dormant: true }] }), 'wartet auf eine neue Anmeldung'],
     ['KI-Verbindung eines anderen Kontos', serverAi(true, { connections: [{ ...connection, own: false, account: 'Bilbo' }] }), 'von Bilbo'],
+    ['Lesezugänge, noch keine', readers(), 'placeholder="z. B. Home Assistant"'],
+    ['Lesezugang mit Hinweis auf Privates', readers(), 'fehlen lebende Personen, die Sie als privat gekennzeichnet haben.'],
+    ['Lesezugang als Kalender', readers({ form: { ...newReader, use: 'kalender' } }), 'Wer die Adresse kennt, sieht die Termine.'],
+    ['Lesezugang ohne Benutzung', readers({ entries: [reader] }), 'Anzeige (Programm), angelegt von Frodo am 29.12.2026, noch nicht benutzt'],
+    ['Lesezugang als Kalender in der Liste', readers({ entries: [{ ...reader, use: 'kalender', usedAt: '2026-12-30' }] }), 'zuletzt benutzt am 30.12.2026'],
+    ['Ruhender Lesezugang', readers({ entries: [{ ...reader, dormant: true }] }), 'ruht, bis sich dieses Konto mit der Rolle „Verwalten“ neu anmeldet'],
+    ['Lesezugang ohne private Personen', readers({ entries: [{ ...reader, hidden: 7 }] }), 'In den nächsten zwölf Monaten fehlen 7 Jahrestage privater Personen.'],
+    ['Lesezugang ohne eine private Person', readers({ entries: [{ ...reader, hidden: 1 }] }), 'In den nächsten zwölf Monaten fehlt 1 Jahrestag privater Personen.'],
     ['Lesezugang', <GuestAccessPanel livingCount={3} onShowLiving={none} />, 'ohne erfassten Tod: 3'],
     ['Zugänge auf dem Server', <DeviceAccessPanel onOpenInvitations={none} />, 'QR-Code anlegen'],
     ['Einladungen', <InvitationPanel />, 'Einladung erstellen'],
@@ -388,10 +584,47 @@ describe('Seiten auf dem Server ohne die Rolle „Verwalten“', () => {
   })
 })
 
+describe('Lesezugänge für Programme', () => {
+  const html = (...given: Parameters<typeof readers>): string => renderToStaticMarkup(readers(...given))
+
+  it('beginnen mit den üblichen Arten und ohne private Personen', () => {
+    const boxes = [...html().matchAll(/<input type="checkbox"([^>]*)\/>\s*([^<]*)/g)].map(([, more, label]) => [label.trim(), more.includes('checked')])
+    expect(boxes).toEqual([
+      ['Geburtstage lebender Personen', true], ['Todestage', true], ['Hochzeitstage', true],
+      ['Gedenktage: Geburts- und Hochzeitstage Verstorbener', false], ['Weitere Tage, etwa Taufe, Konfirmation und Verlobung', false],
+      ['Auch private Personen', false], ['Ohne Alter und Jahr', false]
+    ])
+    expect(html()).not.toContain('Wer die Adresse kennt')
+  })
+
+  it('lassen sich erst mit Namen und einer Art anlegen', () => {
+    const blocked = (more: Partial<ReadAccessInput>): boolean =>
+      /<button type="submit" disabled="">Zugang anlegen/.test(html({ form: { ...newReader, ...more } }))
+    expect([blocked({}), blocked({ name: 'A', kinds: [] }), blocked({ name: 'A' })]).toEqual([true, true, false])
+  })
+
+  it('zeigen den Schlüssel nur nach dem Anlegen', () => {
+    const program = html({ created: { id: 'r1', name: 'Anzeige', use: 'programm', url: 'https://a.example/lesen/v1/jahrestage', key: 'SCHLUESSEL' } })
+    for (const part of ['Nur jetzt zu sehen.', 'value="SCHLUESSEL"', 'value="https://a.example/lesen/v1/jahrestage"', 'Schlüssel kopieren']) {
+      expect(program).toContain(part)
+    }
+    const calendar = html({ created: { id: 'r2', name: 'Handy', use: 'kalender', url: 'https://a.example/k.ics' } })
+    // Ein weiterer Zugang verdrängte sonst den Schlüssel, bevor er kopiert ist.
+    expect(html({ form: { ...newReader, name: 'Zweiter' }, created: { id: 'r2', name: 'Handy', use: 'kalender', url: 'x' } }))
+      .toContain('<button type="submit" disabled="">Zugang anlegen')
+    expect(calendar).toContain('Adresse kopieren')
+    expect(calendar).not.toContain('Schlüssel kopieren')
+  })
+
+  it('schweigen, wenn nichts fehlt', () => {
+    expect(html({ entries: [{ ...reader, hidden: 0 }] })).not.toContain('zwölf Monaten')
+  })
+})
+
 describe('Übersicht der Einstellungen', () => {
   const rows = (more: Partial<SectionSources>): string => renderToStaticMarkup(
     <SectionRows groups={sectionGroups(serverContext)} place="server" onOpen={none} sources={{
-      settings: defaultSettings, match: null, ai: null, storage: undefined, access: 'failed', invited: [], guest: undefined,
+      settings: defaultSettings, match: null, ai: null, storage: undefined, access: 'failed', invited: [], guest: undefined, readers: [],
       serverAi: null, sync: { ...syncStatus, otherDevices: [1, 2].map((id) => ({ id: `${id}`, name: 'Laptop' })) }, ...more
     }} />)
 
@@ -401,7 +634,7 @@ describe('Übersicht der Einstellungen', () => {
     expect(texts).toEqual([
       'Geräteabgleich Aktiv, andere Geräte: 2', 'Geräte verbinden Zustand nicht verfügbar',
       'Verwandte und Bekannte einladen Noch niemand eingeladen', 'Lesezugang mit Passwort',
-      'Vorgaben für den Export GEDCOM 7.0, private Personen weglassen'
+      'Lesezugänge für Programme Noch keine Zugänge', 'Vorgaben für den Export GEDCOM 7.0, private Personen weglassen'
     ])
   })
 
@@ -424,6 +657,7 @@ describe('Seiten der einzelnen Bereiche', () => {
     ['Geräte verbinden', <DeviceAccessPanel onOpenInvitations={none} />],
     ['Verwandte und Bekannte einladen', <InvitationPanel />],
     ['Lesezugang mit Passwort', <GuestAccessPanel livingCount={0} onShowLiving={none} />],
+    ['Lesezugänge für Programme', <ReadAccessPanel />],
     ['Personenabgleich', matchPanel({})],
     ['KI-Zugang (MCP)', <AiAccessPanel status={null} onStatusChange={none} />],
     ['Vorgaben für den Export', <ExportDefaultsPanel settings={defaultSettings} onChange={none} />],
@@ -464,9 +698,11 @@ describe('Wege zu den Einstellungen', () => {
   })
 
   it('führen in der Hilfe des Servers zu den Bereichen für „Verwalten“', () => {
-    expect(buttons(helpPage('server', ['sync', 'access', 'invite', 'guest', 'ai', 'export']))).toEqual([
-      'Einstellungen → Geräteabgleich', 'Geräte verbinden', 'Verwandte und Bekannte einladen', 'Einstellungen'
+    expect(buttons(helpPage('server', ['sync', 'access', 'invite', 'guest', 'ai', 'reader', 'export']))).toEqual([
+      'Einstellungen → Geräteabgleich', 'Geräte verbinden', 'Verwandte und Bekannte einladen', 'Lesezugänge für Programme', 'Einstellungen'
     ])
+    expect(text(helpPage('desktop'))).not.toContain('Lesezugänge')
+    expect(text(helpPage('server', [], false))).not.toContain('Lesezugänge')
   })
 
   it('bleiben Text, wo es den Bereich nicht gibt, etwa in der Demo', () => {

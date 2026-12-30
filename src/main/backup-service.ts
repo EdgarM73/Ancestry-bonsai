@@ -9,9 +9,12 @@ import type { BackupReport } from '../shared/types'
 import {
   assertChecksum, assertManifest, assertRestorable, databaseEntryName, describeSnapshot, manifestEntryName
 } from './backup-format'
+import { assertPictureList, pictureListName, type PictureList } from './media-backup'
 
 /** Packt eine abgeschlossene Datenbankkopie mit Manifest und Prüfsumme in ein Archiv. */
-function buildArchive(snapshotPath: string): { archive: Buffer; people: number; createdAt: string; sha256: string } {
+function buildArchive(
+  snapshotPath: string, pictures?: PictureList
+): { archive: Buffer; people: number; createdAt: string; sha256: string } {
   const databaseBuffer = readFileSync(snapshotPath)
   const snapshot = new Database(snapshotPath, { readonly: true })
   try {
@@ -19,6 +22,8 @@ function buildArchive(snapshotPath: string): { archive: Buffer; people: number; 
     const zip = new AdmZip()
     zip.addFile(databaseEntryName, databaseBuffer)
     zip.addFile(manifestEntryName, Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'))
+    // Frühere Versionen lesen nur die beiden Einträge davor und übergehen diesen.
+    if (pictures) zip.addFile(pictureListName, Buffer.from(JSON.stringify(pictures, null, 2), 'utf8'))
     return {
       archive: zip.toBuffer(), people: manifest.personCount, createdAt: manifest.createdAt, sha256: manifest.sha256
     }
@@ -46,7 +51,8 @@ export function createMigrationBackup(
 
 export async function createBackup(
   database: Database.Database,
-  archivePath: string
+  archivePath: string,
+  pictures?: PictureList
 ): Promise<BackupReport> {
   const tempDir = join(tmpdir(), `ancestry-bonsai-${randomUUID()}`)
   await mkdir(tempDir, { recursive: true })
@@ -54,7 +60,7 @@ export async function createBackup(
 
   try {
     await database.backup(databasePath)
-    const { archive, ...details } = buildArchive(databasePath)
+    const { archive, ...details } = buildArchive(databasePath, pictures)
     const temporaryArchive = join(dirname(archivePath), `.ancestry-backup-${randomUUID()}.tmp`)
     try {
       await writeFile(temporaryArchive, archive, { flag: 'wx' })
@@ -69,6 +75,28 @@ export async function createBackup(
   }
 }
 
+function openArchive(archivePath: string): AdmZip {
+  try {
+    return new AdmZip(archivePath)
+  } catch {
+    throw new Error('Die Datei ist kein lesbares Sicherungsarchiv.')
+  }
+}
+
+/** Welche Bilder neben der Sicherung liegen; fehlt bei Sicherungen ohne Bilder. Eine unbrauchbare Liste ist ein Fehler. */
+export function readPictureList(archivePath: string): PictureList | undefined {
+  const entry = openArchive(archivePath).getEntry(pictureListName)
+  if (!entry) return undefined
+  let list: unknown
+  try {
+    list = JSON.parse(entry.getData().toString('utf8'))
+  } catch {
+    // Dieselbe Meldung wie bei einem unbrauchbaren Inhalt.
+  }
+  assertPictureList(list)
+  return list
+}
+
 export async function validateAndRestore(
   archivePath: string,
   targetDatabasePath: string,
@@ -79,12 +107,7 @@ export async function validateAndRestore(
   await mkdir(tempDir, { recursive: true })
 
   try {
-    let zip: AdmZip
-    try {
-      zip = new AdmZip(archivePath)
-    } catch {
-      throw new Error('Die Datei ist kein lesbares Sicherungsarchiv.')
-    }
+    const zip = openArchive(archivePath)
     const manifestEntry = zip.getEntry(manifestEntryName)
     const databaseEntry = zip.getEntry(databaseEntryName)
     if (!manifestEntry || !databaseEntry) {

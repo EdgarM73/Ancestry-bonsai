@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ageProblem, dateProblem, lifeProblem } from './date-check'
+import { ageProblem, dateProblem, lifeProblem, readExactDay } from './date-check'
 import type { Person, Relationship } from './types'
 
 const person = (birthDate?: string, deathDate?: string): Person =>
@@ -55,5 +55,17 @@ describe('Alter des Elternteils', () => {
     expect(check('1950', '1900', 'partner')).toBeUndefined()
     expect(check('1950', '1945', 'foster_parent_child')).toBeUndefined()
     expect(ageProblem('parent_child', undefined, person('1900'))).toBeUndefined()
+  })
+})
+
+describe('Genauer Tag', () => {
+  it.each(['12.3.1950', '12.03.1950', '1950-03-12', '12. März 1950', '12 MAR 1950', ' 12.3.1950 '])('erkennt %s', (date) => {
+    expect(readExactDay(date)).toEqual({ day: 12, month: 3, year: 1950 })
+  })
+
+  it.each([undefined, '', 'um 12.3.1950', 'vor 12.3.1950', 'ABT 12 MAR 1950', 'BET 1 MAR 1950 AND 2 MAR 1950',
+    '@#DJULIAN@ 12 MAR 1950', 'JULIAN 12 MAR 1950', '12.3.1950 v. Chr.', 'März 1950', '12. März', '1950', '31.2.1950',
+    '29.2.1951'])('lässt %s weg', (date) => {
+    expect(readExactDay(date)).toBeUndefined()
   })
 })

@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { request } from 'node:http'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApi } from '../shared/api'
 import { openDatabase } from '../main/database'
 import { EventLog } from '../main/event-log'
@@ -280,9 +280,13 @@ describe('Sicherungen des Servers', () => {
     for (let day = 10; day < 30; day++) writeFileSync(join(backupDir, `ancestry-bonsai-auto-2026-01-${day}.abk`), '')
     writeFileSync(join(backupDir, 'eigene.abk'), 'x')
     const { client } = await signedIn({ BACKUP_DIR: backupDir })
-    // Die Anfrage wartet, bis die Sicherung vom Start fertig ist.
     await client.call('people:list')
-    const files = readdirSync(backupDir)
+    // Die Sicherung vom Start läuft neben den Anfragen; zuletzt entfernt sie die ältesten.
+    const files = await vi.waitFor(() => {
+      const names = readdirSync(backupDir)
+      if (names.includes('ancestry-bonsai-auto-2026-01-10.abk')) throw new Error('noch nicht fertig')
+      return names
+    }, 10_000)
     expect(files).toContain('eigene.abk')
     expect(files.filter((file) => file.includes('auto'))).toHaveLength(14)
     expect(files).not.toContain('ancestry-bonsai-auto-2026-01-10.abk')

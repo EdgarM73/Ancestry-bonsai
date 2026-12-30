@@ -8,6 +8,7 @@ import type { AppSettings, DeviceAccess } from '../shared/types'
 import { AiGrants } from './ai-grants'
 import type { RoleGroups } from './config'
 import { GuestAccess } from './guest-access'
+import { ReadGrants } from './read-grants'
 
 export const sessionDays = 7
 /** Eingeladene können sich nicht selbst neu anmelden. Jede Benutzung verlängert ihre Anmeldung wieder auf diese Zeit. */
@@ -48,6 +49,7 @@ export class Accounts {
   /** Besucher mit dem gemeinsamen Passwort; sie haben kein Konto. */
   readonly guests: GuestAccess
   readonly ai: AiGrants
+  readonly readers: ReadGrants
   /** Codes für eigene Geräte. Sie gelten so kurz, dass sie einen Neustart nicht überdauern müssen. */
   private readonly pairings = new Map<string, { accountId: string; name: string; expiresAt: number }>()
 
@@ -97,6 +99,7 @@ export class Accounts {
     this.adoptSignIns()
     this.guests = new GuestAccess(this.database)
     this.ai = new AiGrants(this.database)
+    this.readers = new ReadGrants(this.database)
   }
 
   /** Ein älterer Server füllt die Spalten zur letzten Anmeldung nicht; deshalb zählt bei jedem Start auch eine jüngere Anmeldung. */
@@ -116,6 +119,13 @@ export class Accounts {
     const row = this.database.prepare(`
       SELECT COALESCE(role, CASE WHEN last_rules = ? AND signed_in_at > ? THEN last_role END) FROM accounts WHERE id = ?
     `).pluck().get(this.rules, Date.now() - aiRoleDays * dayMs, accountId)
+    return (row as Role | null | undefined) ?? undefined
+  }
+
+  /** Die zuletzt bekannte Rolle, ohne zeitliche Grenze: Sonst fiele eine Anzeige aus, nur weil sich länger niemand anmeldet. */
+  lastRole(accountId: string): Role | undefined {
+    const row = this.database.prepare('SELECT COALESCE(role, CASE WHEN last_rules = ? THEN last_role END) FROM accounts WHERE id = ?')
+      .pluck().get(this.rules, accountId)
     return (row as Role | null | undefined) ?? undefined
   }
 

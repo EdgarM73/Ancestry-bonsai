@@ -16,7 +16,7 @@ describe('Bereiche der Einstellungen', () => {
   it.each<[string, Partial<SectionContext>, string[][]]>([
     ['Desktop', { place: 'desktop', hasAccount: false },
       [[own, 'sync'], [others, 'match', 'ai'], [data, 'export', 'storage', 'log']]],
-    ['Server, Verwalten', {}, [[own, 'sync', 'access'], [others, 'invite', 'guest', 'ai'], [data, 'export']]],
+    ['Server, Verwalten', {}, [[own, 'sync', 'access'], [others, 'invite', 'guest', 'ai', 'reader'], [data, 'export']]],
     ['Server, Bearbeiten und Ansehen', { isManager: false }, [[others, 'ai']]],
     ['Android-App', { place: 'browser', phone: true, hasAccount: false }, [[own, 'sync'], [data, 'export']]],
     ['Browser', { place: 'browser', hasAccount: false }, [[data, 'export']]],
@@ -43,7 +43,7 @@ describe('Bereiche der Einstellungen', () => {
 describe('Zustand eines Bereichs', () => {
   const none: SectionSources = {
     settings: defaultSettings, sync: null, match: null, ai: null, storage: undefined, access: undefined, invited: undefined,
-    guest: undefined, serverAi: undefined
+    guest: undefined, serverAi: undefined, readers: undefined
   }
   const sync = (more: Partial<SyncStatus>) =>
     ({ sync: { state: 'ready', incoming: 0, waiting: 0, open: 0, otherDevices: [], ...more } as SyncStatus })
@@ -76,6 +76,8 @@ describe('Zustand eines Bereichs', () => {
     ['invite', 'server', { invited: [] }, { text: 'Noch niemand eingeladen' }],
     ['guest', 'server', { guest: { enabled: true, url: '' } }, { text: 'Eingeschaltet' }],
     ['guest', 'server', { guest: { enabled: false, url: '' } }, { text: 'Ausgeschaltet' }],
+    ['reader', 'server', { readers: three }, { text: 'Zugänge: 3' }],
+    ['reader', 'server', { readers: [] }, { text: 'Noch keine Zugänge' }],
     ['match', 'desktop', {}, undefined],
     ['match', 'desktop', match({ unsent: true, progress: { done: 1, total: 2, sending: false } }), { text: 'Wird hochgeladen' }],
     ['match', 'desktop', match({ state: 'locked' }), check],
@@ -111,7 +113,7 @@ describe('Zustand eines Bereichs', () => {
 
   it.each<[SettingsSection, keyof SectionSources, Place]>([
     ['access', 'access', 'server'], ['invite', 'invited', 'server'], ['guest', 'guest', 'server'],
-    ['storage', 'storage', 'desktop'], ['ai', 'serverAi', 'server']
+    ['reader', 'readers', 'server'], ['storage', 'storage', 'desktop'], ['ai', 'serverAi', 'server']
   ])('%s ohne Antwort und nach einem Fehler', (section, source, place) => {
     expect(describeSection(section, place, none)).toBeUndefined()
     expect(describeSection(section, place, { ...none, [source]: 'failed' })).toEqual({ text: 'Zustand nicht verfügbar' })

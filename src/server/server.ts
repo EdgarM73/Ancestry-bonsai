@@ -24,6 +24,7 @@ import { answerExchange } from './exchange'
 import { TooManyAttempts } from './guest-access'
 import { HttpError, readBody, send, sendJson } from './http'
 import { callbackPath, OidcLogin } from './oidc'
+import { answerReader, createReader, listReaders, readPath } from './read-api'
 import { ChangedElsewhere, Tree } from './tree'
 
 const maxRequest = 10 * 1024 * 1024
@@ -267,6 +268,10 @@ export async function startServer(
       sendJson(response, 200, { result: await answerAccess(accounts, account, request, channel) })
       return
     }
+    if (accounts && account && channel.startsWith('reader:')) {
+      sendJson(response, 200, { result: await answerReaders(accounts, account, request, channel) })
+      return
+    }
     if (accounts && account && channel.startsWith('ai:')) {
       // Verbinden geht nur unter der Hauptadresse; hier fehlt deshalb der ganze Bereich.
       if (visiting && channel !== 'ai:status') throw new HttpError(403, 'Das geht nur über die Hauptadresse.')
@@ -430,6 +435,24 @@ export async function startServer(
       case 'access:remove':
         accounts.removeAccess(input)
         log.success('auth', 'access-removed')
+        return null
+      default: throw new HttpError(404, 'Diese Funktion gibt es nicht.')
+    }
+  }
+
+  /** Zugänge von Programmen, die Jahrestage lesen. */
+  async function answerReaders(accounts: Accounts, account: Account, request: IncomingMessage, channel: string): Promise<unknown> {
+    const [input] = await readArguments(request)
+    switch (channel) {
+      case 'reader:list': return listReaders({ accounts, tree: tree!, timeZone: config.timeZone })
+      case 'reader:create': {
+        const created = createReader(accounts, account.id, config.origin, input)
+        log.success('auth', 'reader-created')
+        return created
+      }
+      case 'reader:remove':
+        accounts.readers.remove(input)
+        log.success('auth', 'reader-removed')
         return null
       default: throw new HttpError(404, 'Diese Funktion gibt es nicht.')
     }
@@ -704,6 +727,18 @@ export async function startServer(
       if (!target.startsWith('/') || !URL.canParse(target, config.origin)) throw new HttpError(400, 'Ungültige Adresse.')
       const url = new URL(target.replace(/^\/+/, '/'), config.origin)
       if (await answerAi(request, response, url)) return
+      if (url.pathname.startsWith(readPath)) {
+        // „GUEST_ORIGIN“ und „AI_ORIGIN“ sind oft öffentlich.
+        if (!accounts || !tree || hostOf(request) !== ownHost) throw new HttpError(404, 'Diese Seite gibt es nicht.')
+        try {
+          await answerReader(request, response, url, { accounts, tree, origin: config.origin, timeZone: config.timeZone, log })
+        } catch (error) {
+          if (error instanceof HttpError) throw error
+          log.failure('read', 'answer', error)
+          throw new HttpError(500, 'Die Jahrestage lassen sich gerade nicht lesen. Näheres steht im Protokoll des Servers.')
+        }
+        return
+      }
       if (url.pathname === '/health') {
         send(response, isHealthy() ? 200 : 503, 'text/plain', isHealthy() ? 'ok' : 'error')
         return

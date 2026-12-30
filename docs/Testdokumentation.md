@@ -17,6 +17,7 @@ Stand: 23.12.2026, Programmversion 1.0.0, Schema 9. Die Prüfungen vor den [Nach
 - [Umstieg von Version 1.0.0](#umstieg-von-version-100)
 - [Pakete 2.0.0](#pakete-200)
 - [Pakete 2.1.0](#pakete-210)
+- [Pakete 2.6.0](#pakete-260)
 - [Pakete 2.5.0](#pakete-250)
 - [Pakete 2.3.0](#pakete-230)
 - [Pakete 2.2.0](#pakete-220)
@@ -517,6 +518,39 @@ Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
 
 **Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
 
+### Pakete 2.6.0
+
+Gebaut am 30.12.2026, unter Ubuntu (WSL) aus `8633324`, unter Windows samt Android-App aus `53e87f5`; dazwischen änderten sich nur Texte in `docs` und `README.md`. Geprüft nur mit erfundenen Daten. Vor dem Bau bestanden alle Tests: 1342 unter Windows (einer entfällt), 1327 unter Linux (vier entfallen) und 722 für die Android-App (vier entfallen). Für macOS gibt es kein Paket.
+
+| Prüfung | Windows, entpackt und portabel | Linux, `.deb` entpackt und AppImage |
+|---|---|---|
+| Umstieg von 2.5.0: Bestand bleibt; bei der portablen Fassung im selben Ordner | bestanden | bestanden, `.deb` |
+| Abgleich mit einem Server auf demselben Rechner über die Webadresse, Änderungen in beide Richtungen | bestanden | bestanden |
+| KI-Zugang mit und ohne Erlaubnis zum direkten Ändern | bestanden | bestanden |
+| Neustart, Beenden, keine Konsolenfehler | bestanden | bestanden |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt |
+| „Bestand prüfen“ mit Daten aus 2.5.0; danach öffnet 2.5.0 die Daten wieder | bestanden, entpackt | nicht geprüft |
+
+Das Windows-Setup stimmt entpackt Datei für Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert. Die Android-App trägt dasselbe Zertifikat wie die bisherigen Ausgaben, die Version 2.6.0 (20600) und die neuen Funktionen. Am 30.12.2026 über 2.5.0 auf dem Pixel 7a installiert: startet ohne Absturz und zeigt den Stammbaum; Bestand nicht nachgezählt, neue Funktionen dort nicht bedient.
+
+**Mit dem echten Stammbaum,** 30.12.2026, vom Auftraggeber ausgeführt und als erfolgreich gemeldet, danach an Protokoll und Dateien geprüft:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Setup über 2.5.0 ausgeführt | installiertes Programm gleich dem geprüften, startet fehlerfrei |
+| Sicherung mit Bildern in der installierten App | 233 Personen, 16 Bilder; alle 16 Kopien stimmen mit Prüfsumme und Original überein; 16 weitere Dateien fand die App auf dem PC nicht |
+| Portable App vom USB-Stick, Sicherung dort wiederhergestellt | 233 Personen, kein Bild fehlt; zurückholen musste sie keines, weil die Originale auf demselben PC liegen |
+
+Die Sicherung lag dabei auf der Festplatte, nicht auf dem Stick.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.6.0.exe` | `4e9a0da743969359e9139d367f69efc3a1ee81e74bde4049d20e49056ad0c645` |
+| `Ancestry Bonsai Setup 2.6.0.exe` | `920cb090873ccc40c65146b88799e6a9a42b9bb43bba2c69a67832c1a83c4595` |
+| `ancestry-bonsai_2.6.0_amd64.deb` | `b5e00d2bc028a170f1dcfc2eae9db573114fb8d5d94c6baf2d92c40d9262d681` |
+| `Ancestry Bonsai-2.6.0.AppImage` | `ce75641983a68a9f7e83ce47aa5b7c2c869a666a1e6c27a46563269f9605eeef` |
+| `Ancestry Bonsai-2.6.0.apk` | `a02aa8c94bc4cb6f2e0aa115424f0c010ed191b8ca4b3952c35a8e96c340eea7` |
+
 ### Pakete 2.5.0
 
 Gebaut am 30.12.2026 aus `4e73208` unter Windows und Ubuntu (WSL), nur mit erfundenen Daten geprüft. Danach änderten sich nur Texte in `docs` und `README.md`. Vor dem Bau bestanden alle Tests: 1079 unter Windows (einer entfällt), 1064 unter Linux (vier entfallen) und 617 für die Android-App (vier entfallen). Für macOS gibt es kein Paket.
@@ -974,8 +1008,138 @@ Stand: 30.12.2026, Branch `demo-auswahl`, Windows. Seit diesem Tag läuft die ö
 | Browser: von Mittelerde zu Star Wars und zu Game of Thrones, Rückfrage ablehnen und annehmen, 375 Pixel Breite | bestanden, keine Konsolenfehler |
 | Render: Aufwachen nach 17 Minuten Ruhe | 13 Sekunden, davor eine Wartseite von Render |
 
+## Bilder sichern, ähnliche Namen, Bestand prüfen
+
+Stand: 30.12.2026, Branch `bilder-suche-pruefung`, Windows, nur mit erfundenen Daten und den drei Beispielstammbäumen. Die gebaute Desktop-App lief mit eigenem Datenordner und wurde ferngesteuert; die Dateidialoge waren nachgestellt.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Desktop-App: zwei gleichnamige Bilder, ein PDF und ein fehlendes Bild sichern | drei Dateien im Ordner, das fehlende genannt |
+| Wiederherstellen in einen leeren Datenordner, Originale umbenannt | beide Bilder mit demselben Inhalt beim richtigen Medium, das PDF zurückgeholt |
+| Danach den Datenordner wechseln | Bilder ziehen mit um |
+| Ordner mit den Bildern fehlt neben der Sicherung: abbrechen, ohne Bilder, Ordner zeigen | nichts geändert, nur der Stammbaum, alles zurückgeholt |
+| Neue Sicherung mit den Quelltexten von 2.5.0 und Sicherung aus 2.5.0 mit der neuen Fassung | beide angenommen, Personenzahl gleich |
+| Gebauter Server mit `BACKUP_DIR` und `MEDIA_DIR`: tägliche Sicherung, Foto gelöscht, wiederhergestellt | Foto wieder da |
+| Suche „Beutiln“, „Skaiwalker“ und „Targarien“ | Beutlin, Skywalker und Targaryen unter „Ähnlich geschrieben“ |
+| „Bestand prüfen“ in Mittelerde | keine unmöglichen, 18 unwahrscheinliche Angaben; fünf an den Daten nachgerechnet, alle richtig |
+| „Bestand prüfen“ in Star Wars und Game of Thrones | nur Lücken |
+| Hinweise mit der Tastatur ausblenden, Person öffnen und zurück, App neu laden | Fokus geht zum nächsten Hinweis, Gruppen und Ausgeblendetes bleiben |
+| 375 Pixel Breite | nichts ragt heraus |
+| Unabhängige Prüfung | 9 Befunde; die 4 wichtigen behoben: unbrauchbare Liste bei sehr langen Dateinamen, unvollständige Liste nach einem Schreibfehler, falsche Hinweise bei vierstelligen Jahren vor Christus, bearbeitete Bilder beim Wechsel des Datenordners |
+| Volle Testläufe und Builds nach den Korrekturen | 1204 bestanden, 1 übersprungen; mit den mobilen Einstellungen 659 bestanden, 4 übersprungen; Desktop und Server bauen fehlerfrei |
+
+**Testpakete 2.6.0-beta.1 für Windows (30.12.2026), nur zum Ausprobieren, nicht veröffentlicht:**
+
+| Datei | SHA-256 |
+|---|---|
+| `Ancestry Bonsai Setup 2.6.0-beta.1.exe` | `118cbcdd196f8911c8ec358004d77aff6098a6df50489b7695d515c5444f371a` |
+| `Ancestry Bonsai 2.6.0-beta.1.exe` (portabel) | `508017824aa49f42e7f7072abfe5505cd637abc1e917db3233e6b409f1220c3f` |
+
+Beide übernehmen erfundene Daten aus 2.5.0, und „Bestand prüfen“ läuft in beiden. 2.5.0 öffnet die Daten danach wieder. Die portable Datei behält ihre Daten nach dem Neustart. Das Setup wurde nicht ausgeführt, nur entpackt und mit dem geprüften Programm verglichen.
+
+**Die kleineren Befunde der unabhängigen Prüfung, behoben am 30.12.2026 nach 2.6.0-beta.1:**
+
+| Befund | Geprüft durch |
+|---|---|
+| „Ohne Beziehung“ bei Personen, deren Verwandte alle ausgeblendet sind | automatischer Test |
+| Bestattete Personen ohne eingetragenen Tod galten als vielleicht noch lebend | automatischer Test |
+| Zwei Fenster überschrieben sich Einstellungen und ausgeblendete Hinweise | automatischer Test, Desktop-App |
+| Bilderliste der Tagessicherung nach einem Wiederherstellen während des Kopierens | automatischer Test am Server |
+| Zurückholen der Bilder endete mit einem Neustart des Servers | automatischer Test am Server |
+| Handy: Knopf neben statt unter dem Hinweis, Name schwer zu treffen; Abstand über „Ähnlich geschrieben“; Meldung beim Wiederherstellen | Desktop-App, auch bei 375 Pixel Breite |
+
+Volle Testläufe danach: 1213 bestanden, 1 übersprungen; mit den mobilen Einstellungen 661 bestanden, 4 übersprungen. Desktop und Server bauen fehlerfrei.
+
+**Testpakete 2.6.0-beta.2 für Windows (30.12.2026), mit diesen Korrekturen, nicht veröffentlicht:**
+
+| Datei | SHA-256 |
+|---|---|
+| `Ancestry Bonsai Setup 2.6.0-beta.2.exe` | `db751012c1da849081b1d99850a0b06b1c0ce9d37d1d467f78974aa5e628d17d` |
+| `Ancestry Bonsai 2.6.0-beta.2.exe` (portabel) | `5c40a614a0e25f191f7d1c71fe9ac39c8f237c29cb2f13fd8a63def158f91df0` |
+
+Geprüft wie beta.1, mit demselben Ergebnis. Das Setup wurde nicht ausgeführt, nur entpackt und verglichen.
+
+## Lesezugänge für Programme
+
+Geprüft am 30.12.2026 unter Windows 11 auf dem Branch `lese-api`, mit erfundenen Personen und einem erfundenen Anmeldedienst.
+
+**Automatische Tests:** Hauptprojekt in zwei gleichzeitigen Hälften, 1328 bestanden, 1 übersprungen, 1 gescheitert: `ai-oauth.test.ts` fand seinen Port belegt (`EADDRINUSE`), weil beide Hälften zugleich Server starteten. Allein bestand die Datei danach dreimal. Android-Projekt: 709 bestanden, 4 übersprungen. Typprüfung und beide Builds ohne Fehler.
+
+**Gebauter Server unter Node, ohne Docker:**
+
+| Prüfung | Ergebnis |
+|---|---|
+| Jahrestage über den Jahreswechsel, heute, morgen, 29. Februar | richtig |
+| Todestag, Hochzeitstag, Gedenktage; keine Hochzeit nach Scheidung | richtig |
+| Private Person nur mit eigener Erlaubnis; Liste nennt die fehlenden | bestanden |
+| Kalender mit acht Terminen | `text/calendar`, bestanden |
+| Rolle „Verwalten“ entzogen und nach neuer Anmeldung zurück | 403, danach 200 |
+| Dieselben Daten mit der vorigen Fassung öffnen und zurück | Stammbaum lesbar, Adressen dort 404; danach gelten die Zugänge wieder |
+| Zugang entfernt | Programm 401, Kalender 404 |
+| Protokoll | keine Schlüssel, keine Namen von Personen, keine Orte |
+
+**Einstellungsseite im Browser:** bei 1280 × 800 und 375 × 800 ohne waagerechtes Scrollen; Name, Verwendung und Kästchen mit der Tastatur bedient; Kalenderzugang angelegt, Adresse abgerufen, Zugang entfernt.
+
+`docker compose config` nimmt `compose.swag.yaml` an. Der Container selbst und nginx liefen dabei nicht; das folgte im Homelab, siehe unten.
+
+**Unabhängige Schlussprüfung:** nichts Schwerwiegendes, sieben kleinere Befunde, alle behoben:
+
+| Befund | Jetzt |
+|---|---|
+| Beim Entfernen eines anderen Zugangs verschwand der gerade gezeigte Schlüssel | Er bleibt stehen; ein weiterer Zugang geht erst nach „Fertig“. Im Browser geprüft |
+| nginx konnte die Kalenderadresse ins Fehlerprotokoll schreiben | Auch das ist für diese Adressen aus; im Homelab bestätigt |
+| Ein Fehler beim Lesen des Stammbaums kam als 400 und fehlte im Protokoll | 500 und ein Eintrag im Protokoll |
+| Bei `tage=366` fehlte ein erster Geburtstag am letzten Tag | erscheint |
+| „ruht“ nannte nach geänderten Gruppen einen falschen Grund | neuer Text, auch in der Docker-Anleitung |
+| 404, wenn der Reverse Proxy einen eigenen Port weglässt | in der Docker-Anleitung erklärt |
+| Ein Vorleseprogramm erfuhr nichts vom neuen Schlüssel | Meldung nach dem Anlegen; am 30.12.2026 vom Auftraggeber mit einem Vorleseprogramm geprüft und als erfolgreich gemeldet |
+
+Danach: Servertests 257 bestanden, 1 übersprungen; übrige Tests des Hauptprojekts 1073 bestanden; Typprüfung und Server-Build ohne Fehler.
+
+**Im Homelab hinter SWAG,** 30.12.2026, Stand `9f66891` in einem eigenen Container mit eigenen Daten und erfundenem Anmeldedienst, danach abgebaut:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Image bauen, Container mit `compose.swag.yaml` starten, SWAG übernimmt die Regel | bestanden |
+| Liste und Kalender über `https://` mit gültigem Zertifikat, Umlaute, heutiger Tag | bestanden |
+| Private Person und Orte | nicht enthalten |
+| Rolle entzogen, zurück, Neustart, Zugang entfernt | 403, 200, 200, dann 401 und 404 |
+| Schlüssel im Zugriffs- und Fehlerprotokoll von nginx, auch bei gestopptem Container | nicht enthalten; Kontrollaufrufe standen darin |
+| Kalenderadresse über `http://` | **Schlüssel im Zugriffsprotokoll,** denn SWAG leitet erst danach um; seitdem in der Docker-Anleitung erklärt |
+| Aufruf über das Gateway aus dem Internet | nur die Startseite von SWAG |
+
+**Mit Home Assistant,** 30.12.2026, Stand `8ffe665`: ein getrenntes Home Assistant 2026.12.4 aus dem offiziellen Image, erfundene Personen, Abfrage über SWAG, danach abgebaut. Das Home Assistant des Auftraggebers blieb unverändert.
+
+| Prüfung | Sensor (`rest:`) | Externer Kalender |
+|---|---|---|
+| Server läuft | nächster Jahrestag, Liste als Attribut | sechs ganztägige Termine, auch über den Jahreswechsel |
+| keine Jahrestage im Zeitraum | „keiner“ | nicht geprüft |
+| Server gestoppt | nicht verfügbar | nicht verfügbar |
+| Server wieder da | mit der alten Fassung des Beispiels geprüft: Werte zurück | Termine zurück |
+| Zugang entfernt | nicht verfügbar | nicht verfügbar |
+
+**Auf dem Server des Auftraggebers,** 30.12.2026, Stand `5a1806d`: Personen, Beziehungen, Konten und Bilder unverändert, einzige neue Tabelle `read_access`. SWAG hat die Regel übernommen; `/lesen/` antwortet im Heimnetz ohne Schlüssel mit 401 und unter der öffentlichen Adresse mit 404. Befund: Der Container lief in Weltzeit, denn Komodo setzt `TZ` für sich selbst und verdrängte die Vorgabe. `compose.swag.yaml` liest deshalb jetzt `APP_TZ`. Mit Stand `036e153` auf dem Server bestätigt: Der Container rechnet in deutscher Zeit, der Bestand ist gleich.
+
+Die erste Fassung des Beispiels zeigte bei entferntem Zugang fälschlich „keiner“ und meldete bei gestopptem Server einen Fehler in der Vorlage. Seitdem steht `availability` in der Anleitung.
+
+**Im Home Assistant des Auftraggebers,** 30.12.2026, Server-Stand `036e153`, Home Assistant 2026.12.4, vom Auftraggeber selbst als Externer Kalender eingetragen:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Abruf | fehlerfrei, 162 Termine für zwölf Monate |
+| Termine bis Ende Januar | 16, ganztägig, Sonderzeichen richtig, auch über den Jahreswechsel |
+| Schlüssel im Zugriffsprotokoll von SWAG | kommt nicht vor |
+| Adresse eines Zugangs für Programme statt der Kalenderadresse | Home Assistant meldet eine fehlgeschlagene Verbindung, der Server antwortet mit 401 |
+
+Der Sensor (`rest:`) ist dort nicht eingerichtet; geprüft ist er nur im getrennten Home Assistant.
+
+**Kalender auf dem iPhone,** 30.12.2026: vom Auftraggeber mit eigenem Zugang abonniert und als erfolgreich gemeldet. Der Server beantwortete drei Abrufe mit je 162 Terminen. Ein Kalender unter Android ist nicht geprüft.
+
 ## Offene Prüfungen
 
+- Lesezugänge: mit einem Kalender unter Android
+- Bilder sichern: echte Bilder auf einem zweiten Computer zurückholen, Sicherung direkt auf einen USB-Stick, im Docker-Container, unter macOS und Linux
+- „Bestand prüfen“ und ähnliche Namen: mit dem echten Stammbaum, auf dem Pixel 7a und mit einem Vorleseprogramm
 - Drucken: Firefox, Safari, macOS und Linux
 - Einstellungen als Übersicht: auf dem echten Server mit einem Konto und mit einem Vorleseprogramm; Desktop-App und Pixel 7a sind geprüft
 - Einladungen: auf einem echten Handy, über den Reverse Proxy

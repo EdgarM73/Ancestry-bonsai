@@ -70,7 +70,8 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
           Angaben“. Andere Programme übernehmen diese Kennzeichnung aus einer GEDCOM-Datei meist nicht.</p>
       </Topic>}
       <Topic title="Personen finden">
-        <p>Die Suche oben findet Namen, Geburtsorte und Geburtsdaten. In der Personenliste grenzen Filter wie
+        <p>Die Suche oben findet Namen, Geburtsorte und Geburtsdaten. Unter „Ähnlich geschrieben“ stehen Namen, die gleich
+          klingen oder sich nur in ein, zwei Buchstaben unterscheiden, etwa Meyer bei „Maier“. In der Personenliste grenzen Filter wie
           Nachname, Geburtsjahr oder Geburtsort die Anzeige ein. „Vorfahren auflisten“ und „Nachkommen auflisten“
           auf der Seite einer Person zeigen nur deren Zweig.</p>
       </Topic>
@@ -82,6 +83,11 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
           <p>Unter „Entfernte Personen“ lassen sich beide auch später „Wieder trennen“.</p>
         </Topic>
       )}
+      {editing && <Topic title="Den Bestand prüfen">
+        <p>„Bestand prüfen“ über der Personenliste sucht im ganzen Stammbaum nach Angaben, die nicht stimmen können oder fehlen,
+          und nach Personen, die noch leben könnten und nicht als privat gekennzeichnet sind. Geändert wird dabei nichts. Was
+          stimmt, blenden Sie mit „Ist in Ordnung“ aus.</p>
+      </Topic>}
       {editing && <Topic title="Beziehungen ändern">
         <p>Mit „Beziehung bearbeiten“ ändern Sie Art, Status, Heirat und Scheidung. Bei einer Eltern-Kind-Beziehung
           lassen sich beide Personen tauschen. Soll aus einer Partnerschaft eine andere Beziehung werden, müssen
@@ -152,13 +158,17 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
               Sie die App beim Speichern darauf hin; ein zweiter Versuch übernimmt, was Sie geändert haben.</p>
             {canManage ? <p>Unter {path('sync')} gleicht der Server denselben Stammbaum mit Desktop-Apps und Handys ab.
               Legen Sie dafür unter {path('access', '')} je Gerät einen QR-Code oder einen Verbindungscode an. Verwandte und Bekannte
-              laden Sie unter {path('invite', '')} ein; sie sehen den Stammbaum im Browser.</p>
+              laden Sie unter {path('invite', '')} ein; sie sehen den Stammbaum im Browser.
+              Geburtstage und andere Jahrestage geben Sie unter {path('reader', '')} für Home Assistant oder einen Kalender frei.</p>
               : <p>Import, Export, Sicherung und den Abgleich mit anderen Geräten übernimmt, wer den Server verwaltet.</p>}
           </Topic>}
           {canManage && <Topic title="Daten sichern">
             <p>Erstellen Sie unter „Sicherung“ regelmäßig eine Sicherung und bewahren Sie sie an einem anderen Ort auf,
-              etwa auf einem USB-Stick. Bilddateien sind darin nicht enthalten und müssen eigens gesichert werden. Das
-              Wiederherstellen ersetzt den ganzen Bestand.</p>
+              etwa auf einem USB-Stick. {place === 'desktop'
+                ? 'Mit „Bilder und Dokumente mitsichern“ kommen die Bilder in den Ordner „Ancestry Bonsai Bilder“ daneben. '
+                  + 'Bewahren Sie beides zusammen auf.'
+                : 'Bilddateien sind darin nicht enthalten und müssen eigens gesichert werden.'} Das Wiederherstellen ersetzt den
+              ganzen Bestand.</p>
           </Topic>}
       </>
       {place === 'desktop' && (

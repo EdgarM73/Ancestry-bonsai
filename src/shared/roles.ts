@@ -32,6 +32,7 @@ const requiredRoles: Record<string, Role> = {
   'sync:unlock': 'admin', 'sync:leave': 'admin', 'sync:remove-device': 'admin',
   'access:list': 'admin', 'access:create': 'admin', 'access:pair': 'admin', 'access:remove': 'admin',
   'invite:list': 'admin', 'invite:create': 'admin', 'invite:renew': 'admin', 'invite:remove': 'admin',
+  'reader:list': 'admin', 'reader:create': 'admin', 'reader:remove': 'admin',
   'guest:status': 'admin', 'guest:set-password': 'admin', 'guest:remove': 'admin',
   // Eigene Verbindungen mit KI-Programmen; alle sieht und trennt nur „admin“.
   'ai:status': 'viewer', 'ai:remove': 'viewer', 'ai:enable': 'admin', 'ai:disable': 'admin'

@@ -45,4 +45,12 @@ describe('Einstellungen', () => {
     expect(normalizeSettings({ pageSize: 7, treeMode: 'near', hidePrivate: 'ja' }))
       .toEqual({ ...defaultSettings, treeMode: 'near' })
   })
+
+  it('begrenzt die ausgeblendeten Hinweise und verwirft fremde Werte', () => {
+    expect(defaultSettings.checkedHints).toEqual([])
+    expect(normalizeSettings({ checkedHints: 'a' }).checkedHints).toEqual([])
+    expect(normalizeSettings({ checkedHints: ['a', 7, null, 'x'.repeat(300), 'b', 'a'] }).checkedHints).toEqual(['a', 'b'])
+    const many = Array.from({ length: 2005 }, (_, index) => `h${index}`)
+    expect(normalizeSettings({ checkedHints: many }).checkedHints).toEqual(many.slice(5))
+  })
 })

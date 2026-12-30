@@ -16,7 +16,7 @@ const roleEnv = { ROLE_ADMIN_GROUP: 'verwalten', ROLE_EDITOR_GROUP: 'bearbeiten'
 const adminOnly = [
   'access:create', 'access:list', 'access:pair', 'access:remove', 'ai:disable', 'ai:enable', 'backup:create', 'backup:restore', 'gedcom:check-export',
   'gedcom:export', 'gedcom:import', 'gedcom:select', 'guest:remove', 'guest:set-password', 'guest:status', 'invite:create', 'invite:list',
-  'invite:remove', 'invite:renew', 'sync:join', 'sync:leave', 'sync:publish', 'sync:remove-device',
+  'invite:remove', 'invite:renew', 'reader:create', 'reader:list', 'reader:remove', 'sync:join', 'sync:leave', 'sync:publish', 'sync:remove-device',
   'sync:select-folder', 'sync:set-up', 'sync:unlock'
 ]
 
@@ -80,7 +80,7 @@ describe('Rechte je Anfrage', () => {
     const tree = new Tree(config, new EventLog('', () => {}))
     const known = [...tree.channels, 'session:info', 'session:end', 'gedcom:select', 'backup:restore',
       'access:list', 'access:create', 'access:pair', 'access:remove', 'invite:list', 'invite:create', 'invite:renew', 'invite:remove', 'guest:status', 'guest:set-password', 'guest:remove',
-      'ai:status', 'ai:enable', 'ai:disable', 'ai:remove']
+      'ai:status', 'ai:enable', 'ai:disable', 'ai:remove', 'reader:list', 'reader:create', 'reader:remove']
     await tree.close()
     expect([...roleChannels].sort()).toEqual([...new Set(known)].sort())
     expect(roleChannels.filter((channel) => requiredRole(channel) === 'admin').sort()).toEqual(adminOnly)

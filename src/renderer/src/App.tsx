@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { SyntheticEvent } from 'react'
 import { BackupPanel } from './BackupPanel'
+import { CheckPage } from './CheckPage'
 import { ConflictsPage } from './ConflictsPage'
 import { DeletedPage } from './DeletedPage'
 import { DemoHint } from './DemoHint'
@@ -25,6 +26,7 @@ import { sectionGroups, sectionTitle, type SettingsSection } from './settings-se
 import { Citations, SourceList } from './Sources'
 import { DeviceAccessPanel } from './DeviceAccessPanel'
 import { ServerAiPanel } from './ServerAiPanel'
+import { ReadAccessPanel } from './ReadAccessPanel'
 import { describeState, SyncPanel, SyncQuestion } from './SyncPanel'
 import { initialTree, TreePage } from './TreePage'
 import { GuestAccessPanel } from './GuestAccessPanel'
@@ -45,7 +47,7 @@ import { displayName, listName } from '../../shared/person-name'
 import { applyFilter, emptyFilter } from '../../shared/person-search'
 import type { PersonFilter } from '../../shared/person-search'
 import { relationshipLabels, samePair } from '../../shared/relationship'
-import { defaultSettings } from '../../shared/settings'
+import { applyChanges, defaultSettings } from '../../shared/settings'
 import type {
   AppSettings, Citation, DeletedPerson, DeletedRecord, MediaLink, MediaRecords, MergeChoices, Person, Relationship,
   SourceRecords, SyncStatus
@@ -59,6 +61,7 @@ type View =
   /** Ohne Bereich die Übersicht. */
   | { page: 'settings'; section?: SettingsSection }
   | { page: 'print' }
+  | { page: 'check' }
   | { page: 'conflicts' }
   | { page: 'matches' }
   | { page: 'match-data'; planned: boolean }
@@ -202,8 +205,14 @@ export function App({ session }: { session?: Session }) {
       : 'Eine KI hat den Stammbaum geändert')).catch((error) => setStatus(errorMessage(error)))
   })
   const matching = useMatching(place === 'desktop')
+  const [waitingPhotos, setWaitingPhotos] = useState(0)
+  useEffect(() => {
+    if (!inAndroidApp || view.page !== 'backup') return
+    // Ohne diese Zahl bleibt die Seite benutzbar.
+    window.api.getOfflinePictures().then(({ waiting }) => setWaitingPhotos(waiting)).catch(() => undefined)
+  }, [view.page])
   const previousView = useRef(view)
-  const activeMenu: MenuPage = ['person', 'person-form', 'merge'].includes(view.page) ? 'people'
+  const activeMenu: MenuPage = ['person', 'person-form', 'merge', 'check'].includes(view.page) ? 'people'
     : view.page === 'print' ? 'tree'
     : view.page === 'deleted' ? view.of
     : ['conflicts', 'matches', 'match-data'].includes(view.page) ? 'settings' : view.page === 'relationship-form' ? 'relationships' : view.page as MenuPage
@@ -289,10 +298,25 @@ export function App({ session }: { session?: Session }) {
     if (next.pageSize !== settings.pageSize) setPeopleList((list) => ({ ...list, size: next.pageSize, page: 1 }))
   }
 
-  async function changeSettings(next: AppSettings) {
+  async function saveChanges(changed: AppSettings): Promise<AppSettings> {
+    const next = applyChanges(await window.api.getSettings(), settings, changed)
+    await window.api.saveSettings(next)
+    applySettings(next)
+    return next
+  }
+
+  async function changeCheckedHints(checkedHints: string[]) {
     try {
-      await window.api.saveSettings(next)
-      applySettings(next)
+      await saveChanges({ ...settings, checkedHints })
+      setStatus(checkedHints.length ? 'Hinweis ausgeblendet' : 'Ausgeblendete Hinweise werden wieder gezeigt')
+    } catch (error) {
+      setStatus(`Hinweis konnte nicht gespeichert werden: ${errorMessage(error)}`)
+    }
+  }
+
+  async function changeSettings(changed: AppSettings) {
+    try {
+      const next = await saveChanges(changed)
       if (next.hidePrivate && records.people.some((person) => person.private && person.id === selectedPersonId)) {
         setSelectedPersonId(null)
       }
@@ -611,6 +635,7 @@ export function App({ session }: { session?: Session }) {
       case 'ai':
         return place === 'desktop' ? <AiAccessPanel status={ai.status} onStatusChange={ai.setStatus} />
           : <ServerAiPanel isManager={isManager} />
+      case 'reader': return <ReadAccessPanel />
       case 'export': return <ExportDefaultsPanel settings={settings} onChange={changeSettings} />
       case 'storage': return <StoragePanel onStatus={setStatus} onDataChanged={databaseReplaced} />
       case 'log': return <LogPanel settings={settings} onChange={changeSettings} onStatus={setStatus} />
@@ -648,7 +673,8 @@ export function App({ session }: { session?: Session }) {
         return (
           <PeoplePage people={people} relationships={relationships} state={peopleList} onState={setPeopleList}
             onOpen={openPerson} onCreate={() => open({ page: 'person-form' })}
-            deletedCount={deletedPeople.length} onShowDeleted={() => open({ page: 'deleted', of: 'people' })} />
+            deletedCount={deletedPeople.length} onShowDeleted={() => open({ page: 'deleted', of: 'people' })}
+            onCheck={() => open({ page: 'check' })} />
         )
       case 'conflicts':
         return (
@@ -683,6 +709,11 @@ export function App({ session }: { session?: Session }) {
         if (view.personId && !person) return <p>Diese Person ist nicht mehr vorhanden.</p>
         return <PersonForm key={view.personId ?? 'new'} person={person} onSave={savePerson} onClose={goBack} />
       }
+      case 'check':
+        return (
+          <CheckPage people={people} relationships={relationships} allRelationships={records.relationships} checked={settings.checkedHints}
+            onChecked={changeCheckedHints} onOpen={openPerson} />
+        )
       case 'merge': {
         const [person, other] = [view.personId, view.otherId].map((wanted) => people.find(({ id }) => id === wanted))
         if (!person || (view.otherId && !other)) return <p>Diese Person ist nicht mehr vorhanden.</p>
@@ -726,7 +757,10 @@ export function App({ session }: { session?: Session }) {
             onOpenPerson={openPerson} />
         )
       case 'backup':
-        return <BackupPanel onStatus={setStatus} onRestored={databaseReplaced} />
+        return (
+          <BackupPanel place={place} mediaCount={records.mediaRecords.media.length} waitingPhotos={waitingPhotos}
+            onStatus={setStatus} onRestored={databaseReplaced} />
+        )
       case 'settings': {
         const { section } = view
         if (!section || !settingsGroups.some(({ sections }) => sections.includes(section))) {
@@ -805,7 +839,7 @@ export function App({ session }: { session?: Session }) {
             </div>
           </aside>
         )}
-        {hiddenCount > 0 && ['tree', 'print', 'people', 'relationships'].includes(view.page) && (
+        {hiddenCount > 0 && ['tree', 'print', 'people', 'relationships', 'check'].includes(view.page) && (
           <p className="hint">
             Ausgeblendete private Personen: {hiddenCount}.{' '}
             <button type="button" className="link-button" onClick={() => open({ page: 'settings' })}>Einstellungen</button>
