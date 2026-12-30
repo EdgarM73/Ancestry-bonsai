@@ -17,6 +17,7 @@ Stand: 23.12.2026, Programmversion 1.0.0, Schema 9. Die Prüfungen vor den [Nach
 - [Umstieg von Version 1.0.0](#umstieg-von-version-100)
 - [Pakete 2.0.0](#pakete-200)
 - [Pakete 2.1.0](#pakete-210)
+- [Pakete 2.8.0](#pakete-280)
 - [Pakete 2.7.0](#pakete-270)
 - [Pakete 2.6.0](#pakete-260)
 - [Pakete 2.5.0](#pakete-250)
@@ -518,6 +519,30 @@ Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
 | `Ancestry Bonsai-2.0.0-arm64.dmg`, vom Auftraggeber auf dem Mac gebaut | `d87b98d07c88f75db38d677f6845a73d8b7b8e34c05c571047cb816c0f70faf1` |
 
 **Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
+
+### Pakete 2.8.0
+
+Gebaut am 30.12.2026 aus `8589bd6` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten. Vor dem Bau bestanden alle Tests: 1438 unter Windows (einer entfällt), 1423 unter Linux (vier entfallen) und 735 für die Android-App (vier entfallen). Unter Linux fehlen zusätzlich zwölf Tests, die Beispieldateien außerhalb des Projekts lesen. Für macOS gibt es kein Paket.
+
+| Prüfung | Windows, entpackt und portabel | Linux, `.deb` entpackt und AppImage |
+|---|---|---|
+| Umstieg von 2.7.0: Bestand bleibt; bei der portablen Fassung im selben Ordner | bestanden | bestanden, `.deb` |
+| Abgleich mit einem Server auf demselben Rechner über die Webadresse, Änderungen in beide Richtungen | bestanden | bestanden |
+| KI-Zugang mit und ohne Erlaubnis zum direkten Ändern | bestanden | bestanden |
+| Neustart, Beenden, keine Konsolenfehler | bestanden | bestanden |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt |
+| Verwandtschaft berechnen: Cousine, getauscht, ohne Verbindung | bestanden, entpackt | bestanden, `.deb` |
+| Danach öffnet 2.7.0 die Daten wieder | bestanden, entpackt | bestanden, `.deb` |
+
+Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt es Datei für Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert. Die Android-App trägt dasselbe Zertifikat wie die bisherigen Ausgaben, die Version 2.8.0 (20800) und die neue Seite; auf einem Handy gestartet wurde sie noch nicht.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.8.0.exe` | `fc9ff38ddffe41b3f2e801e4dd7b600edfaf199274499b4d897298b711e6ef35` |
+| `Ancestry Bonsai Setup 2.8.0.exe` | `405018e4f0366976edc86b61731d6238aa56b17776a85225b48195bb71a8a4cd` |
+| `ancestry-bonsai_2.8.0_amd64.deb` | `2e964e50f3f81dda16fb741236744c2eb092e555c725d1b7814bf8ba18abb225` |
+| `Ancestry Bonsai-2.8.0.AppImage` | `0805f2accf3c9736528ddfefe15cb0867d20945df70c3a7e32d65d23b96141c1` |
+| `Ancestry Bonsai-2.8.0.apk` | `7a945437892abed1374ade48b25e43203562f85720d947050a8772e9310f40de` |
 
 ### Pakete 2.7.0
 
@@ -1204,7 +1229,7 @@ Der Sensor (`rest:`) ist dort nicht eingerichtet; geprüft ist er nur im getrenn
 
 ## Verwandtschaft berechnen
 
-Stand 30.12.2026, noch in keiner Version. Grundlage: [Konzept-Verwandtschaft.md](Konzept-Verwandtschaft.md) und [Plan-Verwandtschaft.md](Plan-Verwandtschaft.md).
+Stand 30.12.2026, seit 2.8.0 enthalten. Grundlage: [Konzept-Verwandtschaft.md](Konzept-Verwandtschaft.md) und [Plan-Verwandtschaft.md](Plan-Verwandtschaft.md).
 
 **Automatische Tests:** 1438 bestanden, 1 übersprungen; Fassung für das Handy 735 bestanden, 4 übersprungen. Beide Typprüfungen sowie der Bau von Desktop und Server gelingen. Das langsamste geprüfte Paar aus Game of Thrones bleibt unter 200 ms.
 
@@ -1221,7 +1246,7 @@ Stand 30.12.2026, noch in keiner Version. Grundlage: [Konzept-Verwandtschaft.md]
 
 **Dabei gefunden und behoben:** Adoptiveltern hießen in der Erklärung „Vater“ und „Mutter“, eine Mutter erschien zusätzlich als „Partnerin“ eines Verwandten, und der Text zur Kette sprach fälschlich von mehreren Partnerschaften.
 
-**Nicht geprüft:** echter Stammbaum, Desktop- und Android-App am Gerät, Vorleseprogramm.
+**Nicht geprüft:** echter Stammbaum, Android-App am Gerät, Vorleseprogramm. Die gepackte Desktop-App ist unter [Pakete 2.8.0](#pakete-280) geprüft.
 
 ## Mehrere Personen als privat kennzeichnen
 

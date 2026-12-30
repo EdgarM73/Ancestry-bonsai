@@ -1,6 +1,6 @@
 # Konzept: Verwandtschaft berechnen
 
-**Status: Entwurf vom 30.12.2026, am selben Tag mit den empfohlenen Entscheidungen freigegeben. Umgesetzt, noch in keiner Version. Festlegungen: [Plan-Verwandtschaft.md](Plan-Verwandtschaft.md), Ergebnisse: [Testdokumentation.md](Testdokumentation.md#verwandtschaft-berechnen).**
+**Status: Entwurf vom 30.12.2026, am selben Tag mit den empfohlenen Entscheidungen freigegeben. Umgesetzt, seit 2.8.0 enthalten. Festlegungen: [Plan-Verwandtschaft.md](Plan-Verwandtschaft.md), Ergebnisse: [Testdokumentation.md](Testdokumentation.md#verwandtschaft-berechnen).**
 
 Ziel: Zwei Personen auswählen und in einem Satz lesen, wie sie verwandt sind, samt dem Weg über die gemeinsamen Vorfahren.
 
