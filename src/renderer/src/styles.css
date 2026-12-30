@@ -1205,9 +1205,47 @@ button:disabled {
   max-width: 960px;
 }
 
+.kinship-page .card,
 .merge-page .card,
 .merge-form {
   max-width: 960px;
+}
+
+.kinship-page .card {
+  margin: 0 0 1rem;
+}
+
+.kinship-page summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.kinship-page .form-grid {
+  margin-bottom: 1rem;
+}
+
+.kinship-page .card > p:first-child {
+  margin-top: 0;
+}
+
+.kinship-page .card > p:last-child {
+  margin-bottom: 0;
+}
+
+.kin-lines {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+
+.kinship-page ol {
+  margin: 0.5rem 0;
+  padding: 0;
+}
+
+.kinship-page li {
+  padding: 0.4rem 0;
+  overflow-wrap: anywhere;
 }
 
 .match-tokens {
@@ -1434,6 +1472,11 @@ button:disabled {
   }
 
   .link-button,
+  .kin-lines {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kinship-page .name-button,
   .family-group .name-button,
   .check-page .name-button {
     padding: 0.6rem 0;

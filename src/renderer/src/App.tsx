@@ -8,6 +8,7 @@ import { DemoHint } from './DemoHint'
 import { ExportPanel } from './ExportPanel'
 import { HelpPage } from './HelpPage'
 import { ImportPanel } from './ImportPanel'
+import { KinshipPage } from './KinshipPage'
 import { MediaList, MediaOfOwner } from './Media'
 import { initialPeopleList, PeoplePage } from './PeoplePage'
 import { MatchNotice, MatchPanel } from './MatchPanel'
@@ -70,6 +71,7 @@ type View =
   | { page: 'person'; personId: string }
   /** Ohne Kennung zum Anlegen. */
   | { page: 'person-form'; personId?: string }
+  | { page: 'kinship'; firstId?: string; secondId?: string }
   | { page: 'merge'; personId: string; otherId?: string }
   | { page: 'relationship-form'; relationshipId?: string; initial?: Partial<Relationship> }
 
@@ -218,7 +220,7 @@ export function App({ session }: { session?: Session }) {
     window.api.getOfflinePictures().then(({ waiting }) => setWaitingPhotos(waiting)).catch(() => undefined)
   }, [view.page])
   const previousView = useRef(view)
-  const activeMenu: MenuPage = ['person', 'person-form', 'merge', 'check'].includes(view.page) ? 'people'
+  const activeMenu: MenuPage = ['person', 'person-form', 'merge', 'check', 'kinship'].includes(view.page) ? 'people'
     : view.page === 'print' ? 'tree'
     : view.page === 'deleted' ? view.of
     : ['conflicts', 'matches', 'match-data'].includes(view.page) ? 'settings' : view.page === 'relationship-form' ? 'relationships' : view.page as MenuPage
@@ -379,6 +381,12 @@ export function App({ session }: { session?: Session }) {
     setHistory((entries) => [
       ...entries.slice(1 - maxHistory, -1), { ...entries[entries.length - 1], scroll: left }, { view: next, scroll: 0 }
     ])
+  }
+
+  /** Ändert die gezeigte Seite, ohne dass „Zurück“ die vorige Auswahl zeigt. */
+  function replaceView(next: View) {
+    const kept = window.scrollY
+    setHistory((entries) => [...entries.slice(0, -1), { view: next, scroll: kept }])
   }
 
   function openMenu(page: MenuPage) {
@@ -729,6 +737,7 @@ export function App({ session }: { session?: Session }) {
             onDelete={() => deletePerson(person)}
             onMerge={() => open({ page: 'merge', personId: person.id })}
             onShowInTree={() => showInTree(person.id)}
+            onShowKinship={() => open({ page: 'kinship', firstId: person.id })}
             onShowBranch={(direction) => showPeople({ branch: { personId: person.id, direction } })}
             onAddRelationship={(initial) => open({ page: 'relationship-form', initial })}
             onEditRelationship={(relationshipId) => open({ page: 'relationship-form', relationshipId })}>
@@ -745,6 +754,11 @@ export function App({ session }: { session?: Session }) {
         return (
           <CheckPage people={people} relationships={relationships} allRelationships={records.relationships} checked={settings.checkedHints}
             onChecked={changeCheckedHints} onMarkPrivate={markPrivate} onOpen={openPerson} />
+        )
+      case 'kinship':
+        return (
+          <KinshipPage people={people} relationships={relationships} firstId={view.firstId} secondId={view.secondId}
+            onSelect={(firstId, secondId) => replaceView({ page: 'kinship', firstId, secondId })} onOpen={openPerson} />
         )
       case 'merge': {
         const [person, other] = [view.personId, view.otherId].map((wanted) => people.find(({ id }) => id === wanted))
@@ -870,7 +884,7 @@ export function App({ session }: { session?: Session }) {
             </div>
           </aside>
         )}
-        {hiddenCount > 0 && ['tree', 'print', 'people', 'relationships', 'check'].includes(view.page) && (
+        {hiddenCount > 0 && ['tree', 'print', 'people', 'relationships', 'check', 'kinship'].includes(view.page) && (
           <p className="hint">
             Ausgeblendete private Personen: {hiddenCount}.{' '}
             <button type="button" className="link-button" onClick={() => open({ page: 'settings' })}>Einstellungen</button>

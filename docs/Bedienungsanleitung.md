@@ -53,6 +53,17 @@ Unter den genauen Treffern steht **Ähnlich geschrieben**: Namen, die gleich kli
 
 Unter **Personen** grenzen Sie die Liste mit Filtern ein, etwa nach Nachname, Geburtsjahr, Geburtsort, Geschlecht oder fehlenden Beziehungen. Sie können die Liste sortieren und festlegen, wie viele Personen auf eine Seite passen. **Vorfahren auflisten** und **Nachkommen auflisten** auf der Seite einer Person zeigen nur deren Zweig.
 
+### Verwandtschaft berechnen
+
+**Verwandtschaft berechnen** auf der Seite einer Person sagt, wie sie mit einer zweiten verwandt ist, zum Beispiel „Bilbo Beutlin ist der Adoptivvater von Frodo Beutlin“. Darunter stehen die Linien bis zu den gemeinsamen Vorfahren. **Personen tauschen** dreht die Blickrichtung um.
+
+- **Mehrere Wege:** Zwei Personen können mehrfach verwandt sein. Es erscheinen bis zu fünf Wege, der engste zuerst.
+- **„2. Grades“:** Ein Cousin 2. Grades hat mit Ihnen Urgroßeltern gemeinsam. Ein Onkel 2. Grades ist ein Cousin eines Elternteils. Im Alltag sagt man dazu oft etwas anderes; deshalb steht die Erklärung dabei.
+- **Angeheiratete:** Schwager, Schwieger- und Stiefeltern werden benannt, Entferntere umschrieben. Führt nur ein längerer Weg zur anderen Person, zeigt die App die Personen dazwischen.
+- **Halbgeschwister** nennt die App nur so, wenn bei beiden zwei leibliche Eltern erfasst sind.
+
+„Keine Verbindung erfasst“ heißt nicht, dass zwei Personen nicht verwandt sind; es kann auch etwas fehlen. Ausgeblendete private Personen zählen nicht mit.
+
 ### Ändern und löschen
 
 Verlassen Sie ein Formular mit nicht gespeicherten Angaben zu einer Person oder Beziehung, fragt die App nach, auch beim Schließen des Fensters oder beim Neuladen im Browser. Auf dem Handy gilt das nicht, wenn Sie die App aus der Übersicht der offenen Apps wischen.

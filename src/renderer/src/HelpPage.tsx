@@ -75,6 +75,12 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
           Nachname, Geburtsjahr oder Geburtsort die Anzeige ein. „Vorfahren auflisten“ und „Nachkommen auflisten“
           auf der Seite einer Person zeigen nur deren Zweig.</p>
       </Topic>
+      <Topic title="Verwandtschaft berechnen">
+        <p>„Verwandtschaft berechnen“ auf der Seite einer Person sagt, wie sie mit einer zweiten verwandt ist, und zeigt den Weg
+          über die gemeinsamen Vorfahren. Sind zwei Personen mehrfach verwandt, erscheinen bis zu fünf Wege. Ein Onkel
+          2. Grades ist ein Cousin eines Elternteils.</p>
+        <p>„Keine Verbindung erfasst“ heißt nur, dass der Stammbaum keine kennt.</p>
+      </Topic>
       {editing && (
         <Topic title="Doppelte Personen zusammenführen">
           <p>Öffnen Sie eine der beiden Personen und drücken Sie „Zusammenführen“. Nach der Auswahl des zweiten Eintrags

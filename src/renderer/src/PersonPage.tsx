@@ -21,6 +21,7 @@ interface PersonPageProps {
   /** Fehlt im Browser. */
   onMerge?: () => void
   onShowInTree: () => void
+  onShowKinship: () => void
   onShowBranch: (direction: 'ancestors' | 'descendants') => void
   onAddRelationship: (initial: Partial<Relationship>) => void
   onEditRelationship: (relationshipId: string) => void
@@ -111,6 +112,8 @@ export function PersonPage(props: PersonPageProps) {
             Vorfahren auflisten</button>
           <button type="button" className="link-button" onClick={() => props.onShowBranch('descendants')}>
             Nachkommen auflisten</button>
+          <button type="button" className="link-button" onClick={props.onShowKinship}>
+            Verwandtschaft berechnen</button>
         </section>
       </div>
     </article>

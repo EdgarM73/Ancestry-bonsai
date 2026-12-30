@@ -543,6 +543,10 @@ Die Rückfrage war dabei nachgestellt. Das Windows-Setup wurde nicht ausgeführt
 | `Ancestry Bonsai-2.7.0.AppImage` | `48772552b56a68effa112ac4dbfd18a75db0d327fc1012f3d01b4f6a34b6c2c3` |
 | `Ancestry Bonsai-2.7.0.apk` | `38095af90b1b16278f4e2a1831253683c54a7ae1d2c0bbb2ef65e5683531e619` |
 
+**Veröffentlicht am 30.12.2026:** Die fünf Dateien lassen sich ohne Anmeldung abrufen und haben dieselben Prüfsummen. Der veröffentlichte Quelltext bestand als frische Kopie unter Windows 1367 Tests (einer entfällt) und 723 für die Android-App (vier entfallen); App und Server ließen sich daraus bauen.
+
+**Öffentliche Demo auf 2.7.0,** 30.12.2026, 21:15 Uhr, bei Render aus dem veröffentlichten Stand gebaut: In einer eigenen Besucherkopie über die Schnittstelle drei Personen gekennzeichnet und zurückgenommen, bestanden.
+
 **Server des Auftraggebers auf 2.7.0,** 30.12.2026, 21:05 Uhr: Gegenüber dem Stand `871ad51` ändern sich nur Versionsnummer und Dokumentation. Vorher gesichert (Datenbanken, Bilder, Image `vor-2.7.0`). Danach sind alle Tabellen beider Datenbanken gleich, 32 Bilddateien vorhanden, der Container ist gesund und meldet keine Fehler. `/lesen/v1/jahrestage` antwortet im Heimnetz ohne Schlüssel mit 401 und öffentlich mit 404.
 
 ### Pakete 2.6.0
@@ -1198,6 +1202,27 @@ Der Sensor (`rest:`) ist dort nicht eingerichtet; geprüft ist er nur im getrenn
 
 **Kalender auf dem iPhone,** 30.12.2026: vom Auftraggeber mit eigenem Zugang abonniert und als erfolgreich gemeldet. Der Server beantwortete drei Abrufe mit je 162 Terminen. Ein Kalender unter Android ist nicht geprüft.
 
+## Verwandtschaft berechnen
+
+Stand 30.12.2026, noch in keiner Version. Grundlage: [Konzept-Verwandtschaft.md](Konzept-Verwandtschaft.md) und [Plan-Verwandtschaft.md](Plan-Verwandtschaft.md).
+
+**Automatische Tests:** 1438 bestanden, 1 übersprungen; Fassung für das Handy 735 bestanden, 4 übersprungen. Beide Typprüfungen sowie der Bau von Desktop und Server gelingen. Das langsamste geprüfte Paar aus Game of Thrones bleibt unter 200 ms.
+
+**Im eingebauten Browser der Claude-App** gegen einen lokalen Demo-Server mit Mittelerde:
+
+| Geprüft | Ergebnis |
+|---|---|
+| Frodo und Bilbo Beutlin | Adoptivvater, Onkel 2. Grades, Onkel 3. Grades; vertauscht Adoptivsohn |
+| Frodo Beutlin und Samweis Gamdschie | Kette über neun Personen |
+| Frodo Beutlin und Sauron | „keine Verbindung … erfasst“ |
+| Name öffnen, zweimal **Zurück** | erst das Ergebnis, dann die Ausgangsperson |
+| Zweite Person ändern und tauschen, nur mit der Tastatur | bestanden |
+| 1280 × 800, 375 × 800 und 870 × 360 | nichts ragt über den Rand, Linien auf dem Handy untereinander |
+
+**Dabei gefunden und behoben:** Adoptiveltern hießen in der Erklärung „Vater“ und „Mutter“, eine Mutter erschien zusätzlich als „Partnerin“ eines Verwandten, und der Text zur Kette sprach fälschlich von mehreren Partnerschaften.
+
+**Nicht geprüft:** echter Stammbaum, Desktop- und Android-App am Gerät, Vorleseprogramm.
+
 ## Mehrere Personen als privat kennzeichnen
 
 Stand 30.12.2026, auf `main` (`871ad51`), seit 2.7.0 enthalten. Grundlage: [Konzept-Privat-kennzeichnen.md](Konzept-Privat-kennzeichnen.md) und [Plan-Privat-kennzeichnen.md](Plan-Privat-kennzeichnen.md).
@@ -1225,6 +1250,8 @@ KI-Zugang, Kalender, Abgleich zweier Geräte, Abbruch mitten im Speichern und di
 **Auf dem Server des Auftraggebers,** 30.12.2026, 20:20 Uhr, Stand `871ad51`: Vorher gesichert (Datenbanken, Bilder, Image `vor-privat`). Danach sind alle Tabellen beider Datenbanken gleich und 32 Bilddateien vorhanden, der Container ist gesund und meldet keine Fehler. Die neue Funktion ist enthalten, wurde dort aber nicht ausgelöst. `/lesen/v1/jahrestage` antwortet im Heimnetz ohne Schlüssel mit 401 und öffentlich mit 404.
 
 **Auf dem Pixel 7a in Chrome,** 30.12.2026, hochkant (411 × 788) und quer (869 × 302), gegen einen Testserver mit erfundenen Personen: Alle auswählen, einzelne abwählen, über zwei Seiten, Rückfrage abbrechen und bestätigen sowie **Rückgängig** bestanden. Danach waren genau die 28 ausgewählten Personen privat, nach **Rückgängig** keine mehr. Hochkant blieben nach dem Öffnen einer Person und „← Zurück“ Auswahl und Stelle erhalten. Die Zeile mit Zahl und Knopf bleibt sichtbar, die Kästchen messen quer 44 × 44 Pixel. Der Knopf ist quer 42 Pixel hoch, wie fast alle Knöpfe der App in dieser Breite.
+
+**Ansage der Auswahl,** nach 2.7.0 geändert, in keiner Version: Ein Vorleseprogramm hätte beim Auswählen nur die geänderte Zahl ansagen können. Jetzt ist der Text als Statusmeldung gekennzeichnet, wie die übrigen Meldungen der App. Edge gibt „28 ausgewählt“ damit als Ganzes weiter; mit einem Vorleseprogramm selbst nicht geprüft. Alle Tests bestehen: 1379 unter Windows (einer entfällt) und 735 für die Android-App (vier entfallen). Die Browserprüfung bestand einmal vollständig; zwei weitere Läufe brachen beim Bildschirmfoto ab, weil Edge ohne sichtbares Fenster nicht mehr zeichnete, ohne fehlgeschlagene Prüfung davor. Die Ursache ist ungeklärt.
 
 **Nicht geprüft:** die Android-App auf dem Pixel, iPhone, Vorleseprogramm und der echte Stammbaum. Die gepackte Desktop-App ist unter [Pakete 2.7.0](#pakete-270) geprüft.
 

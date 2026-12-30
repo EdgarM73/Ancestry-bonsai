@@ -15,6 +15,7 @@ import { DeletedPage } from './DeletedPage'
 import { ExportPanel } from './ExportPanel'
 import { HelpPage } from './HelpPage'
 import { ImportPanel } from './ImportPanel'
+import { KinshipPage } from './KinshipPage'
 import { MatchNotice, MatchPanel, describeDuration } from './MatchPanel'
 import { DemoHint } from './DemoHint'
 import { MatchDataSummary, MatchEntryView } from './MatchDataPage'
@@ -96,7 +97,7 @@ const backupReport = { fileName: 'x.abk', people: 2, createdAt: '2026-12-30T10:0
 
 const personPage = (shown: Person): ReactNode => (
   <PersonPage person={shown} people={people} relationships={relationships} onOpen={none} onEdit={none} onDelete={none}
-    onShowInTree={none} onShowBranch={none} onAddRelationship={none} onEditRelationship={none}>
+    onShowInTree={none} onShowKinship={none} onShowBranch={none} onAddRelationship={none} onEditRelationship={none}>
     {(details) => (
       <>
         <Citations owner={{ personId: 'a' }} citations={citations} sources={sources} details={details}
@@ -144,6 +145,11 @@ const conflictList = (hidePrivate: boolean): ReactNode => (
 const mergePage = (other?: Person): ReactNode => (
   <MergePage person={people[0]} other={other} people={people} relationships={relationships} onSelect={none}
     onMerge={later} onClose={none} />
+)
+
+const kinshipPage = (firstId?: string, secondId?: string, more: Partial<ComponentProps<typeof KinshipPage>> = {}): ReactNode => (
+  <KinshipPage people={people} relationships={relationships} firstId={firstId} secondId={secondId} onSelect={none}
+    onOpen={none} {...more} />
 )
 
 const serverAi = (isManager: boolean, status: Partial<ServerAiStatus> = {}) => (
@@ -195,6 +201,7 @@ const pages: Array<[string, ReactNode]> = [
   ['Person mit Eltern', personPage(people[2])],
   ['Zweite Person auswählen', mergePage()],
   ['Personen vergleichen', mergePage(person('b', { firstName: `${attack}2`, birthDate: `1901 ${attack}` }))],
+  ['Verwandtschaft', kinshipPage('a', 'c')],
   ['Personenformular', <PersonForm person={people[0]} onSave={later} onClose={none} />],
   ['Beziehungen', (
     <RelationshipsPage people={people} relationships={relationships} state={initialRelationshipList} onState={none}
@@ -354,6 +361,8 @@ describe('Übrige Seiten', () => {
     it('sperrt das Kennzeichnen ohne Auswahl und zählt Ausgeblendete nicht mit', () => {
       const own = card(select(['gibt-es-nicht-mehr']), living)
       expect(own).toContain('0 ausgewählt')
+      // „status“ sagt den ganzen Text an, nicht nur die geänderte Zahl.
+      expect(own).toContain('<span role="status">0 ausgewählt</span>')
       expect(own).toMatch(/disabled=""[^>]*>Als privat kennzeichnen/)
       const accepted = checkPeople(everyone, [], new Date().getFullYear()).find(({ group }) => group === 'living')!
       const fewer = card(select([accepted.personId], [accepted.key]), living)
@@ -591,6 +600,71 @@ describe('Übrige Seiten', () => {
     ['App beim Start', <App />, 'Daten werden geladen']
   ])('%s', (_name, page, expected) => {
     expect(renderToStaticMarkup(page)).toContain(expected)
+  })
+})
+
+describe('Verwandtschaft berechnen', () => {
+  const named = (id: string, sex?: string): Person => ({ id, firstName: id, lastName: '', sex })
+  const link = (fromPersonId: string, toPersonId: string, type: Relationship['type'] = 'parent_child'): Relationship =>
+    ({ id: `${fromPersonId} ${toPersonId}`, type, fromPersonId, toPersonId, status: 'active' })
+  const family = {
+    people: [named('Opa', 'M'), named('Oma', 'F'), named('Karl', 'M'), named('Eva', 'F'), named('Paul', 'M'), named('Lisa', 'F'),
+      named('Ute', 'F'), named('Uwe', 'M'), named('Max', 'M'), named('Mia', 'F'), named('Fremd')],
+    relationships: [link('Opa', 'Karl'), link('Oma', 'Karl'), link('Opa', 'Eva'), link('Oma', 'Eva'), link('Karl', 'Paul'),
+      link('Eva', 'Lisa'), link('Karl', 'Ute', 'partner'), link('Uwe', 'Ute'), link('Eva', 'Max', 'partner'), link('Mia', 'Max')]
+  }
+  const shown = (firstId?: string, secondId?: string, more = {}): string =>
+    renderToStaticMarkup(kinshipPage(firstId, secondId, { ...family, ...more }))
+  const text = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+
+  it('beginnt mit der Suche nach der zweiten Person', () => {
+    const html = shown('Paul')
+    expect(html).toContain('aria-label="Verwandt mit suchen"')
+    expect(html).not.toContain('aria-label="Person suchen"')
+    expect(html).not.toContain('role="status"')
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Personen tauschen/)
+  })
+
+  it('nennt Bezeichnung, Linien und gemeinsame Vorfahren', () => {
+    const html = shown('Paul', 'Lisa')
+    expect(text(html)).toContain('Lisa ist eine Cousine von Paul.')
+    expect(text(html)).toMatch(/Paul .*Karl .*Lisa .*Eva .*Gemeinsame Vorfahren: Opa und Oma/)
+    expect(html).not.toContain('weiteren Weg')
+  })
+
+  it('zeigt höchstens fünf Wege und nennt den Rest', () => {
+    // Sechs Paare von Großeltern, die beide auf eigenen Linien teilen.
+    const many = Array.from({ length: 7 }, (_, index) => [link(`p${index}`, 'Paul'), link(`l${index}`, 'Lisa'),
+      link(`v${index}`, `p${index}`), link(`v${index}`, `l${index}`)]).flat()
+    const ids = [...new Set(many.flatMap(({ fromPersonId, toPersonId }) => [fromPersonId, toPersonId]))]
+    const html = shown('Paul', 'Lisa', { people: ids.map((id) => named(id)), relationships: many })
+    expect(text(html)).toContain('Außerdem auf 6 weiteren Wegen verbunden')
+    expect(html.match(/<details/g)).toHaveLength(4)
+    expect(html.match(/<details[^>]* open/g)).toHaveLength(1)
+    expect(text(html)).toContain('2 weitere Wege sind hier nicht aufgeführt.')
+  })
+
+  it('zeigt sonst die kürzeste Kette', () => {
+    const html = text(shown('Uwe', 'Mia'))
+    expect(html).toContain('Uwe und Mia sind über diese Personen verbunden:')
+    expect(html).toMatch(/Uwe .*Ute .*Tochter von Uwe .*Karl .*Partner von Ute/)
+  })
+
+  it('behauptet nie, jemand sei nicht verwandt', () => {
+    const html = text(shown('Paul', 'Fremd'))
+    expect(html).toContain('In diesem Stammbaum ist keine Verbindung zwischen den beiden erfasst.')
+    expect(html).not.toContain('nicht verwandt')
+  })
+
+  it('verkraftet inzwischen gelöschte Personen', () => {
+    const html = shown('Paul', 'gelöscht')
+    expect(html).toContain('aria-label="Verwandt mit suchen"')
+    expect(html).not.toContain('role="status"')
+  })
+
+  it('steht auch beim Ansehen auf der Seite einer Person', () => {
+    expect(renderToStaticMarkup(<EditingContext value={false}>{personPage(people[0])}</EditingContext>))
+      .toContain('Verwandtschaft berechnen')
   })
 })
 

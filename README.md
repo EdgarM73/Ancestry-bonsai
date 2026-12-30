@@ -20,6 +20,7 @@ Aktuell ist Version 2.7.0. Neu ist, dass sich mehrere Personen in einem Schritt 
 - frei wählbaren Datenordner in den Einstellungen (nicht bei der portablen Version)
 - örtliches Protokoll für die Fehlersuche ohne Namen, Notizen und Dateipfade
 - Suche nach Namen, Geburtsort und Geburtsdatum, auch bei ähnlicher Schreibweise
+- Verwandtschaft zweier Personen berechnen, mit allen Wegen über gemeinsame Vorfahren (noch in keiner Version)
 - Prüfung des ganzen Bestands auf unmögliche, unwahrscheinliche und fehlende Angaben
 - Eltern-Kind-, Partner-, Adoptiv- und Pflegebeziehungen
 - Stammbaumansicht für alle, die nahe Familie, Ahnen oder Nachkommen, begrenzbar auf wenige Generationen

@@ -212,7 +212,7 @@ function HintList({ group, title, hint, hints, people, busy, onAccept, onOpen, s
       }} />
       {chosen && (
         <div className="selection-bar">
-          <span aria-live="polite">{chosen.length} ausgewählt</span>
+          <span role="status">{chosen.length} ausgewählt</span>
           <button type="button" className="primary" disabled={busy || chosen.length === 0}
             onClick={() => void onMark(chosen)}>Als privat kennzeichnen …</button>
         </div>
