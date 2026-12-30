@@ -3,6 +3,7 @@ import type { SyntheticEvent } from 'react'
 import { BackupPanel } from './BackupPanel'
 import { ConflictsPage } from './ConflictsPage'
 import { DeletedPage } from './DeletedPage'
+import { DemoHint } from './DemoHint'
 import { ExportPanel } from './ExportPanel'
 import { HelpPage } from './HelpPage'
 import { ImportPanel } from './ImportPanel'
@@ -777,12 +778,7 @@ export function App({ session }: { session?: Session }) {
             onShowAll={(query) => showPeople({ query })} />
           <p role="status" className={status === 'Bereit' ? 'idle' : undefined}>{status}</p>
         </header>
-        {session?.demo && (
-          <p className="hint">
-            Dies ist eine Demo mit erfundenen Figuren. Sie arbeiten auf Ihrer eigenen Kopie und können alles ausprobieren.
-            Nach einer Stunde ohne Nutzung wird sie gelöscht. Bitte keine echten Angaben eintragen.
-          </p>
-        )}
+        {session?.demo && <DemoHint session={session} mayLeave={mayLeave} onStatus={setStatus} />}
         {renderSyncNotice()}
         {sync.question && (
           <SyncQuestion offer={sync.question} onApply={() => void sync.run(true)} onPostpone={sync.postpone} />

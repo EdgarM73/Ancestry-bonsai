@@ -138,6 +138,23 @@ main {
   font-size: 0.9rem;
 }
 
+.demo-hint p {
+  margin: 0;
+}
+
+.demo-hint {
+  margin: 1em 0;
+}
+
+.demo-hint label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  font-weight: 700;
+}
+
 .notes p {
   margin: 0.4rem 0 0;
   white-space: pre-wrap;
@@ -311,6 +328,7 @@ main {
   font-weight: 700;
 }
 
+.demo-hint select,
 .tree-actions select {
   min-height: 38px;
   border: 1px solid #71877b;
@@ -1524,6 +1542,10 @@ button:disabled {
 
   .tree-actions select {
     width: 100%;
+    min-height: 44px;
+  }
+
+  .demo-hint select {
     min-height: 44px;
   }
 

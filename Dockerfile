@@ -15,13 +15,12 @@ FROM node:26-bookworm-slim
 ENV NODE_ENV=production \
     LISTEN_ADDRESS=* \
     PORT=8080 \
-    DATA_DIR=/var/lib/ancestry-bonsai \
-    DEMO_FILE=/app/demo/mittelerde.ged
+    DATA_DIR=/var/lib/ancestry-bonsai
 WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/out-server ./
-# Der einzige Stammbaum im Image: erfundene Figuren für die Demo.
-COPY test/beispiele/mittelerde.ged ./demo/mittelerde.ged
+# Die einzigen Stammbäume im Image: erfundene Figuren für die Demo.
+COPY test/beispiele/mittelerde.ged test/beispiele/star-wars.ged test/beispiele/game-of-thrones.ged ./demo/
 RUN mkdir -p /var/lib/ancestry-bonsai && chown node:node /var/lib/ancestry-bonsai
 USER node
 VOLUME /var/lib/ancestry-bonsai

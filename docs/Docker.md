@@ -1,6 +1,6 @@
 # Ancestry Bonsai mit Docker
 
-Stand: Version 2.5.0. Demo und Installation mit Anmeldung über Pocket ID laufen als Container auf einem NAS. Die [Demo](https://ancestry-demo.akkaya.info) ist seit dem 26.12.2026 auch aus dem Internet erreichbar. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
+Stand: Version 2.5.0. Die Installation mit Anmeldung über Pocket ID läuft als Container auf einem NAS. Die öffentliche [Demo](https://ancestry-demo.akkaya.info) läuft seit dem 30.12.2026 [bei Render](#demo-bei-render), vorher ebenfalls auf dem NAS. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
 
 Mit Docker läuft Ancestry Bonsai auf einem eigenen Server und wird im Browser benutzt. Alle, die sich anmelden dürfen, arbeiten am selben Stammbaum.
 
@@ -224,15 +224,15 @@ OIDC_CLIENT_SECRET=[[ANCESTRY_OIDC_CLIENT_SECRET]]
 
 Für [Rollen](#rollen) kommen `ROLE_ADMIN_GROUP`, `ROLE_EDITOR_GROUP` und `ROLE_VIEWER_GROUP` dazu, für den [KI-Zugang](#ki-zugang) `AI_ORIGIN`.
 
-## Demo mit Mittelerde
+## Demo
 
 ```bash
 docker compose -f compose.demo.yaml up -d
 ```
 
-Danach zeigt `http://localhost:8081` den Stammbaum aus Mittelerde mit 257 erfundenen Personen. Die Demo ist von der eigentlichen Installation getrennt: eigener Container, kein Volume, keine Anmeldung. Bei jedem Neustart steht wieder der Anfangsstand da.
+Danach zeigt `http://localhost:8081` den Stammbaum aus Mittelerde mit 257 erfundenen Personen. Oben auf jeder Seite lässt sich zu Star Wars (45 Personen) oder Game of Thrones (174 Personen) wechseln. Die Demo ist von der eigentlichen Installation getrennt: eigener Container, kein Volume, keine Anmeldung. Bei jedem Neustart steht wieder der Anfangsstand da.
 
-Jeder Besucher arbeitet auf seiner eigenen Kopie. Sie verschwindet nach einer Stunde ohne Nutzung.
+Jeder Besucher arbeitet auf seiner eigenen Kopie. Sie verschwindet nach einer Stunde ohne Nutzung. Beim Wechsel des Stammbaums beginnt eine frische Kopie; hat der Besucher etwas geändert, fragt die Demo vorher nach. Die Wahl merkt sich der Browser einen Tag lang.
 
 Hinter SWAG mit dem Mod `swag-auto-proxy` kommt `compose.demo.swag.yaml` dazu. Die Demo hat dann keinen eigenen Port, sondern nur den Namen im Heimnetz:
 
@@ -245,8 +245,10 @@ Ohne Docker startet sie zum Ausprobieren mit Node.js 22 oder neuer:
 
 ```bash
 npm run build:server
-DEMO=1 DEMO_FILE=test/beispiele/mittelerde.ged node out-server/main.mjs
+DEMO=1 DEMO_FILE=test/beispiele/mittelerde.ged,test/beispiele/star-wars.ged node out-server/main.mjs
 ```
+
+`DEMO_FILE` nennt eine oder mehrere GEDCOM-Dateien, durch Kommas getrennt; die erste erscheint zu Beginn. Bei nur einer entfällt die Auswahl.
 
 ### Demo im Internet
 
@@ -279,3 +281,20 @@ server {
 ```
 
 Der Tunnel zeigt direkt auf den Container der Demo (`ancestry-demo:8080`), nie auf den mit dem echten Stammbaum.
+
+### Demo bei Render
+
+Ohne eigenen Server läuft die Demo auch bei [Render](https://render.com) im kostenlosen Tarif, gebaut aus dem öffentlichen GitHub-Projekt:
+
+1. **New → Web Service → Public Git Repository**, dort die Adresse des GitHub-Projekts eintragen.
+2. Als Tarif **Free** wählen; vorausgewählt ist ein bezahlter. Region zum Beispiel Frankfurt.
+3. Zwei Umgebungsvariablen setzen: `DEMO` mit `1` und `ORIGIN` mit der öffentlichen Adresse, etwa `https://ancestry-demo.example.org`.
+4. Unter **Advanced** als **Health Check Path** `/health` eintragen.
+5. Für eine eigene Adresse diese unter **Custom Domains** eintragen und beim DNS-Anbieter einen CNAME auf die `onrender.com`-Adresse des Dienstes anlegen.
+
+Zu beachten (Stand 30.12.2026):
+
+- **Keine Zahlungskarte hinterlegen.** Ohne Karte hält Render die Demo laut Dokumentation bis zum Monatsende an, wenn die 5 GB Datenverkehr verbraucht sind; mit Karte wird mehr berechnet.
+- Nach 15 Minuten ohne Besuch schläft die Demo ein, und die Kopien der Besucher sind weg. Beim nächsten Aufruf dauerte das Aufwachen in einer Messung 13 Sekunden; Render nennt 50 Sekunden oder mehr.
+- Neue Fassungen baut Render bei einem nur über seine Adresse verbundenen Projekt nicht von selbst: **Manual Deploy** anklicken.
+- Anfragen je Adresse begrenzt hier niemand, anders als mit dem Proxy oben.

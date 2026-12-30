@@ -123,7 +123,7 @@ export async function startServer(
     mkdirSync(config.dataDir, { recursive: true })
     accounts = new Accounts(join(config.dataDir, 'konten.sqlite'), config.oidc.roles)
   }
-  const demo = config.demoFile ? await DemoTrees.load(config, log) : undefined
+  const demo = config.demoFiles ? await DemoTrees.load(config, log) : undefined
   const tree = demo ? undefined : new Tree(config, log, accounts)
   const isHealthy = (): boolean => tree?.isHealthy() ?? true
   const login = config.oidc && new OidcLogin(config.oidc, config.origin)
@@ -133,7 +133,7 @@ export async function startServer(
 
   const secure = config.origin.startsWith('https:')
   // „__Host-“ verhindert, dass eine andere Anwendung derselben Domain das Cookie setzt.
-  const [sessionCookie, loginCookie, demoCookie, guestCookie, aiCookie] = ['bonsai-session', 'bonsai-login', 'bonsai-demo', 'bonsai-gast', 'bonsai-ki']
+  const [sessionCookie, loginCookie, demoCookie, demoTreeCookie, guestCookie, aiCookie] = ['bonsai-session', 'bonsai-login', 'bonsai-demo', 'bonsai-demo-baum', 'bonsai-gast', 'bonsai-ki']
     .map((name) => secure ? `__Host-${name}` : name)
   const cookie = (name: string, value: string, maxAge: number): string =>
     `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? '; Secure' : ''}`
@@ -174,7 +174,7 @@ export async function startServer(
     const { origin, host } = request.headers
     const own = isVisiting(request) ? config.guestOrigin : config.origin
     const allowed = origin === own
-      || (config.demoFile && origin && URL.canParse(origin) && new URL(origin).host === host)
+      || (config.demoFiles && origin && URL.canParse(origin) && new URL(origin).host === host)
     if (!allowed) throw new HttpError(403, `Die Anfrage kommt nicht von der eingestellten Adresse ${own}.`)
   }
 
@@ -182,16 +182,39 @@ export async function startServer(
   const loginPath = (request: IncomingMessage): string =>
     isVisiting(request) || readCookies(request).has(guestCookie) ? guestPath : '/login'
 
-  function findTree(request: IncomingMessage): Tree {
-    if (tree) return tree
+  function visitorOf(request: IncomingMessage): string {
     const visitor = readCookies(request).get(demoCookie)
     if (!DemoTrees.isVisitor(visitor)) {
       throw new HttpError(400, 'Die Demo merkt sich Ihre Änderungen über ein Cookie. Bitte erlauben Sie es und laden Sie '
         + 'die Seite neu.')
     }
-    const copy = demo!.find(visitor)
+    return visitor
+  }
+
+  function assertPlace(copy: Tree | undefined): Tree {
     if (!copy) throw new HttpError(503, 'Gerade sind zu viele Besucher in der Demo. Bitte versuchen Sie es in einigen Minuten erneut.')
     return copy
+  }
+
+  const findTree = (request: IncomingMessage): Tree =>
+    tree ?? assertPlace(demo!.find(visitorOf(request), readCookies(request).get(demoTreeCookie)))
+
+  const describeDemo = (request: IncomingMessage): ReturnType<DemoTrees['describe']> =>
+    demo?.describe(readCookies(request).get(demoCookie), readCookies(request).get(demoTreeCookie)) ?? {}
+
+  /** Antwortet mit „changed“, ohne zu wechseln, wenn dabei Änderungen des Besuchers verloren gingen. */
+  async function selectDemoTree(demo: DemoTrees, request: IncomingMessage, response: ServerResponse): Promise<void> {
+    const visitor = visitorOf(request)
+    const [id, discard] = await readArguments(request)
+    if (!demo.has(id)) throw new HttpError(400, 'Diesen Stammbaum gibt es in der Demo nicht.')
+    const current = findTree(request)
+    if (current.isChanged && discard !== true) {
+      sendJson(response, 200, { result: 'changed', revision: current.revision })
+      return
+    }
+    const { revision } = assertPlace(demo.select(visitor, id))
+    response.setHeader('Set-Cookie', cookie(demoTreeCookie, id, 24 * 60 * 60))
+    sendJson(response, 200, { result: 'selected', revision })
   }
 
   async function answerApi(request: IncomingMessage, response: ServerResponse, channel: string): Promise<void> {
@@ -213,6 +236,10 @@ export async function startServer(
       throw new SignedOut(visiting ? 403 : 401, 'Ihre Anmeldung ist abgelaufen. Öffnen Sie die App in einem neuen Tab, melden Sie sich '
         + 'dort an und versuchen Sie es hier erneut.')
     }
+    if (demo && channel === 'demo:select') {
+      await selectDemoTree(demo, request, response)
+      return
+    }
     if (!requiredRole(channel)) throw new HttpError(404, 'Diese Funktion gibt es nur in der Desktop-App.')
     // Besucher haben kein Konto, in dem Einstellungen stehen könnten.
     if (role && (!isAllowed(role, channel) || (isGuest && (channel === 'settings:save' || channel.startsWith('ai:'))))) {
@@ -223,7 +250,7 @@ export async function startServer(
     }
     if (channel === 'session:info') {
       sendJson(response, 200, {
-        result: { demo: Boolean(config.demoFile), ...(isGuest ? { guest: true, role } : account
+        result: { demo: Boolean(demo), ...describeDemo(request), ...(isGuest ? { guest: true, role } : account
           ? { name: account.name, role, ...(account.invited ? { invited: true } : {}) } : {}) }
       })
       return
@@ -713,7 +740,7 @@ export async function startServer(
     server.listen(config.port, config.address, resolve)
   })
   tree?.startSync()
-  log.success('app', 'start', { demo: Boolean(config.demoFile) })
+  log.success('app', 'start', { demo: Boolean(demo) })
   return {
     server,
     port: (server.address() as AddressInfo).port,

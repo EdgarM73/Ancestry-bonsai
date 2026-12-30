@@ -14,6 +14,7 @@ import { ExportPanel } from './ExportPanel'
 import { HelpPage } from './HelpPage'
 import { ImportPanel } from './ImportPanel'
 import { MatchNotice, MatchPanel, describeDuration } from './MatchPanel'
+import { DemoHint } from './DemoHint'
 import { MatchDataSummary, MatchEntryView } from './MatchDataPage'
 import { PartnerCard } from './MatchesPage'
 import { MediaList, MediaOfOwner } from './Media'
@@ -607,5 +608,17 @@ describe('Stammbaum drucken', () => {
     const html = render('include', { people: [anna, ...children], relationships: children.map(({ id }) => child('anna', id)) })
     expect(html).toMatch(/[23] Blätter A4/)
     expect(html).toMatch(/Blatt 2 von [23] · Reihe 1, Spalte 2/)
+  })
+})
+
+describe('Hinweis der Demo', () => {
+  const hint = (more: object): string => renderToStaticMarkup(
+    <DemoHint session={{ demo: true, ...more }} mayLeave={() => true} onStatus={() => undefined} />)
+
+  it('bietet die Auswahl nur bei mehreren Stammbäumen an', () => {
+    expect(hint({})).toContain('erfundenen Figuren')
+    expect(hint({})).not.toContain('<select')
+    const html = hint({ demoTrees: [{ id: 'a', name: 'Mittelerde' }, { id: 'b', name: 'Star Wars' }], demoTree: 'b' })
+    expect(html).toContain('<option value="b" selected="">Star Wars</option>')
   })
 })

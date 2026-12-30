@@ -15,3 +15,5 @@ test/*
 !test/beispiele
 test/beispiele/*
 !test/beispiele/mittelerde.ged
+!test/beispiele/star-wars.ged
+!test/beispiele/game-of-thrones.ged

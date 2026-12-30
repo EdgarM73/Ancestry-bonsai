@@ -73,7 +73,7 @@ export class Tree {
     initial?: Buffer, maxDatabaseBytes?: number
   ) {
     // Die Demo rührt den Datenordner nicht an.
-    const folder = config.demoFile ? this.workDir : config.dataDir
+    const folder = config.demoFiles ? this.workDir : config.dataDir
     mkdirSync(folder, { recursive: true })
     this.databasePath = join(folder, databaseFileName)
     if (initial) writeFileSync(this.databasePath, initial, { flag: 'wx' })
@@ -186,7 +186,7 @@ export class Tree {
   }
 
   private readPicture(file: string, maxBytes?: number): Promise<Picture> {
-    return readPicture(file, isPhotoFile(file) && !this.config.demoFile ? this.photoDir : this.config.mediaDir, true, maxBytes)
+    return readPicture(file, isPhotoFile(file) && !this.config.demoFiles ? this.photoDir : this.config.mediaDir, true, maxBytes)
   }
 
   /** Das Medium dazu kommt mit dem Abgleich, vielleicht erst später. */
@@ -205,6 +205,10 @@ export class Tree {
     if (!this.syncTimer) return
     clearTimeout(this.syncSoonTimer)
     this.syncSoonTimer = setTimeout(() => this.runSyncQuietly(), syncSoonMs)
+  }
+
+  get isChanged(): boolean {
+    return this.changes > 0
   }
 
   get revision(): string {
@@ -297,7 +301,7 @@ export class Tree {
     return this.serial(() => {
       const id = randomUUID()
       const { preview, pending } = checkImport(this.database, id, basename(fileName), bytes)
-      const kept = this.config.demoFile ? 1 : maxPending
+      const kept = this.config.demoFiles ? 1 : maxPending
       for (const key of [...this.pending.keys()].slice(0, Math.max(0, this.pending.size - kept + 1))) {
         this.pending.delete(key)
       }
@@ -362,7 +366,7 @@ export class Tree {
   /** Legt je Tag eine Sicherung ab und behält die letzten; fremde Dateien im Ordner bleiben unberührt. */
   backUpDaily(): Promise<void> {
     const folder = this.config.backupDir
-    if (!folder || this.config.demoFile) return Promise.resolve()
+    if (!folder || this.config.demoFiles) return Promise.resolve()
     return this.serial(async () => {
       const name = `ancestry-bonsai-auto-${today()}.abk`
       mkdirSync(folder, { recursive: true })
@@ -374,9 +378,7 @@ export class Tree {
     })
   }
 
-  async loadDemo(): Promise<void> {
-    const file = this.config.demoFile
-    if (!file) return
+  async loadDemo(file: string): Promise<void> {
     const { result } = await this.checkGedcom(basename(file), readFileSync(file))
     await this.answer('gedcom:import', [(result as { filePath: string }).filePath, false, {}], undefined, this.revision)
   }

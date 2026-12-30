@@ -35,8 +35,15 @@ export interface ServerConfig {
   syncDir?: SyncDirectory
   /** Fehlt nur bei der Demo; ohne Anmeldung startet der Server sonst nicht. */
   oidc?: OidcConfig
-  /** Datei mit dem Stammbaum der Demo. Diese hat keine Anmeldung und behält nichts. */
-  demoFile?: string
+  /** Dateien mit den Stammbäumen der Demo, der erste zu Beginn. Sie hat keine Anmeldung und behält nichts. */
+  demoFiles?: string[]
+}
+
+const defaultDemoFiles = ['demo/mittelerde.ged', 'demo/star-wars.ged', 'demo/game-of-thrones.ged']
+
+function readDemoFiles(env: Record<string, string | undefined>): string[] {
+  const files = (env['DEMO_FILE'] ?? '').split(',').map((file) => file.trim()).filter(Boolean)
+  return files.length > 0 ? files : defaultDemoFiles
 }
 
 const isLocal = ({ hostname }: URL): boolean => ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
@@ -148,6 +155,6 @@ export function readConfig(env: NodeJS.ProcessEnv): ServerConfig {
     ...(env['BACKUP_DIR']?.trim() ? { backupDir: env['BACKUP_DIR'].trim() } : {}),
     ...(env['MEDIA_DIR']?.trim() ? { mediaDir: env['MEDIA_DIR'].trim() } : {}),
     ...(demo ? {} : { syncDir: syncDir ? { path: syncDir, shared: true } : { path: join(dataDir, 'abgleich'), shared: false } }),
-    ...(demo ? { demoFile: env['DEMO_FILE']?.trim() || 'demo/mittelerde.ged' } : { oidc: readOidc(env) })
+    ...(demo ? { demoFiles: readDemoFiles(env) } : { oidc: readOidc(env) })
   }
 }

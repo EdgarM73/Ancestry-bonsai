@@ -87,8 +87,8 @@ export class Client {
   constructor(readonly origin: string) {}
 
   /** Derselbe Browser mit den Cookies, die er jetzt hat. */
-  copy(): Client {
-    const copy = new Client(this.origin)
+  copy(origin = this.origin): Client {
+    const copy = new Client(origin)
     for (const [name, value] of this.cookies) copy.cookies.set(name, value)
     return copy
   }

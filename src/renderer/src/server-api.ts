@@ -23,6 +23,9 @@ export interface Session {
   /** Durch eine Einladung hier; wer sich abmeldet, braucht eine neue. */
   invited?: boolean
   demo: boolean
+  /** Nur in einer Demo mit mehreren Stammbäumen. */
+  demoTrees?: Array<{ id: string; name: string }>
+  demoTree?: string
 }
 
 interface Answer {
@@ -108,6 +111,10 @@ export function createServerApi(): Api {
 }
 
 export const getSession = (): Promise<Session> => invoke('session:info')
+
+/** „changed“ heißt: nicht gewechselt, weil Änderungen verloren gingen; „discard“ verwirft sie. */
+export const selectDemoTree = (id: string, discard: boolean): Promise<'selected' | 'changed'> =>
+  invoke('demo:select', id, discard)
 
 export const listAccess = (): Promise<DeviceAccess[]> => invoke('access:list')
 /** Liefert den Verbindungscode; der Server kennt ihn danach nicht mehr. */

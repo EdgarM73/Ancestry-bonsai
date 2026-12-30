@@ -39,7 +39,10 @@ const person = (firstName: string) => ({
 describe('Einstellungen des Servers', () => {
   it('verlangen eine Anmeldung, solange es keine Demo ist', () => {
     expect(() => readConfig({})).toThrow('OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET')
-    expect(readConfig({ DEMO: '1' })).toMatchObject({ demoFile: 'demo/mittelerde.ged', port: 8080 })
+    expect(readConfig({ DEMO: '1' })).toMatchObject({
+      demoFiles: ['demo/mittelerde.ged', 'demo/star-wars.ged', 'demo/game-of-thrones.ged'], port: 8080
+    })
+    expect(readConfig({ DEMO: '1', DEMO_FILE: ' a.ged, b.ged ,' }).demoFiles).toEqual(['a.ged', 'b.ged'])
     expect(readConfig({ DEMO: '1' }).oidc).toBeUndefined()
   })
 
@@ -343,6 +346,70 @@ describe('Demo', () => {
     expect(await one.call('people:list')).toHaveLength(303)
   })
 
+  describe('mit mehreren Stammbäumen', () => {
+    const several = { ...env, DEMO_FILE: ['mittelerde', 'star-wars', 'game-of-thrones'].map((name) => sampleFile(`${name}.ged`)).join(',') }
+    const trees = [
+      { id: 'mittelerde', name: 'Mittelerde' }, { id: 'star-wars', name: 'Star Wars' },
+      { id: 'game-of-thrones', name: 'Game of Thrones' }
+    ]
+    const select = async (client: Client, id: unknown, discard = false): Promise<any> => {
+      const response = await client.post('demo:select', JSON.stringify([id, discard]))
+      client.keep(response)
+      const answer = await response.json()
+      if (!response.ok) throw new Error(answer.error)
+      return answer.result
+    }
+
+    it('beginnt mit dem ersten und wechselt nur für diesen Besucher', async () => {
+      const server = await startTestServer(several)
+      const [one, two] = [await visit(server.origin), await visit(server.origin)]
+      expect(await one.call('session:info')).toEqual({ demo: true, demoTrees: trees, demoTree: 'mittelerde' })
+      expect(await one.call('people:list')).toHaveLength(257)
+      expect(await select(one, 'star-wars')).toBe('selected')
+      expect(await one.call('session:info')).toMatchObject({ demoTree: 'star-wars' })
+      expect(await one.call('people:list')).toHaveLength(45)
+      expect(await select(one, 'game-of-thrones')).toBe('selected')
+      expect(await one.call('people:list')).toHaveLength(174)
+      expect(await two.call('people:list')).toHaveLength(257)
+    })
+
+    it('verwirft Änderungen erst nach der Rückfrage', async () => {
+      const client = await visit((await startTestServer(several)).origin)
+      await client.call('people:create', person('Echte'))
+      expect(await select(client, 'star-wars')).toBe('changed')
+      expect(await client.call('people:list')).toHaveLength(258)
+      expect(await client.call('session:info')).toMatchObject({ demoTree: 'mittelerde' })
+      expect(await select(client, 'star-wars', true)).toBe('selected')
+      expect(await client.call('people:list')).toHaveLength(45)
+      expect(await select(client, 'mittelerde')).toBe('selected')
+      expect(await client.call('people:list')).toHaveLength(257)
+    })
+
+    it('merkt sich die Wahl über einen Neustart und lehnt Unbekanntes ab', async () => {
+      const first = await startTestServer(several)
+      const client = await visit(first.origin)
+      await expect(select(client, '../geheim')).rejects.toThrow('gibt es in der Demo nicht')
+      await expect(select(client, null)).rejects.toThrow('gibt es in der Demo nicht')
+      await select(client, 'star-wars')
+      await first.close()
+      const again = client.copy(await startTestServer(several).then(({ origin }) => origin))
+      expect(await again.call('session:info')).toMatchObject({ demoTree: 'star-wars' })
+      expect(await again.call('people:list')).toHaveLength(45)
+    })
+
+    it('nimmt auch beim Wechsel nur eigene Anfragen und bestehende Besucher an', async () => {
+      const server = await startTestServer(several)
+      const client = await visit(server.origin)
+      expect((await client.post('demo:select', '["star-wars"]', { Origin: 'https://example.org' })).status).toBe(403)
+      await expect(select(new Client(server.origin), 'star-wars')).rejects.toThrow('Cookie')
+    })
+  })
+
+  it('kennt die Auswahl außerhalb der Demo nicht', async () => {
+    const { client } = await signedIn()
+    expect((await client.post('demo:select', '["star-wars"]')).status).toBe(404)
+  })
+
   it('verlangt das Cookie und lehnt große Dateien und Sicherungen ab', async () => {
     const server = await startTestServer(env)
     await expect(new Client(server.origin).call('people:list')).rejects.toThrow('Cookie')
@@ -373,14 +440,14 @@ describe('Demo', () => {
     const demo = await DemoTrees.load(readConfig(env), log, limits)
     const count = async (tree: Tree): Promise<number> =>
       ((await tree.answer('people:list', [], undefined, undefined)).result as unknown[]).length
-    const first = demo.find('a', 0)!
-    expect(demo.find('b', 50)).toBeDefined()
-    expect(demo.find('c', 60)).toBeUndefined()
-    expect(demo.find('a', 90)).toBe(first)
+    const first = demo.find('a', undefined, 0)!
+    expect(demo.find('b', undefined, 50)).toBeDefined()
+    expect(demo.find('c', undefined, 60)).toBeUndefined()
+    expect(demo.find('a', undefined, 90)).toBe(first)
     // „b“ ist am längsten unbenutzt und macht Platz, „a“ bleibt.
-    const third = demo.find('c', 160)!
+    const third = demo.find('c', undefined, 160)!
     expect(await count(third)).toBe(257)
-    expect(demo.find('a', 170)).toBe(first)
+    expect(demo.find('a', undefined, 170)).toBe(first)
 
     let failure: unknown
     for (let step = 0; step < 100 && !failure; step++) {
@@ -392,7 +459,7 @@ describe('Demo', () => {
     expect(await count(first)).toBe(257)
 
     demo.removeIdle(5000)
-    const fresh = demo.find('a', 5000)!
+    const fresh = demo.find('a', undefined, 5000)!
     expect(fresh).not.toBe(first)
     expect(await count(fresh)).toBe(257)
     await demo.close()

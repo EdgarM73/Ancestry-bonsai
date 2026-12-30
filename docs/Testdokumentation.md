@@ -549,6 +549,8 @@ Das Windows-Setup stimmt entpackt Datei für Datei mit dem geprüften Programm �
 | Pixel 7a, dieselbe APK über 2.4.0 | startet ohne Absturz und zeigt den Stammbaum; Bestand nicht nachgezählt |
 | Abgleich nach den Updates | vom Auftraggeber bestätigt |
 
+**Veröffentlicht am 30.12.2026:** Die fünf Dateien lassen sich ohne Anmeldung abrufen und haben dieselben Prüfsummen. Der veröffentlichte Quelltext bestand als frische Kopie unter Windows 1067 Tests (einer entfällt) und 605 für die Android-App (vier entfallen); App und Server ließen sich daraus bauen.
+
 ### Pakete 2.3.0
 
 Gebaut am 30.12.2026 aus `e8f7ad8` unter Windows und Ubuntu (WSL), nur mit erfundenen Daten geprüft. Danach änderten sich nur Texte in `docs`. Vor dem Bau bestanden alle Tests: 1009 unter Windows (einer entfällt), 994 unter Linux (vier entfallen) und 615 für die Android-App (vier entfallen). Für macOS gibt es kein Paket; der Auftraggeber hat entschieden, dass es dort beim Selbstbauen bleibt.
@@ -960,6 +962,17 @@ Stand: 30.12.2026, Branch `stammbaum-drucken`, nur mit dem Demo-Stammbaum und er
 | Druckdialog der Desktop-App 2.5.0 unter Windows, 30.12.2026 | vom Auftraggeber geprüft und bestätigt |
 | Unabhängige Prüfung | 6 Befunde, alle behoben |
 | Volle Testläufe und Builds | 1067 bestanden, 1 übersprungen; mit den mobilen Einstellungen 605 bestanden, 4 übersprungen; Desktop und Server bauen fehlerfrei |
+
+## Demo mit drei Stammbäumen
+
+Stand: 30.12.2026, Branch `demo-auswahl`, Windows. Seit diesem Tag läuft die öffentliche Demo bei Render ([Aufbau](Docker.md#demo-bei-render)).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Automatische Tests: Auswahl je Besucher, Rückfrage bei Änderungen, gemerkte Wahl nach einem Neustart, unbekannte Namen, fremde Herkunft, außerhalb der Demo nicht vorhanden | bestanden |
+| Ganze Testreihe | bestanden; sieben Tests liefen unter der Last dreier gleichzeitiger Läufe in die Zeitgrenze und bestanden bei der Wiederholung |
+| Browser: von Mittelerde zu Star Wars und zu Game of Thrones, Rückfrage ablehnen und annehmen, 375 Pixel Breite | bestanden, keine Konsolenfehler |
+| Render: Aufwachen nach 17 Minuten Ruhe | 13 Sekunden, davor eine Wartseite von Render |
 
 ## Offene Prüfungen
 

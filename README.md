@@ -42,7 +42,7 @@ laufen ganz im Browser; nichts wird hochgeladen.
 
 Mit [Docker](docs/Docker.md) läuft Ancestry Bonsai auf einem eigenen Server mit Anmeldung über Pocket ID. Mehrere
 arbeiten dort am selben Stammbaum, und der Server gleicht sich mit Desktop-Apps ab. Eine
-[Demo](https://ancestry-demo.akkaya.info) mit Mittelerde lässt sich ohne Anmeldung ausprobieren.
+[Demo](https://ancestry-demo.akkaya.info) mit Mittelerde, Star Wars und Game of Thrones lässt sich ohne Anmeldung ausprobieren.
 
 ## Dokumentation
 

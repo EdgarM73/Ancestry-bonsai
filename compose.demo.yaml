@@ -1,4 +1,4 @@
-# Demo mit dem Stammbaum aus Mittelerde: ohne Anmeldung, ohne Volume. Jeder Besucher erhält eine eigene Kopie, die nach
+# Demo mit Mittelerde, Star Wars und Game of Thrones: ohne Anmeldung, ohne Volume. Jeder Besucher erhält eine eigene Kopie, die nach
 # einer Stunde ohne Nutzung und bei jedem Neustart verschwindet. Vor dem Weg ins Internet: docs/Docker.md, „Demo“.
 name: ancestry-bonsai-demo
 services:
