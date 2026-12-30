@@ -138,6 +138,16 @@ describe('Private Personen', () => {
     expect(text).not.toMatch(/GEHEIM|Lena|private/)
   })
 
+  it('fehlen auch im Kalender, sobald mehrere gemeinsam gekennzeichnet sind', async () => {
+    const ids = [(await add('Eva', '12.3.1960')).id, (await add('Lena', '14.3.1990')).id]
+    await add('Paul', '13.3.1960')
+    const [open, all] = [await calendarOf(), await calendarOf({ includePrivate: true })]
+    const count = async (path: string): Promise<number> => ((await (await get(path)).text()).match(/SUMMARY:/g) ?? []).length
+    expect([await count(open), await count(all)]).toEqual([3, 3])
+    await frodo.call('people:mark-private', ids, true)
+    expect([await count(open), await count(all)]).toEqual([1, 3])
+  })
+
   it('zählt die Liste der Zugänge, wenn sie fehlen', async () => {
     await add('Eva', '12.3.1960', true)
     await add('Paul', '13.3.1960')

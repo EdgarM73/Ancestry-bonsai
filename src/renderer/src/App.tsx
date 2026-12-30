@@ -35,6 +35,7 @@ import { canEdit, canManage, EditingContext } from './permissions'
 import { inAndroidApp, place } from './runtime'
 import { changedEvent } from './server-api'
 import type { Session } from './server-api'
+import { markedMessage } from './selection'
 import { SessionPanel } from './SessionPanel'
 import { useSync } from './useSync'
 import { AiAccessPanel, ProposalNotice } from './AiAccess'
@@ -72,13 +73,18 @@ type View =
   | { page: 'merge'; personId: string; otherId?: string }
   | { page: 'relationship-form'; relationshipId?: string; initial?: Partial<Relationship> }
 
-/** Die letzte Löschung oder Zusammenführung, solange der Hinweis dazu sichtbar ist. */
-interface Undo {
+/** Die letzte Löschung, Zusammenführung oder Kennzeichnung, solange der Hinweis dazu sichtbar ist. */
+type Undo = {
   kind: DeletedRecord['kind'] | 'person'
   id: string
   message: string
   /** Meldung nach dem Rückgängigmachen. */
   done?: string
+} | {
+  kind: 'private'
+  /** Nur Personen, die vorher nicht privat waren. */
+  ids: string[]
+  message: string
 }
 
 const recordLabels: Record<DeletedRecord['kind'], string> = { source: 'Quelle', citation: 'Beleg', media: 'Medium' }
@@ -479,11 +485,37 @@ export function App({ session }: { session?: Session }) {
     }
   }
 
-  async function restore(kind: Undo['kind'], id: string, message: string) {
+  async function markPrivate(personIds: string[]): Promise<boolean> {
+    try {
+      const ids = await window.api.markPrivate(personIds, true)
+      if (ids.length > 0) setUndo({ kind: 'private', ids, message: markedMessage(ids.length, false) })
+      setStatus(markedMessage(ids.length, settings.hidePrivate))
+      if (settings.hidePrivate && selectedPersonId && ids.includes(selectedPersonId)) setSelectedPersonId(null)
+      await refresh()
+      return true
+    } catch (error) {
+      setStatus(`Personen konnten nicht gekennzeichnet werden: ${errorMessage(error)}`)
+      return false
+    }
+  }
+
+  async function undoLast(last: Undo) {
+    if (last.kind !== 'private') return restore(last.kind, last.id, last.done ?? 'Löschung wurde rückgängig gemacht')
+    try {
+      await window.api.markPrivate(last.ids, false)
+      setUndo((current) => current === last ? null : current)
+      await refresh()
+      setStatus('Kennzeichnung wurde zurückgenommen')
+    } catch (error) {
+      setStatus(`Kennzeichnung konnte nicht zurückgenommen werden: ${errorMessage(error)}`)
+    }
+  }
+
+  async function restore(kind: DeletedRecord['kind'] | 'person', id: string, message: string) {
     try {
       if (kind === 'person') await window.api.restorePerson(id)
       else await window.api.restoreRecord(kind, id)
-      if (undo?.id === id) setUndo(null)
+      if (undo && undo.kind !== 'private' && undo.id === id) setUndo(null)
       await refresh()
       setStatus(message)
     } catch (error) {
@@ -712,7 +744,7 @@ export function App({ session }: { session?: Session }) {
       case 'check':
         return (
           <CheckPage people={people} relationships={relationships} allRelationships={records.relationships} checked={settings.checkedHints}
-            onChecked={changeCheckedHints} onOpen={openPerson} />
+            onChecked={changeCheckedHints} onMarkPrivate={markPrivate} onOpen={openPerson} />
         )
       case 'merge': {
         const [person, other] = [view.personId, view.otherId].map((wanted) => people.find(({ id }) => id === wanted))
@@ -833,8 +865,7 @@ export function App({ session }: { session?: Session }) {
           <aside className="undo-notice" aria-label="Letzten Schritt rückgängig machen">
             {undo.message}.
             <div className="person-actions">
-              <button type="button"
-                onClick={() => restore(undo.kind, undo.id, undo.done ?? 'Löschung wurde rückgängig gemacht')}>Rückgängig</button>
+              <button type="button" onClick={() => undoLast(undo)}>Rückgängig</button>
               <button type="button" onClick={() => setUndo(null)}>Ausblenden</button>
             </div>
           </aside>

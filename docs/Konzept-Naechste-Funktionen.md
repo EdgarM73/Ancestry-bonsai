@@ -231,7 +231,7 @@ Etappe 2 aus dem [Konzept Drucken](Konzept-Drucken.md#je-nach-gerät). Vorschau,
 
 Etappen 2 und 3 aus dem [Konzept KI-Zugang auf dem Server](Konzept-KI-Zugang-Server.md#etappen). Der Inhalt ist dort beschrieben und freigegeben:
 
-1. **Zuerst Etappe 1 abnehmen:** Offen ist, ob die Verbindung mit Claude im Web nach mehr als einer Stunde ohne neues Anmelden weiterläuft.
+1. **Zuerst Etappe 1 abnehmen:** Die Verbindung mit Claude läuft nach mehr als fünf Stunden Pause ohne neues Anmelden weiter (geprüft am 30.12.2026).
 2. **Vorschlagen:** Die KI legt einen Vorschlag an, ein Mensch prüft und übernimmt ihn im Browser.
 3. **Direktes Ändern:** eigene Erlaubnis je Verbindung, ab Werk aus, höchstens 60 Änderungen je Stunde.
 
@@ -311,7 +311,6 @@ Das Projekt steht unter der GPL 3 und liegt auf GitHub, das passt grundsätzlich
 
 Diese Funktionen sind gebaut und brauchen nur noch eine Prüfung. Die vollständige Liste steht in der [Testdokumentation](Testdokumentation.md#offene-prüfungen).
 
-- Drucken unter Firefox, Safari, macOS und Linux
-- KI-Verbindung nach mehr als einer Stunde (siehe Nr. 8)
+- Drucken unter Firefox, Safari und macOS, unter Linux der Druckdialog
 - Rolle **Ansehen** mit einer echten Anmeldung über Pocket ID
 - Personenabgleich mit echten Daten (siehe Nr. 10)

@@ -14,7 +14,9 @@ const search = (query: string, ...names: string[]): string[] =>
 describe('Ähnliche Schreibweisen', () => {
   it.each([
     ['Maier', 'Meyer'], ['Schmitt', 'Schmidt'], ['Mueller', 'Müller'], ['Beutiln', 'Beutlin'], ['Hans', 'Johann Test'],
-    ['Hans Maier', 'Johann Meyer'], ['Maier-Schmitt', 'Meyer-Schmidt'], ['maier 1850', 'Meyer, geboren 12.3.1850']
+    ['Hans Maier', 'Johann Meyer'], ['Maier-Schmitt', 'Meyer-Schmidt'], ['maier 1850', 'Meyer, geboren 12.3.1850'],
+    // Der Tippfehler lässt „ae“, „oe“ oder „ue“ entstehen, das kein Umlaut ist.
+    ['Loenz', 'Lorenz'], ['Döel', 'Döbel'], ['Loenz-Schmitt', 'Lorenz-Schmidt']
   ])('findet mit „%s“ auch %s', (query, name) => {
     expect(search(query, name, 'Xaver Zzyzx')).toEqual([name])
   })

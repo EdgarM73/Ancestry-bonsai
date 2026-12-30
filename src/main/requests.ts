@@ -17,8 +17,8 @@ import { deleteMedia, linkMedia, listMedia, saveMedia, unlinkMedia } from './med
 import { findMergeProblem, mergePeople, undoMerge } from './merge-people'
 import { readMetadata, saveMetadata } from './metadata'
 import {
-  addRelationship, createPerson, importGedcomRecords, listDeletedPeople, listPeople, listRelationships, removeRelationship,
-  restorePerson, searchPeople, softDeletePerson, updatePerson, updateRelationship
+  addRelationship, createPerson, importGedcomRecords, listDeletedPeople, listPeople, listRelationships, markPrivate,
+  removeRelationship, restorePerson, searchPeople, softDeletePerson, updatePerson, updateRelationship
 } from './people-db'
 
 export type Requests = Record<string, (...args: any[]) => unknown>
@@ -32,6 +32,7 @@ export function databaseRequests(
     'people:search': (query: string) => searchPeople(database(), query),
     'people:create': (person: Person) => createPerson(database(), person),
     'people:update': (person: Person) => updatePerson(database(), person),
+    'people:mark-private': (personIds: string[], isPrivate: boolean) => markPrivate(database(), personIds, isPrivate),
     'people:delete': (personId: string) => softDeletePerson(database(), personId),
     'people:restore': (personId: string) => {
       if (!undoMerge(database(), personId)) restorePerson(database(), personId)

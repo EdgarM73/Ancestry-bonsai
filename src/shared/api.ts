@@ -15,6 +15,8 @@ export function createApi(invoke: Invoke) {
     searchPeople: (query: string): Promise<Person[]> => invoke('people:search', query),
     createPerson: (person: Person): Promise<Person> => invoke('people:create', person),
     updatePerson: (person: Person): Promise<Person> => invoke('people:update', person),
+    /** Liefert die Personen, bei denen sich die Kennzeichnung geändert hat. */
+    markPrivate: (personIds: string[], isPrivate: boolean): Promise<string[]> => invoke('people:mark-private', personIds, isPrivate),
     deletePerson: (personId: string): Promise<void> => invoke('people:delete', personId),
     restorePerson: (personId: string): Promise<void> => invoke('people:restore', personId),
     findMergeProblem: (firstId: string, secondId: string): Promise<string | null> =>

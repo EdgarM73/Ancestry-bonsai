@@ -4,7 +4,7 @@ import { sortPeople, yearOf } from './person-search'
 import { shortHash } from './short-hash'
 import type { Person, Relationship } from './types'
 
-export type HintGroup = 'impossible' | 'unlikely' | 'living' | 'gaps'
+export type HintGroup = 'impossible' | 'unlikely' | 'living' | 'unclear' | 'gaps'
 
 export interface Hint {
   /** Regel, Kennung der Person und Prüfwert der beteiligten Angaben; enthält keine Namen und Daten. */
@@ -57,8 +57,12 @@ export function checkPeople(
       add('unlikely', 'age', id, `Wäre ${age} Jahre alt geworden.`, birthDate, death?.date)
     }
     const year = plainYear(birthDate)
-    if (!death && !isBuried(person) && !person.private && year !== undefined && year >= thisYear - longestLife && year <= thisYear) {
-      add('living', 'living', id, `Geboren ${year}, kein Tod erfasst, nicht als privat gekennzeichnet.`, birthDate)
+    if (!death && !isBuried(person) && !person.private) {
+      if (year !== undefined && year >= thisYear - longestLife && year <= thisYear) {
+        add('living', 'living', id, `Geboren ${year}, kein Tod erfasst, nicht als privat gekennzeichnet.`, birthDate)
+      } else if (!hasYear(birthDate)) {
+        add('unclear', 'unclear', id, 'Weder Geburtsjahr noch Tod erfasst, nicht als privat gekennzeichnet.', birthDate)
+      }
     }
   }
 

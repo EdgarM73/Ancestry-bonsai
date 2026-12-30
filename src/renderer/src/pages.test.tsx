@@ -26,6 +26,7 @@ import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
 import { PersonSearch } from './PersonSearch'
 import { SearchHits } from './SearchHits'
+import type { Selection } from './selection'
 import { PrintPage } from './PrintPage'
 import { RelationshipPanel } from './RelationshipPanel'
 import { initialRelationshipList, RelationshipsPage } from './RelationshipsPage'
@@ -84,8 +85,9 @@ const searchHits = (hits: Person[], similar: Person[], query = attack) => (
 )
 const named = (firstName: string, lastName: string, more: Partial<Person> = {}): Person => (
   { id: firstName + lastName, firstName, lastName, birthDate: '', birthPlace: '', private: false, ...more } as Person)
-const checkPage = (people: Person[], checked: string[] = [], relationships: Relationship[] = []) => (
-  <CheckPage people={people} relationships={relationships} allRelationships={relationships} checked={checked} onChecked={later} onOpen={none} />
+const checkPage = (people: Person[], checked: string[] = [], relationships: Relationship[] = [], selection?: Selection) => (
+  <CheckPage people={people} relationships={relationships} allRelationships={relationships} checked={checked} onChecked={later}
+    onMarkPrivate={async () => true} onOpen={none} initialSelection={selection} />
 )
 const backupPanel = (place: Place, mediaCount: number, waitingPhotos?: number) => (
   <BackupPanel place={place} mediaCount={mediaCount} waitingPhotos={waitingPhotos} onStatus={none} onRestored={later} />
@@ -289,7 +291,8 @@ describe('Übrige Seiten', () => {
     const fine = named('Anna', 'Gut', { birthDate: '1800', death: {} })
     const hidden: Relationship = { id: 'k', type: 'parent_child', fromPersonId: fine.id, toPersonId: 'privat', status: 'active' }
     expect(renderToStaticMarkup(
-      <CheckPage people={[fine]} relationships={[]} allRelationships={[hidden]} checked={[]} onChecked={later} onOpen={none} />
+      <CheckPage people={[fine]} relationships={[]} allRelationships={[hidden]} checked={[]} onChecked={later}
+        onMarkPrivate={async () => true} onOpen={none} />
     )).not.toContain('Lücken')
   })
 
@@ -300,6 +303,63 @@ describe('Übrige Seiten', () => {
     expect(html).toContain('Keine Auffälligkeiten gefunden.')
     expect(html).toContain('Lücken (1)')
     expect(html).not.toContain('Kennzeichnen Sie')
+  })
+
+  describe('beim Kennzeichnen mehrerer', () => {
+    const lively = Array.from({ length: 30 }, (_, index) => named(`Kind${String(index).padStart(2, '0')}`, 'Lebend', { birthDate: '1990' }))
+    const unclear = named('Ohne', 'Jahr')
+    const wrong = named('Anna', 'Falsch', { birthDate: '31.02.1850', death: {} })
+    const everyone = [...lively, unclear, wrong]
+    const card = (html: string, title: string): string =>
+      html.split('<details').find((part) => part.includes(`<summary>${title} (`)) ?? ''
+    const living = 'Vielleicht noch lebend und nicht privat'
+    const select = (ids: string[], checked: string[] = []): string =>
+      renderToStaticMarkup(checkPage(everyone, checked, [], { group: 'living', ids: new Set(ids) }))
+
+    it('bietet es nur bei vielleicht Lebenden an', () => {
+      const html = renderToStaticMarkup(checkPage(everyone))
+      expect(html).not.toContain('type="checkbox"')
+      const offer = '>Mehrere als privat kennzeichnen<'
+      expect(card(html, living)).toContain(offer)
+      expect(card(html, 'Unklar, ob noch lebend')).toContain(offer)
+      expect(html.split(offer)).toHaveLength(3)
+    })
+
+    it('zeigt „Unklar“ zugeklappt vor den Lücken und zählt es nicht mit', () => {
+      const html = renderToStaticMarkup(checkPage([unclear]))
+      expect(html).toContain('Bestand prüfen (0)')
+      expect(html).toContain('Keine Auffälligkeiten gefunden.')
+      expect(html.indexOf('Unklar, ob noch lebend (1)')).toBeGreaterThan(0)
+      expect(html.indexOf('Unklar, ob noch lebend (1)')).toBeLessThan(html.indexOf('Lücken ('))
+      expect(html).not.toMatch(/<details[^>]* open/)
+      expect(html).toContain('Darunter sind oft Vorfahren, die sichtbar bleiben können.')
+    })
+
+    it('zeigt Kästchen statt „Ist in Ordnung“, nur in dieser Gruppe', () => {
+      const html = select([lively[0].id, lively[29].id, 'gibt-es-nicht-mehr'])
+      const own = card(html, living)
+      expect(own.match(/type="checkbox"/g)).toHaveLength(25)
+      expect(own.match(/checked=""/g)).toHaveLength(1)
+      expect(own).toContain('aria-label="Kind00 Lebend auswählen"')
+      expect(own).not.toContain('Ist in Ordnung')
+      for (const text of ['Alle 30 auswählen', 'Auswahl aufheben', 'Abbrechen', '2 ausgewählt', 'Als privat kennzeichnen …']) {
+        expect(own).toContain(text)
+      }
+      expect(own).not.toContain('Mehrere als privat kennzeichnen')
+      expect(html.replace(own, '')).not.toContain('type="checkbox"')
+      expect(html.replace(own, '')).toContain('Ist in Ordnung')
+      expect(own).not.toMatch(/disabled=""[^>]*>Als privat/)
+    })
+
+    it('sperrt das Kennzeichnen ohne Auswahl und zählt Ausgeblendete nicht mit', () => {
+      const own = card(select(['gibt-es-nicht-mehr']), living)
+      expect(own).toContain('0 ausgewählt')
+      expect(own).toMatch(/disabled=""[^>]*>Als privat kennzeichnen/)
+      const accepted = checkPeople(everyone, [], new Date().getFullYear()).find(({ group }) => group === 'living')!
+      const fewer = card(select([accepted.personId], [accepted.key]), living)
+      expect(fewer).toContain('Alle 29 auswählen')
+      expect(fewer).toContain('0 ausgewählt')
+    })
   })
 
   it('bietet die Prüfung nur zum Bearbeiten und nur mit Personen an', () => {
@@ -445,6 +505,8 @@ describe('Übrige Seiten', () => {
     ['Bestand prüfen', checkPage([
       person('a', { birthDate: `31.02.1850 ${attack}` }), person('b', { sex: 'F', birthDate: '1700' })
     ], [], [{ id: 'k', type: 'parent_child', fromPersonId: 'b', toPersonId: 'a', status: 'active' }]), 'Unmögliche Angaben'],
+    ['Bestand prüfen mit Auswahl', checkPage([person('a', { birthDate: '1990', death: undefined, events: [] })], [], [], { group: 'living', ids: new Set(['a']) }),
+      '1 ausgewählt'],
     ['Suchtreffer', searchHits([people[0]], [people[1]]), 'Ähnlich geschrieben'],
     ['Treffer beim Zusammenführen', <MergeHits query={attack} found={[people[0]]} similar={[people[1]]} onSelect={none} />, 'Ähnlich geschrieben'],
     ['Sicherung', backupPanel('desktop', 3), 'Bilder und Dokumente mitsichern'],

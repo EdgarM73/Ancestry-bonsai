@@ -12,12 +12,18 @@ const specialLetters: Record<string, string> = {
 
 /** Kleinbuchstaben ohne Akzente; „ä“, „ae“ und „a“ fallen zusammen. Wörter bleiben durch Leerzeichen getrennt. */
 export function foldText(text: string): string {
-  return text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
-    .replace(/[ßæœøłđðþı]/g, (letter) => specialLetters[letter])
-    .replace(/([aou])e/g, '$1')
-    .replace(/['’`]/g, '')
-    .replace(/[^\p{L}]+/gu, ' ').trim()
+  return toWords(withoutAccents(text).replace(/([aou])e/g, '$1'))
 }
+
+/** Wie „foldText“, aber „ae“ bleibt stehen; für Tippfehler, bei denen es kein Umlaut ist. Gleich viele Wörter. */
+export function foldAccents(text: string): string {
+  return toWords(withoutAccents(text))
+}
+
+const withoutAccents = (text: string): string => text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+  .replace(/[ßæœøłđðþı]/g, (letter) => specialLetters[letter])
+
+const toWords = (text: string): string => text.replace(/['’`]/g, '').replace(/[^\p{L}]+/gu, ' ').trim()
 
 function simplify(word: string): string {
   return word

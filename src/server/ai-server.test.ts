@@ -93,6 +93,19 @@ describe('Lesen über /mcp', () => {
     await client.close()
   })
 
+  it('bekommt gemeinsam als privat Gekennzeichnete sofort nicht mehr', async () => {
+    const ids: string[] = []
+    for (const name of ['Bilbo', 'Primula', 'Drogo']) ids.push((await frodo.call('people:create', person(name))).id)
+    const { accessToken: token } = await connectAi(ai, frodo)
+    for (const name of ['Bilbo', 'Primula', 'Drogo']) expect(namesOf(await search(token))).toContain(name)
+    await frodo.call('people:mark-private', ids.slice(0, 2), true)
+    const left = namesOf(await search(token))
+    expect(left).toContain('Drogo')
+    expect(left).not.toMatch(/Bilbo|Primula/)
+    await frodo.call('people:mark-private', ids.slice(0, 2), false)
+    expect(namesOf(await search(token))).toContain('Bilbo')
+  })
+
   it('lässt sich nach einer verlorenen Antwort von selbst neu verbinden', async () => {
     const program = newSdkProgram()
     await program.connect()

@@ -1,4 +1,4 @@
-import { foldText, givenNameKeys, surnameKeys } from './person-match-names'
+import { foldAccents, foldText, givenNameKeys, surnameKeys } from './person-match-names'
 import { filterPeople, sortPeople } from './person-search'
 import type { Person } from './types'
 
@@ -8,10 +8,14 @@ interface Entry {
   person: Person
   /** Alle Namen in Einzelwörtern ohne Akzente. */
   words: string[]
+  /** Dieselben Wörter, aber mit „ae“, „oe“ und „ue“. */
+  spelled: string[]
   sounds: Set<string>
   givenNames: Set<string>
 }
 export type SimilarIndex = readonly Entry[]
+
+const wordsOf = (text: string): string[] => [...new Set(text.split(' '))].filter(Boolean)
 
 /** Klang und Formen aller Namen; einmal je Bestand berechnet, damit das Suchen beim Tippen schnell bleibt. */
 export function buildSimilarIndex(people: Person[]): SimilarIndex {
@@ -21,7 +25,8 @@ export function buildSimilarIndex(people: Person[]): SimilarIndex {
     const surnames = names.map(({ lastName }) => lastName).filter(Boolean).join(' ')
     return {
       person,
-      words: [...new Set(foldText(`${given} ${surnames}`).split(' '))].filter(Boolean),
+      words: wordsOf(foldText(`${given} ${surnames}`)),
+      spelled: wordsOf(foldAccents(`${given} ${surnames}`)),
       sounds: new Set(surnameKeys(surnames)),
       givenNames: new Set(givenNameKeys(given))
     }
@@ -47,16 +52,25 @@ export function editDistance(left: string, right: string): number {
 
 const allowedErrors = (word: string): number => word.length >= 8 ? 2 : word.length >= 4 ? 1 : 0
 
+/** Die kleinste Zahl von Tippfehlern, soweit sie erlaubt ist. */
+function nearest(word: string, names: string[]): number {
+  const allowed = allowedErrors(word)
+  const least = Math.min(...names
+    .filter((name) => Math.abs(name.length - word.length) <= allowed).map((name) => editDistance(word, name)))
+  return least <= allowed ? least : Infinity
+}
+
 /** Liefert, wie weit ein Name höchstens vom Suchwort abweicht, oder nichts, wenn keiner ähnlich ist. */
-function matchWord(word: string): (entry: Entry) => number | undefined {
+function matchWord(spelled: string): (entry: Entry) => number | undefined {
+  const word = foldText(spelled)
   const allowed = allowedErrors(word)
   // Bei drei Buchstaben klängen zu viele Namen gleich.
   const sounds = allowed ? surnameKeys(word) : []
   const givenNames = allowed ? givenNameKeys(word) : []
   return (entry) => {
-    const near = Math.min(...entry.words
-      .filter((name) => Math.abs(name.length - word.length) <= allowed).map((name) => editDistance(word, name)))
-    if (near <= allowed) return near
+    // „Loenz“ kann „Lönz“ meinen oder ein vertipptes „Lorenz“.
+    const near = Math.min(nearest(word, entry.words), nearest(spelled, entry.spelled))
+    if (near < Infinity) return near
     const isSimilar = sounds.some((sound) => entry.sounds.has(sound)) || givenNames.some((name) => entry.givenNames.has(name))
     return isSimilar ? Math.min(...entry.words.map((name) => editDistance(word, name))) : undefined
   }
@@ -70,7 +84,7 @@ export function findSimilar(index: SimilarIndex, query: string): Person[] {
   const exact = new Set(filterPeople(people, query))
   const conditions = words.map((word) => {
     const found = new Set(filterPeople(people, word))
-    const parts = /\d/.test(word) ? [] : foldText(word).split(' ').filter(Boolean).map(matchWord)
+    const parts = /\d/.test(word) ? [] : foldAccents(word).split(' ').filter(Boolean).map(matchWord)
     return (entry: Entry): number | undefined => {
       if (found.has(entry.person)) return 0
       const errors = parts.map((match) => match(entry))

@@ -76,16 +76,27 @@ Direkt danach hilft **Rückgängig**. Später trennen Sie die Einträge unter **
 
 ### Bestand prüfen
 
-**Bestand prüfen** über der Personenliste sucht im ganzen Stammbaum nach Angaben, die Sie sich ansehen sollten. Die App ändert dabei nichts.
+**Bestand prüfen** über der Personenliste sucht im ganzen Stammbaum nach Angaben, die Sie sich ansehen sollten. Das Prüfen selbst ändert nichts.
 
 | Gruppe | Beispiele |
 |---|---|
 | Unmögliche Angaben | der 31. Februar, ein Tod vor der Geburt, Eltern unter 12 Jahren |
 | Unwahrscheinliche Angaben | ein Alter über 110 Jahren, eine Mutter über 55, eine Geburt nach dem Tod der Mutter, eine Heirat außerhalb des Lebens |
 | Vielleicht noch lebend und nicht privat | in den letzten 110 Jahren geboren, weder Tod noch Bestattung erfasst |
+| Unklar, ob noch lebend | weder Geburtsjahr noch Tod oder Bestattung erfasst, nicht privat |
 | Lücken | ohne Beziehung, ohne Geburtsjahr |
 
+„Unklar, ob noch lebend“ und „Lücken“ sind zugeklappt und zählen nicht in der Überschrift.
+
 Ein Klick auf den Namen öffnet die Person. Stimmt eine Angabe, blenden Sie den Hinweis mit **Ist in Ordnung** aus; ändern sich die Angaben später, erscheint er wieder. **Wieder zeigen** holt alle ausgeblendeten zurück. Ausgeblendet wird nur auf diesem Gerät, auf einem Server nur für Ihr Konto.
+
+**Mehrere als privat kennzeichnen** steht über den beiden Gruppen „Vielleicht noch lebend“ und „Unklar, ob noch lebend“:
+
+1. Personen ankreuzen, auch über mehrere Seiten hinweg, oder **Alle … auswählen** und einzelne wieder abwählen. Ein Klick auf den Namen öffnet die Person, die Auswahl bleibt dabei bestehen.
+2. **Als privat kennzeichnen …** wählen und die Rückfrage bestätigen. Die Personen verschwinden aus der Gruppe; andere Angaben ändern sich nicht.
+3. War es ein Versehen, nimmt **Rückgängig** die Kennzeichnung bei genau diesen Personen zurück. Das geht bis zur nächsten Änderung dieser Art oder bis Sie die App schließen, danach nur noch einzeln im Formular.
+
+Unter „Unklar, ob noch lebend“ stehen oft Vorfahren, die sichtbar bleiben können. Was private Personen für andere bedeuten, steht unter [Private Personen](#private-personen).
 
 Angaben wie „vor 1900“ vergleicht die App nicht, Jahre aus eigenen Zeitrechnungen nur untereinander. Zählt eine eigene Zeitrechnung rückwärts, können bei vierstelligen Jahren falsche Hinweise erscheinen; vor Christus rechnet die App richtig. Sind private Personen [ausgeblendet](#private-personen), prüft sie diese nicht mit.
 
@@ -316,7 +327,7 @@ Haben Sie eine Adresse mit `/ansehen` und ein Passwort bekommen, brauchen Sie ke
 
 Wer verwaltet, richtet diesen Zugang unter **Einstellungen → Lesezugang mit Passwort** ein:
 
-1. Über **Diese Personen anzeigen** prüfen, wer noch lebt, und diese Personen als privat kennzeichnen.
+1. Über **Diese Personen anzeigen** prüfen, wer noch lebt, und diese Personen als privat kennzeichnen. Mehrere auf einmal kennzeichnen Sie unter [Bestand prüfen](#bestand-prüfen).
 2. Ein Passwort mit mindestens acht Zeichen festlegen und notieren. Die App zeigt es später nicht mehr an.
 3. Die angezeigte Adresse in einem privaten Browserfenster öffnen und prüfen, was Besucher sehen. Im gewohnten Fenster bleiben Sie mit Ihrem Konto angemeldet.
 4. Adresse und Passwort weitergeben.
@@ -413,6 +424,12 @@ Nicht zurückholen lassen sich einzeln entfernte Beziehungen und einzeln gelöst
 ## Private Personen
 
 Kennzeichnen Sie lebende Personen im Formular mit **Person als privat kennzeichnen**. Beim Export werden sie dann weggelassen oder ersetzt, wenn Sie nichts anderes wählen. Unter **Einstellungen** können Sie private Personen auch in der App ausblenden, etwa wenn jemand mit auf den Bildschirm sieht.
+
+Mehrere Personen auf einmal kennzeichnen Sie unter [Bestand prüfen](#bestand-prüfen). Für andere hat das diese Folgen:
+
+- Wer nur ansehen darf, sieht diese Personen nicht mehr, ebenso wenig ihre Beziehungen und die Bilder, auf denen sie vermerkt sind. Der Baum kann dadurch in mehrere Teile zerfallen.
+- Die KI bekommt sie nicht.
+- Kalender und andere Programme mit Lesezugang bekommen sie nur mit **Auch private Personen**.
 
 Die Kennzeichnung verschlüsselt nichts. Datenbank und Sicherung enthalten weiterhin alle Angaben.
 

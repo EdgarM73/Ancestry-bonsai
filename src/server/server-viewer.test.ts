@@ -140,6 +140,39 @@ describe('Ansehen ohne private Personen', () => {
     await expect(viewer.call('media:preview', shownMedia)).rejects.toThrow('nicht gefunden')
   })
 
+  it('folgt auch, wenn mehrere auf einmal als privat gekennzeichnet werden', async () => {
+    const { server, issuer, admin } = await start()
+    const { shownMedia } = await fill(admin)
+    const viewer = await signIn(server, issuer, 'ansehen', 'person-2')
+    const shown = (await viewer.call('people:list')).map(({ id }: { id: string }) => id)
+    await expect(viewer.call('people:mark-private', shown, true)).rejects.toThrow('nur ansehen')
+    expect([...await admin.call('people:mark-private', shown, true)].sort()).toEqual([...shown].sort())
+    expect(await viewer.call('people:list')).toEqual([])
+    expect(await viewer.call('relationships:list')).toEqual([])
+    expect(await viewer.call('sources:list')).toEqual({ sources: [], citations: [] })
+    await expect(viewer.call('media:preview', shownMedia)).rejects.toThrow('nicht gefunden')
+    await admin.call('people:mark-private', shown, false)
+    expect((await viewer.call('people:list')).map(({ id }: { id: string }) => id)).toEqual(shown)
+    expect(await viewer.call('media:list')).toMatchObject({ media: [{ id: shownMedia }] })
+  })
+
+  it('kennzeichnet niemanden, wenn der Stammbaum inzwischen anders ist', async () => {
+    const { server, issuer, admin } = await start()
+    await fill(admin)
+    const other = await signIn(server, issuer, 'verwalten', 'person-3')
+    const isPrivate = async (): Promise<boolean[]> =>
+      (await other.call('people:list')).map((person: { private: boolean }) => person.private).sort()
+    const open = (await admin.call('people:list')).filter((person: { private: boolean }) => !person.private)
+    const ids = open.map(({ id }: { id: string }) => id)
+    await other.call('people:list')
+    await other.call('people:create', { id: '', firstName: 'Neu', lastName: 'Test' })
+    const before = await isPrivate()
+    await expect(admin.call('people:mark-private', ids, true)).rejects.toThrow('inzwischen an anderer Stelle geändert')
+    expect(await isPrivate()).toEqual(before)
+    await admin.call('people:list')
+    expect(await admin.call('people:mark-private', ids, true)).toHaveLength(ids.length)
+  })
+
   it('ändert nichts und behält Einstellungen nur mit Konto', async () => {
     const { server, issuer, admin } = await start()
     const viewer = await signIn(server, issuer, 'ansehen', 'person-2')

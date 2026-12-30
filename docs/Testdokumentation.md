@@ -17,6 +17,7 @@ Stand: 23.12.2026, Programmversion 1.0.0, Schema 9. Die Prüfungen vor den [Nach
 - [Umstieg von Version 1.0.0](#umstieg-von-version-100)
 - [Pakete 2.0.0](#pakete-200)
 - [Pakete 2.1.0](#pakete-210)
+- [Pakete 2.7.0](#pakete-270)
 - [Pakete 2.6.0](#pakete-260)
 - [Pakete 2.5.0](#pakete-250)
 - [Pakete 2.3.0](#pakete-230)
@@ -518,6 +519,32 @@ Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
 
 **Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
 
+### Pakete 2.7.0
+
+Gebaut am 30.12.2026 aus `7c5a0b2` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten. Vor dem Bau bestanden alle Tests: 1379 unter Windows (einer entfällt), 1364 unter Linux (vier entfallen) und 735 für die Android-App (vier entfallen). Für macOS gibt es kein Paket.
+
+| Prüfung | Windows, entpackt und portabel | Linux, `.deb` entpackt und AppImage |
+|---|---|---|
+| Umstieg von 2.6.0: Bestand bleibt; bei der portablen Fassung im selben Ordner | bestanden | bestanden, `.deb` |
+| Abgleich mit einem Server auf demselben Rechner über die Webadresse, Änderungen in beide Richtungen | bestanden | bestanden |
+| KI-Zugang mit und ohne Erlaubnis zum direkten Ändern | bestanden | bestanden |
+| Neustart, Beenden, keine Konsolenfehler | bestanden | bestanden |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt |
+| Mehrere als privat kennzeichnen: 29 von 30 auswählen, Rückfrage abbrechen und bestätigen, **Rückgängig** | bestanden, entpackt | nicht geprüft |
+| Private Personen nach einem Neustart noch privat; danach öffnet 2.6.0 die Daten wieder | bestanden, entpackt | nicht geprüft |
+
+Die Rückfrage war dabei nachgestellt. Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt es Datei für Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert. Die Android-App trägt dasselbe Zertifikat wie die bisherigen Ausgaben, die Version 2.7.0 (20700) und die neue Auswahl. Am 30.12.2026 über 2.6.0 auf dem Pixel 7a installiert: startet ohne Absturz, zeigt alle 233 Personen, gleicht mit dem Server ab und bietet **Mehrere als privat kennzeichnen** an. Ausgewählt oder gekennzeichnet wurde dort niemand.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.7.0.exe` | `373bbc29e0e868d0527f051ef15dd7d58e3cf99a6c0f9cb3070ed1f77942561e` |
+| `Ancestry Bonsai Setup 2.7.0.exe` | `d4d49e690214ff860160ee0e102326da6e773070c119f5a7d469a961d41811e0` |
+| `ancestry-bonsai_2.7.0_amd64.deb` | `1dfb4375c84952c3fb4141bceef81f346b40797185953efd020a5894688f029c` |
+| `Ancestry Bonsai-2.7.0.AppImage` | `48772552b56a68effa112ac4dbfd18a75db0d327fc1012f3d01b4f6a34b6c2c3` |
+| `Ancestry Bonsai-2.7.0.apk` | `38095af90b1b16278f4e2a1831253683c54a7ae1d2c0bbb2ef65e5683531e619` |
+
+**Server des Auftraggebers auf 2.7.0,** 30.12.2026, 21:05 Uhr: Gegenüber dem Stand `871ad51` ändern sich nur Versionsnummer und Dokumentation. Vorher gesichert (Datenbanken, Bilder, Image `vor-2.7.0`). Danach sind alle Tabellen beider Datenbanken gleich, 32 Bilddateien vorhanden, der Container ist gesund und meldet keine Fehler. `/lesen/v1/jahrestage` antwortet im Heimnetz ohne Schlüssel mit 401 und öffentlich mit 404.
+
 ### Pakete 2.6.0
 
 Gebaut am 30.12.2026, unter Ubuntu (WSL) aus `8633324`, unter Windows samt Android-App aus `53e87f5`; dazwischen änderten sich nur Texte in `docs` und `README.md`. Geprüft nur mit erfundenen Daten. Vor dem Bau bestanden alle Tests: 1342 unter Windows (einer entfällt), 1327 unter Linux (vier entfallen) und 722 für die Android-App (vier entfallen). Für macOS gibt es kein Paket.
@@ -542,6 +569,42 @@ Das Windows-Setup stimmt entpackt Datei für Datei mit dem geprüften Programm �
 | Portable App vom USB-Stick, Sicherung dort wiederhergestellt | 233 Personen, kein Bild fehlt; zurückholen musste sie keines, weil die Originale auf demselben PC liegen |
 
 Die Sicherung lag dabei auf der Festplatte, nicht auf dem Stick.
+
+**Tägliche Sicherung des Servers mit Bildern,** 30.12.2026, im Docker-Container mit Stand `036e153`: 233 Personen, alle 32 Bilder, jedes gleich dem Original. Das Zurückholen steht unten bei den nachgeholten Prüfungen.
+
+**Veröffentlicht am 30.12.2026:** Die fünf Dateien lassen sich ohne Anmeldung abrufen und haben dieselben Prüfsummen. Der veröffentlichte Quelltext bestand als frische Kopie unter Windows 1330 Tests (einer entfällt) und 710 für die Android-App (vier entfallen); App und Server ließen sich daraus bauen.
+
+**Server des Auftraggebers auf 2.6.0,** 30.12.2026, 18:31 Uhr: Gegenüber dem Stand `036e153` ändern sich nur Versionsnummer und Dokumentation. Vorher gesichert (Datenbanken, Bilder, Image `vor-2.6.0`). Danach sind alle Tabellen beider Datenbanken gleich, 32 Bilddateien vorhanden, der Container ist gesund und meldet keine Fehler. `/lesen/v1/jahrestage` antwortet im Heimnetz ohne Schlüssel mit 401 und öffentlich mit 404. Danach riefen das iPhone (18:36 Uhr) und Home Assistant (18:46 Uhr, von Hand ausgelöst) den Kalender mit je 162 Terminen ab.
+
+**Nachgeholte Prüfungen mit 2.6.0 und Kopien des echten Stammbaums,** 30.12.2026, in getrennten Umgebungen, danach abgebaut:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Docker-Container ohne Netz, leerer Datenordner, Tagessicherung des Servers wiederhergestellt | 233 Personen, alle Tabellen des Stammbaums gleich dem Original; alle 32 Bilder zurück, jedes gleich dem Original |
+| Container nach 18 von 32 Bildern hart beendet und neu gestartet | holt den Rest von selbst, danach alle 32 gleich |
+| Linux (WSL) als zweiter Computer, Bau der veröffentlichten Pakete in Electron, Dateidialoge nachgestellt: Sicherung vom PC und vom Server | 16 und 32 Bilder zurück, jedes gleich; auch nach einem Neustart sichtbar |
+| Dort Sicherung mit Bildern erstellt | 32 Bilder kopiert |
+| Dort als PDF gespeichert | 25 Blätter A4 und ein großes Blatt, Seitenzahl wie angezeigt; Aussehen nicht geprüft |
+| „Bestand prüfen“ | 101 vielleicht noch lebende, nicht private Personen und 59 Lücken, gleich einer eigenen Gegenrechnung |
+| Je Nachname ein Buchstabe ausgelassen oder verdoppelt oder zwei vertauscht, 47 Namen | alle gefunden bis auf zwei mit ausgelassenem Buchstaben |
+| KI-Verbindung von Claude mit dem echten Server nach mehr als fünf Stunden Pause | erneuert sich ohne neues Anmelden, Suche antwortet |
+
+Befunde:
+
+- **Ähnliche Namen:** Entstand durch den Tippfehler „ae“, „oe“ oder „ue“, etwa „Loenz“ statt „Lorenz“, las die Suche es als Umlaut und fand den Namen nicht. Nach 2.6.0 behoben, mit Tests.
+- **Wiederherstellen auf dem Server:** Konten, verbundene Geräte, Lesezugänge, der Lesezugang mit Passwort und KI-Verbindungen stehen nicht in der `.abk`-Datei und müssen neu eingerichtet werden. [Docker.md](Docker.md#daten-und-updates) nennt das jetzt.
+
+Mit beiden Korrekturen bestehen alle Tests: 1345 unter Windows (einer entfällt) und 722 für die Android-App (vier entfallen).
+
+**2.6.0 auf dem Pixel 7a mit dem echten Stammbaum,** 30.12.2026, im Querformat, ohne etwas zu ändern:
+
+- Die App gleicht sich beim Öffnen mit dem Server ab und zeigt 233 Personen.
+- „Bestand prüfen“ nennt 101 und 59 Hinweise, wie auf dem Server. Blättern, Aufklappen, Person öffnen und zurück gehen; die Liste steht danach an derselben Stelle.
+- **Person finden** zeigt zu zwei vertippten Namen die richtigen Personen unter „Ähnlich geschrieben“, zu einem sinnlosen Wort niemanden. Ein Treffer öffnet die richtige Person.
+- **Befund:** Im Querformat verdeckt die Tastatur die Treffer. Erst wenn sie eingeklappt ist, sind sie zu sehen und anzutippen. Nach 2.6.0 behoben: Bei höchstens 300 Pixel Höhe stehen die Treffer neben dem Suchfeld. In Edge mit nachgebautem Aufbau in sechs Größen gemessen; auf dem Pixel noch nicht geprüft.
+- **Hochformat:** gleiche Zahlen, nichts ragt über den Rand, Blättern geht. Die ähnlichen Treffer stehen über der offenen Tastatur; ein Treffer wählt die richtige Person im Baum aus.
+- **„Ist in Ordnung“** wurde dabei versehentlich angetippt: Der Hinweis verschwand (100 statt 101). **Wieder zeigen** holte ihn zurück. Das steht nur in den Einstellungen der App, nicht im Stammbaum.
+- Nicht geprüft: im Hochformat eine Person aus „Bestand prüfen“ öffnen, und die Korrektur der Suche, die in 2.6.0 noch fehlt.
 
 | Paket | SHA-256 |
 |---|---|
@@ -1135,17 +1198,47 @@ Der Sensor (`rest:`) ist dort nicht eingerichtet; geprüft ist er nur im getrenn
 
 **Kalender auf dem iPhone,** 30.12.2026: vom Auftraggeber mit eigenem Zugang abonniert und als erfolgreich gemeldet. Der Server beantwortete drei Abrufe mit je 162 Terminen. Ein Kalender unter Android ist nicht geprüft.
 
+## Mehrere Personen als privat kennzeichnen
+
+Stand 30.12.2026, auf `main` (`871ad51`), seit 2.7.0 enthalten. Grundlage: [Konzept-Privat-kennzeichnen.md](Konzept-Privat-kennzeichnen.md) und [Plan-Privat-kennzeichnen.md](Plan-Privat-kennzeichnen.md).
+
+**Automatische Tests:** 1367 bestanden, 1 übersprungen; Fassung für das Handy 723 bestanden, 4 übersprungen. Beide Typprüfungen sowie der Bau von Desktop und Server gelingen.
+
+**Im Browser:** Edge ohne sichtbares Fenster, mit echten Maus- und Tastatureingaben gegen einen lokalen Server mit erfundenen Personen.
+
+| Geprüft | Ergebnis |
+|---|---|
+| 30 auf zwei Seiten auswählen, zwei ausnehmen, eine Person öffnen und zurück | Auswahl und Seite bleiben, danach sind genau 28 privat |
+| Rückfrage abbrechen | nichts geändert, Auswahl bleibt |
+| **Rückgängig** | alle wieder sichtbar, auch bei ausgeblendeten privaten Personen |
+| Rolle **Ansehen** und Lesezugang mit Passwort | die Gekennzeichneten fehlen sofort, nach **Rückgängig** sieht die Rolle **Ansehen** sie wieder |
+| Stammbaum inzwischen anderswo geändert | gemeldet, niemand gekennzeichnet, Auswahl bleibt, der zweite Versuch gelingt |
+| Nur mit der Tastatur | bestanden |
+| 375 × 800 und 870 × 360 | Zeile mit Zahl und Knopf sichtbar und nicht verdeckt, Kästchen mindestens 44 × 44 Pixel, nichts ragt über den Rand |
+
+KI-Zugang, Kalender, Abgleich zweier Geräte, Abbruch mitten im Speichern und die Ablehnung für die Rolle **Ansehen** prüfen automatische Tests.
+
+**Dabei gefunden und behoben:** Nach dem Kennzeichnen stand die Tastatur auf dem falschen Knopf, und der Hinweis mit **Rückgängig** lag außerhalb des Bildes.
+
+**Ungeklärt:** Zwei frühe Läufe blieben beim Warten auf ein neu gezeichnetes Bild stehen. Danach liefen zwölf in Folge durch, mit einer Zeitgrenze an dieser Stelle, die nie griff. Ob es an Edge ohne Fenster oder an der App lag, ist nicht belegt.
+
+**Auf dem Server des Auftraggebers,** 30.12.2026, 20:20 Uhr, Stand `871ad51`: Vorher gesichert (Datenbanken, Bilder, Image `vor-privat`). Danach sind alle Tabellen beider Datenbanken gleich und 32 Bilddateien vorhanden, der Container ist gesund und meldet keine Fehler. Die neue Funktion ist enthalten, wurde dort aber nicht ausgelöst. `/lesen/v1/jahrestage` antwortet im Heimnetz ohne Schlüssel mit 401 und öffentlich mit 404.
+
+**Auf dem Pixel 7a in Chrome,** 30.12.2026, hochkant (411 × 788) und quer (869 × 302), gegen einen Testserver mit erfundenen Personen: Alle auswählen, einzelne abwählen, über zwei Seiten, Rückfrage abbrechen und bestätigen sowie **Rückgängig** bestanden. Danach waren genau die 28 ausgewählten Personen privat, nach **Rückgängig** keine mehr. Hochkant blieben nach dem Öffnen einer Person und „← Zurück“ Auswahl und Stelle erhalten. Die Zeile mit Zahl und Knopf bleibt sichtbar, die Kästchen messen quer 44 × 44 Pixel. Der Knopf ist quer 42 Pixel hoch, wie fast alle Knöpfe der App in dieser Breite.
+
+**Nicht geprüft:** die Android-App auf dem Pixel, iPhone, Vorleseprogramm und der echte Stammbaum. Die gepackte Desktop-App ist unter [Pakete 2.7.0](#pakete-270) geprüft.
+
 ## Offene Prüfungen
 
 - Lesezugänge: mit einem Kalender unter Android
-- Bilder sichern: echte Bilder auf einem zweiten Computer zurückholen, Sicherung direkt auf einen USB-Stick, im Docker-Container, unter macOS und Linux
-- „Bestand prüfen“ und ähnliche Namen: mit dem echten Stammbaum, auf dem Pixel 7a und mit einem Vorleseprogramm
-- Drucken: Firefox, Safari, macOS und Linux
+- Bilder sichern: Sicherung direkt auf einen USB-Stick, unter macOS
+- „Bestand prüfen“ und ähnliche Namen: mit einem Vorleseprogramm
+- Drucken: Firefox, Safari, macOS; unter Linux der Druckdialog und das Aussehen
 - Einstellungen als Übersicht: auf dem echten Server mit einem Konto und mit einem Vorleseprogramm; Desktop-App und Pixel 7a sind geprüft
 - Einladungen: auf einem echten Handy, über den Reverse Proxy
 - Personenabgleich in der App: Pakete für macOS und Linux, echte Daten
 - Verwaltungsseiten des Personenabgleichs: vollständige Anmeldung über Pocket ID mit einem echten Konto
-- KI-Zugang des Servers: Erneuerung nach mehr als einer Stunde mit Claude im Web, Claude Code mit der fertigen Fassung, Verbinden in der Handy-App mit und ohne Heimnetz
+- KI-Zugang des Servers: Claude Code mit der fertigen Fassung, Verbinden in der Handy-App mit und ohne Heimnetz
 - KI-Zugang mit einem lokalen Modell; ein echtes KI-Programm hat der Auftraggeber mit 2.1.0-beta.3 erprobt
 - Abgleich mit dem Server: mit einer echten Freigabe, unter macOS nach einem Neustart der App, unter Linux gegen das NAS
 - Rolle Ansehen mit echter Anmeldung über Pocket ID

@@ -1,6 +1,6 @@
 # Ancestry Bonsai mit Docker
 
-Stand: Version 2.6.0. Die Installation mit Anmeldung über Pocket ID läuft als Container auf einem NAS. Die öffentliche [Demo](https://ancestry-demo.akkaya.info) läuft seit dem 30.12.2026 [bei Render](#demo-bei-render), vorher ebenfalls auf dem NAS. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
+Stand: Version 2.7.0. Die Installation mit Anmeldung über Pocket ID läuft als Container auf einem NAS. Die öffentliche [Demo](https://ancestry-demo.akkaya.info) läuft seit dem 30.12.2026 [bei Render](#demo-bei-render), vorher ebenfalls auf dem NAS. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
 
 Mit Docker läuft Ancestry Bonsai auf einem eigenen Server und wird im Browser benutzt. Alle, die sich anmelden dürfen, arbeiten am selben Stammbaum.
 
@@ -130,7 +130,7 @@ Nur `ROLE_ADMIN_GROUP` ist dabei Pflicht.
 - Kommt niemand mehr hinein, stimmt meist ein Gruppenname nicht. Im Protokoll steht dann `no-role` und ob der Anmeldedienst überhaupt Gruppen nennt.
 - Bei **Ansehen** schickt der Server private Personen gar nicht erst an den Browser, ebenso wenig ihre Beziehungen und Belege, Bilder, auf denen sie vermerkt sind, sowie Quellen und Bilder ohne sichtbare Verknüpfung.
 
-> **Vor dem Freigeben:** Kennzeichnen Sie lebende Personen als privat und sehen Sie Notizen durch. Steht der Name einer privaten Person in der Notiz einer anderen oder in einem Bildtitel, erkennt der Server das nicht. Das gilt auch später: Neu angelegte, importierte oder abgeglichene Personen sind sofort sichtbar, wenn sie nicht als privat gekennzeichnet sind.
+> **Vor dem Freigeben:** Kennzeichnen Sie lebende Personen als privat, mehrere auf einmal unter **Bestand prüfen**; der Baum kann für Besucher dadurch in Teile zerfallen. Sehen Sie auch Notizen durch. Steht der Name einer privaten Person in der Notiz einer anderen oder in einem Bildtitel, erkennt der Server das nicht. Das gilt auch später: Neu angelegte, importierte oder abgeglichene Personen sind sofort sichtbar, wenn sie nicht als privat gekennzeichnet sind.
 
 ### Lesezugang mit Passwort
 
@@ -283,10 +283,20 @@ Ein Volume schützt nicht vor einem defekten Datenträger. Sichern Sie es zusät
 
 Mit `BACKUP_DIR` legt der Server jeden Tag eine Sicherung ab. In den Ordner `Ancestry Bonsai Bilder` daneben kopiert er alle Bilder aus `MEDIA_DIR` und `fotos`, die im Stammbaum vorkommen, jedes nur einmal. Planen Sie dafür so viel Platz ein, wie diese Bilder belegen. Der Server löscht dort keine Bilder, auch wenn sie im Stammbaum nicht mehr vorkommen. Reicht der Platz nicht, entsteht die Sicherung des Stammbaums trotzdem, solange sie noch hineinpasst; das Protokoll nennt den Fehler.
 
-So stellen Sie nach einem Ausfall alles wieder her:
+So stellen Sie nach einem Ausfall den Stammbaum und die Bilder wieder her:
 
 1. Den Server mit einem leeren Datenordner und demselben `BACKUP_DIR` starten.
 2. Im Browser unter **Sicherung** eine `.abk`-Datei aus diesem Ordner wiederherstellen. Fehlende Bilder holt der Server danach selbst; bei vielen dauert das etwas. Startet er dabei neu, macht er danach weiter.
+
+**Nicht in der Sicherung** sind Konten und Zugänge. Danach neu einrichten:
+
+- [Einladungen](#einladungen) für Verwandte ohne Konto beim Anmeldedienst; alle anderen melden sich wie gewohnt an
+- den [Lesezugang mit Passwort](#lesezugang-mit-passwort)
+- die [Lesezugänge für Programme](#lesezugänge-für-programme) samt Kalendern, denn die alten Schlüssel gelten nicht mehr
+- den [KI-Zugang](#ki-zugang) und seine Verbindungen
+- den Geräteabgleich und die verbundenen Geräte
+
+Wer das vermeiden will, sichert zusätzlich den ganzen Datenordner bei angehaltenem Server. Diese Kopie wie den Stammbaum selbst schützen.
 
 Ohne `BACKUP_DIR` kommt nur der Stammbaum zurück. Auch eine im Browser heruntergeladene Sicherung enthält keine Bilder; sichern Sie dann `fotos` und den Ordner aus `MEDIA_DIR` eigens.
 

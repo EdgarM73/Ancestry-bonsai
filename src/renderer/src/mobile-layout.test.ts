@@ -24,4 +24,11 @@ describe('mobile layout requirements', () => {
     expect(css).toContain('env(safe-area-inset-bottom)')
     expect(html).toContain('viewport-fit=cover')
   })
+
+  it('shows search hits beside the field when a landscape keyboard leaves little height', () => {
+    const css = readFileSync(join(process.cwd(), 'src', 'renderer', 'src', 'styles.css'), 'utf8').replace(/\r\n/g, '\n')
+    const short = css.split('@media (max-height: 300px) {\n')[1]?.split('\n}\n')[0]
+    expect(short).toMatch(/header:has\(\.person-search:focus-within \.search-hits\) \{[^}]*position: fixed;[^}]*inset: 0;/)
+    expect(short).toMatch(/\.person-search:focus-within \.search-hits \{[^}]*position: static;[^}]*overflow-y: auto;/)
+  })
 })

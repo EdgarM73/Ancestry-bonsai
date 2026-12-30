@@ -106,7 +106,35 @@ describe('Vielleicht noch lebend', () => {
   })
 
   it.each(['44 v. Chr.', '1980 D.Z.', '19 VSY', '', undefined])('übergeht „%s“', (birthDate) => {
-    expect(living({ birthDate })).toEqual([])
+    expect(living({ birthDate }).filter((hint) => hint.startsWith('living'))).toEqual([])
+  })
+})
+
+describe('Unklar, ob noch lebend', () => {
+  const groupsOf = (more: Partial<Person>): string[] =>
+    checkPeople([person('Anna', { death: undefined, ...more })], [], 2026).map(({ group }) => group)
+
+  it.each(['', undefined, '12. Mai', 'unbekannt'])('nennt Personen ohne Tod mit der Geburt „%s“', (birthDate) => {
+    expect(check([person('Anna', { death: undefined, birthDate })]))
+      .toEqual(['unclear Anna: Weder Geburtsjahr noch Tod erfasst, nicht als privat gekennzeichnet.'])
+    // Das fehlende Jahr bleibt außerdem eine Lücke.
+    expect(groupsOf({ birthDate })).toEqual(['unclear', 'gaps', 'gaps'])
+  })
+
+  it.each(['1950', '1800', 'vor 1900', '44 v. Chr.', '19 VSY'])('übergeht die Geburt „%s“', (birthDate) => {
+    expect(groupsOf({ birthDate })).not.toContain('unclear')
+  })
+
+  it('übergeht Private, Verstorbene und Bestattete', () => {
+    const none = { birthDate: '' }
+    expect(groupsOf({ ...none, private: true })).not.toContain('unclear')
+    expect(groupsOf({ ...none, death: {} })).not.toContain('unclear')
+    for (const type of ['BURI', 'CREM']) expect(groupsOf({ ...none, events: [{ id: 'e', type }] })).not.toContain('unclear')
+  })
+
+  it('lässt die Kennungen der übrigen Hinweise, wie sie sind', () => {
+    const keys = checkPeople([person('Anna', { death: undefined, birthDate: '1950' })], [], 2026).map(({ key }) => key)
+    expect(keys).toEqual(['living:Anna:3d8105d2', 'alone:Anna:741638a5'])
   })
 })
 

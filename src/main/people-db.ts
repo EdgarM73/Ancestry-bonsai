@@ -194,6 +194,17 @@ export function updatePerson(database: Database.Database, input: Person): Person
   return input
 }
 
+/** Ändert nur die Kennzeichnung. Liefert die Personen, bei denen sie vorher anders war. */
+export function markPrivate(database: Database.Database, personIds: string[], isPrivate: boolean): string[] {
+  if (!Array.isArray(personIds) || personIds.some((id) => typeof id !== 'string')) throw new Error('Die Auswahl ist ungültig.')
+  const now = new Date().toISOString()
+  const value = isPrivate ? 1 : 0
+  const mark = database.prepare(
+    'UPDATE people SET private = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL AND private <> ?'
+  )
+  return database.transaction(() => personIds.filter((id) => mark.run(value, now, id, value).changes === 1))()
+}
+
 export function softDeletePerson(database: Database.Database, personId: string): void {
   const now = new Date().toISOString()
   database.transaction(() => {

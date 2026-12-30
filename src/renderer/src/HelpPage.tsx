@@ -85,8 +85,10 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
       )}
       {editing && <Topic title="Den Bestand prüfen">
         <p>„Bestand prüfen“ über der Personenliste sucht im ganzen Stammbaum nach Angaben, die nicht stimmen können oder fehlen,
-          und nach Personen, die noch leben könnten und nicht als privat gekennzeichnet sind. Geändert wird dabei nichts. Was
-          stimmt, blenden Sie mit „Ist in Ordnung“ aus.</p>
+          und nach Personen, die noch leben könnten und nicht als privat gekennzeichnet sind. Das Prüfen selbst ändert
+          nichts. Was stimmt, blenden Sie mit „Ist in Ordnung“ aus.</p>
+        <p>Mit „Mehrere als privat kennzeichnen“ wählen Sie dort vielleicht noch lebende Personen aus und kennzeichnen sie
+          gemeinsam. „Rückgängig“ nimmt das direkt danach wieder zurück.</p>
       </Topic>}
       {editing && <Topic title="Beziehungen ändern">
         <p>Mit „Beziehung bearbeiten“ ändern Sie Art, Status, Heirat und Scheidung. Bei einer Eltern-Kind-Beziehung

@@ -1044,7 +1044,7 @@ button:disabled {
 
   .actions,
   section > ul:not(.media-grid) > li,
-  .check-page details > ul > li {
+  .check-page details > ul:not(.selecting) > li {
     flex-direction: column;
     align-items: stretch;
   }
@@ -1162,6 +1162,37 @@ button:disabled {
 
 .check-page .accept-hint {
   flex: none;
+}
+
+.select-box {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.select-box input {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Bleibt beim Blättern durch eine lange Seite sichtbar, auf dem Handy über der Leiste. */
+.selection-bar {
+  position: sticky;
+  bottom: var(--tab-bar, 0);
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid #c9d7ce;
+  background: white;
 }
 
 .check-page summary,
@@ -1642,6 +1673,54 @@ button:disabled {
 @media (max-width: 767px) and (max-height: 600px) {
   .app:has(:is(input:not([type="checkbox"], [type="radio"]), textarea):focus) .sidebar {
     visibility: hidden;
+  }
+}
+
+/* Quer lässt die Tastatur nur gut 100 Pixel übrig. Beim Suchen gehören sie der Kopfzeile, mit den Treffern neben dem Feld. */
+@media (max-height: 300px) {
+  .app header:has(.person-search:focus-within .search-hits) {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    margin: 0;
+  }
+
+  .app header:has(.person-search:focus-within .search-hits) p[role='status'] {
+    display: none;
+  }
+
+  .person-search:focus-within:has(.search-hits) {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 0.5rem;
+    width: auto;
+    height: 100%;
+  }
+
+  .person-search:focus-within:has(.search-hits) input {
+    flex: 2;
+    min-width: 0;
+  }
+
+  .person-search:focus-within .search-hits {
+    position: static;
+    box-sizing: border-box;
+    flex: 3;
+    min-width: 0;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .person-search .search-hits p {
+    margin: 0 0.5rem;
+  }
+
+  .person-search .search-hits .hits-heading {
+    margin: 0;
+    padding-top: 0;
   }
 }
 
