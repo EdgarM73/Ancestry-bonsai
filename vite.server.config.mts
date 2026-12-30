@@ -8,7 +8,8 @@ const root = import.meta.dirname
 export default defineConfig(({ isSsrBuild }) => isSsrBuild ? {
   root,
   publicDir: false,
-  ssr: { noExternal: ['adm-zip'] },
+  // Im Container fehlen die Entwicklungsabhängigkeiten; nur das Datenbankmodul lässt sich nicht einpacken.
+  ssr: { noExternal: true, external: ['better-sqlite3'] },
   build: {
     outDir: resolve(root, 'out-server'), emptyOutDir: false, target: 'node22',
     rollupOptions: { output: { entryFileNames: 'main.mjs' } }

@@ -5,13 +5,17 @@
     "moduleResolution": "Bundler",
     "strict": true,
     "noEmit": true,
-    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "types": ["node", "electron-vite/node"],
     "skipLibCheck": true
   },
   "include": [
     "electron.vite.config.ts",
+    "vite.mobile.mts",
     "src/main/**/*.ts",
     "src/server/**/*.ts",
+    "src/match-server/**/*.ts",
+    "vite.match-server.config.mts",
     "vite.server.config.mts",
     "src/preload/**/*.ts",
     "src/shared/**/*.ts"

@@ -23,6 +23,10 @@ import { openDatabase } from './database'
 import { EventLog } from './event-log'
 import { checkImport, databaseRequests, runImport, type PendingImport } from './requests'
 import { createKeyStore } from './key-store'
+import { MatchService } from './match-service'
+import createMatchWorker from './match-worker?nodeWorker'
+import { protectInWorker } from './match-worker-host'
+import { desktopSync } from './sync-desktop'
 import { SyncService } from './sync-service'
 import { claimInstance, instanceChannel } from './single-instance'
 import { protectWindow } from './window-security'
@@ -30,27 +34,35 @@ import { assertExportOptions, exportGedcomFile } from './gedcom-export-service'
 
 let database: Database.Database
 let databasePath = ''
+/** Die portable Version nimmt auch diese Dateien mit; sonst bleiben sie bewusst auf dem Computer. */
+const besideData = (fileName: string): string => join(
+  process.env['PORTABLE_EXECUTABLE_DIR'] ? dirname(databasePath) : app.getPath('userData'), fileName)
+const keys = createKeyStore(safeStorage)
 let log = new EventLog(join(app.getPath('userData'), 'protokoll'))
 const sync = new SyncService({
   database: () => database,
-  databasePath: () => databasePath,
-  // Die portable Version nimmt auch diese Angabe mit; sonst bleibt sie bewusst auf dem Computer.
-  configPath: () => join(
-    process.env['PORTABLE_EXECUTABLE_DIR'] ? dirname(databasePath) : app.getPath('userData'), 'geraeteabgleich.json'),
+  ...desktopSync({ databasePath: () => databasePath, configPath: () => besideData('geraeteabgleich.json') }),
   deviceName: hostname(),
-  keys: createKeyStore(safeStorage),
+  keys,
   fetch: (url, init) => net.fetch(url, init),
   onSuccess: (action, details) => log.success('sync', action, details),
   onFailure: (action, error) => log.failure('sync', action, error)
 })
-/** Wie der Geräteabgleich: Die portable Version nimmt die Angaben mit, sonst bleiben sie auf dem Computer. */
 const ai = new AiAccess({
-  configPath: () => join(
-    process.env['PORTABLE_EXECUTABLE_DIR'] ? dirname(databasePath) : app.getPath('userData'), 'ki-zugang.json'),
+  configPath: () => besideData('ki-zugang.json'),
   version: app.getVersion(),
   database: () => database,
   onSuccess: (action, details) => log.success('ai', action, details),
   onFailure: (action, error) => log.failure('ai', action, error)
+})
+const matching = new MatchService({
+  path: () => besideData('personenabgleich.sqlite'),
+  database: () => database,
+  keys,
+  fetch: (url, init) => net.fetch(url, init),
+  protect: protectInWorker(() => createMatchWorker({})),
+  onSuccess: (action, details) => log.success('match', action, details),
+  onFailure: (action, error) => log.failure('match', action, error)
 })
 const proposalPrefix = 'ki-vorschlag:'
 const pendingImports = new Map<number, PendingImport>()
@@ -293,6 +305,7 @@ app.on('before-quit', (event) => {
   quitting = true
   if (readyToQuit || !database) return
   event.preventDefault()
+  matching.close()
   ai.close().then(() => sync.finish()).catch((error) => log.failure('sync', 'finish', error)).finally(() => {
     readyToQuit = true
     app.quit()
@@ -493,6 +506,18 @@ app.whenReady().then(async () => {
     ai.discard(String(id))
     if (pendingImports.get(event.sender.id)?.filePath === `${proposalPrefix}${id}`) pendingImports.delete(event.sender.id)
   })
+
+  handle('match:status', () => matching.status())
+  handle('match:accept', (_event, first: unknown, second: unknown) => matching.accept(String(first), String(second)))
+  handle('match:preview', () => matching.preview())
+  handle('match:data', (_event, planned: unknown) => matching.data(planned === true))
+  handle('match:data-entry', (_event, personId: unknown) => matching.dataEntry(String(personId)))
+  handle('match:upload', () => matching.startUpload())
+  handle('match:cancel', () => matching.cancelUpload())
+  handle('match:list', (_event, weak: unknown) => matching.list(weak === true))
+  handle('match:set-contact', (_event, partner: unknown, contact: unknown) =>
+    matching.setContact(String(partner), typeof contact === 'string' ? contact : undefined))
+  handle('match:leave', (_event, localOnly: unknown) => matching.leave(localOnly === true))
 
   handle('gedcom:export', async (event, options: GedcomExportOptions, acceptLosses: boolean) => {
     assertExportOptions(options)

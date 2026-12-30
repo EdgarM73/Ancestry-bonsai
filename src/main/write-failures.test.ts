@@ -116,7 +116,8 @@ describe('Abbruch während des Schreibens', () => {
     return copy
   }
 
-  it('verwirft einen angefangenen Import nach dem Neustart', () => {
+  // Kopiert eine offene Datei mitten im Befehl; für den Browser prüft das ein Abbruch des ganzen Programms.
+  it.skipIf(process.env['SQLITE_WASM'])('verwirft einen angefangenen Import nach dem Neustart', () => {
     const { directory, path, database } = setup()
     // Mit kleinem Zwischenspeicher stehen schon vor dem Abschluss Daten auf dem Datenträger.
     database.pragma('cache_size = 10')

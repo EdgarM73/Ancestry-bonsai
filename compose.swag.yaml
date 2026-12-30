@@ -12,6 +12,9 @@ services:
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?OIDC_CLIENT_SECRET fehlt}
       # Zweite Adresse nur für den Lesezugang mit Passwort; leer heißt: keine.
       GUEST_ORIGIN: ${GUEST_ORIGIN:-}
+      # Adresse für KI-Programme; leer heißt: dieselbe wie ORIGIN.
+      AI_ORIGIN: ${AI_ORIGIN:-}
+      AI_REDIRECT_URIS: ${AI_REDIRECT_URIS:-}
       # Leer heißt: keine Rollen, jedes Konto darf alles.
       ROLE_ADMIN_GROUP: ${ROLE_ADMIN_GROUP:-}
       ROLE_EDITOR_GROUP: ${ROLE_EDITOR_GROUP:-}
@@ -41,6 +44,8 @@ services:
       swag_url: ${APP_HOST}
       swag_port: "8080"
       swag_proto: http
+      # SWAG macht in Weiterleitungen aus http:// sonst https://. Dann käme ein KI-Programm auf dem eigenen Computer nach dem Erlauben nicht zurück.
+      swag_server_custom_directive: 'location /oauth/ { include /config/nginx/proxy.conf; include /config/nginx/resolver.conf; set $$ancestry_ki http://ancestry:8080; proxy_pass $$ancestry_ki; location = /oauth/authorize { access_log off; proxy_redirect off; set $$ancestry_ki http://ancestry:8080; proxy_pass $$ancestry_ki; } }'
       # Das Image wird selbst gebaut, in keiner Registry gibt es dafür Aktualisierungen.
       wud.watch: "false"
       diun.enable: "false"

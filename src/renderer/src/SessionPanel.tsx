@@ -9,6 +9,7 @@ export function SessionPanel({ session, onStatus }: { session: Session; onStatus
     <div className="session">
       <span>{session.guest ? 'Nur ansehen' : session.name}</span>
       <button type="button" onClick={() => {
+        if (session.invited && !window.confirm('Wirklich abmelden? Um wieder hineinzukommen, brauchen Sie eine neue Einladung.')) return
         signOut().catch((error) => onStatus(`Abmelden fehlgeschlagen: ${errorMessage(error)}`))
       }}>Abmelden</button>
     </div>

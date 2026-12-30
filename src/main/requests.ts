@@ -12,7 +12,7 @@ import { deleteCitation, deleteSource, listSourceRecords, saveCitation, saveSour
 import { listDeletedRecords, restoreRecord } from './deleted-records'
 import type { EventLog } from './event-log'
 import { findKnownPeople } from './gedcom-dedup'
-import { assertExportOptions, checkGedcomExport } from './gedcom-export-service'
+import { assertExportOptions, checkGedcomExport } from './gedcom-export'
 import { deleteMedia, linkMedia, listMedia, saveMedia, unlinkMedia } from './media-db'
 import { findMergeProblem, mergePeople, undoMerge } from './merge-people'
 import { readMetadata, saveMetadata } from './metadata'
@@ -104,7 +104,7 @@ export function checkImport(
 }
 
 export async function runImport(
-  database: Database.Database, log: EventLog, pending: PendingImport | undefined, filePath: string,
+  database: Database.Database, log: Pick<EventLog, 'run'>, pending: PendingImport | undefined, filePath: string,
   allowPartial: boolean, choices: Record<string, string>
 ): Promise<GedcomImportReport> {
   if (!pending || pending.filePath !== filePath) {

@@ -1,6 +1,7 @@
 node_modules/
 out/
 out-server/
+out-match-server/
 dist/
 *.sqlite
 *.sqlite-shm

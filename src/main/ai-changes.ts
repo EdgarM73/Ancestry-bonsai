@@ -62,7 +62,7 @@ const removal = (names: string[]) => ({
   type: 'array', items: { type: 'string', enum: names },
   description: 'Angaben, die leer werden sollen. Leere Texte und null gelten sonst als nicht angegeben.'
 })
-const schema = (properties: Record<string, unknown>, required: string[] = []) =>
+const schema = (properties: Record<string, object>, required: string[] = []) =>
   ({ type: 'object' as const, properties, required, additionalProperties: false })
 
 const personFields = {

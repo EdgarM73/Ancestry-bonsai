@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { errorMessage } from '../../shared/error-message'
 import type { BackupReport } from '../../shared/types'
+import { AutoBackups } from './AutoBackups'
 import { place } from './runtime'
 
 interface BackupPanelProps {
@@ -23,8 +24,8 @@ export function BackupPanel({ onStatus, onRestored }: BackupPanelProps) {
   }
 
   async function restoreBackup() {
-    // Auf dem Server fragt die App erst nach der Dateiauswahl; ein Browser öffnet diese nur direkt nach dem Klick.
-    if (place !== 'server' && !window.confirm('Bestehenden Datenbestand durch diese Sicherung ersetzen?')) return
+    // Im Browser fragt die App erst nach der Dateiauswahl; er öffnet diese nur direkt nach dem Klick.
+    if (place === 'desktop' && !window.confirm('Bestehenden Datenbestand durch diese Sicherung ersetzen?')) return
     try {
       const restored = await window.api.restoreBackup()
       if (!restored) {
@@ -38,15 +39,25 @@ export function BackupPanel({ onStatus, onRestored }: BackupPanelProps) {
     }
   }
 
-  return (
+  async function shareBackup() {
+    try {
+      await window.phone!.shareBackup()
+    } catch (error) {
+      onStatus(`Sicherung fehlgeschlagen: ${errorMessage(error)}`)
+    }
+  }
+
+  const phone = typeof window === 'undefined' ? undefined : window.phone
+  return (<>
     <section className="backup-panel" aria-labelledby="backup-title">
       <h2 id="backup-title">Sicherung und Wiederherstellung</h2>
       <p>Eine Sicherung enthält die {place === 'server' ? '' : 'lokale '}SQLite-Datenbank und eine geprüfte Prüfsumme.
-        Bilddateien sind nicht enthalten, nur die Verweise darauf. {place === 'server'
+        Bilddateien sind nicht enthalten, nur die Verweise darauf. {place !== 'desktop'
           ? 'Sie lässt sich auch in der Desktop-App wiederherstellen und umgekehrt.'
           : 'Ist der Geräteabgleich eingerichtet, fragt die App nach dem Wiederherstellen, welcher Stand gelten soll.'}</p>
       <div className="actions">
         <button type="button" onClick={createBackup}>Sicherung erstellen</button>
+        {phone && <button type="button" onClick={shareBackup}>Sicherung teilen</button>}
         <button type="button" className="primary" onClick={restoreBackup}>Sicherung wiederherstellen</button>
       </div>
       {backupReport && (
@@ -55,5 +66,6 @@ export function BackupPanel({ onStatus, onRestored }: BackupPanelProps) {
         </p>
       )}
     </section>
-  )
+    {phone && <AutoBackups phone={phone} onStatus={onStatus} onRestored={onRestored} />}
+  </>)
 }

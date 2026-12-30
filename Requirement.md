@@ -96,6 +96,15 @@ Entschieden am 23. und 24.12.2026, Einzelheiten im [Konzept](docs/Konzept-Geraet
 - Ab Version 2.1 nimmt auch der Server (10.5) am Abgleich teil (beauftragt am 26.12.2026). Die verschlüsselten Dateien liegen dann im Datenordner des Containers oder in einem gemeinsamen Ordner; Desktop-Apps erreichen sie auch über die Webadresse des Servers, mit einem eigenen, widerrufbaren Zugang je Gerät.
 - Doppelte Personen lassen sich zusammenführen (beauftragt am 26.12.2026): Beide Einträge stehen nebeneinander, bei Widersprüchen wählt der Benutzer, alle übrigen Angaben beider bleiben erhalten, und der Schritt lässt sich zurücknehmen.
 
+### 2.4 Personenabgleich mit fremden Stammbäumen
+
+Beauftragt am 27. und 28.12.2026, noch keiner Version zugeordnet. Einzelheiten im [Konzept](docs/Konzept-Personenabgleich.md):
+
+- Zwei Benutzer erfahren, dass wahrscheinlich dieselbe Person in ihren Stammbäumen steht. Hochgeladen werden nur Kennzeichen, keine Namen oder Daten.
+- Private und möglicherweise lebende Personen nehmen nie teil. Kontaktangaben sieht der andere erst, wenn beide zustimmen.
+- Schlüsseldienst und Austauschserver sind getrennt. Zuerst nimmt nur ein eingeladener Kreis teil, und der Auftraggeber betreibt beide. Vor einer Öffnung übernimmt ein anderer Betreiber den Schlüsseldienst.
+- Umgesetzt sind Algorithmus, beide Dienste und die Bedienung in der Desktop-App; die Dienste laufen im Probebetrieb im Heimnetz. Offen sind die Prüfung an echten Daten und der Zugang von außen.
+
 ## 3. Ausgangslage und Rahmenbedingungen
 
 - Bestehende Systeme:
@@ -178,6 +187,7 @@ Diese Anforderungen behalten ihre IDs, gehören aber nicht zum Umfang und zur Ab
 | M-020 | Die Anwendung unterstützt Docker. | Das bereitgestellte Container-Setup startet mit einem Kommando, ist im lokalen Netzwerk erreichbar, und Daten sowie Einstellungen bleiben bei Neustart erhalten. Der Zugang erfordert eine Anmeldung gemäß EV-05. |
 | M-021 | KI-Programme können der Desktop-App über MCP Personen und Beziehungen vorschlagen (beauftragt am 26.12.2026). | Drei Werkzeuge: Personen suchen, Person lesen, Import vorschlagen. Ein Vorschlag wird erst nach Prüfung und Bestätigung gespeichert. Der Zugang ist ab Werk aus, nur auf demselben Computer und nur mit Schlüssel erreichbar; private Personen werden nicht ausgegeben. Die App ruft selbst keine KI auf. |
 | M-024 | KI-Programme können den Stammbaum über MCP direkt ändern, wenn der Benutzer es erlaubt (beauftragt am 26.12.2026). | Eigener Schalter, ab Werk aus, endet mit dem Ausschalten des Zugangs. Werkzeuge: Person erstellen, ändern, löschen und wiederherstellen, gelöschte Personen nennen, Beziehung erstellen, ändern und löschen. Private Personen bleiben unsichtbar und unveränderbar; nicht genannte Angaben bleiben erhalten; bei offenem Formular wird nichts geändert. |
+| M-025 | KI-Programme können den Stammbaum auf dem Server über MCP lesen, auch Claude im Web und auf dem Handy (beauftragt am 29.12.2026). | Zwei Werkzeuge: Personen suchen, Person lesen. Anmeldung mit OAuth und Bestätigung durch ein angemeldetes Konto unter der Hauptadresse; es gelten dessen Rolle und in jeder Rolle keine privaten Personen. Ab Werk aus, Verbindungen einzeln trennbar, nach 30 Tagen ohne Anmeldung ruhend. Vorschlagen und Ändern folgen in eigenen Etappen. |
 
 ## 6. Funktionale Anforderungen
 
@@ -883,6 +893,7 @@ Vor einer Datenbankmigration wird empfohlen, eine Sicherung zu erstellen. Bei er
 | Plattformdateischnittstelle | Intern | Plattformpfade | Daten-, Konfigurations-, Export- und Backup-Verzeichnisse |
 | Docker-Volume-Schnittstelle (Release 2.1) | Ein-/Ausgang | Dateiverzeichnis | Persistente Datenhaltung außerhalb des Containers |
 | KI-Zugang (Release 2.1, nur Desktop) | Ein-/Ausgang | MCP über HTTP auf 127.0.0.1 | Personen suchen und lesen, Importe vorschlagen, mit eigener Erlaubnis direkt ändern; siehe M-021 und M-024 |
+| KI-Zugang des Servers (ab 2.3.0) | Ausgang | MCP über HTTPS mit OAuth 2.1 | Personen suchen und lesen; siehe M-025 |
 | Benutzeroberflächenschnittstelle | Intern | Typisierte Anwendungsservices | UI-Zugriff auf Domänenoperationen |
 | Austauschplattform | Ausgeschlossen für Release 1 | Keine externe Schnittstelle | Spätere datensparsame Schnittstelle wird erst nach Datenschutzkonzept geplant |
 

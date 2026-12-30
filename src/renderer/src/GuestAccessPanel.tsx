@@ -49,8 +49,7 @@ export function GuestAccessPanel({ livingCount, onShowLiving }: GuestAccessPanel
   }
 
   return (
-    <section className="card" aria-labelledby="guest-title">
-      <h3 id="guest-title">Lesezugang mit Passwort</h3>
+    <section className="card" aria-labelledby="settings-section-title">
       <p>Wer das Passwort kennt, kann den Stammbaum ohne eigenes Konto ansehen, aber nichts ändern oder herunterladen.
         Private Personen und alles, was zu ihnen gehört, sind nicht enthalten.</p>
       <p className="hint">Verborgen ist nur, wer als privat gekennzeichnet ist. Namen in Notizen anderer Personen und auf

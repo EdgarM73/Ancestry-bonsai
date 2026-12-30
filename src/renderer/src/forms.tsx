@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { errorMessage } from '../../shared/error-message'
 import type { DeletedRecord } from '../../shared/types'
 
@@ -37,6 +37,41 @@ export function FormActions({ error, saving, onSave, onClose }: FormActionsProps
         <button type="button" onClick={onClose}>Abbrechen</button>
         <button type="button" className="primary" disabled={saving} onClick={onSave}>Speichern</button>
       </div>
+    </>
+  )
+}
+
+/** Jeder Versuch ist ein neues Objekt, damit auch dieselbe Meldung wieder ins Bild rückt. */
+export interface FormError {
+  message: string
+}
+
+interface FormHeadingProps {
+  id: string
+  title: string
+  error: FormError | null
+  errorId?: string
+  saving?: boolean
+  onSave: () => void
+  onClose: () => void
+}
+
+/** Kopf langer Formulare: Speichern und Abbrechen, ohne ans Ende zu blättern. */
+export function FormHeading({ id, title, error, errorId, saving, onSave, onClose }: FormHeadingProps) {
+  const message = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (error) message.current?.scrollIntoView({ block: 'center' })
+  }, [error])
+  return (
+    <>
+      <div className="page-heading form-heading">
+        <h2 id={id}>{title}</h2>
+        <div className="person-actions">
+          <button type="button" onClick={onClose}>Abbrechen</button>
+          <button type="button" className="primary" disabled={saving} onClick={onSave}>Speichern</button>
+        </div>
+      </div>
+      {error && <p ref={message} id={errorId} className="field-error" role="alert">{error.message}</p>}
     </>
   )
 }

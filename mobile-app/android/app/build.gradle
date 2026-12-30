@@ -1,0 +1,59 @@
+apply plugin: 'com.android.application'
+
+// Dieselbe Version wie Desktop und Server; 2.2.0 wird zu 20200.
+def appVersion = new groovy.json.JsonSlurper().parse(file('../../../package.json')).version
+def (major, minor, patch) = appVersion.tokenize('.').collect { it as int }
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+
+android {
+    namespace = "de.mw29.bonsai"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        // Nie ändern: Unter einem anderen Namen wäre es eine neue App ohne die bisherigen Daten.
+        applicationId "de.mw29.bonsai"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode major * 10000 + minor * 100 + patch
+        versionName appVersion
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // Schlüssel und Kennwort gibt build-release.sh weiter; im Projekt steht davon nichts.
+    def keystore = System.getenv('BONSAI_KEYSTORE')
+    if (keystore) {
+        signingConfigs {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv('BONSAI_KEYSTORE_PASSWORD')
+                keyAlias 'bonsai'
+                keyPassword System.getenv('BONSAI_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            // Eine Testversion steht als eigene App neben der echten und kommt nie an deren Daten.
+            applicationIdSuffix ".test"
+        }
+        release {
+            if (keystore) signingConfig signingConfigs.release
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'

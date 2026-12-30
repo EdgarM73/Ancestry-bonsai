@@ -9,6 +9,7 @@ import { openDatabase } from './database'
 import { createPerson, listPeople } from './people-db'
 import { LocalFiles } from './sync-files'
 import { readHeader, syncFolderName } from './sync-folder'
+import { desktopSync } from './sync-desktop'
 import { SyncService, type KeyStore } from './sync-service'
 import { snapshot } from './sync-test-devices'
 
@@ -45,7 +46,7 @@ export class Device {
   /** Wie ein Neustart der App. */
   start(): SyncService {
     return this.service = new SyncService({
-      database: () => this.database, databasePath: () => this.path, configPath: () => this.config,
+      database: () => this.database, ...desktopSync({ databasePath: () => this.path, configPath: () => this.config }),
       deviceName: this.name, keys: this.keys, cleanUpFrom: Device.cleanUpFrom, onFailure: (_action, error) => this.failures.push(error)
     })
   }

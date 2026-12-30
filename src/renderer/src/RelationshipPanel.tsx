@@ -4,6 +4,8 @@ import { displayName, hasName, listName, missingNameMessage } from '../../shared
 import { sortPeople } from '../../shared/person-search'
 import { relationshipLabels } from '../../shared/relationship'
 import type { LifeEvent, Person, Relationship } from '../../shared/types'
+import { FormHeading } from './forms'
+import type { FormError } from './forms'
 import { LifeEventFields } from './LifeEventFields'
 import { partnerEventLabels, sexLabels } from '../../shared/details'
 import { EventsField } from './DetailFields'
@@ -45,7 +47,7 @@ export function RelationshipPanel({ people, relationship, initial, onSave, onClo
   const [divorce, setDivorce] = useState(relationship?.divorce)
   const [notes, setNotes] = useState(relationship?.notes ?? '')
   const [events, setEvents] = useState(relationship?.events ?? [])
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<FormError | null>(null)
 
   const editing = relationship !== undefined
   const isPartner = type === 'partner'
@@ -62,11 +64,11 @@ export function RelationshipPanel({ people, relationship, initial, onSave, onClo
 
   function save() {
     if (!fromPerson || !toPerson) {
-      setError('Bitte beide Personen auswählen.')
+      setError({ message: 'Bitte beide Personen auswählen.' })
       return
     }
     if (adding && !hasName(newPerson)) {
-      setError(missingNameMessage)
+      setError({ message: missingNameMessage })
       return
     }
     setError(null)
@@ -89,7 +91,8 @@ export function RelationshipPanel({ people, relationship, initial, onSave, onClo
 
   return (
     <section className="relationship-panel" aria-labelledby="relationship-title">
-      <h2 id="relationship-title">{editing ? 'Beziehung bearbeiten' : 'Beziehung erfassen'}</h2>
+      <FormHeading id="relationship-title" title={editing ? 'Beziehung bearbeiten' : 'Beziehung erfassen'}
+        error={error} onSave={save} onClose={onClose} />
       <div className="form-grid">
         <label>
           Beziehungstyp
@@ -186,7 +189,6 @@ export function RelationshipPanel({ people, relationship, initial, onSave, onClo
           </>
         )}
       </div>
-      {error && <p className="field-error" role="alert">{error}</p>}
       {(!editing || type !== relationship.type || fromPersonId !== relationship.fromPersonId) && (
         <p className="relationship-preview" role="status">
           Vorschau: {fromPerson ? displayName(fromPerson) : 'Person 1'}

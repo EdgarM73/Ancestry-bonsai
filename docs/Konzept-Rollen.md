@@ -1,6 +1,6 @@
 # Konzept: Rollen und Rechte
 
-**Status: Konzept vom 27.12.2026 für Version 2.2.0. Etappe 1 (Verwalten und Bearbeiten) ist umgesetzt und am 27.12.2026 mit echten Anmeldungen über Pocket ID geprüft. Etappe 2 (Ansehen) ist samt [Lesezugang mit Passwort](#lesezugang-mit-passwort) umgesetzt; die echte Anmeldung über Pocket ID steht dafür noch aus. Etappe 3 ist offen.**
+**Status: Konzept vom 27.12.2026 für Version 2.2.0. Etappe 1 (Verwalten und Bearbeiten) ist umgesetzt und am 27.12.2026 mit echten Anmeldungen über Pocket ID geprüft. Etappe 2 (Ansehen) ist samt [Lesezugang mit Passwort](#lesezugang-mit-passwort) umgesetzt; die echte Anmeldung über Pocket ID steht dafür noch aus. Etappe 3 ist offen. [Einladungen](#einladungen) für Verwandte ohne Konto beim Anmeldedienst sind am 29.12.2026 dazugekommen.**
 
 Ziel: Auf dem Server darf nicht mehr jedes Konto alles. Verwandte können den Stammbaum ansehen oder mitarbeiten, ohne private Personen zu sehen oder den ganzen Bestand ersetzen zu können.
 
@@ -10,6 +10,7 @@ Ziel: Auf dem Server darf nicht mehr jedes Konto alles. Verwandte können den St
 - [Rollen](#rollen)
 - [Private Personen](#private-personen)
 - [Lesezugang mit Passwort](#lesezugang-mit-passwort)
+- [Einladungen](#einladungen)
 - [Woher die Rolle kommt](#woher-die-rolle-kommt)
 - [Geräteabgleich](#geräteabgleich)
 - [Technischer Aufbau](#technischer-aufbau)
@@ -56,6 +57,8 @@ Alle sechs Fragen hat der Auftraggeber am 27.12.2026 wie empfohlen entschieden.
 | GEDCOM importieren | – | – | ja |
 | Sicherung herunterladen und wiederherstellen | – | – | ja |
 | Geräteabgleich einrichten, Desktop-Apps verbinden und trennen | – | – | ja |
+| Eigene KI-Programme verbinden und trennen; sie lesen nie private Personen ([Konzept](Konzept-KI-Zugang-Server.md)) | ja | ja | ja |
+| KI-Zugang ein- und ausschalten, alle Verbindungen sehen und trennen | – | – | ja |
 
 **Warum Import und Export nur beim Verwalten:** Ein Import ändert Hunderte Einträge auf einmal und lässt sich nur über eine Sicherung zurücknehmen. Ein Export nimmt den Bestand mit aus dem Haus, samt privater Personen, wenn man es so einstellt.
 
@@ -82,8 +85,27 @@ Am 27.12.2026 zusätzlich beauftragt: Verwandte sollen den Stammbaum ohne Konto 
 - **Verwalten** legt das Passwort fest, ändert es oder schaltet den Zugang aus. Beides beendet alle Besuche sofort.
 - Gespeichert wird nur ein Prüfwert (scrypt mit Zufallswert) in `konten.sqlite`, also nie in Sicherungen des Stammbaums.
 - Die Bremse gegen Ausprobieren zählt alle Versuche zusammen, denn hinter einem Reverse Proxy ist die Adresse der Besucher nicht verlässlich. Dafür kann jemand mit Fehlversuchen neue Besucher eine Weile fernhalten.
-- Eine zweite Adresse (`GUEST_ORIGIN`) kann den Lesezugang ins Internet bringen, ohne die Anmeldung mit Konto dort anzubieten. Der Server erkennt sie am Namen in der Anfrage und lässt dort nur das Ansehen zu.
-- Das Passwortformular ist die einzige Seite, die ein Formular absenden darf (`form-action 'self'`).
+- Eine zweite Adresse (`GUEST_ORIGIN`) kann den Lesezugang ins Internet bringen, ohne die Anmeldung mit Konto dort anzubieten. Der Server erkennt sie am Namen in der Anfrage und lässt dort im Browser nur das Ansehen zu. Ist sie zugleich `AI_ORIGIN`, beantwortet sie zusätzlich verbundene KI-Programme, aber nur unter deren eigenen Pfaden und mit deren eigenem Zugang.
+- Ein Formular absenden dürfen nur die Seiten für Passwort, Einladung und KI-Programme (`form-action 'self'`, bei der letzten zusätzlich die geprüfte Rückkehradresse).
+
+## Einladungen
+
+Am 29.12.2026 beauftragt: Ein QR-Code soll Verwandten und Bekannten gleich ein Konto anlegen. Entschieden ist:
+
+| Frage | Entscheidung |
+|---|---|
+| Welche Rechte? | je Einladung **Ansehen** oder **Bearbeiten**, nie **Verwalten** |
+| Wo entsteht das Konto? | im Stammbaum-Server, ohne den Anmeldedienst und ohne Passwort |
+| Browser oder App? | Browser; die App mit Abgleich bleibt eigenen Geräten vorbehalten |
+
+- **Einladen** kann nur **Verwalten**. Der QR-Code enthält eine Adresse mit einem Zufallswert, gilt einmal und sieben Tage.
+- Die Adresse zu öffnen verbraucht nichts, denn Nachrichten-Apps rufen Links für eine Vorschau selbst ab. Erst **Einladung annehmen** meldet den Browser an.
+- Wer schon angemeldet ist, kann die Einladung nicht annehmen. Sonst verlöre man beim Ausprobieren die eigene Anmeldung.
+- Die Anmeldung gilt ein Jahr und verlängert sich bei jeder Benutzung. Sie hängt nicht an den Gruppen beim Anmeldedienst.
+- Für ein weiteres oder neues Gerät erstellt **Verwalten** eine neue Einladung für dasselbe Konto. **Entfernen** meldet die Person sofort überall ab.
+- Mit `GUEST_ORIGIN` führen Einladungen zum **Ansehen** über die zweite Adresse. **Bearbeiten** geht nur über die Hauptadresse; ob das auch von außen möglich sein soll, ist nicht entschieden.
+
+> **Wer den Link zuerst annimmt, hat den Zugang.** Der Server weiß nicht, wer das war. Kommt jemand mit seiner Einladung nicht hinein, entfernt man das Konto und lädt neu ein.
 
 ## Woher die Rolle kommt
 
@@ -124,6 +146,7 @@ Eine verbundene Desktop-App hat den ganzen Bestand auf dem eigenen Computer, auc
 | `server.ts` | vor jeder Anfrage die Rolle prüfen, auch vor Import, Wiederherstellen und den Zugängen der Geräte |
 | `tree.ts`, `public-view.ts` | Antworten für **Ansehen** ohne private Personen |
 | `guest-access.ts` | Lesezugang mit Passwort |
+| `accounts.ts`, `shared/invitation.ts` | Einladungen und eingeladene Konten |
 | Oberfläche | `session:info` nennt die Rolle; Schaltflächen und Seiten ohne Recht fehlen |
 
 **Regeln für die Prüfung**

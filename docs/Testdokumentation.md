@@ -17,7 +17,9 @@ Stand: 23.12.2026, Programmversion 1.0.0, Schema 9. Die Prüfungen vor den [Nach
 - [Umstieg von Version 1.0.0](#umstieg-von-version-100)
 - [Pakete 2.0.0](#pakete-200)
 - [Pakete 2.1.0](#pakete-210)
+- [Pakete 2.3.0](#pakete-230)
 - [Pakete 2.2.0](#pakete-220)
+- [Einstellungen als Übersicht](#einstellungen-als-übersicht)
 - [Offene Prüfungen](#offene-prüfungen)
 
 ## Testumgebung
@@ -514,6 +516,28 @@ Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
 
 **Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
 
+### Pakete 2.3.0
+
+Gebaut am 30.12.2026 aus `e8f7ad8` unter Windows und Ubuntu (WSL), nur mit erfundenen Daten geprüft. Danach änderten sich nur Texte in `docs`. Vor dem Bau bestanden alle Tests: 1009 unter Windows (einer entfällt), 994 unter Linux (vier entfallen) und 615 für die Android-App (vier entfallen). Für macOS gibt es kein Paket; der Auftraggeber hat entschieden, dass es dort beim Selbstbauen bleibt.
+
+| Prüfung | Windows, entpackt und portabel | Linux, `.deb` entpackt und AppImage |
+|---|---|---|
+| Umstieg von 2.2.0: Bestand bleibt; bei der portablen Fassung im selben Ordner | bestanden | bestanden, `.deb` |
+| Abgleich mit einem Server auf demselben Rechner über die Webadresse, Änderungen in beide Richtungen | bestanden | bestanden |
+| KI-Zugang mit und ohne Erlaubnis zum direkten Ändern, über die neue Übersicht der Einstellungen | bestanden | bestanden |
+| Neustart, Beenden, keine Konsolenfehler | bestanden | bestanden |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt |
+
+Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt jede Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert. Die Android-App ist mit demselben Zertifikat unterschrieben wie die bisherigen Ausgaben auf dem Pixel 7a (SHA-256 `53f61d5e…3026c8`).
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.3.0.exe` | `c98d051b70fa8ab605418b52019f1f5886024d0d44ce4653e0d460dcc2634123` |
+| `Ancestry Bonsai Setup 2.3.0.exe` | `f71781bcd0ccda6665381d2b0752fb3f8f5a438d0b4b11605cde5e8cc05574bd` |
+| `ancestry-bonsai_2.3.0_amd64.deb` | `c836714ce72e049eb87ec17e53ba1525a2b1e296e0896c8912d5ac32297febd4` |
+| `Ancestry Bonsai-2.3.0.AppImage` | `ccfa928c29ab71037158c6461298abbd6ccde02bf26952d54edb198a95ef9771` |
+| `Ancestry Bonsai-2.3.0.apk` | `f43d889d3300af7d8b6517c970aff47d968ca9d2102591cb43a65e86357dffd5` |
+
 ### Pakete 2.2.0
 
 Gebaut am 27.12.2026 aus `af41a12` unter Windows und Ubuntu (WSL), nur mit erfundenen Daten geprüft. Vor dem Bau bestanden alle Tests: 626 unter Windows (einer entfällt), Vorgaben zur Testabdeckung erfüllt, und 611 unter Linux (vier entfallen). Für macOS gibt es kein Paket: Der Auftraggeber hat am 27.12.2026 entschieden, dass es dort bei 2.1.0 bleibt. Die Neuerungen betreffen den Server; ihre Prüfungen stehen unter [Rollen, Etappe 1](#rollen-etappe-1) und [Etappe 2](#rollen-etappe-2-und-lesezugang-mit-passwort).
@@ -534,6 +558,10 @@ Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt jede Datei mit dem ge
 | `Ancestry Bonsai Setup 2.2.0.exe` | `7c70e027297c1e442852c9cefc3a4028310b88cc41eddbb867bb20f0e9c9a0f5` |
 | `ancestry-bonsai_2.2.0_amd64.deb` | `4aacc692f0dd2d7a409c81774b171e07ee50857be5e0376a833fdee54fa1ac50` |
 | `Ancestry Bonsai-2.2.0.AppImage` | `6c586424bfdff9443def73f39c187e6f28c0bd504e3b40b7dddea610706635c5` |
+
+**Veröffentlicht am 27.12.2026:** Die vier Dateien haben im Release dieselben Prüfsummen und lassen sich ohne Anmeldung abrufen. Der veröffentlichte Quelltext bestand als frische Kopie unter Windows 614 Tests (einer entfällt); App und Server ließen sich daraus bauen.
+
+**Server und Demo am 27.12.2026 auf 2.2.0 aktualisiert**, nach geprüfter Sicherung: Beide laufen fehlerfrei, die Zahl der Personen, Beziehungen, Medien und Quellen auf dem Server ist unverändert, ebenso Rollen und Lesezugang. Über die Besucheradresse ist `/ansehen` erreichbar, die Anmeldung mit Konto bleibt dort gesperrt (404).
 
 ### Pakete 2.1.0
 
@@ -773,8 +801,110 @@ Geprüft am 26.12.2026 unter Windows, mit `ai-access.test.ts` und der gebauten D
 | Direktes Ändern (nach beta.2 ergänzt), mit `ai-access.test.ts`: ohne Erlaubnis abgelehnt, auch nach einem Update; Personen und Beziehungen erstellen, ändern, löschen, Personen wiederherstellen; nicht genannte Angaben bleiben; private Personen unerreichbar | bestanden |
 | Direktes Ändern in der gebauten App: Schalter, 3 statt 11 Werkzeuge ohne Erlaubnis, Person anlegen und löschen, Anzeige lädt von selbst neu, Ablehnung bei offenem Formular | bestanden, ohne Konsolenfehler |
 
+### KI-Zugang des Servers, Etappe 1
+
+Geprüft am 29. und 30.12.2026 unter Windows, mit `ai-grants.test.ts`, `ai-oauth.test.ts`, `ai-server.test.ts` und dem gebauten Server im Browser. Als Gegenstelle dienten ein kleines Testprogramm und der OAuth- und MCP-Client des offiziellen SDK, kein echtes KI-Programm. Der Anmeldedienst war nachgestellt, die Personen waren erfunden.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Ab Werk aus; ausgeschaltet antworten alle Pfade mit 404 | bestanden |
+| Eigene Adresse, Besucheradresse und Hauptadresse: jede nur mit ihren Pfaden, auch bei anderer Schreibweise oder fremdem Port | bestanden |
+| Fremde Rückkehradressen, falsche Verfahren, falscher Prüfwert, doppelt oder zu spät eingelöster Code | abgelehnt, ohne Weiterleitung an Unbekannte |
+| Bestätigen aus fremdem Browser, mit anderem Konto, von fremder Seite, doppelt oder nach Stunden | abgelehnt, mit verständlicher Meldung |
+| Programmname mit HTML oder Steuerzeichen | erscheint nur als Text |
+| Alle drei Rollen: genau zwei Werkzeuge, keine privaten Personen; bei **Ansehen** auch kein Hinweis darauf | bestanden |
+| Erneuern, auch gleichzeitig mit demselben Wert; Wiederholung nach der Frist trennt, danach verbindet sich das Programm neu | bestanden |
+| Andere Rolle, entzogene Rolle, 30 Tage ohne Anmeldung, entferntes Konto, Trennen, Ausschalten, Neustart, eingespielte Sicherung | bestanden |
+| Zugang der KI öffnet weder Browserzugang noch Geräteabgleich, das Cookie des Browsers nicht `/mcp` | bestanden |
+| Protokoll und Kontendatei | keine Zugänge im Klartext; im Protokoll auch keine Namen und Suchtexte |
+| Kontendatei einer älteren Version, auch nach einem Rückschritt | wird ergänzt |
+| Im Browser: einschalten, abgemeldet beginnen, anmelden, mit der Tastatur erlauben, suchen, trennen; am PC und in Handybreite; nach der Durchsicht Erlauben und Suchen wiederholt | bestanden, ohne Konsolenfehler |
+| Gebauter Server nur mit `better-sqlite3`, ohne Entwicklungspakete | startet; nicht als Container geprüft |
+| Unabhängige Durchsicht | sechs Funde: fünf behoben und mit Tests abgesichert, einer als Hinweis in [Docker.md](Docker.md#ki-zugang) |
+
+**Abnahme auf dem echten Server,** 30.12.2026, Stand `1bbdf25`, als Container hinter zwei Reverse Proxys und mit echter Anmeldung über Pocket ID. „Gemeldet“ heißt: vom Auftraggeber beobachtet.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Aktualisieren und `AI_ORIGIN` setzen | Bestand gleich, Zugang bleibt aus |
+| Von außen nur die sechs Pfade der KI; Bestätigungsseite auch bei anderer Schreibweise nicht | bestanden; gefälschter `Host` nur in Testcontainern geprüft |
+| Ohne oder mit falschem Zugang | 401, ohne Daten; zählt nicht für fail2ban |
+| Claude im Web verbinden, im Heimnetz erlauben | bestanden, im Protokoll belegt |
+| Person suchen, Einzelheiten und Angehörige lesen | bestanden, im Protokoll belegt |
+| Nach einer privaten Person fragen | nicht gefunden, gemeldet |
+| Frage in der Claude-App auf dem Handy ohne WLAN | bestanden, gemeldet; am Protokoll nicht vom Web zu unterscheiden |
+
+Beim Einschalten war der Zugang etwa eine Minute früher öffentlich als vorgesehen: Der äußere Proxy leitete alle Pfade weiter, und die Regel am inneren war schon eingespielt. Das Protokoll zeigt in dieser Zeit nur eigene Prüfaufrufe.
+
+### Personenabgleich in der App
+
+Geprüft am 28.12.2026 unter Windows, mit `match-service.test.ts` und zwei gleichzeitig laufenden Kopien der gepackten App. Jede hatte einen eigenen, leeren Datenordner und einen der gemischten [Beispielstammbäume](../test/beispiele). Beide Dienste liefen dafür auf demselben Rechner.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Einladungen annehmen, vorbereiten, hochladen, Hinweis, Treffer ansehen, Kontakt nach beidseitiger Zustimmung, Teilnahme beenden | bestanden, ohne Fehler in den Fenstern |
+| Gefundene Personen | 7 wahrscheinlich und 5 möglich, mit schwächeren Treffern 7 möglich |
+| Längste Wartezeit der App während der Berechnung | 85 ms |
+| Private, möglicherweise lebende und während der Berechnung privat gewordene Personen | werden nicht hochgeladen |
+| Anhalten, Ausfall des Austauschservers, erschöpftes Kontingent, falsche Einladungen, anderer Schlüssel, unlesbare Datei | bestanden |
+| Derselbe Ablauf mit Stand `0fb93ec` gegen die Dienste auf dem NAS, über SWAG und https, mit zwei Testzugängen | bestanden, gleiche Treffer; längste Wartezeit 98 ms |
+| Erfundener Zugang zu den Diensten auf dem NAS | wird abgelehnt |
+| Ansicht der gesendeten Daten: stimmt mit der abgefangenen Übertragung überein, vor der Teilnahme wird nichts übertragen | bestanden |
+| Dieselbe Ansicht in der gepackten App 2.3.0-beta.2, vor und nach dem Hochladen | bestanden, ohne Fehler in den Fenstern |
+
+### Verwaltungsseiten des Personenabgleichs
+
+Geprüft am 28.12.2026 unter Windows, mit `admin.test.ts` und im Browser gegen beide gebauten Dienste. Der Anmeldedienst war nachgestellt.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Anmelden, einladen, Einladung beim Dienst benutzen, entfernen, abmelden | bestanden |
+| Konten ohne die Gruppe der Betreiber, Anfragen ohne Anmeldung oder von fremden Seiten | abgelehnt |
+| Neuladen nach dem Einladen | legt keinen zweiten Zugang an |
+| Schadhafter Text als Name | wird nur als Text angezeigt |
+| Verwaltung über die Adresse des Dienstes oder einen fremden Hostnamen | nicht erreichbar |
+| Darstellung am PC und in Handybreite | lesbar, ohne Konsolenfehler |
+| Auf dem NAS, Stand `1bcc568`: Seiten im Heimnetz erreichbar, aus dem Netz von Docker (Weg von Rathole) mit 403 abgewiesen | bestanden |
+| Auf dem NAS: Weiterleitung zu Pocket ID, Pocket ID erkennt beide Clients und lehnt ein falsches Geheimnis ab | bestanden |
+
+### QR-Code und Einladungen
+
+Geprüft am 29.12.2026 unter Windows, mit `server-invitations.test.ts`, `server-phone.test.ts` und `qr.test.tsx`. Der Anmeldedienst war nachgestellt, die Handy-App lief dabei ohne Handy; die letzte Zeile ist auf einem echten geprüft.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Einladung gibt genau die gewählte Rolle, private Personen fehlen beim Ansehen | bestanden |
+| Vorschau verbraucht nichts, zweites Annehmen und abgelaufene Einladung | abgelehnt, wie vorgesehen |
+| Entfernen, neue Einladung fürs selbe Konto, Neustart, geänderte Gruppen | bestanden |
+| Zweite Adresse: nur Einladungen zum Ansehen | bestanden |
+| Handy per QR-Code einrichten, abgleichen, neu starten, Zugang erneuern | bestanden |
+| QR-Code ein zweites Mal, nach zehn Minuten oder von einer anderen Seite | abgelehnt |
+| Kontendatei aus Version 2.2 wird ergänzt | bestanden |
+| Pixel 7a mit Android 17: QR-Code mit der Kamera vom Bildschirm lesen, einrichten, abgleichen ([Einzelheiten](Konzept-Android.md#ergebnis-von-etappe-4)) | bestanden, Testversion über USB |
+
+## Einstellungen als Übersicht
+
+Stand: 30.12.2026, Branch `einstellungen-uebersicht`. Die echte Oberfläche lief im Browser auf einer Testseite außerhalb des Projekts, mit erfundenen Antworten statt Server und Datenbank.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Bereiche je Ort und Rolle: Desktop, Server mit den drei Rollen, Besucheradresse, Android-App, Demo | bestanden |
+| Jede Zeile öffnet ihre Seite, der Fokus liegt im Inhalt, **Zurück** führt an dieselbe Stelle | bestanden, nachdem die Zeile „KI-Zugang“ beim erneuten Öffnen sofort dasteht; Zustände werden immer neu abgefragt |
+| Links aus Hilfe, Hinweisen und zwischen den Bereichen, jeweils mit **Zurück** | bestanden |
+| Eine gescheiterte Abfrage | nur diese Zeile zeigt „Zustand nicht verfügbar“ |
+| Höhe für „Verwalten“ auf dem Server | 858 statt etwa 3.300 Pixel bei 1280 Pixel Breite, 1.138 statt etwa 5.350 bei 375 |
+| Rückweg von Treffern, gesendeten Daten und „Diese Personen anzeigen“ | führt zum jeweiligen Bereich |
+| Langsame Antwort nach „Zurück“ | der Zustand bleibt leer, nichts Veraltetes |
+| Volle Testläufe und Builds | 997 Tests bestanden, 1 übersprungen; mit den mobilen Einstellungen 603 bestanden, 4 übersprungen; Desktop und Server bauen fehlerfrei |
+
 ## Offene Prüfungen
 
+- Einstellungen als Übersicht: auf dem echten Server mit einem Konto und mit einem Vorleseprogramm; Desktop-App und Pixel 7a sind geprüft
+- Android-App: Update auf eine höhere Version auf dem Handy
+- Einladungen: auf einem echten Handy, über den Reverse Proxy
+- Personenabgleich in der App: Pakete für macOS und Linux, echte Daten
+- Verwaltungsseiten des Personenabgleichs: vollständige Anmeldung über Pocket ID mit einem echten Konto
+- KI-Zugang des Servers: Erneuerung nach mehr als einer Stunde mit Claude im Web, Claude Code mit der fertigen Fassung, Verbinden in der Handy-App mit und ohne Heimnetz
 - KI-Zugang mit einem lokalen Modell; ein echtes KI-Programm hat der Auftraggeber mit 2.1.0-beta.3 erprobt
 - Abgleich mit dem Server: mit einer echten Freigabe, unter macOS nach einem Neustart der App, unter Linux gegen das NAS
 - Rolle Ansehen mit echter Anmeldung über Pocket ID

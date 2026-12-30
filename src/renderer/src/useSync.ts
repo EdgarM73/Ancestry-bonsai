@@ -9,6 +9,8 @@ const intervalMs = 60 * 1000
 
 interface SyncOptions {
   enabled: boolean
+  /** Im Hintergrund ruhen die Zeitgeber eines Handys; dann zählt auch das Öffnen und Verlassen der App. */
+  onVisibility: boolean
   /** Wird gesperrt, während sich der Bestand ändert. */
   root: RefObject<HTMLElement | null>
   /** Lädt alle Angaben neu. */
@@ -16,7 +18,7 @@ interface SyncOptions {
   onStatus: (status: string) => void
 }
 
-export function useSync({ enabled, root, onApplied, onStatus }: SyncOptions) {
+export function useSync({ enabled, onVisibility, root, onApplied, onStatus }: SyncOptions) {
   const [status, setStatus] = useState<SyncStatus | null>(null)
   /** Ändert sich, wenn die Liste der Widersprüche veraltet ist. */
   const [revision, setRevision] = useState(0)
@@ -85,6 +87,12 @@ export function useSync({ enabled, root, onApplied, onStatus }: SyncOptions) {
     const timer = setInterval(() => void latest.current(), intervalMs)
     return () => clearInterval(timer)
   }, [enabled])
+  useEffect(() => {
+    if (!enabled || !onVisibility) return
+    const check = (): void => void latest.current()
+    document.addEventListener('visibilitychange', check)
+    return () => document.removeEventListener('visibilitychange', check)
+  }, [enabled, onVisibility])
 
   const offer = status?.offer
   const question = offer && offer.id !== postponed ? offer : undefined

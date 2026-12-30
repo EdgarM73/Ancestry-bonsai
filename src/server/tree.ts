@@ -14,12 +14,19 @@ import { openDatabase } from '../main/database'
 import type { EventLog } from '../main/event-log'
 import { assertExportOptions, exportGedcomFile } from '../main/gedcom-export-service'
 import { findMedia, listMedia } from '../main/media-db'
-import { previewMedia } from '../main/media-files'
+import { isPhotoFile } from '../shared/media'
+import { storePhoto } from './photos'
+import { readPicture } from '../main/media-files'
+import { maxPictureBytes, openPhoto, sealPicture, toPreview, type Picture } from '../main/sync-pictures'
 import { checkImport, databaseRequests, runImport, type PendingImport, type Requests } from '../main/requests'
+import { desktopSync } from '../main/sync-desktop'
 import { SyncService } from '../main/sync-service'
 import type { Accounts } from './accounts'
 import type { ServerConfig } from './config'
 import { readPublicRecords } from './public-view'
+import { listPeople, listRelationships } from '../main/people-db'
+import { answerReadTool } from '../main/ai-tools'
+import type { Role } from '../shared/roles'
 import { exchangeFolder, type SyncDirectory } from './exchange'
 
 /** Eine Datei, die der Browser speichern soll. */
@@ -81,7 +88,7 @@ export class Tree {
         const { folder: _folder, ...records } = listMedia(this.database)
         return records
       },
-      'media:preview': (mediaId: string) => previewMedia(findMedia(this.database, mediaId).file, config.mediaDir, true),
+      'media:preview': async (mediaId: string) => toPreview(await this.readPicture(findMedia(this.database, mediaId).file)),
       'gedcom:import': async (id: string, allowPartial: boolean, choices: Record<string, string>) => {
         const report = await runImport(this.database, log, this.pending.get(id), id, allowPartial, choices)
         this.pending.delete(id)
@@ -96,8 +103,10 @@ export class Tree {
 
   private createSync(directory: SyncDirectory): SyncService {
     const sync = new SyncService({
-      database: () => this.database, databasePath: () => this.databasePath,
-      configPath: () => join(this.config.dataDir, 'geraeteabgleich.json'),
+      database: () => this.database,
+      ...desktopSync({
+        databasePath: () => this.databasePath, configPath: () => join(this.config.dataDir, 'geraeteabgleich.json')
+      }),
       deviceName: `Server ${new URL(this.config.origin).host}`,
       selfName: 'Dieser Server',
       // Hier gibt es keinen geschützten Speicher. Im selben Ordner liegt ohnehin der ganze Stammbaum unverschlüsselt.
@@ -148,6 +157,43 @@ export class Tree {
   /** Fehler stehen schon im Protokoll und im Zustand, den der Browser zeigt. */
   private runSyncQuietly(): void {
     if (this.sync) void this.runSync(this.sync).catch(() => {})
+  }
+
+  /** Der Schlüssel des Abgleichs für ein weiteres eigenes Gerät. */
+  shareSyncKey(): Promise<string> {
+    if (!this.sync) throw new Error('Auf diesem Server gibt es keinen Geräteabgleich.')
+    return this.sync.shareKey()
+  }
+
+  /** Ein Bild für ein eigenes Gerät, verschlüsselt mit dem Schlüssel des Abgleichs. */
+  async sealedPicture(mediaId: string): Promise<Buffer> {
+    const key = Buffer.from(await this.shareSyncKey(), 'base64')
+    const picture = await this.serial(async (): Promise<Picture> => {
+      let file: string
+      try {
+        file = findMedia(this.database, mediaId).file
+      } catch {
+        return { problem: 'Der Server kennt dieses Medium noch nicht.' }
+      }
+      return this.readPicture(file, maxPictureBytes)
+    })
+    return sealPicture(key, mediaId, picture)
+  }
+
+  /** Fotos aus der App liegen in einem eigenen Ordner; am Medienordner ändert der Server nichts. */
+  private get photoDir(): string {
+    return join(this.config.dataDir, 'fotos')
+  }
+
+  private readPicture(file: string, maxBytes?: number): Promise<Picture> {
+    return readPicture(file, isPhotoFile(file) && !this.config.demoFile ? this.photoDir : this.config.mediaDir, true, maxBytes)
+  }
+
+  /** Das Medium dazu kommt mit dem Abgleich, vielleicht erst später. */
+  async acceptPhoto(file: string, sealed: Buffer): Promise<boolean> {
+    const photo = await openPhoto(Buffer.from(await this.shareSyncKey(), 'base64'), file, sealed)
+    if (!photo) throw new Error('Das Foto ist nicht vollständig angekommen.')
+    return this.serial(() => storePhoto(this.photoDir, file, photo))
   }
 
   startSync(): void {
@@ -227,13 +273,23 @@ export class Tree {
           case 'media:preview': {
             // Ein verborgenes Medium ist von einem unbekannten nicht zu unterscheiden.
             if (!read().media.media.some(({ id }) => id === args[0])) throw new Error('Medium wurde nicht gefunden.')
-            return previewMedia(findMedia(this.database, String(args[0])).file, this.config.mediaDir, true)
+            return toPreview(await this.readPicture(findMedia(this.database, String(args[0])).file))
           }
           case 'tree:revision': return null
           default: throw new Error('Das ist mit der Rolle „Ansehen“ nicht möglich.')
         }
       }
       return { result: await answer(), revision: this.revision }
+    })
+  }
+
+  /** Lesen für KI-Programme, in jeder Rolle ohne private Personen. Bei „Ansehen“ fehlt auch der Hinweis, dass es sie gibt. */
+  answerAi(role: Role, tool: string, input: Record<string, unknown>): Promise<unknown> {
+    return this.serial(() => {
+      const { people, relationships } = role === 'viewer' ? readPublicRecords(this.database) : {
+        people: listPeople(this.database).filter((person) => !person.private), relationships: listRelationships(this.database)
+      }
+      return answerReadTool(tool, input, people, relationships)
     })
   }
 

@@ -1,8 +1,8 @@
 import type {
   AiAccessChange, AiAccessStatus, AppSettings, BackupReport, Citation, ConflictDecision, DataFolderChange, DeletedPerson, DeletedRecord,
-  GedcomExportCheck, GedcomExportOptions, GedcomExportReport, GedcomImportPreview, GedcomImportReport, Media, MediaLink,
-  MediaPreview, MediaRecords, MergeChoices, MergeResult, OpenConflicts, Person, Relationship, Source, SourceRecords,
-  StorageInfo, SyncSelection, SyncSetupResult, SyncStatus
+  GedcomExportCheck, GedcomExportOptions, GedcomExportReport, GedcomImportPreview, GedcomImportReport, MatchData, MatchDataEntry, MatchPartner, MatchPreview,
+  MatchStatus, Media, MediaLink, MediaPreview, MediaRecords, MergeChoices, MergeResult, OfflinePictures, OpenConflicts, Person, Relationship, Source, SourceRecords,
+  StorageInfo, StoredPicture, SyncSelection, SyncSetupResult, SyncStatus
 } from './types'
 
 export type Invoke = (channel: string, ...args: unknown[]) => Promise<any>
@@ -44,6 +44,12 @@ export function createApi(invoke: Invoke) {
     linkMedia: (link: Omit<MediaLink, 'id'>): Promise<MediaLink> => invoke('media:link', link),
     unlinkMedia: (linkId: string): Promise<void> => invoke('media:unlink', linkId),
     previewMedia: (mediaId: string): Promise<MediaPreview> => invoke('media:preview', mediaId),
+    /** Nur in der Android-App: Bilder vom Server für unterwegs. */
+    getOfflinePictures: (): Promise<OfflinePictures> => invoke('media:offline'),
+    keepPicture: (mediaId: string): Promise<StoredPicture> => invoke('media:keep', mediaId),
+    /** Legt ein Medium mit einem neuen Foto an; nur in der Android-App. */
+    addPhoto: (media: Media, photo: Uint8Array): Promise<Media> => invoke('media:add-photo', media, photo),
+    clearOfflinePictures: (): Promise<void> => invoke('media:clear-offline'),
     selectMediaFile: (): Promise<string | null> => invoke('media:select-file'),
     selectMediaFolder: (): Promise<string | null> => invoke('media:select-folder'),
     createRelationship: (relationship: Relationship, newPerson?: Person): Promise<Relationship> =>
@@ -59,6 +65,8 @@ export function createApi(invoke: Invoke) {
     renewSyncAccess: (code: string): Promise<SyncStatus> => invoke('sync:renew-access', code),
     setUpSync: (password: string): Promise<SyncSetupResult> => invoke('sync:set-up', password),
     joinSync: (password?: string): Promise<SyncSetupResult> => invoke('sync:join', password),
+    /** Richtet das Handy mit dem Inhalt eines QR-Codes ein, ohne Kennwort und samt den Einstellungen vom Server. */
+    pairSync: (link: string): Promise<SyncSetupResult> => invoke('sync:pair', link),
     publishSync: (password?: string): Promise<SyncSetupResult> => invoke('sync:publish', password),
     unlockSync: (password: string): Promise<SyncStatus> => invoke('sync:unlock', password),
     leaveSync: (): Promise<SyncStatus> => invoke('sync:leave'),
@@ -78,6 +86,21 @@ export function createApi(invoke: Invoke) {
     /** Danach übernimmt „importGedcom“ den Vorschlag wie eine Datei. */
     checkAiProposal: (id: string): Promise<GedcomImportPreview> => invoke('ai:check-proposal', id),
     discardAiProposal: (id: string): Promise<void> => invoke('ai:discard-proposal', id),
+    getMatchStatus: (): Promise<MatchStatus> => invoke('match:status'),
+    acceptMatchInvitations: (first: string, second: string): Promise<MatchStatus> => invoke('match:accept', first, second),
+    previewMatchUpload: (): Promise<MatchPreview> => invoke('match:preview'),
+    /** Zeigt, was gesendet wurde oder mit „planned“ gesendet würde; es wird dabei nichts übertragen. */
+    getMatchData: (planned: boolean): Promise<MatchData> => invoke('match:data', planned),
+    /** Eine Person aus der zuletzt geholten Übersicht. */
+    getMatchDataEntry: (personId: string): Promise<MatchDataEntry> => invoke('match:data-entry', personId),
+    /** Läuft im Hintergrund weiter; „getMatchStatus“ nennt den Stand. */
+    startMatchUpload: (): Promise<MatchStatus> => invoke('match:upload'),
+    cancelMatchUpload: (): Promise<MatchStatus> => invoke('match:cancel'),
+    /** Mit „weak“ auch Treffer, die der Austauschserver nicht von sich aus meldet. */
+    listMatches: (weak: boolean): Promise<MatchPartner[]> => invoke('match:list', weak),
+    setMatchContact: (partner: string, contact?: string): Promise<void> => invoke('match:set-contact', partner, contact),
+    /** „localOnly“ lässt die Kennzeichen auf dem Austauschserver liegen. */
+    leaveMatching: (localOnly: boolean): Promise<MatchStatus> => invoke('match:leave', localOnly),
     checkGedcomExport: (options: GedcomExportOptions): Promise<GedcomExportCheck> =>
       invoke('gedcom:check-export', options),
     exportGedcom: (options: GedcomExportOptions, acceptLosses: boolean): Promise<GedcomExportReport | null> =>
@@ -93,5 +116,7 @@ export const readOnlyChannels = new Set([
   'deleted:list', 'relationships:list', 'sources:list', 'media:list', 'media:preview', 'gedcom:check-export',
   'gedcom:select', 'gedcom:export', 'backup:create', 'tree:revision', 'session:info', 'session:end',
   'sync:check', 'sync:apply', 'sync:select-folder', 'sync:unlock', 'sync:leave', 'sync:remove-device', 'sync:list-open',
-  'access:list', 'access:create', 'access:remove', 'guest:status', 'guest:set-password', 'guest:remove'
+  'access:list', 'access:create', 'access:pair', 'access:remove',
+  'invite:list', 'invite:create', 'invite:renew', 'invite:remove', 'guest:status', 'guest:set-password', 'guest:remove',
+  'ai:status', 'ai:enable', 'ai:disable', 'ai:remove'
 ])

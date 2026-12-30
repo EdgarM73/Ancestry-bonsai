@@ -20,7 +20,8 @@ export const voidPointer = '@VOID@'
 const supportedVersion = /^(?:7\.0(?:\.\d+)?|5\.5(?:\.1)?)$/
 
 function splitGedcomLine(line: string): { level: number; xref?: string; tag: string; value: string } | null {
-  const match = line.match(/^(\d+) (?:(@[^@]+@) )?([A-Z0-9_]+)(?: (.*))?$/)
+  // RootsMagic schreibt vereinzelt zwei Leerzeichen vor das Kennwort. Leerzeichen am Anfang eines Wertes bleiben erhalten.
+  const match = line.match(/^(\d+) +(?:(@[^@]+@) +)?([A-Z0-9_]+)(?: (.*))?$/)
   if (!match) return null
   return { level: Number(match[1]), xref: match[2], tag: match[3], value: match[4] ?? '' }
 }

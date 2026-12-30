@@ -8,6 +8,9 @@ import { HelpPage } from './HelpPage'
 import { ImportPanel } from './ImportPanel'
 import { MediaList, MediaOfOwner } from './Media'
 import { initialPeopleList, PeoplePage } from './PeoplePage'
+import { MatchNotice, MatchPanel } from './MatchPanel'
+import { MatchDataPage } from './MatchDataPage'
+import { MatchesPage } from './MatchesPage'
 import { MergePage } from './MergePage'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
@@ -15,19 +18,24 @@ import { PersonSearch } from './PersonSearch'
 import { RelationshipPanel } from './RelationshipPanel'
 import { initialRelationshipList, RelationshipsPage } from './RelationshipsPage'
 import { SettingsPage } from './SettingsPage'
+import { ExportDefaultsPanel, LogPanel, StoragePanel } from './SettingsPanels'
+import { sectionGroups, sectionTitle, type SettingsSection } from './settings-sections'
 import { Citations, SourceList } from './Sources'
 import { DeviceAccessPanel } from './DeviceAccessPanel'
+import { ServerAiPanel } from './ServerAiPanel'
 import { describeState, SyncPanel, SyncQuestion } from './SyncPanel'
 import { initialTree, TreePage } from './TreePage'
 import { GuestAccessPanel } from './GuestAccessPanel'
+import { InvitationPanel } from './InvitationPanel'
 import { canEdit, canManage, EditingContext } from './permissions'
-import { place } from './runtime'
+import { inAndroidApp, place } from './runtime'
 import { changedEvent } from './server-api'
 import type { Session } from './server-api'
 import { SessionPanel } from './SessionPanel'
 import { useSync } from './useSync'
 import { AiAccessPanel, ProposalNotice } from './AiAccess'
 import { useAiAccess } from './useAiAccess'
+import { useMatching } from './useMatching'
 import { citableDetails } from '../../shared/details'
 import { errorMessage } from '../../shared/error-message'
 import { formatLifeDates } from '../../shared/life-event'
@@ -41,15 +49,16 @@ import type {
   SourceRecords, SyncStatus
 } from '../../shared/types'
 
-/** Medien, Export und Sicherung fehlen, wenn die Angaben allein im Browser liegen. */
-const canUseFiles = place !== 'browser'
-
 type MenuPage =
   'tree' | 'people' | 'relationships' | 'sources' | 'media' | 'transfer' | 'backup' | 'settings' | 'help'
 
 type View =
-  | { page: MenuPage }
+  | { page: Exclude<MenuPage, 'settings'> }
+  /** Ohne Bereich die Übersicht. */
+  | { page: 'settings'; section?: SettingsSection }
   | { page: 'conflicts' }
+  | { page: 'matches' }
+  | { page: 'match-data'; planned: boolean }
   | { page: 'deleted'; of: 'people' | 'sources' | 'media' }
   | { page: 'person'; personId: string }
   /** Ohne Kennung zum Anlegen. */
@@ -73,16 +82,17 @@ const menu: Array<{ page: MenuPage; label: string }> = [
   { page: 'people', label: 'Personen' },
   { page: 'relationships', label: 'Beziehungen' },
   { page: 'sources', label: 'Quellen' },
-  ...(canUseFiles ? [
-    { page: 'media' as const, label: 'Medien' },
-    { page: 'transfer' as const, label: 'Import und Export' },
-    { page: 'backup' as const, label: 'Sicherung' }
-  ] : [{ page: 'transfer' as const, label: 'Import' }]),
+  { page: 'media', label: 'Medien' },
+  { page: 'transfer', label: 'Import und Export' },
+  { page: 'backup', label: 'Sicherung' },
   { page: 'settings', label: 'Einstellungen' },
   { page: 'help', label: 'Hilfe' }
 ]
 
 const managerPages: MenuPage[] = ['transfer', 'backup']
+
+/** Auf dem Handy immer in der unteren Leiste; der Rest steht dort unter „Menü“. */
+const mainTabs: MenuPage[] = ['tree', 'people', 'sources']
 
 /** Nicht private Personen ohne erfassten Tod. */
 const perhapsLiving: Partial<PersonFilter> = { life: 'living', privacy: 'public' }
@@ -138,10 +148,6 @@ function withoutPrivate(records: AllRecords): AllRecords {
   }
 }
 
-function loadMedia(): Promise<MediaRecords> {
-  return canUseFiles ? window.api.listMedia() : Promise.resolve({ media: [], links: [] })
-}
-
 function groupByOwner<T extends { personId?: string; relationshipId?: string }>(entries: T[]): Map<string, T[]> {
   const owners = new Map<string, T[]>()
   for (const entry of entries) {
@@ -159,6 +165,8 @@ export function App({ session }: { session?: Session }) {
     () => settings.hidePrivate ? withoutPrivate(records) : records, [records, settings.hidePrivate])
   const hiddenCount = records.people.length - people.length
   const [loading, setLoading] = useState(true)
+  /** Allein im Browser: Die Datenbank ist nicht erreichbar, etwa weil sie ein anderes Fenster benutzt. */
+  const [unavailable, setUnavailable] = useState('')
   const [status, setStatus] = useState('Daten werden geladen …')
   const [undo, setUndo] = useState<Undo | null>(null)
   /** Der letzte Eintrag ist die gezeigte Seite, davor stehen die Seiten für „Zurück“. */
@@ -180,22 +188,44 @@ export function App({ session }: { session?: Session }) {
   const isManager = canManage(session)
   const isEditor = canEdit(session)
   /** Die Demo hat keinen Abgleich, und wer nur ansieht, hat damit nichts zu tun. */
-  const canSync = place === 'desktop' || (place === 'server' && isEditor && !session?.demo)
-  const sync = useSync({ enabled: canSync, root, onApplied: refresh, onStatus: setStatus })
+  const canSync = place === 'desktop' || inAndroidApp || (place === 'server' && isEditor && !session?.demo)
+  const settingsGroups = sectionGroups({
+    place, phone: inAndroidApp, isManager, hasAccount: session?.name !== undefined, demo: session?.demo ?? false
+  })
+  const sync = useSync({ enabled: canSync, onVisibility: inAndroidApp, root, onApplied: refresh, onStatus: setStatus })
   const ai = useAiAccess(place === 'desktop', (editing) => {
     refresh().then(() => setStatus(editing
       ? 'Eine KI hat gerade etwas geändert. Bitte das Formular schließen und neu öffnen, sonst überschreiben Sie das'
       : 'Eine KI hat den Stammbaum geändert')).catch((error) => setStatus(errorMessage(error)))
   })
+  const matching = useMatching(place === 'desktop')
   const previousView = useRef(view)
   const activeMenu: MenuPage = ['person', 'person-form', 'merge'].includes(view.page) ? 'people'
     : view.page === 'deleted' ? view.of
-    : view.page === 'conflicts' ? 'settings' : view.page === 'relationship-form' ? 'relationships' : view.page as MenuPage
+    : ['conflicts', 'matches', 'match-data'].includes(view.page) ? 'settings' : view.page === 'relationship-form' ? 'relationships' : view.page as MenuPage
 
   useEffect(() => {
-    Promise.all([refresh(), loadSettings()]).then(() => setStatus('Bereit')).catch((error) => setStatus(errorMessage(error)))
+    Promise.all([refresh(), loadSettings()]).then(() => setStatus('Bereit')).catch((error) => {
+      setStatus(errorMessage(error))
+      if (place === 'browser') setUnavailable(errorMessage(error))
+    })
       .finally(() => setLoading(false))
   }, [])
+
+  /** Android-App: Es gibt eigene Sicherungen, aber keinen Stammbaum, etwa nach einem Verlust der Datenbank. */
+  const [backupsOnly, setBackupsOnly] = useState(false)
+  useEffect(() => {
+    const backup = window.phone?.autoBackup
+    if (loading || unavailable || !backup) return
+    const run = (): Promise<void> => backup.run()
+      .catch((error) => setStatus(`Automatische Sicherung fehlgeschlagen: ${errorMessage(error)}`))
+    void run().then(() => backup.list()).then((backups) => setBackupsOnly(backups.length > 0)).catch(() => undefined)
+    const leaving = (): void => {
+      if (document.hidden) void run()
+    }
+    document.addEventListener('visibilitychange', leaving)
+    return () => document.removeEventListener('visibilitychange', leaving)
+  }, [loading, unavailable])
 
   // Mit Docker können mehrere gleichzeitig arbeiten.
   useEffect(() => {
@@ -234,7 +264,7 @@ export function App({ session }: { session?: Session }) {
       window.api.listPeople(),
       window.api.listRelationships(),
       window.api.listSources(),
-      loadMedia(),
+      window.api.listMedia(),
       isEditor ? window.api.listDeletedPeople() : [],
       isEditor ? window.api.listDeletedRecords() : []
     ])
@@ -278,7 +308,7 @@ export function App({ session }: { session?: Session }) {
   }
 
   async function mediaChanged(message: string, deleted?: Pick<DeletedRecord, 'kind' | 'id'>) {
-    const [mediaRecords, deletedRecords] = await Promise.all([loadMedia(), window.api.listDeletedRecords()])
+    const [mediaRecords, deletedRecords] = await Promise.all([window.api.listMedia(), window.api.listDeletedRecords()])
     setRecords((current) => ({ ...current, mediaRecords, deletedRecords }))
     if (deleted) setUndo({ ...deleted, message })
     setStatus(message)
@@ -323,6 +353,16 @@ export function App({ session }: { session?: Session }) {
   const goBack = (): void => {
     if (mayLeave()) leave()
   }
+
+  /** Die Zurück-Taste von Android: erst das Menü, dann die Seiten, dann der Stammbaum, zuletzt die App. */
+  const pressBack = useRef<() => void>(() => undefined)
+  pressBack.current = () => {
+    if (menuOpen) setMenuOpen(false)
+    else if (history.length > 1) goBack()
+    else if (view.page !== 'tree') openMenu('tree')
+    else void window.phone?.leave()
+  }
+  useEffect(() => window.phone?.onBack(() => pressBack.current()), [])
 
   const openPerson = (personId: string): void => open({ page: 'person', personId })
 
@@ -515,8 +555,8 @@ export function App({ session }: { session?: Session }) {
             {state.open === 1 ? '1 Angabe prüfen' : `${state.open} Angaben prüfen`}</button>
         )}{' '}
         {['locked', 'diverged', 'replaced', 'outdated', 'error'].includes(state.state) && (!isManager
-          ? 'Bitte geben Sie das an die Person weiter, die den Server verwaltet.' : view.page !== 'settings' && (
-          <button type="button" className="link-button" onClick={() => openMenu('settings')}>Zum Geräteabgleich</button>
+          ? 'Bitte geben Sie das an die Person weiter, die den Server verwaltet.' : !(view.page === 'settings' && view.section === 'sync') && (
+          <button type="button" className="link-button" onClick={() => open({ page: 'settings', section: 'sync' })}>Zum Geräteabgleich</button>
         ))}
       </p>
     )
@@ -528,16 +568,54 @@ export function App({ session }: { session?: Session }) {
       <>
         <Citations owner={owner} citations={citationsByOwner.get(id)} sources={sourceRecords.sources}
           details={details} onChanged={sourcesChanged} onError={setStatus} />
-        {canUseFiles && (
-          <MediaOfOwner owner={owner} links={mediaByOwner.get(id)} records={mediaRecords}
-            initiallyOpen={'personId' in owner} onChanged={mediaChanged} onError={setStatus} />
-        )}
+        <MediaOfOwner owner={owner} links={mediaByOwner.get(id)} records={mediaRecords}
+          initiallyOpen={'personId' in owner} onChanged={mediaChanged} onError={setStatus} />
       </>
     )
   }
 
+  function renderSection(section: SettingsSection) {
+    switch (section) {
+      case 'sync':
+        return (
+          <SyncPanel place={inAndroidApp ? 'phone' : place === 'server' ? 'server' : 'desktop'} status={sync.status}
+            peopleCount={records.people.length} onRun={() => sync.run(true)} onStatusChange={sync.setStatus} onStatus={setStatus}
+            onReplace={replaceBySync}
+            onOpenAccess={place === 'server' ? () => open({ page: 'settings', section: 'access' }) : undefined} />
+        )
+      case 'access': return <DeviceAccessPanel onOpenInvitations={() => open({ page: 'settings', section: 'invite' })} />
+      case 'invite': return <InvitationPanel />
+      case 'guest':
+        return (
+          <GuestAccessPanel onShowLiving={() => showPeople(perhapsLiving)}
+            livingCount={applyFilter(records.people, [], { ...emptyFilter, ...perhapsLiving }).length} />
+        )
+      case 'match':
+        return (
+          <MatchPanel status={matching.status} onStatusChange={matching.setStatus} onOpenMatches={() => open({ page: 'matches' })}
+            onShowData={(planned) => open({ page: 'match-data', planned })} />
+        )
+      case 'ai':
+        return place === 'desktop' ? <AiAccessPanel status={ai.status} onStatusChange={ai.setStatus} />
+          : <ServerAiPanel isManager={isManager} />
+      case 'export': return <ExportDefaultsPanel settings={settings} onChange={changeSettings} />
+      case 'storage': return <StoragePanel onStatus={setStatus} onDataChanged={databaseReplaced} />
+      case 'log': return <LogPanel settings={settings} onChange={changeSettings} onStatus={setStatus} />
+    }
+  }
+
   function renderPage() {
     if (loading) return <p>Daten werden geladen …</p>
+    // Sonst sähe es so aus, als wäre der Stammbaum leer.
+    if (unavailable) {
+      return (
+        <section className="card">
+          <p role="alert">{unavailable}</p>
+          <p>Der gespeicherte Stammbaum wurde nicht verändert.</p>
+          <button type="button" className="primary" onClick={() => window.location.reload()}>Erneut versuchen</button>
+        </section>
+      )
+    }
     switch (view.page) {
       case 'tree':
         return (
@@ -558,6 +636,10 @@ export function App({ session }: { session?: Session }) {
             onMerge={(personId, otherId) => open({ page: 'merge', personId, otherId })}
             onDecided={refresh} onStatus={setStatus} />
         )
+      case 'match-data':
+        return <MatchDataPage people={people} planned={view.planned} onOpenPerson={openPerson} />
+      case 'matches':
+        return <MatchesPage people={people} onOpenPerson={openPerson} onSeen={matching.reload} onStatus={setStatus} />
       case 'deleted':
         return renderDeleted(view.of)
       case 'person': {
@@ -567,7 +649,7 @@ export function App({ session }: { session?: Session }) {
           <PersonPage key={person.id} person={person} people={people} relationships={relationships} onOpen={openPerson}
             onEdit={() => open({ page: 'person-form', personId: person.id })}
             onDelete={() => deletePerson(person)}
-            onMerge={canUseFiles ? () => open({ page: 'merge', personId: person.id }) : undefined}
+            onMerge={() => open({ page: 'merge', personId: person.id })}
             onShowInTree={() => showInTree(person.id)}
             onShowBranch={(direction) => showPeople({ branch: { personId: person.id, direction } })}
             onAddRelationship={(initial) => open({ page: 'relationship-form', initial })}
@@ -625,24 +707,24 @@ export function App({ session }: { session?: Session }) {
         )
       case 'backup':
         return <BackupPanel onStatus={setStatus} onRestored={databaseReplaced} />
-      case 'settings':
+      case 'settings': {
+        const { section } = view
+        if (!section || !settingsGroups.some(({ sections }) => sections.includes(section))) {
+          return (
+            <SettingsPage settings={settings} place={place} groups={settingsGroups} sync={sync.status} match={matching.status}
+              ai={ai.status} onChange={changeSettings} onOpen={(section) => open({ page: 'settings', section })} />
+          )
+        }
         return (
-          <SettingsPage settings={settings} place={place} canExport={canUseFiles && isManager} onChange={changeSettings} onStatus={setStatus}
-            onDataChanged={databaseReplaced}>
-            {canSync && isManager && (
-              <SyncPanel place={place === 'server' ? 'server' : 'desktop'} status={sync.status} peopleCount={records.people.length} onRun={() => sync.run(true)}
-                onStatusChange={sync.setStatus} onStatus={setStatus} onReplace={replaceBySync} />
-            )}
-            {canSync && isManager && place === 'server' && <DeviceAccessPanel />}
-            {canSync && isManager && place === 'server' && (
-              <GuestAccessPanel onShowLiving={() => showPeople(perhapsLiving)}
-                livingCount={applyFilter(records.people, [], { ...emptyFilter, ...perhapsLiving }).length} />
-            )}
-            {place === 'desktop' && <AiAccessPanel status={ai.status} onStatusChange={ai.setStatus} />}
-          </SettingsPage>
+          <div className="settings-page">
+            <h2 id="settings-section-title">{sectionTitle(section, place)}</h2>
+            {renderSection(section)}
+          </div>
         )
+      }
       case 'help':
-        return <HelpPage place={place} canManage={isManager} />
+        return <HelpPage place={place} canManage={isManager} sections={settingsGroups.flatMap(({ sections }) => sections)}
+          onOpenSettings={(section) => open({ page: 'settings', section })} />
       case 'transfer':
         return null
     }
@@ -656,23 +738,25 @@ export function App({ session }: { session?: Session }) {
       }}>Zum Inhalt springen</a>
       <aside className="sidebar">
         <h1>Ancestry Bonsai</h1>
-        <button type="button" className="mobile-menu-button" aria-expanded={menuOpen} aria-controls="main-navigation"
+        <button type="button" className={`mobile-menu-button ${!mainTabs.includes(activeMenu) ? 'current' : ''}`}
+          aria-expanded={menuOpen} aria-controls="main-navigation"
           onClick={() => setMenuOpen(!menuOpen)}>Menü</button>
         <nav id="main-navigation" className={menuOpen ? 'mobile-open' : ''} aria-label="Hauptnavigation">
           {menu.filter(({ page }) => (isManager || !managerPages.includes(page))
             && (page !== 'settings' || !session?.guest)).map(({ page, label }) => (
-            <button key={page} type="button" aria-current={activeMenu === page ? 'page' : undefined}
+            <button key={page} type="button" className={mainTabs.includes(page) ? 'main-tab' : undefined}
+              aria-current={activeMenu === page ? 'page' : undefined}
               onClick={() => openMenu(page)}>{label}</button>
           ))}
         </nav>
         {session && <SessionPanel session={session} onStatus={setStatus} />}
       </aside>
-      <main ref={content} tabIndex={-1} onChange={rememberChange} onClick={rememberChange}>
+      <main ref={content} className={`page-${view.page}`} tabIndex={-1} onChange={rememberChange} onClick={rememberChange}>
         <header>
           {history.length > 1 && <button type="button" onClick={goBack}>← Zurück</button>}
           <PersonSearch people={people} onSelect={view.page === 'tree' ? showInTree : openPerson}
             onShowAll={(query) => showPeople({ query })} />
-          <p role="status">{status}</p>
+          <p role="status" className={status === 'Bereit' ? 'idle' : undefined}>{status}</p>
         </header>
         {session?.demo && (
           <p className="hint">
@@ -687,6 +771,15 @@ export function App({ session }: { session?: Session }) {
         {ai.news && view.page !== 'transfer' && (
           <ProposalNotice proposal={ai.news} onOpen={() => openMenu('transfer')} onPostpone={ai.postpone} />
         )}
+        {matching.news > 0 && view.page !== 'matches' && (
+          <MatchNotice news={matching.news} onOpen={() => open({ page: 'matches' })} onPostpone={matching.postpone} />
+        )}
+        {backupsOnly && !loading && records.people.length === 0 && view.page !== 'backup' && (
+          <p className="hint">
+            Der Stammbaum ist leer, es gibt aber automatische Sicherungen.{' '}
+            <button type="button" className="link-button" onClick={() => openMenu('backup')}>Sicherungen ansehen</button>
+          </p>
+        )}
         {undo && (
           <aside className="undo-notice" aria-label="Letzten Schritt rückgängig machen">
             {undo.message}.
@@ -700,7 +793,7 @@ export function App({ session }: { session?: Session }) {
         {hiddenCount > 0 && ['tree', 'people', 'relationships'].includes(view.page) && (
           <p className="hint">
             Ausgeblendete private Personen: {hiddenCount}.{' '}
-            <button type="button" className="link-button" onClick={() => openMenu('settings')}>Einstellungen</button>
+            <button type="button" className="link-button" onClick={() => open({ page: 'settings' })}>Einstellungen</button>
           </p>
         )}
         {renderPage()}
@@ -708,15 +801,17 @@ export function App({ session }: { session?: Session }) {
         {isManager && <div hidden={view.page !== 'transfer'}>
           <ImportPanel place={place} proposals={ai.status?.proposals} onStatus={setStatus} onImported={refresh}
             onProposalsChanged={ai.reload} />
-          {canUseFiles && !loading && (
+          {!loading && (
             <ExportPanel key={`${settings.exportVersion} ${settings.exportPrivatePeople}`} people={records.people}
               settings={settings} onStatus={setStatus} />
           )}
         </div>}
-        {!canUseFiles && (
+        {place === 'browser' && (
           <p className="hint">
-            Export, Medien und Sicherung gibt es nur in der Desktop-Anwendung. Die Angaben hier liegen allein in
-            diesem Browser und gehen verloren, wenn dessen Websitedaten gelöscht werden.
+            {inAndroidApp
+              ? 'Die Angaben liegen in dieser App. Wer die App oder ihre Daten löscht, löscht auch den Stammbaum auf diesem Handy.'
+              : 'Die Angaben liegen allein in diesem Browser und gehen verloren, wenn dessen Websitedaten gelöscht werden.'}
+            {' '}Erstellen Sie deshalb regelmäßig eine Sicherung.
           </p>
         )}
       </main>

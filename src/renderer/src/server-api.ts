@@ -1,10 +1,12 @@
 import { createApi, readOnlyChannels, type Api } from '../../shared/api'
+import type { Invitation, InvitedAccount, InvitedRole } from '../../shared/invitation'
 import type { Role } from '../../shared/roles'
 import type {
-  BackupReport, DeviceAccess, GedcomExportReport, GedcomImportPreview, GuestAccessStatus
+  BackupReport, DeviceAccess, GedcomExportReport, GedcomImportPreview, GuestAccessStatus, ServerAiStatus
 } from '../../shared/types'
 import { chooseFile } from './choose-file'
 import { formSelector } from './form-selector'
+import { save } from './save-file'
 import { Drafts } from './server-drafts'
 
 /** Meldet der App, dass jemand anderes den Stammbaum geändert hat. */
@@ -18,6 +20,8 @@ export interface Session {
   role?: Role
   /** Mit dem gemeinsamen Passwort angemeldet, also ohne Konto und eigene Einstellungen. */
   guest?: boolean
+  /** Durch eine Einladung hier; wer sich abmeldet, braucht eine neue. */
+  invited?: boolean
   demo: boolean
 }
 
@@ -74,15 +78,8 @@ const upload = async (channel: string, file: File): Promise<any> => (await post(
   'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name)
 })).result
 
-function save(fileName: string, base64: string): void {
-  const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0))
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }))
-  link.download = fileName
-  link.click()
-  // Der Browser liest die Datei erst nach dem Klick.
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
-}
+const saveBase64 = (fileName: string, base64: string): void =>
+  save(fileName, Uint8Array.from(atob(base64), (character) => character.charCodeAt(0)))
 
 export function createServerApi(): Api {
   return {
@@ -93,12 +90,12 @@ export function createServerApi(): Api {
     },
     async exportGedcom(options, acceptLosses): Promise<GedcomExportReport> {
       const { report, content } = await invoke('gedcom:export', options, acceptLosses)
-      save(report.filePath, content)
+      saveBase64(report.filePath, content)
       return report
     },
     async createBackup(): Promise<BackupReport> {
       const { report, content } = await invoke('backup:create')
-      save(report.fileName, content)
+      saveBase64(report.fileName, content)
       return report
     },
     async restoreBackup() {
@@ -115,11 +112,24 @@ export const getSession = (): Promise<Session> => invoke('session:info')
 export const listAccess = (): Promise<DeviceAccess[]> => invoke('access:list')
 /** Liefert den Verbindungscode; der Server kennt ihn danach nicht mehr. */
 export const createAccess = (name: string): Promise<string> => invoke('access:create', name)
+/** Liefert den Inhalt des QR-Codes für die Android-App. */
+export const createPairing = (name: string): Promise<string> => invoke('access:pair', name)
 export const removeAccess = (id: string): Promise<void> => invoke('access:remove', id)
 
 export const getGuestAccess = (): Promise<GuestAccessStatus> => invoke('guest:status')
 export const setGuestPassword = (password: string): Promise<GuestAccessStatus> => invoke('guest:set-password', password)
 export const removeGuestAccess = (): Promise<GuestAccessStatus> => invoke('guest:remove')
+
+/** „null“ unter der Adresse für Besucher; dort lassen sich keine KI-Programme verbinden. */
+export const getServerAi = (): Promise<ServerAiStatus | null> => invoke('ai:status')
+export const enableServerAi = (): Promise<ServerAiStatus> => invoke('ai:enable')
+export const disableServerAi = (): Promise<ServerAiStatus> => invoke('ai:disable')
+export const removeAiConnection = (id: string): Promise<ServerAiStatus> => invoke('ai:remove', id)
+
+export const listInvited = (): Promise<InvitedAccount[]> => invoke('invite:list')
+export const createInvitation = (name: string, role: InvitedRole): Promise<Invitation> => invoke('invite:create', name, role)
+export const renewInvitation = (id: string): Promise<Invitation> => invoke('invite:renew', id)
+export const removeInvited = (id: string): Promise<void> => invoke('invite:remove', id)
 
 export async function signOut(): Promise<void> {
   await invoke('session:end')

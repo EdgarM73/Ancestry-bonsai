@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findPlace, isDesktopApp } from './runtime'
+import { findPlace, isAndroidApp, isDesktopApp } from './runtime'
 
 describe('Laufzeitumgebung', () => {
   it('unterscheidet Desktop-Anwendung und Browser', () => {
@@ -9,5 +9,7 @@ describe('Laufzeitumgebung', () => {
     expect(findPlace(`${chrome} Electron/45.8.2 Safari/537.36`, undefined)).toBe('desktop')
     expect(findPlace(`${chrome} Safari/537.36`, undefined)).toBe('browser')
     expect(findPlace(`${chrome} Safari/537.36`, 'server')).toBe('server')
+    expect(isAndroidApp(`${chrome} Safari/537.36`)).toBe(false)
+    expect(isAndroidApp(`${chrome} Mobile Safari/537.36 AncestryBonsaiAndroid`)).toBe(true)
   })
 })

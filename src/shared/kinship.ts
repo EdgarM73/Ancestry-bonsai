@@ -70,25 +70,3 @@ export function familyOf(personId: string, people: Person[], relationships: Rela
   family.siblings = people.filter(({ id }) => siblingIds.has(id))
   return family
 }
-
-/** Ob jemand über Eltern-Kind-Beziehungen sein eigener Vorfahr wäre. */
-export function hasAncestryCycle(relationships: Relationship[]): boolean {
-  const children = new Map<string, string[]>()
-  const openParents = new Map<string, number>()
-  for (const { type, fromPersonId, toPersonId } of relationships) {
-    if (type === 'partner') continue
-    children.set(fromPersonId, [...children.get(fromPersonId) ?? [], toPersonId])
-    openParents.set(fromPersonId, openParents.get(fromPersonId) ?? 0)
-    openParents.set(toPersonId, (openParents.get(toPersonId) ?? 0) + 1)
-  }
-  // Wer keine offenen Eltern mehr hat, scheidet aus; in einem Kreis bleiben alle übrig.
-  const done = [...openParents].filter(([, count]) => count === 0).map(([id]) => id)
-  for (const id of done) {
-    for (const child of children.get(id) ?? []) {
-      const count = openParents.get(child)! - 1
-      openParents.set(child, count)
-      if (count === 0) done.push(child)
-    }
-  }
-  return done.length < openParents.size
-}

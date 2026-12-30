@@ -1,10 +1,9 @@
-import { createCipheriv, createDecipheriv, randomBytes, scrypt } from 'node:crypto'
-import { join } from 'node:path'
+import { randomBytes, scrypt } from 'node:crypto'
 import { promisify } from 'node:util'
 import { gunzip, gzip } from 'node:zlib'
 import { isDeviceId, NewerVersionError } from '../shared/sync-package'
 import { readInfo, type DeviceInfo } from './sync-cleanup'
-import { LocalFiles, type SyncFiles } from './sync-files'
+import type { SyncFiles } from './sync-files'
 
 /**
  * Der gemeinsame Ordner des Geräteabgleichs. Alles darin gilt als fremde Eingabe: Ein Cloud-Dienst kann
@@ -45,31 +44,41 @@ export function deriveKey(password: string, salt: Buffer): Promise<Buffer> {
   ))
 }
 
+// WebCrypto gibt es in Node, Electron und im Browser; so entsteht das Dateiformat überall mit demselben Code.
+const algorithm = (nonce: Buffer, place: string) => ({
+  name: 'AES-GCM', iv: new Uint8Array(nonce), additionalData: new Uint8Array(Buffer.from(place)), tagLength: tagBytes * 8
+})
+const importKey = (key: Buffer, usage: 'encrypt' | 'decrypt') =>
+  crypto.subtle.importKey('raw', new Uint8Array(key), 'AES-GCM', false, [usage])
+
 /** Verschlüsselt; „place“ bindet den Inhalt an seinen Platz, damit eine vertauschte Datei auffällt. */
-export function seal(key: Buffer, place: string, content: Buffer): Buffer {
+export async function seal(key: Buffer, place: string, content: Buffer): Promise<Buffer> {
   const nonce = randomBytes(nonceBytes)
-  const cipher = createCipheriv('aes-256-gcm', key, nonce).setAAD(Buffer.from(place))
-  const encrypted = Buffer.concat([cipher.update(content), cipher.final()])
-  return Buffer.concat([magic, nonce, cipher.getAuthTag(), encrypted])
+  const sealed = Buffer.from(await crypto.subtle.encrypt(
+    algorithm(nonce, place), await importKey(key, 'encrypt'), new Uint8Array(content)))
+  // WebCrypto hängt den Prüfwert hinten an, in den Dateien steht er vor dem Inhalt.
+  const end = sealed.length - tagBytes
+  return Buffer.concat([magic, nonce, sealed.subarray(end), sealed.subarray(0, end)])
 }
 
 /** Liefert undefined, wenn der Inhalt unvollständig oder verändert ist oder der Schlüssel nicht passt. */
-export function unseal(key: Buffer, place: string, sealed: Buffer): Buffer | undefined {
+export async function unseal(key: Buffer, place: string, sealed: Buffer): Promise<Buffer | undefined> {
   const start = magic.length + nonceBytes + tagBytes
   if (sealed.length < start || !sealed.subarray(0, magic.length).equals(magic)) return undefined
   const nonce = sealed.subarray(magic.length, magic.length + nonceBytes)
+  const content = new Uint8Array(sealed.length - start + tagBytes)
+  content.set(sealed.subarray(start))
+  content.set(sealed.subarray(magic.length + nonceBytes, start), sealed.length - start)
   try {
-    const decipher = createDecipheriv('aes-256-gcm', key, nonce, { authTagLength: tagBytes })
-      .setAAD(Buffer.from(place)).setAuthTag(sealed.subarray(magic.length + nonceBytes, start))
-    return Buffer.concat([decipher.update(sealed.subarray(start)), decipher.final()])
+    return Buffer.from(await crypto.subtle.decrypt(algorithm(nonce, place), await importKey(key, 'decrypt'), content))
   } catch {
     return undefined
   }
 }
 
 const checkText = Buffer.from('Ancestry Bonsai')
-export const isKeyFor = (key: Buffer, { tree, check }: SyncHeader): boolean =>
-  unseal(key, tree, check)?.equals(checkText) ?? false
+export const isKeyFor = async (key: Buffer, { tree, check }: SyncHeader): Promise<boolean> =>
+  (await unseal(key, tree, check))?.equals(checkText) ?? false
 
 /** Liefert undefined, wenn der Ordner erreichbar ist, darin aber kein Abgleich liegt. */
 export async function readHeader(files: SyncFiles): Promise<SyncHeader | undefined> {
@@ -94,21 +103,8 @@ export async function readHeader(files: SyncFiles): Promise<SyncHeader | undefin
 /** Legt fest, welcher Stammbaum in diesem Ordner gilt. Seine Dateien müssen dann schon vollständig sein. */
 export async function writeHeader(files: SyncFiles, key: Buffer, tree: string, salt: Buffer): Promise<void> {
   await files.write(headerName, Buffer.from(`${JSON.stringify({
-    format: 1, tree, salt: salt.toString('base64'), check: seal(key, tree, checkText).toString('base64')
+    format: 1, tree, salt: salt.toString('base64'), check: (await seal(key, tree, checkText)).toString('base64')
   }, null, 2)}\n`))
-}
-
-/** Findet den Abgleich im gewählten Ordner selbst oder in seinem Unterordner. */
-export async function locateFolder(selected: string): Promise<{ folder: string; header?: SyncHeader }> {
-  const header = await readHeader(new LocalFiles(selected))
-  if (header) return { folder: selected, header }
-  const folder = join(selected, syncFolderName)
-  try {
-    return { folder, header: await readHeader(new LocalFiles(folder)) }
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { folder }
-    throw error
-  }
 }
 
 /** Zugriff auf die Dateien eines Stammbaums. */
@@ -140,13 +136,14 @@ export class SyncFolder {
   }
 
   private async write(device: string, name: string, place: string, content: unknown): Promise<void> {
-    await this.files.write(`${this.path(device)}/${name}`, seal(this.key, place, await compress(JSON.stringify(content))))
+    await this.files.write(
+      `${this.path(device)}/${name}`, await seal(this.key, place, await compress(JSON.stringify(content))))
   }
 
   /** Liefert undefined, solange die Datei fehlt oder noch nicht vollständig übertragen ist. */
   private async read(device: string, name: string, place: string): Promise<unknown> {
     const sealed = await this.files.read(`${this.path(device)}/${name}`)
-    const content = sealed && unseal(this.key, place, sealed)
+    const content = sealed && await unseal(this.key, place, sealed)
     return content && JSON.parse((await decompress(content, { maxOutputLength: maxContentBytes })).toString('utf8'))
   }
 

@@ -6,7 +6,9 @@
 !tsconfig.node.json
 !tsconfig.web.json
 !vite.server.config.mts
+!vite.match-server.config.mts
 !electron.vite.config.ts
+!vite.mobile.mts
 !src
 !test
 test/*

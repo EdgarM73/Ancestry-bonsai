@@ -1,0 +1,45 @@
+# Zusatz zu compose.personenabgleich.yaml: hinter SWAG mit dem Mod „swag-auto-proxy“, Daten in Ordnern des Rechners.
+#   docker compose -f compose.personenabgleich.yaml -f compose.personenabgleich.swag.yaml up -d
+# Beide Ordner müssen vorher bestehen und dem Benutzer 1000 gehören. SCHLUESSEL_DATA nicht unter AUSTAUSCH_DATA legen
+# und nicht mit demselben Auftrag sichern.
+services:
+  schluessel:
+    container_name: abgleich-schluessel
+    environment:
+      ORIGIN: https://${SCHLUESSEL_HOST:?SCHLUESSEL_HOST fehlt}
+    ports: !reset []
+    volumes: !override
+      - type: bind
+        source: ${SCHLUESSEL_DATA:?SCHLUESSEL_DATA fehlt}
+        target: /data
+        bind: { create_host_path: false }
+    networks: !override [swag]
+    labels:
+      swag: enable
+      swag_url: ${SCHLUESSEL_HOST}
+      swag_port: "8080"
+      swag_proto: http
+      wud.watch: "false"
+      diun.enable: "false"
+  austausch:
+    container_name: abgleich-austausch
+    environment:
+      ORIGIN: https://${AUSTAUSCH_HOST:?AUSTAUSCH_HOST fehlt}
+    ports: !reset []
+    volumes: !override
+      - type: bind
+        source: ${AUSTAUSCH_DATA:?AUSTAUSCH_DATA fehlt}
+        target: /data
+        bind: { create_host_path: false }
+    networks: !override [swag]
+    labels:
+      swag: enable
+      swag_url: ${AUSTAUSCH_HOST}
+      swag_port: "8080"
+      swag_proto: http
+      wud.watch: "false"
+      diun.enable: "false"
+networks:
+  swag:
+    external: true
+    name: ${SWAG_NETWORK:?SWAG_NETWORK fehlt}

@@ -1,6 +1,6 @@
 # Ancestry Bonsai mit Docker
 
-Stand: Version 2.2.0. Demo und Installation mit Anmeldung über Pocket ID laufen als Container auf einem NAS. Die [Demo](https://ancestry-demo.akkaya.info) ist seit dem 26.12.2026 auch aus dem Internet erreichbar. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
+Stand: Version 2.3.0. Demo und Installation mit Anmeldung über Pocket ID laufen als Container auf einem NAS. Die [Demo](https://ancestry-demo.akkaya.info) ist seit dem 26.12.2026 auch aus dem Internet erreichbar. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
 
 Mit Docker läuft Ancestry Bonsai auf einem eigenen Server und wird im Browser benutzt. Alle, die sich anmelden dürfen, arbeiten am selben Stammbaum.
 
@@ -10,7 +10,7 @@ Mit Docker läuft Ancestry Bonsai auf einem eigenen Server und wird im Browser b
 |---|---|---|
 | Zugang | wer den Computer benutzt | Anmeldung über Pocket ID oder einen anderen Dienst mit OpenID Connect |
 | Einstellungen | je Stammbaum | je Konto |
-| Bilder | vom eigenen Computer | nur aus einem Ordner, den der Betreiber einbindet; kein Hochladen |
+| Bilder | vom eigenen Computer | nur aus einem Ordner, den der Betreiber einbindet, dazu neue Fotos aus der Android-App; kein Hochladen im Browser |
 | Geräteabgleich | ja | ja, der Server nimmt als ein weiteres Gerät teil ([Anleitung](#abgleich-mit-desktop-apps)) |
 | Import, Export, Sicherung, Zusammenführen | ja | ja, als Hochladen und Herunterladen |
 
@@ -36,6 +36,8 @@ Der erste Start legt einen leeren Stammbaum an.
 |---|---|---|
 | `ORIGIN` | Adresse im Browser. Stimmt sie nicht, lehnt der Server Anfragen ab. | `http://localhost:8080` |
 | `GUEST_ORIGIN` | Zweite Adresse, über die nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) geht, ab 2.2.0 | aus |
+| `AI_ORIGIN` | Adresse, unter der KI-Programme den Server erreichen, siehe [KI-Zugang](#ki-zugang); ab 2.3.0 | wie `ORIGIN` |
+| `AI_REDIRECT_URIS` | Weitere erlaubte Rückkehradressen von KI-Programmen, vollständig mit `https://` und durch Komma getrennt; ab 2.3.0 | aus: nur Claude und Programme auf dem eigenen Computer |
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Anmeldedienst. Fehlt etwas, startet der Server nicht. | – |
 | `OIDC_SCOPES` | Angefragte Angaben. Die E-Mail-Adresse braucht die App nicht. Wer den Wert selbst setzt und Rollen benutzt, muss die Gruppen mit anfragen. | `openid profile`, mit Rollen zusätzlich `groups` |
 | `ROLE_ADMIN_GROUP`, `ROLE_EDITOR_GROUP`, `ROLE_VIEWER_GROUP` | Gruppen beim Anmeldedienst für [Rollen](#rollen), ab 2.2.0 | aus: Jedes Konto darf alles |
@@ -44,7 +46,7 @@ Der erste Start legt einen leeren Stammbaum an.
 | `LOG_LEVEL` | `all`, `errors` oder `off`; Ausgabe mit `docker compose logs` | `all` |
 | `BACKUP_DIR` | Ordner für eine Sicherung je Tag, die letzten 14 bleiben | aus |
 | `SYNC_DIR` | Ordner für den Geräteabgleich, zum Beispiel eine eingebundene Freigabe; er muss bestehen | `abgleich` im Datenordner |
-| `MEDIA_DIR` | Ordner mit Bildern, am besten schreibgeschützt eingebunden | aus |
+| `MEDIA_DIR` | Ordner mit Bildern, am besten schreibgeschützt eingebunden; verbundene Android-Apps bekommen sie verschlüsselt | aus |
 
 ## Abgleich mit Desktop-Apps
 
@@ -65,7 +67,7 @@ Ein Ordner in **OneDrive oder Google Drive** geht nur, wenn ihn der Rechner mit 
 
 1. Überlegen, welcher Stammbaum gelten soll. Er wird die Grundlage; **die anderen werden ersetzt**, nach einer Sicherung.
 2. Liegt er auf dem Server: dort unter **Einstellungen → Geräteabgleich** auf **Abgleich einrichten** drücken und ein Kennwort festlegen.
-3. Für jede Desktop-App auf dem Server unter **Desktop-Apps verbinden** einen Verbindungscode anlegen. In der App unter **Einstellungen → Geräteabgleich** einfügen, **Mit Server verbinden** drücken und das Kennwort eingeben. Mit einer Freigabe wählt man stattdessen den Ordner.
+3. Für jede Desktop-App auf dem Server unter **Geräte verbinden** (bis Version 2.2.0: „Desktop-Apps verbinden“) einen Verbindungscode anlegen. In der App unter **Einstellungen → Geräteabgleich** einfügen, **Mit Server verbinden** drücken und das Kennwort eingeben. Mit einer Freigabe wählt man stattdessen den Ordner. Für die Android-App nach 2.2.0 legt man stattdessen einen **QR-Code** an und scannt ihn dort; das Kennwort ist dann nicht nötig.
 4. Liegt der gültige Stammbaum in der Desktop-App, diese zuerst verbinden und dort das Kennwort festlegen. Danach auf dem Server **Abgleich einrichten** und **Server verbinden**.
 
 **Bisher ein Abgleich über OneDrive oder Google Drive:** Zuerst alle Geräte abgleichen. Dann auf jedem den Abgleich beenden, ein Gerät mit dem Server verbinden und dort neu einrichten, danach die anderen verbinden.
@@ -81,6 +83,7 @@ Hinter SWAG kommt `compose.abgleich.yaml` als dritte Datei dazu. Der Benutzer 10
 ### Sicherheit
 
 - Ein Verbindungscode öffnet nur den Ordner mit den verschlüsselten Dateien, nicht die Oberfläche. Zum Lesen braucht man zusätzlich das Kennwort. Wer den Code hat, kann die Dateien aber löschen.
+- Ein **QR-Code** für die Android-App ersetzt auch das Kennwort. Wer ihn zuerst einlöst, hat den ganzen Stammbaum. Er gilt deshalb nur einmal und zehn Minuten; zeigen Sie ihn niemandem.
 - Der Server speichert vom Code nur einen Prüfwert. Zugänge lassen sich einzeln widerrufen. **Sie gelten unabhängig von der Anmeldung:** Wem der Zugang beim Anmeldedienst entzogen wird, dessen Geräte müssen Sie hier eigens widerrufen.
 - Der Schlüssel des Abgleichs liegt im Datenordner des Servers (`geraeteabgleich.json`), neben dem ebenfalls unverschlüsselten Stammbaum. Schützen Sie diesen Ordner und seine Sicherungen.
 - Die Webadresse muss mit `https://` beginnen.
@@ -101,8 +104,10 @@ Ab Version 2.2.0 lassen sich drei Rollen über Gruppen beim Anmeldedienst vergeb
 | Stammbaum, Personen, Quellen und Bilder ansehen | ohne private Personen | ja, **auch private** | ja, **auch private** |
 | Personen, Beziehungen, Quellen und Medien ändern, löschen und wiederherstellen; Widersprüche entscheiden | – | ja | ja |
 | GEDCOM importieren und exportieren, Sicherung herunterladen und wiederherstellen | – | – | ja |
-| Geräteabgleich einrichten, Desktop-Apps verbinden und trennen | – | – | ja |
-| [Lesezugang mit Passwort](#lesezugang-mit-passwort) einrichten | – | – | ja |
+| Geräteabgleich einrichten, Geräte verbinden und trennen | – | – | ja |
+| [Lesezugang mit Passwort](#lesezugang-mit-passwort) einrichten, [Verwandte einladen](#einladungen) | – | – | ja |
+| Eigene [KI-Programme](#ki-zugang) verbinden und trennen; die KI liest nie private Personen | ja | ja | ja |
+| KI-Zugang ein- und ausschalten, Verbindungen aller Konten sehen und trennen | – | – | ja |
 
 1. Beim Anmeldedienst je Rolle eine Gruppe anlegen, zum Beispiel `stammbaum_verwalten`, `stammbaum_bearbeiten` und `stammbaum_ansehen`, und sie für die Anwendung erlauben. In Pocket ID geht das beim Client. **Es zählt dort das Feld „Name“, nicht der Anzeigename;** Bindestriche werden darin zu Unterstrichen.
 2. Sich selbst in die Gruppe zum Verwalten aufnehmen, die anderen in die passende.
@@ -119,7 +124,7 @@ Nur `ROLE_ADMIN_GROUP` ist dabei Pflicht.
 - **Danach müssen sich alle neu anmelden.** Konten, Einstellungen und Stammbaum bleiben. Dasselbe gilt, wenn Sie die Namen später ändern.
 - Wer in keiner der Gruppen ist, bekommt keinen Zugang. Wer in mehreren ist, hat die mit den meisten Rechten.
 - Der Server erfährt die Gruppen nur bei der Anmeldung. **Eine entzogene Rolle wirkt erst bei der nächsten, spätestens nach sieben Tagen.**
-- Zugänge von Desktop-Apps gelten unabhängig von der Rolle. Trennen Sie diese eigens.
+- Zugänge von Desktop-Apps und Handys gelten unabhängig von der Rolle. Trennen Sie diese eigens.
 - Kommt niemand mehr hinein, stimmt meist ein Gruppenname nicht. Im Protokoll steht dann `no-role` und ob der Anmeldedienst überhaupt Gruppen nennt.
 - Bei **Ansehen** schickt der Server private Personen gar nicht erst an den Browser, ebenso wenig ihre Beziehungen und Belege, Bilder, auf denen sie vermerkt sind, sowie Quellen und Bilder ohne sichtbare Verknüpfung.
 
@@ -137,15 +142,63 @@ Für Verwandte ohne Konto beim Anmeldedienst, ab Version 2.2.0. Sie öffnen `<OR
 
 **Eigene Adresse für Besucher:** Mit `GUEST_ORIGIN` bekommt der Lesezugang eine zweite Adresse, zum Beispiel `https://familie.example.org`. So kann er aus dem Internet erreichbar sein, während die Adresse aus `ORIGIN` im Heimnetz bleibt.
 
-- Über die zweite Adresse geht nur das Ansehen mit Passwort. Anmeldung mit Konto, Änderungen und Geräteabgleich gibt es dort nicht. Unter `ORIGIN` bleibt alles wie bisher.
+- Über die zweite Adresse geht im Browser nur das Ansehen, mit Passwort oder Einladung. Anmeldung mit Konto, Änderungen und Geräteabgleich gibt es dort nicht. Tragen Sie dieselbe Adresse auch als `AI_ORIGIN` ein, kommen die Pfade für den [KI-Zugang](#ki-zugang) dazu. Unter `ORIGIN` bleibt alles wie bisher.
 - Beide Adressen führen zum selben Container und müssen beide mit `https://` beginnen. Der Reverse Proxy muss den Namen aus dem Browser als `Host` weitergeben; daran erkennt der Server die Adresse.
 - Leiten Sie von außen nur diesen Namen weiter und begrenzen Sie dort die Anfragen je Internetadresse. Nehmen Sie ein langes Passwort: Wer es kennt, sieht alle nicht privaten Personen.
+
+### Einladungen
+
+Für Verwandte und Bekannte, die ein eigenes Konto bekommen sollen, aber keines beim Anmeldedienst haben, ab Version 2.3.0. Unter **Einstellungen → Verwandte und Bekannte einladen** einen Namen eingeben, **Ansehen** oder **Bearbeiten** wählen und den QR-Code zeigen oder den Link schicken.
+
+- Eine Einladung gilt einmal und sieben Tage. Danach bleibt der Browser angemeldet, solange er mindestens einmal im Jahr benutzt wird.
+- **Entfernen** in der Liste meldet die Person sofort überall ab. Für ein neues Gerät gibt es dort eine neue Einladung für dasselbe Konto.
+- Diese Konten hängen nicht an Gruppen und Anmeldedienst. Wer dort gesperrt wird, bleibt hier angemeldet, bis Sie den Zugang entfernen.
+- **Bearbeiten** zeigt auch private Personen.
+- Mit `GUEST_ORIGIN` führen Einladungen zum Ansehen über diese Adresse, zum Bearbeiten immer über `ORIGIN`. Lässt der Reverse Proxy außen nur bestimmte Pfade zu, muss `/einladung/` dazukommen.
+
+### KI-Zugang
+
+KI-Programme wie Claude im Web, auf dem Handy oder Claude Code können Personen suchen und lesen, ab Version 2.3.0. Ändern können sie nichts. Ab Werk ist der Zugang aus.
+
+> **Vor dem Einschalten:** Was die KI liest, geht an ihren Anbieter. Kennzeichnen Sie lebende Personen als privat; diese bekommt sie in keiner Rolle. Namen in Notizen anderer Personen erkennt der Server nicht.
+
+1. `AI_ORIGIN` einstellen, zum Beispiel `https://familie.example.org`. Sie muss mit `https://` beginnen und darf dieselbe sein wie `GUEST_ORIGIN`. Ohne Angabe gilt `ORIGIN`.
+2. Unter **Einstellungen → KI-Zugang** auf **Einschalten** drücken.
+3. Die dort angezeigte Adresse im KI-Programm eintragen und im Browser **Erlauben** drücken ([Anleitung](Bedienungsanleitung.md#mit-einer-ki-lesen)).
+
+**Aus dem Internet:** Claude im Web und auf dem Handy greift aus der Cloud des Anbieters zu, auch wenn Sie zu Hause sind. Dafür müssen genau diese Pfade unter `AI_ORIGIN` von außen erreichbar sein:
+
+| Pfad | Zweck |
+|---|---|
+| `/mcp` | Suchen und Lesen, bis 5 MB je Anfrage |
+| `/.well-known/oauth-protected-resource/mcp`, `/.well-known/oauth-authorization-server` | Angaben zur Anmeldung |
+| `/oauth/register`, `/oauth/token`, `/oauth/revoke` | Programm anmelden, Zugang holen und beenden |
+
+`/oauth/authorize` ist die Seite zum Erlauben. **Sie gibt es nur unter `ORIGIN` und sie gehört nicht nach außen.** Bleibt `ORIGIN` im Heimnetz, verbindet man neue Programme nur dort; danach arbeiten sie von überall.
+
+Beim Reverse Proxy ist zu beachten:
+
+- **`Host` unverändert weitergeben.** Daran erkennt der Server, was unter welcher Adresse erlaubt ist.
+- **401 ist bei diesen Pfaden normal.** Sperren wie fail2ban, die 401 als Angriff zählen, brauchen dafür eine Ausnahme oder ein eigenes Zugriffsprotokoll.
+- **Weiterleitungen von `/oauth/authorize` nicht umschreiben.** SWAG macht aus `http://` sonst `https://`, und Programme auf dem eigenen Computer bekommen keine Antwort. Bei nginx hilft dort `proxy_redirect off;`; `compose.swag.yaml` bringt das schon mit.
+- **Anfragen je Internetadresse begrenzen,** denn Programme dürfen sich ohne Anmeldung vorstellen. Der Server behält davon höchstens 100 ohne Verbindung, jedes höchstens einen Tag.
+- Den Kopf `Authorization` nicht ins Zugriffsprotokoll schreiben, ebenso wenig die Angaben hinter `?`.
+
+**Was gilt:**
+
+- Jede Verbindung gehört zu einem Konto und folgt dessen Rolle. Mit **Ansehen** liest die KI dasselbe wie im Browser, mit den anderen Rollen alles außer privaten Personen.
+- Wer sich 30 Tage nicht im Browser angemeldet hat, dessen Verbindungen ruhen bis zur nächsten Anmeldung. Dasselbe gilt nach geänderten Gruppen. Eingeladene Konten sind von den 30 Tagen ausgenommen.
+- Verliert ein Konto beim Anmeldedienst seine Gruppe, erfährt der Server das erst bei der nächsten Anmeldung. **Soll die KI sofort nichts mehr lesen, trennen Sie die Verbindung.**
+- **Ausschalten** wirkt sofort für alle. Die Verbindungen ruhen dann nur.
+- Besucher mit gemeinsamem Passwort und die Demo haben keinen KI-Zugang.
+- `konten.sqlite` enthält von den Zugängen nur Prüfsummen. Im Protokoll stehen Ereignisse (`"module":"ai"`), aber keine Namen und keine Suchtexte.
+- Bevor Sie zu einer älteren Version zurückkehren, trennen Sie alle Verbindungen. Die ältere kennt sie nicht: Wem dort der Zugang entzogen wird, dessen KI könnte nach dem nächsten Update sonst noch bis zu 30 Tage weiterlesen.
 
 Ändern zwei Personen gleichzeitig etwas, lehnt der Server die spätere Änderung zunächst ab und weist darauf hin. Ein zweiter Versuch übernimmt nur, was dort geändert wurde; bei derselben Angabe gilt die spätere.
 
 ## Daten und Updates
 
-Alles liegt im Volume `ancestry-bonsai-data`: `ancestry-bonsai.sqlite` mit dem Stammbaum, `konten.sqlite` mit den Konten und `abgleich` mit den Dateien des Geräteabgleichs. Es bleibt bei Neustart und Update erhalten. Vor einer Änderung des Datenbankaufbaus legt der Server dort selbst eine Sicherung ab.
+Alles liegt im Volume `ancestry-bonsai-data`: `ancestry-bonsai.sqlite` mit dem Stammbaum, `konten.sqlite` mit den Konten, `abgleich` mit den Dateien des Geräteabgleichs, dazu `fotos` mit neuen Fotos aus der Android-App. Diesen Ordner enthalten die Sicherungen der Datenbank nicht; sichern Sie ihn eigens. Das Volume bleibt bei Neustart und Update erhalten. Vor einer Änderung des Datenbankaufbaus legt der Server dort selbst eine Sicherung ab.
 
 Ein Volume schützt nicht vor einem defekten Datenträger. Sichern Sie es zusätzlich oder setzen Sie `BACKUP_DIR` auf einen eigens eingebundenen Ordner.
 
@@ -169,7 +222,7 @@ OIDC_CLIENT_ID=[[ANCESTRY_OIDC_CLIENT_ID]]
 OIDC_CLIENT_SECRET=[[ANCESTRY_OIDC_CLIENT_SECRET]]
 ```
 
-Für [Rollen](#rollen) kommen `ROLE_ADMIN_GROUP`, `ROLE_EDITOR_GROUP` und `ROLE_VIEWER_GROUP` dazu.
+Für [Rollen](#rollen) kommen `ROLE_ADMIN_GROUP`, `ROLE_EDITOR_GROUP` und `ROLE_VIEWER_GROUP` dazu, für den [KI-Zugang](#ki-zugang) `AI_ORIGIN`.
 
 ## Demo mit Mittelerde
 

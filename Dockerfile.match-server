@@ -1,0 +1,30 @@
+# Schlüsseldienst und Austauschserver des Personenabgleichs, siehe docs/Personenabgleich-Betrieb.md
+# Ein Image für beide; welcher Dienst läuft, bestimmt der Befehl.
+
+FROM node:26-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+# Ohne Skripte: Electron würde sonst sein Programm herunterladen, das hier niemand braucht.
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY tsconfig.node.json tsconfig.web.json vite.server.config.mts vite.match-server.config.mts electron.vite.config.ts vite.mobile.mts ./
+COPY src ./src
+RUN npm run build:match-server \
+  && npm prune --omit=dev --ignore-scripts --no-audit --no-fund \
+  && rm -rf node_modules/better-sqlite3/deps node_modules/better-sqlite3/src
+
+FROM node:26-bookworm-slim
+ENV NODE_ENV=production \
+    LISTEN_ADDRESS=* \
+    PORT=8080 \
+    DATA_DIR=/data
+WORKDIR /app
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/out-match-server ./
+RUN mkdir -p /data && chown node:node /data
+USER node
+VOLUME /data
+EXPOSE 8080
+# Ein großes Hochladen beschäftigt den Austauschserver einige Sekunden am Stück.
+HEALTHCHECK --interval=30s --timeout=20s --start-period=20s --start-interval=2s \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:'+process.env.PORT+'/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+ENTRYPOINT ["node", "main.mjs"]

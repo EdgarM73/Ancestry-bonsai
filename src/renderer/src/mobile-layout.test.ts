@@ -16,4 +16,12 @@ describe('mobile layout requirements', () => {
     expect(css).toContain('.form-grid')
     expect(css).toContain('flex-direction: column')
   })
+
+  it('leaves pinching to the tree and room for the bottom bar', () => {
+    const css = readFileSync(join(process.cwd(), 'src', 'renderer', 'src', 'styles.css'), 'utf8')
+    const html = readFileSync(join(process.cwd(), 'src', 'renderer', 'server.html'), 'utf8')
+    expect(css).toContain('touch-action: pan-x pan-y')
+    expect(css).toContain('env(safe-area-inset-bottom)')
+    expect(html).toContain('viewport-fit=cover')
+  })
 })

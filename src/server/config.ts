@@ -22,8 +22,12 @@ export interface ServerConfig {
   port: number
   /** Adresse im Browser, ohne Schrägstrich am Ende. */
   origin: string
-  /** Zweite Adresse, über die nur der Lesezugang mit Passwort geht. */
+  /** Zweite Adresse für den Lesezugang mit Passwort. Ist sie zugleich „aiOrigin“, gibt es dort auch „/mcp“ und die Anmeldung der KI-Programme. */
   guestOrigin?: string
+  /** Adresse für KI-Programme. Ohne eigene Angabe dieselbe wie „origin“; fehlt nur bei der Demo. */
+  aiOrigin?: string
+  /** Weitere erlaubte Rückkehradressen von KI-Programmen, genau wie eingestellt. */
+  aiRedirectUris: string[]
   logLevel: AppSettings['logLevel']
   backupDir?: string
   mediaDir?: string
@@ -36,6 +40,9 @@ export interface ServerConfig {
 }
 
 const isLocal = ({ hostname }: URL): boolean => ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+
+/** Verschlüsselt oder auf dem eigenen Computer. */
+export const isSafeOrigin = (url: URL): boolean => url.protocol === 'https:' || isLocal(url)
 
 function parseUrl(name: string, value: string): URL {
   if (!URL.canParse(value) || !/^https?:$/.test(new URL(value).protocol)) {
@@ -60,6 +67,27 @@ function readGuestOrigin(env: NodeJS.ProcessEnv, origin: URL): string | undefine
   return url.origin
 }
 
+/** Hier gehen Zugänge über die Leitung, deshalb nur verschlüsselt. */
+function readAiOrigin(env: NodeJS.ProcessEnv, origin: URL): string {
+  const value = env['AI_ORIGIN']?.trim()
+  // Ob „ORIGIN“ verschlüsselt ist, zählt erst beim Einschalten; der Server soll ohne KI-Zugang wie bisher starten.
+  if (!value) return origin.origin
+  const url = parseOrigin('AI_ORIGIN', value)
+  if (!isSafeOrigin(url)) throw new Error('AI_ORIGIN muss mit https:// beginnen.')
+  return url.origin
+}
+
+function readAiRedirectUris(env: NodeJS.ProcessEnv): string[] {
+  const uris = (env['AI_REDIRECT_URIS'] ?? '').split(',').map((uri) => uri.trim()).filter(Boolean)
+  for (const uri of uris) {
+    const { protocol, hash, username, password } = parseUrl('AI_REDIRECT_URIS', uri)
+    if (protocol !== 'https:' || hash || username || password) {
+      throw new Error('AI_REDIRECT_URIS darf nur vollständige Adressen mit https:// enthalten.')
+    }
+  }
+  return uris
+}
+
 function readRoles(env: NodeJS.ProcessEnv): RoleGroups | undefined {
   const names: Array<[Role, string]> = [
     ['admin', 'ROLE_ADMIN_GROUP'], ['editor', 'ROLE_EDITOR_GROUP'], ['viewer', 'ROLE_VIEWER_GROUP']
@@ -78,7 +106,7 @@ function readRoles(env: NodeJS.ProcessEnv): RoleGroups | undefined {
   return roles
 }
 
-function readOidc(env: NodeJS.ProcessEnv): OidcConfig {
+export function readOidc(env: NodeJS.ProcessEnv): OidcConfig {
   const missing = ['OIDC_ISSUER', 'OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET'].filter((name) => !env[name]?.trim())
   if (missing.length > 0) {
     throw new Error(`Ohne Anmeldung startet der Server nicht. Es fehlt: ${missing.join(', ')}.`)
@@ -114,6 +142,8 @@ export function readConfig(env: NodeJS.ProcessEnv): ServerConfig {
     port,
     origin: origin.origin,
     ...(guestOrigin ? { guestOrigin } : {}),
+    ...(demo ? {} : { aiOrigin: readAiOrigin(env, origin) }),
+    aiRedirectUris: demo ? [] : readAiRedirectUris(env),
     logLevel,
     ...(env['BACKUP_DIR']?.trim() ? { backupDir: env['BACKUP_DIR'].trim() } : {}),
     ...(env['MEDIA_DIR']?.trim() ? { mediaDir: env['MEDIA_DIR'].trim() } : {}),

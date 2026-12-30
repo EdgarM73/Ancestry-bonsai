@@ -1,6 +1,3 @@
-import { Server as McpServer } from '@modelcontextprotocol/sdk/server/index.js'
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
-import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
@@ -8,17 +5,17 @@ import type { AddressInfo } from 'node:net'
 import { dirname } from 'node:path'
 import type Database from 'better-sqlite3'
 import { displayName } from '../shared/person-name'
-import { filterPeople, sortPeople } from '../shared/person-search'
 import type { AiAccessChange, AiAccessStatus, Person, Relationship } from '../shared/types'
-import { changeActions, changeTools, describePartnership, describePerson, listRestorable, summarize } from './ai-changes'
-import { createProposal, ProposalError, proposalSchema, type AiProposal } from './ai-proposal'
+import { changeActions, changeTools, listRestorable, summarize } from './ai-changes'
+import { createProposal, ProposalError, type AiProposal } from './ai-proposal'
+import { answerMcp, answerReadTool, maxAiRequestBytes, maxResults, proposeTool, readTools } from './ai-tools'
 import { listPeople, listRelationships } from './people-db'
 
 const host = '127.0.0.1'
 const defaultPort = 47821
 /** So lange gilt die letzte Meldung der Oberfläche, dass ein Formular offen ist. */
 const editingMs = 10_000
-const [maxRequestBytes, maxProposals, maxResults] = [5 * 1024 * 1024, 20, 25]
+const maxProposals = 20
 
 interface StoredAccess {
   enabled: boolean
@@ -51,36 +48,6 @@ const changeInstructions = ' Der Benutzer hat dir auch erlaubt, den Stammbaum di
   + 'person_aendern, person_loeschen und die Werkzeuge für Beziehungen speichern sofort. Nutze sie für das, was der Benutzer dir '
   + 'selbst aufträgt; für Dokumente bleibt es bei import_vorschlagen. Ändere und lösche nur, was er verlangt hat, und frage '
   + 'nach, wenn mehrere Personen gemeint sein könnten. Sage ihm danach, was du geändert hast.'
-
-const idSchema = { type: 'string', description: 'Die „id“ aus personen_suchen' }
-
-const tools = [
-  {
-    name: 'personen_suchen',
-    description: 'Sucht vorhandene Personen nach Namen, Geburtsort und Geburtsdatum. Jedes Suchwort muss vorkommen; '
-      + `Wortteile genügen. Liefert höchstens ${maxResults} Personen. Private Personen fehlen.`,
-    inputSchema: {
-      type: 'object' as const,
-      properties: { suche: { type: 'string', description: 'z. B. „Müller Ulm“' } },
-      required: ['suche'],
-      additionalProperties: false
-    },
-    annotations: { readOnlyHint: true, openWorldHint: false }
-  },
-  {
-    name: 'person_lesen',
-    description: 'Liefert alle Angaben zu einer Person mit Eltern, Kindern und Partnern.',
-    inputSchema: { type: 'object' as const, properties: { id: idSchema }, required: ['id'], additionalProperties: false },
-    annotations: { readOnlyHint: true, openWorldHint: false }
-  },
-  {
-    name: 'import_vorschlagen',
-    description: 'Schlägt neue Personen und Beziehungen vor. Gespeichert wird erst, wenn der Benutzer den Vorschlag in der '
-      + 'App prüft und bestätigt. Bitte ein Dokument in einem einzigen Aufruf senden.',
-    inputSchema: proposalSchema,
-    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
-  }
-]
 
 /** Nimmt Anfragen von KI-Programmen auf diesem Computer an (Model Context Protocol). Ändern dürfen sie nur mit eigener Erlaubnis. */
 export class AiAccess {
@@ -281,7 +248,7 @@ export class AiAccess {
       let size = 0
       for await (const chunk of request as AsyncIterable<Buffer>) {
         size += chunk.length
-        if (size > maxRequestBytes) return refuse(413, 'Die Anfrage ist zu groß.')
+        if (size > maxAiRequestBytes) return refuse(413, 'Die Anfrage ist zu groß.')
         chunks.push(chunk)
       }
       let body: unknown
@@ -290,12 +257,14 @@ export class AiAccess {
       } catch {
         return refuse(400, 'Die Anfrage ist kein gültiges JSON.')
       }
-      // Ohne Sitzung: Jede Anfrage steht für sich, ein Neustart der App stört das KI-Programm nicht.
-      const server = this.createMcpServer()
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
-      response.on('close', () => void server.close().catch(() => undefined))
-      await server.connect(transport)
-      await transport.handleRequest(request, response, body)
+      const { write } = this.read()
+      await answerMcp(request, response, body, {
+        version: this.options.version,
+        instructions: write ? instructions + changeInstructions : instructions,
+        tools: [...readTools, proposeTool, ...(write ? changeTools : [])],
+        call: (name, input) => this.callTool(name, input),
+        onFailure: (error) => this.options.onFailure('tool', error)
+      })
     } catch (error) {
       this.options.onFailure('request', error)
       if (response.headersSent) response.destroy()
@@ -303,43 +272,13 @@ export class AiAccess {
     }
   }
 
-  private createMcpServer(): McpServer {
-    const { write } = this.read()
-    const server = new McpServer(
-      { name: 'ancestry-bonsai', title: 'Ancestry Bonsai', version: this.options.version },
-      { capabilities: { tools: {} }, instructions: write ? instructions + changeInstructions : instructions })
-    server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: write ? [...tools, ...changeTools] : tools }))
-    server.setRequestHandler(CallToolRequestSchema, ({ params }) => {
-      try {
-        const result = this.callTool(params.name, params.arguments ?? {})
-        return { content: [{ type: 'text', text: JSON.stringify(result) }] }
-      } catch (error) {
-        const isMistake = error instanceof ProposalError
-        if (!isMistake) this.options.onFailure('tool', error)
-        return {
-          isError: true, content: [{ type: 'text', text: isMistake ? error.message : 'In der App ist ein Fehler aufgetreten.' }]
-        }
-      }
-    })
-    return server
-  }
-
   private callTool(name: string, input: Record<string, unknown>): unknown {
     const database = this.options.database()
     const [everyone, relationships] = [listPeople(database), listRelationships(database)]
     // Wie beim Export: Was als privat gekennzeichnet ist, verlässt die App nicht.
     const people = everyone.filter((person) => !person.private)
-    switch (name) {
-      case 'personen_suchen': {
-        const query = typeof input['suche'] === 'string' ? input['suche'].trim() : ''
-        if (!query) throw new ProposalError('„suche“ fehlt.')
-        const found = sortPeople(filterPeople(people, query), 'lastName')
-        return { treffer: found.length, personen: found.slice(0, maxResults).map(summarize) }
-      }
-      case 'person_lesen': return this.readPerson(input['id'], people, relationships)
-      case 'import_vorschlagen': return this.propose(input, people, relationships)
-    }
-    if (!changeTools.some((tool) => tool.name === name)) throw new ProposalError('Dieses Werkzeug gibt es nicht.')
+    if (name === proposeTool.name) return this.propose(input, people, relationships)
+    if (!changeTools.some((tool) => tool.name === name)) return answerReadTool(name, input, people, relationships)
     if (!this.read().write) {
       throw new ProposalError('Das direkte Ändern ist nicht erlaubt. Der Benutzer kann es in der App unter „Einstellungen“ '
         + 'beim KI-Zugang einschalten.')
@@ -353,33 +292,6 @@ export class AiAccess {
     this.changes++
     this.options.onSuccess(name)
     return result
-  }
-
-  private readPerson(id: unknown, people: Person[], relationships: Relationship[]): unknown {
-    const byId = new Map(people.map((person) => [person.id, person]))
-    const person = typeof id === 'string' ? byId.get(id) : undefined
-    if (!person) throw new ProposalError('Diese Person gibt es nicht. Bitte zuerst mit personen_suchen suchen.')
-    let hidden = 0
-    const related = <T,>(matches: Relationship[], otherId: (link: Relationship) => string, more: (link: Relationship) => T) =>
-      matches.flatMap((link) => {
-        const other = byId.get(otherId(link))
-        if (!other) hidden++
-        return other ? [{ ...summarize(other), beziehung: link.id, ...more(link) }] : []
-      })
-    const kind = ({ type }: Relationship) => ({
-      art: type === 'adoptive_parent_child' ? 'adoptiv' : type === 'foster_parent_child' ? 'pflege' : 'leiblich'
-    })
-    const parentLinks = relationships.filter(({ type }) => type !== 'partner')
-    const result = {
-      ...describePerson(person),
-      eltern: related(parentLinks.filter((link) => link.toPersonId === person.id), (link) => link.fromPersonId, kind),
-      kinder: related(parentLinks.filter((link) => link.fromPersonId === person.id), (link) => link.toPersonId, kind),
-      partner: related(
-        relationships.filter((link) => link.type === 'partner' && [link.fromPersonId, link.toPersonId].includes(person.id)),
-        (link) => link.fromPersonId === person.id ? link.toPersonId : link.fromPersonId,
-        describePartnership)
-    }
-    return { ...result, ...(hidden > 0 ? { hinweis: 'Weitere Angehörige sind als privat gekennzeichnet und fehlen hier.' } : {}) }
   }
 
   private propose(input: unknown, people: Person[], relationships: Relationship[]): unknown {

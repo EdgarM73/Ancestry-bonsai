@@ -1,6 +1,7 @@
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { nodeShims, refuseNode } from './vite.mobile.mts'
 
 const contentSecurityPolicy = [
   "default-src 'none'",
@@ -33,6 +34,10 @@ export default defineConfig({
     plugins: [externalizeDepsPlugin()]
   },
   renderer: {
+    resolve: { alias: nodeShims },
+    worker: { format: 'es', plugins: () => [refuseNode] },
+    // Vorab gebündelt fände SQLite seine WebAssembly-Datei nicht.
+    optimizeDeps: { exclude: ['@sqlite.org/sqlite-wasm'] },
     plugins: [
       react(),
       contentSecurityPolicyPlugin,
@@ -55,7 +60,7 @@ export default defineConfig({
           ]
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,png,ico}']
+          globPatterns: ['**/*.{js,css,html,svg,png,ico,wasm}']
         },
         devOptions: {
           enabled: true

@@ -3,6 +3,14 @@ export function isDesktopApp(userAgent: string): boolean {
   return /\bElectron\//.test(userAgent)
 }
 
+/** Die Kennung hängt die Hülle an, siehe „mobile-app/capacitor.config.json“. */
+export function isAndroidApp(userAgent: string): boolean {
+  return /\bAncestryBonsaiAndroid\b/.test(userAgent)
+}
+
+/** Sonst gilt für die Android-App dasselbe wie für „browser“: Alles liegt auf diesem Gerät. */
+export const inAndroidApp = isAndroidApp(navigator.userAgent)
+
 /** Wo die Oberfläche läuft: in der Desktop-App, auf dem Server mit Docker oder allein im Browser. */
 export type Place = 'desktop' | 'server' | 'browser'
 

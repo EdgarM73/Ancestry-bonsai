@@ -4,6 +4,8 @@ import { normalizeEvent, normalizePlaceAccuracy } from '../../shared/life-event'
 import { hasName, missingNameMessage } from '../../shared/person-name'
 import type { Person } from '../../shared/types'
 import { EventsField, NamesField, NameTypeField } from './DetailFields'
+import { FormHeading } from './forms'
+import type { FormError } from './forms'
 import { LifeEventFields, PlaceAccuracyField } from './LifeEventFields'
 import { NotesField } from './Notes'
 
@@ -16,14 +18,14 @@ interface PersonFormProps {
 
 export function PersonForm({ person, onSave, onClose }: PersonFormProps) {
   const [draft, setDraft] = useState<Person>(person ?? { id: '', firstName: '', lastName: '' })
-  const [nameError, setNameError] = useState<string | null>(null)
+  const [nameError, setNameError] = useState<FormError | null>(null)
   const [saving, setSaving] = useState(false)
   const change = (changes: Partial<Person>): void => setDraft({ ...draft, ...changes })
   const optional = (text: string | undefined): string | undefined => text?.trim() || undefined
 
   async function save() {
     if (!hasName(draft)) {
-      setNameError(missingNameMessage)
+      setNameError({ message: missingNameMessage })
       return
     }
     setNameError(null)
@@ -50,7 +52,8 @@ export function PersonForm({ person, onSave, onClose }: PersonFormProps) {
 
   return (
     <section className="person-form" aria-labelledby="create-person-title">
-      <h2 id="create-person-title">{person ? 'Person bearbeiten' : 'Person anlegen'}</h2>
+      <FormHeading id="create-person-title" title={person ? 'Person bearbeiten' : 'Person anlegen'}
+        error={nameError} errorId="name-error" saving={saving} onSave={save} onClose={onClose} />
       <div className="form-grid">
         <label>
           Vorname
@@ -112,7 +115,6 @@ export function PersonForm({ person, onSave, onClose }: PersonFormProps) {
           <NotesField value={draft.notes ?? ''} onChange={(notes) => change({ notes })} />
         </div>
       </details>
-      {nameError && <p id="name-error" className="field-error" role="alert">{nameError}</p>}
       <div className="actions">
         <button type="button" onClick={onClose}>Abbrechen</button>
         <button type="button" className="primary" disabled={saving} onClick={save}>Speichern</button>

@@ -74,8 +74,7 @@ export function AiAccessPanel({ status, onStatusChange }: AiAccessPanelProps) {
   })
 
   return (
-    <section className="card sync-panel" aria-labelledby="ai-title">
-      <h3 id="ai-title">KI-Zugang (MCP)</h3>
+    <section className="card sync-panel" aria-labelledby="settings-section-title">
       <p>Ein KI-Programm auf diesem Computer, zum Beispiel LM Studio oder Claude Code, kann damit Personen suchen und lesen und neue
         Personen aus einem Dokument vorschlagen. Gespeichert wird ein solcher Vorschlag erst, wenn Sie ihn unter{' '}
         <strong>Import und Export</strong> geprüft und bestätigt haben.</p>

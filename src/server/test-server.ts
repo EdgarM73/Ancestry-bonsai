@@ -135,6 +135,16 @@ export class Client {
     })
   }
 
+  /** Schickt ein Formular ab, ohne der Weiterleitung zu folgen. */
+  async submitForm(path: string, fields: Record<string, string>, origin: string | null = this.origin): Promise<Response> {
+    const response = await fetch(new URL(path, this.origin), {
+      method: 'POST', redirect: 'manual', body: new URLSearchParams(fields),
+      headers: { Cookie: this.cookieHeader, ...(origin === null ? {} : { Origin: origin }) }
+    })
+    this.keep(response)
+    return response
+  }
+
   private async read(response: Response): Promise<any> {
     const answer = await response.json()
     if (answer.revision) this.revision = answer.revision

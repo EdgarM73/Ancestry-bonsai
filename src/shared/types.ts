@@ -1,3 +1,5 @@
+import type { Fact, FactKind } from './person-match'
+
 /** Wie verlässlich ein Ort ist; ohne Angabe gilt er als genau oder nicht beurteilt. */
 export type PlaceAccuracy = 'approximate' | 'uncertain'
 
@@ -166,6 +168,26 @@ export interface DeviceAccess {
 }
 
 /** Der Lesezugang mit gemeinsamem Passwort auf dem Server. */
+/** Verbindung eines KI-Programms mit einem Konto auf dem Server. */
+export interface AiConnection {
+  id: string
+  program: string
+  /** Wem sie gehört; nur für „Verwalten“. */
+  account?: string
+  own: boolean
+  createdAt: string
+  /** Tag der letzten Benutzung. */
+  usedAt?: string
+  /** Wartet auf eine neue Anmeldung des Kontos. */
+  dormant?: boolean
+}
+
+export interface ServerAiStatus {
+  enabled: boolean
+  url: string
+  connections: AiConnection[]
+}
+
 export interface GuestAccessStatus {
   enabled: boolean
   /** Adresse zum Weitergeben. */
@@ -296,6 +318,71 @@ export interface AiAccessStatus {
 export interface AiAccessChange {
   status: AiAccessStatus
   key?: string
+}
+
+/** Der Personenabgleich mit fremden Stammbäumen; nur in der Desktop-Anwendung. */
+export interface MatchStatus {
+  /** „locked“: Die Einladungen sind nicht mehr lesbar. „broken“: Die Datei mit den Angaben ist unbrauchbar. */
+  state: 'off' | 'locked' | 'broken' | 'ready'
+  keyHost?: string
+  exchangeHost?: string
+  /** Fehlt, solange nichts hochgeladen ist. */
+  uploadedAt?: string
+  uploadedPeople?: number
+  /** Hochgeladene Personen, die inzwischen privat oder gelöscht sind oder als vielleicht lebend gelten. */
+  withdrawn?: number
+  /** Das letzte Hochladen kam vielleicht nicht an. */
+  unsent?: boolean
+  /** Nur während des Hochladens; „sending“, sobald alle Kennzeichen da sind. */
+  progress?: { done: number; total: number; sending: boolean }
+  problem?: string
+  matches: number
+  /** Noch nicht angesehene Treffer und Kontaktangaben. */
+  news: number
+}
+
+export interface MatchPreview {
+  people: number
+  participants: number
+  /** Merkmale, für die noch ein Kennzeichen fehlt; jedes zählt zum Kontingent. */
+  missing: number
+  free: number
+}
+
+/** Was der Austauschserver bekommt oder bekommen hat. */
+export interface MatchData {
+  /** „unconfirmed“: gesendet, aber ohne Bestätigung. „planned“: ginge beim nächsten Hochladen hinaus. */
+  kind: 'sent' | 'unconfirmed' | 'planned'
+  sentAt?: string
+  bytes: number
+  /** Wie viele der Kennzeichen einer Person aus ihren Angaben stammen. */
+  people: Array<{ personId: string; meaningful: number }>
+}
+
+export interface MatchDataEntry {
+  /** Fehlt, solange die Person nie vorbereitet wurde; die Zufallskennung entsteht erst beim Hochladen. */
+  id?: string
+  /** Aus Angaben der Person; ohne „token“ ist das Kennzeichen noch nicht berechnet. */
+  tokens: Array<{ token?: string; facts: Fact[] }>
+  /** Zufallswerte zum Auffüllen, soweit sie schon feststehen. */
+  padding: string[]
+}
+
+export interface MatchHint {
+  id: string
+  personId: string
+  level: 'possible' | 'likely'
+  facts: FactKind[]
+  foundAt: string
+}
+
+/** Ein anderer Stammbaum; wer dahintersteht, zeigen erst die Kontaktangaben. */
+export interface MatchPartner {
+  code: string
+  number: number
+  allowed: boolean
+  contact?: string
+  matches: MatchHint[]
 }
 
 export interface GedcomDuplicateCandidate {
@@ -436,3 +523,23 @@ export interface MediaRecords {
 }
 
 export type MediaPreview = { url: string } | { problem: string }
+
+/** Neue Fotos, die der Server noch nicht hat. */
+export interface WaitingPhotos {
+  waiting: number
+  /** Warum das letzte Senden scheiterte. */
+  waitingReason?: string
+}
+
+/** Bilder, die auf dem Handy auch ohne Server zu sehen sind. */
+export interface OfflinePictures extends WaitingPhotos {
+  stored: number
+  bytes: number
+  /** Kennungen der Medien ohne gespeichertes Bild. */
+  missing: string[]
+}
+
+export interface StoredPicture {
+  /** Warum es dieses Bild nicht gibt. */
+  problem?: string
+}

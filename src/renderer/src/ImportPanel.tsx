@@ -8,7 +8,7 @@ import { ProposalContent, ProposalList } from './AiAccess'
 import type { Place } from './runtime'
 
 interface ImportPanelProps {
-  /** Im Browser fehlen Medien, und die Datei bleibt auf dem Gerät. */
+  /** Allein im Browser bleibt die Datei auf dem Gerät. */
   place: Place
   onStatus: (status: string) => void
   /** Lädt den Bestand nach einem Import neu. */
@@ -111,7 +111,7 @@ export function ImportPanel({
       <section className="card" aria-labelledby="import-title">
         <h2 id="import-title">GEDCOM importieren</h2>
         <p>Übernimmt einen Stammbaum aus einem anderen Programm. Vor der Übernahme sehen Sie eine Prüfung der Datei.
-          {inBrowser && ' Die Datei wird nur in diesem Browser verarbeitet und gespeichert, nicht hochgeladen.'}</p>
+          {inBrowser && ' Die Datei wird nur auf diesem Gerät verarbeitet und gespeichert, nicht hochgeladen.'}</p>
         <button type="button" className="primary" onClick={() => check(window.api.selectGedcom)} disabled={importing}>
           GEDCOM-Datei importieren</button>
       </section>
@@ -125,10 +125,9 @@ export function ImportPanel({
           {preview.proposal ? <ProposalContent proposal={preview.proposal} /> : <>
           <p>
             Achtung: Der Import übernimmt Namen, Geschlecht, Lebensereignisse, Merkmale und
-            Familienbeziehungen mit Notizen und Quellen, {inBrowser
-              ? 'aber keine Medien' : 'von Medien nur Titel, Notiz und Dateipfad'}. Archive,
+            Familienbeziehungen mit Notizen und Quellen, von Medien nur Titel, Notiz und Dateipfad. Archive,
             Zeugen, Namenszusätze und Notizen zu Orten zeigt die App nicht an. Sie bleiben in der gespeicherten
-            Originaldatei erhalten{inBrowser ? '.' : ' und werden beim Export nach Möglichkeit weitergegeben.'}{' '}
+            Originaldatei erhalten und werden beim Export nach Möglichkeit weitergegeben.
             Bitte die Originaldatei zusätzlich aufbewahren.
             Gleiche Namen müssen vor dem Import geprüft werden.
           </p>
@@ -151,7 +150,7 @@ export function ImportPanel({
               {preview.summary.looseNotes === 1
                 ? '1 Notiz ist in der Datei mit keiner Person, Familie oder anderen Angabe verknüpft. Die App zeigt sie nicht an.'
                 : `${preview.summary.looseNotes} Notizen sind in der Datei mit keiner Person, Familie oder anderen Angabe verknüpft. Die App zeigt sie nicht an.`}
-              {!inBrowser && ` Beim Export ${preview.summary.looseNotes === 1 ? 'wird' : 'werden'} sie weitergegeben, wenn keine Personen ausgelassen oder ersetzt werden.`}
+              {` Beim Export ${preview.summary.looseNotes === 1 ? 'wird' : 'werden'} sie weitergegeben, wenn keine Personen ausgelassen oder ersetzt werden.`}
             </p>
           )}
           {preview.duplicateCandidates.length > 0 && (

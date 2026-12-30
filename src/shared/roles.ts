@@ -1,6 +1,8 @@
 /** Rollen auf dem Server, siehe docs/Konzept-Rollen.md. Die Desktop-App kennt nur einen Benutzer, der alles darf. */
 export type Role = 'admin' | 'editor' | 'viewer'
 
+export const roleNames: Record<Role, string> = { admin: 'Verwalten', editor: 'Bearbeiten', viewer: 'Ansehen' }
+
 /** Jede Rolle darf auch alles, was die folgenden dürfen. */
 const order: Role[] = ['admin', 'editor', 'viewer']
 
@@ -28,8 +30,11 @@ const requiredRoles: Record<string, Role> = {
   'backup:create': 'admin', 'backup:restore': 'admin',
   'sync:select-folder': 'admin', 'sync:set-up': 'admin', 'sync:join': 'admin', 'sync:publish': 'admin',
   'sync:unlock': 'admin', 'sync:leave': 'admin', 'sync:remove-device': 'admin',
-  'access:list': 'admin', 'access:create': 'admin', 'access:remove': 'admin',
-  'guest:status': 'admin', 'guest:set-password': 'admin', 'guest:remove': 'admin'
+  'access:list': 'admin', 'access:create': 'admin', 'access:pair': 'admin', 'access:remove': 'admin',
+  'invite:list': 'admin', 'invite:create': 'admin', 'invite:renew': 'admin', 'invite:remove': 'admin',
+  'guest:status': 'admin', 'guest:set-password': 'admin', 'guest:remove': 'admin',
+  // Eigene Verbindungen mit KI-Programmen; alle sieht und trennt nur „admin“.
+  'ai:status': 'viewer', 'ai:remove': 'viewer', 'ai:enable': 'admin', 'ai:disable': 'admin'
 }
 
 export const roleChannels: readonly string[] = Object.keys(requiredRoles)

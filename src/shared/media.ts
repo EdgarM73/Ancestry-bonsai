@@ -47,3 +47,6 @@ export function normalizeMedia(input: Media): Media {
     notes: input.notes?.trim() || undefined
   }
 }
+
+/** So heißen Fotos aus der Android-App. Der Name steht wie jeder andere beim Medium; daran findet der Server die Datei. */
+export const isPhotoFile = (file: string): boolean => /^foto-[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}\.jpg$/.test(file)

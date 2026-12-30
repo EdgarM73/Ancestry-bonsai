@@ -1,0 +1,155 @@
+{
+  "people": [
+    {
+      "id": "3c51ef5b-db67-4929-87c9-7986a5a0b4c6",
+      "firstName": "Bert",
+      "lastName": "Beispiel",
+      "birthPlace": "Bonn",
+      "private": true,
+      "createdAt": "2026-12-29T10:37:26.684Z",
+      "updatedAt": "2026-12-29T10:37:26.688Z",
+      "birthPlaceAccuracy": "approximate"
+    },
+    {
+      "id": "49146d33-b69a-49a4-b2e5-4bd4ab2747ac",
+      "firstName": "Emil",
+      "lastName": "Entfernt",
+      "private": false,
+      "createdAt": "2026-12-29T10:37:26.690Z",
+      "updatedAt": "2026-12-29T10:37:26.690Z",
+      "deletedAt": "2026-12-29T10:37:26.691Z"
+    },
+    {
+      "id": "54155e16-56e9-4448-8f89-f77c471284ab",
+      "firstName": "Anna",
+      "lastName": "Beispiel",
+      "birthDate": "1900",
+      "sex": "F",
+      "notes": "Erste Zeile\nZweite Zeile",
+      "names": [
+        {
+          "id": "54155e16-56e9-4448-8f89-f77c471284ab/@I1@:NAME:2",
+          "firstName": "Anna",
+          "lastName": "Altname",
+          "type": "maiden"
+        }
+      ],
+      "events": [
+        {
+          "id": "54155e16-56e9-4448-8f89-f77c471284ab/@I1@:BURI:1",
+          "type": "BURI",
+          "place": "Ulm"
+        }
+      ],
+      "private": false,
+      "createdAt": "2026-12-29T10:37:26.684Z",
+      "updatedAt": "2026-12-29T10:37:26.684Z"
+    },
+    {
+      "id": "fc4a90a9-ec22-406b-9fde-56b179919bda",
+      "firstName": "Clara",
+      "lastName": "Beispiel",
+      "private": false,
+      "createdAt": "2026-12-29T10:37:26.684Z",
+      "updatedAt": "2026-12-29T10:37:26.684Z"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "02f9c674-e329-4634-bd9d-b5ca07199105",
+      "type": "parent_child",
+      "fromPersonId": "3c51ef5b-db67-4929-87c9-7986a5a0b4c6",
+      "toPersonId": "fc4a90a9-ec22-406b-9fde-56b179919bda",
+      "status": "unknown"
+    },
+    {
+      "id": "5983dfd8-12b9-48ec-a6f4-07f548ffe44f",
+      "type": "parent_child",
+      "fromPersonId": "3c51ef5b-db67-4929-87c9-7986a5a0b4c6",
+      "toPersonId": "49146d33-b69a-49a4-b2e5-4bd4ab2747ac",
+      "status": "active"
+    },
+    {
+      "id": "9d07bf0a-0b0f-42e4-9514-ca16b4c0f96d",
+      "type": "parent_child",
+      "fromPersonId": "54155e16-56e9-4448-8f89-f77c471284ab",
+      "toPersonId": "fc4a90a9-ec22-406b-9fde-56b179919bda",
+      "status": "unknown"
+    },
+    {
+      "id": "a0550d37-f270-4461-81c7-081aa0d3b38d",
+      "type": "partner",
+      "fromPersonId": "3c51ef5b-db67-4929-87c9-7986a5a0b4c6",
+      "toPersonId": "54155e16-56e9-4448-8f89-f77c471284ab",
+      "status": "unknown",
+      "marriage": {
+        "date": "1925"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "480c2c46-f6fa-418f-ae83-54a46b5d8ac7",
+      "title": "Friedhofsbuch",
+      "importKey": "[\"Friedhofsbuch\",null,null]",
+      "deletedAt": "2026-12-29T10:37:26.689Z"
+    },
+    {
+      "id": "79f0dc64-6293-4ac4-acf9-5fdae67f7f74",
+      "title": "Kirchenbuch",
+      "importKey": "[\"Kirchenbuch\",null,null]"
+    }
+  ],
+  "citations": [
+    {
+      "fact": "event",
+      "sourceId": "480c2c46-f6fa-418f-ae83-54a46b5d8ac7",
+      "personId": "54155e16-56e9-4448-8f89-f77c471284ab",
+      "detailId": "54155e16-56e9-4448-8f89-f77c471284ab/@I1@:BURI:1",
+      "id": "ab1e26c4-b534-4aef-bc9c-09976e422760",
+      "deletedAt": "2026-12-29T10:37:26.689Z"
+    },
+    {
+      "fact": "name",
+      "sourceId": "79f0dc64-6293-4ac4-acf9-5fdae67f7f74",
+      "personId": "54155e16-56e9-4448-8f89-f77c471284ab",
+      "id": "c9ff4917-5af7-4e8f-b867-4f18184c53ae"
+    },
+    {
+      "fact": "birth",
+      "page": "S. 5",
+      "sourceId": "79f0dc64-6293-4ac4-acf9-5fdae67f7f74",
+      "personId": "54155e16-56e9-4448-8f89-f77c471284ab",
+      "id": "dba22400-fc19-47ef-902a-381565478a72"
+    },
+    {
+      "fact": "marriage",
+      "sourceId": "79f0dc64-6293-4ac4-acf9-5fdae67f7f74",
+      "relationshipId": "a0550d37-f270-4461-81c7-081aa0d3b38d",
+      "id": "f2418f73-b991-4224-8d74-066eb1242e73"
+    }
+  ],
+  "imports": [
+    {
+      "id": "81d459d7-d658-4aa1-9c7d-1d6441278082",
+      "fileName": "altbestand.ged",
+      "version": "7.0",
+      "text": "0 HEAD\n1 GEDC\n2 VERS 7.0\n0 @I1@ INDI\n1 NAME Anna /Beispiel/\n2 SOUR @S1@\n1 NAME Anna /Altname/\n2 TYPE MAIDEN\n1 SEX F\n1 BIRT\n2 DATE 1900\n2 SOUR @S1@\n3 PAGE S. 5\n1 BURI\n2 PLAC Ulm\n2 SOUR @S2@\n1 NOTE Erste Zeile\n2 CONT Zweite Zeile\n0 @I2@ INDI\n1 NAME Bert /Beispiel/\n0 @I3@ INDI\n1 NAME Clara /Beispiel/\n0 @F1@ FAM\n1 HUSB @I2@\n1 WIFE @I1@\n1 CHIL @I3@\n1 MARR\n2 DATE 1925\n2 SOUR @S1@\n0 @S1@ SOUR\n1 TITL Kirchenbuch\n0 @S2@ SOUR\n1 TITL Friedhofsbuch\n0 TRLR\n",
+      "mapping": [
+        {
+          "sourceId": "@I1@",
+          "personId": "54155e16-56e9-4448-8f89-f77c471284ab"
+        },
+        {
+          "sourceId": "@I2@",
+          "personId": "3c51ef5b-db67-4929-87c9-7986a5a0b4c6"
+        },
+        {
+          "sourceId": "@I3@",
+          "personId": "fc4a90a9-ec22-406b-9fde-56b179919bda"
+        }
+      ],
+      "importedAt": "2026-12-29T10:37:26.684Z"
+    }
+  ]
+}

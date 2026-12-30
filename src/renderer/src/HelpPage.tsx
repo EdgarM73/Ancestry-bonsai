@@ -1,29 +1,56 @@
 import type { ReactNode } from 'react'
-import type { Place } from './runtime'
+import { inAndroidApp, type Place } from './runtime'
 import { useEditing } from './permissions'
+import { sectionTitle, type SettingsSection } from './settings-sections'
+
+/** Aufgeklappte Themen bleiben offen, damit „Zurück“ nach einem Link wieder an dieselbe Stelle führt. */
+const openTopics = new Set<string>()
 
 function Topic({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="card help-topic">
+    <details className="card help-topic" open={openTopics.has(title)} onToggle={({ currentTarget }) => {
+      if (currentTarget.open) openTopics.add(title)
+      else openTopics.delete(title)
+    }}>
       <summary>{title}</summary>
       {children}
     </details>
   )
 }
 
+const appNote = 'Alle Angaben liegen in dieser App auf Ihrem Handy. Sie werden nicht übertragen, solange Sie den Geräteabgleich nicht '
+  + 'einrichten; danach gehen sie verschlüsselt an Ihren Server und die anderen Geräte. Wer die App oder ihre '
+  + 'Daten löscht, löscht auch den Stammbaum auf dem Handy. Erstellen Sie deshalb regelmäßig eine Sicherung an einem anderen Ort.'
+
 const storageNotes: Record<Place, string> = {
   browser: 'Alle Angaben liegen nur in diesem Browser und werden nicht übertragen. Sie gehen verloren, wenn dessen '
-    + 'Websitedaten gelöscht werden. Bewahren Sie Ihre GEDCOM-Datei deshalb auf.',
-  desktop: 'Alle Angaben liegen nur auf diesem Computer und werden nicht übertragen, solange Sie keinen Geräteabgleich '
-    + 'einrichten. Dieser legt sie verschlüsselt in den Ordner, den Sie wählen.',
+    + 'Websitedaten gelöscht werden. Erstellen Sie deshalb regelmäßig eine Sicherung.',
+  desktop: 'Alle Angaben liegen nur auf diesem Computer und werden nicht übertragen, solange Sie weder den Geräteabgleich '
+    + 'noch den Personenabgleich oder den KI-Zugang einrichten. Was dabei den Computer verlässt, steht dort in den Einstellungen.',
   server: 'Alle Angaben liegen auf dem Server, auf dem diese Anwendung läuft. Wer ihn bearbeiten darf, sieht und '
     + 'ändert den ganzen Stammbaum, auch private Personen. Wer nur ansehen darf, sieht keine privaten Personen.'
 }
 
+interface HelpPageProps {
+  place: Place
+  canManage?: boolean
+  /** Bereiche der Einstellungen, die es hier gibt; nur zu ihnen führen Links. */
+  sections: SettingsSection[]
+  /** Ohne Bereich die Übersicht. */
+  onOpenSettings: (section?: SettingsSection) => void
+}
+
 /** Nicht alles gibt es überall; die Hilfe nennt nur, was hier vorhanden ist. */
-export function HelpPage({ place, canManage = true }: { place: Place; canManage?: boolean }) {
-  const inBrowser = place === 'browser'
+export function HelpPage({ place, canManage = true, sections, onOpenSettings }: HelpPageProps) {
   const editing = useEditing()
+  const link = (label: string, section?: SettingsSection): ReactNode => (
+    <button type="button" className="link-button in-text" onClick={() => onOpenSettings(section)}>{label}</button>
+  )
+  /** Nur für Bereiche auf diesem Gerät; Wege auf einem anderen bleiben Text. */
+  const path = (section: SettingsSection, before = 'Einstellungen → '): ReactNode => {
+    const label = before + sectionTitle(section, place)
+    return sections.includes(section) ? link(label, section) : `„${label}“`
+  }
   return (
     <div className="help-page">
       <h2>Hilfe</h2>
@@ -35,19 +62,19 @@ export function HelpPage({ place, canManage = true }: { place: Place; canManage?
           <li>Unter „Stammbaum“ das Ergebnis ansehen.</li>
         </ol>
         {canManage && <p>Haben Sie schon einen Stammbaum in einem anderen Programm, exportieren Sie ihn dort als GEDCOM-Datei
-          und öffnen Sie diese unter „{inBrowser ? 'Import' : 'Import und Export'}“.</p>}
+          und öffnen Sie diese unter „Import und Export“.</p>}
       </Topic>}
       {editing && <Topic title="Unsichere Angaben">
         <p>Ein Datum dürfen Sie frei eintragen, zum Beispiel „um 1900“. Ist ein Ort eingetragen, lässt er sich unter
           „Genauigkeit“ als ungefähr oder unsicher kennzeichnen; beim Geburtsort steht das Feld unter „Weitere
-          Angaben“.{inBrowser ? '' : ' Andere Programme übernehmen diese Kennzeichnung aus einer GEDCOM-Datei meist nicht.'}</p>
+          Angaben“. Andere Programme übernehmen diese Kennzeichnung aus einer GEDCOM-Datei meist nicht.</p>
       </Topic>}
       <Topic title="Personen finden">
         <p>Die Suche oben findet Namen, Geburtsorte und Geburtsdaten. In der Personenliste grenzen Filter wie
           Nachname, Geburtsjahr oder Geburtsort die Anzeige ein. „Vorfahren auflisten“ und „Nachkommen auflisten“
           auf der Seite einer Person zeigen nur deren Zweig.</p>
       </Topic>
-      {!inBrowser && editing && (
+      {editing && (
         <Topic title="Doppelte Personen zusammenführen">
           <p>Öffnen Sie eine der beiden Personen und drücken Sie „Zusammenführen“. Nach der Auswahl des zweiten Eintrags
             stehen beide nebeneinander; wo sie sich widersprechen, wählen Sie die richtige Angabe. Beziehungen, Ereignisse,
@@ -70,19 +97,18 @@ export function HelpPage({ place, canManage = true }: { place: Place; canManage?
         <p>Bei mehr als 500 Personen erscheint ein Ausschnitt rund um die ausgewählte Person.</p>
       </Topic>
       {editing && <Topic title="Gelöschtes zurückholen">
-        <p>Direkt nach dem Löschen hilft „Rückgängig“. Später finden Sie Personen, Quellen{inBrowser ? '' : ', Medien'} und
+        <p>Direkt nach dem Löschen hilft „Rückgängig“. Später finden Sie Personen, Quellen, Medien und
           Belege auf der jeweiligen Seite über „Entfernte Personen“ oder „Gelöschte …“. Gelöschte
           Beziehungen lassen sich nicht zurückholen.</p>
       </Topic>}
-      {!inBrowser && (
-        <>
+      <>
           {canManage && <Topic title="GEDCOM weitergeben">
             <p>Unter „Import und Export“ wählen Sie den Umfang und was mit privaten Personen geschieht. Ein
               Familienzweig enthält entweder die Vorfahren einer Person oder ihre Nachkommen mit deren Partnern. Kann etwas nicht mitgegeben werden, zeigt die App vorher eine Liste. Die Datei ist
               nicht verschlüsselt.</p>
           </Topic>}
           {place === 'desktop' && <Topic title="Auf mehreren Computern arbeiten">
-            <p>Unter „Einstellungen → Geräteabgleich“ verbinden Sie eigene Computer über einen gemeinsamen Ordner, etwa in
+            <p>Unter {path('sync')} verbinden Sie eigene Computer über einen gemeinsamen Ordner, etwa in
               OneDrive oder Google Drive. Beginnen Sie auf dem Gerät, dessen Stammbaum gelten soll. Auf jedem weiteren wählen Sie
               denselben Ordner und geben das Kennwort ein; ein dort vorhandener Stammbaum wird gesichert und ersetzt.</p>
             <p>Ihre eigenen Änderungen legt die App beim Start, kurz nach dem Speichern und beim Beenden im Ordner ab. Jede
@@ -90,35 +116,51 @@ export function HelpPage({ place, canManage = true }: { place: Place; canManage?
               dieselbe Angabe verschieden geändert, entscheiden Sie. GEDCOM-Dateien importieren Sie am besten nur auf
               einem Gerät, sonst können Personen doppelt erscheinen.</p>
             <p>Alte Dateien im Ordner räumt die App auf, sobald alle Geräte sie übernommen haben. Entfernen Sie Geräte, die
-              Sie nicht mehr benutzen, unter „Einstellungen → Geräteabgleich“ aus der Liste.</p>
+              Sie nicht mehr benutzen, unter {path('sync')} aus der Liste.</p>
             <p>Statt eines Ordners geht auch ein eigener Server mit der Docker-Version. Den Verbindungscode dafür legen Sie im
-              Browser auf dem Server an, unter „Einstellungen → Desktop-Apps verbinden“.</p>
+              Browser auf dem Server an, unter „Einstellungen → Geräte verbinden“.</p>
+          </Topic>}
+          {inAndroidApp && <Topic title="Mit anderen Geräten abgleichen">
+            <p>Die App gleicht denselben Stammbaum über Ihren eigenen Server mit der Docker-Version ab. Legen Sie dort im Browser
+              unter „Einstellungen → Geräte verbinden“ einen QR-Code an und scannen Sie ihn hier unter {path('sync')}. Ohne Kamera geht es mit einem Verbindungscode und dem Kennwort. Ein Stammbaum, der schon in der App liegt, wird dabei gesichert und ersetzt.</p>
+            <p>Bearbeiten können Sie überall, auch ohne Verbindung. Erreicht das Handy den Server, etwa zu Hause, überträgt es
+              Ihre Änderungen und fragt, ob es die der anderen übernehmen soll. Das geschieht beim Öffnen, kurz nach dem
+              Speichern und jede Minute, solange die App offen ist. Haben zwei Geräte dieselbe Angabe verschieden geändert,
+              entscheiden Sie.</p>
+            <p>Geht das Handy verloren, widerrufen Sie seinen Zugang auf dem Server unter „Geräte verbinden“.</p>
+          </Topic>}
+          {place === 'desktop' && <Topic title="Gemeinsame Personen mit anderen Stammbäumen finden">
+            <p>Mit Einladungen zum Personenabgleich erfahren Sie, ob in einem fremden Stammbaum wahrscheinlich dieselbe Person
+              steht. Fügen Sie beide Einladungen unter {path('match')} ein und laden Sie danach hoch.</p>
+            <p>Übertragen werden Kennzeichen, keine Namen oder Daten. Private und möglicherweise lebende Personen nehmen nicht
+              teil. Nach Änderungen am Stammbaum laden Sie bitte erneut hoch, von selbst geschieht das nicht.</p>
+            <p>Bei einem Treffer können Sie Kontaktangaben freigeben. Der andere sieht sie erst, wenn er ebenfalls zustimmt.</p>
           </Topic>}
           {place === 'server' && editing && <Topic title="Gemeinsam arbeiten">
             <p>Mehrere Personen können den Stammbaum gleichzeitig benutzen. Fremde Änderungen erscheinen nach spätestens
               einer Minute, aber nicht, solange ein Formular offen ist. Hat inzwischen jemand anderes etwas geändert, weist
               Sie die App beim Speichern darauf hin; ein zweiter Versuch übernimmt, was Sie geändert haben.</p>
-            {canManage ? <p>Unter „Einstellungen → Geräteabgleich“ gleicht der Server denselben Stammbaum mit Desktop-Apps ab.
-              Legen Sie dafür unter „Desktop-Apps verbinden“ je Gerät einen Verbindungscode an.</p>
-              : <p>Import, Export, Sicherung und den Abgleich mit Desktop-Apps übernimmt, wer den Server verwaltet.</p>}
+            {canManage ? <p>Unter {path('sync')} gleicht der Server denselben Stammbaum mit Desktop-Apps und Handys ab.
+              Legen Sie dafür unter {path('access', '')} je Gerät einen QR-Code oder einen Verbindungscode an. Verwandte und Bekannte
+              laden Sie unter {path('invite', '')} ein; sie sehen den Stammbaum im Browser.</p>
+              : <p>Import, Export, Sicherung und den Abgleich mit anderen Geräten übernimmt, wer den Server verwaltet.</p>}
           </Topic>}
           {canManage && <Topic title="Daten sichern">
             <p>Erstellen Sie unter „Sicherung“ regelmäßig eine Sicherung und bewahren Sie sie an einem anderen Ort auf,
               etwa auf einem USB-Stick. Bilddateien sind darin nicht enthalten und müssen eigens gesichert werden. Das
               Wiederherstellen ersetzt den ganzen Bestand.</p>
           </Topic>}
-        </>
-      )}
+      </>
       {place === 'desktop' && (
         <Topic title="Datenordner ändern">
-          <p>Unter „Einstellungen“ zieht der Stammbaum in einen anderen Ordner um; der bisherige Stand bleibt als Kopie
+          <p>Unter {path('storage')} zieht der Stammbaum in einen anderen Ordner um; der bisherige Stand bleibt als Kopie
             am alten Ort. Liegt im neuen Ordner schon ein Stammbaum, können Sie ihn öffnen. Bei der portablen Version
             liegen die Daten immer neben der Programmdatei.</p>
         </Topic>
       )}
       <Topic title="Datenschutz">
-        {editing ? <p>{storageNotes[place]}
-          {' '}Kennzeichnen Sie lebende Personen als privat. Unter „Einstellungen“ lassen sich private Personen
+        {editing ? <p>{inAndroidApp ? appNote : storageNotes[place]}
+          {' '}Kennzeichnen Sie lebende Personen als privat. Unter {link('Einstellungen')} lassen sich private Personen
           ausblenden.</p>
           : <p>Sie können den Stammbaum ansehen, aber nicht ändern. Private Personen und alles, was zu ihnen gehört, sind hier
             nicht enthalten. Fehlt etwas oder stimmt es nicht, wenden Sie sich an die Person, die den Stammbaum führt.</p>}

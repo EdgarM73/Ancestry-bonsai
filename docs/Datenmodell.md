@@ -95,7 +95,9 @@ Beim Start aktualisiert die App ältere Datenbanken in einem Schritt. Vorher ent
 
 ## Browser-Variante
 
-Die Browser-Variante speichert dieselben Typen aus `types.ts` in IndexedDB (`ancestry-bonsai-mobile`). Ereignisse und Namen liegen dort im Datensatz der Person oder Beziehung.
+Die Browser-Variante benutzt dieselbe SQLite-Datenbank mit demselben Schema und demselben Code aus `src/main`. SQLite läuft dort als WebAssembly in einem Web Worker (`src/mobile`), die Datei liegt im geschützten Speicher des Browsers (Origin Private File System). Eine Sicherung vor einer Migration liegt dort im Ordner `sicherungen`.
+
+Früher lagen die Angaben in IndexedDB (`ancestry-bonsai-mobile`). Beim ersten Start übernimmt die App sie in eine noch leere Datenbank; die alte Ablage bleibt unverändert stehen, bis die Websitedaten gelöscht werden.
 
 ## Abweichungen vom Entwurf
 

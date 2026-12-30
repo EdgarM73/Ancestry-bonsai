@@ -1,0 +1,65 @@
+# Personenabgleich für einen eingeladenen Kreis, siehe docs/Personenabgleich-Betrieb.md
+#
+# Zwei getrennte Dienste mit eigenen Netzen und Daten. Der Schlüssel darf nie dort liegen, wo der Austauschserver oder
+# dessen Sicherung ihn erreicht.
+name: personenabgleich
+
+x-service: &service
+  image: ancestry-bonsai-personenabgleich:1
+  build: { context: ., dockerfile: Dockerfile.match-server }
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 768m
+  pids_limit: 64
+  logging:
+    driver: local
+    options: { max-size: "5m", max-file: "3" }
+
+# Verwaltungsseiten, nur mit eingetragener Adresse. Sie haben einen eigenen Anschluss und gehören nicht ins Internet.
+x-admin: &admin
+  OIDC_ISSUER: ${ABGLEICH_OIDC_ISSUER:-}
+  ROLE_ADMIN_GROUP: ${ABGLEICH_ADMIN_GROUP:-}
+  ADMIN_PORT: "8081"
+
+services:
+  schluessel:
+    <<: *service
+    command: [schluessel]
+    environment:
+      <<: *admin
+      ORIGIN: ${SCHLUESSEL_ORIGIN:-}
+      QUOTA: ${SCHLUESSEL_QUOTA:-}
+      ADMIN_ORIGIN: ${SCHLUESSEL_ADMIN_ORIGIN:-}
+      OIDC_CLIENT_ID: ${SCHLUESSEL_OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${SCHLUESSEL_OIDC_CLIENT_SECRET:-}
+    ports: ["127.0.0.1:${SCHLUESSEL_PORT:-8091}:8080", "127.0.0.1:${SCHLUESSEL_ADMIN_PORT:-8093}:8081"]
+    volumes: ["schluessel:/data"]
+    networks: [schluessel]
+
+  austausch:
+    <<: *service
+    command: [austausch]
+    environment:
+      <<: *admin
+      ORIGIN: ${AUSTAUSCH_ORIGIN:-}
+      # Steht erst fest, wenn der Schlüsseldienst einmal gelaufen ist.
+      PUBLIC_KEY: ${AUSTAUSCH_PUBLIC_KEY:-}
+      MAX_ENTRIES: ${AUSTAUSCH_MAX_ENTRIES:-}
+      UPLOADS_PER_DAY: ${AUSTAUSCH_UPLOADS_PER_DAY:-}
+      ADMIN_ORIGIN: ${AUSTAUSCH_ADMIN_ORIGIN:-}
+      OIDC_CLIENT_ID: ${AUSTAUSCH_OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${AUSTAUSCH_OIDC_CLIENT_SECRET:-}
+    ports: ["127.0.0.1:${AUSTAUSCH_PORT:-8092}:8080", "127.0.0.1:${AUSTAUSCH_ADMIN_PORT:-8094}:8081"]
+    volumes: ["austausch:/data"]
+    networks: [austausch]
+
+networks:
+  schluessel:
+  austausch:
+
+volumes:
+  schluessel:
+  austausch:

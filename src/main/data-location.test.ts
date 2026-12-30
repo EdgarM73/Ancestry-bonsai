@@ -168,7 +168,8 @@ describe('Wechsel des Datenordners', () => {
     state.database.close()
   })
 
-  it('verschiebt nicht, solange ein anderes Fenster den Bestand geöffnet hat', () => {
+  // Die Nachbildung öffnet eine Datei nicht zweimal; den Datenordner gibt es ohnehin nur auf dem Desktop.
+  it.skipIf(process.env['SQLITE_WASM'])('verschiebt nicht, solange ein anderes Fenster den Bestand geöffnet hat', () => {
     const { target, other, state, change } = openTree()
     const second = openDatabase(state.path)
     expect(() => change(target)).toThrow('anderen Programmfenster')

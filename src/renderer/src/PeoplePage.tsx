@@ -61,7 +61,7 @@ export function PeoplePage({ people, relationships, state, onState, onOpen, onCr
       </div>
       {people.length === 0 ? <p>Noch keine Personen vorhanden.</p> : (
         <>
-          <div className="list-tools">
+          <div className={`list-tools people-tools ${showFilters ? 'open' : ''}`}>
             <SearchField label="Personen suchen" placeholder="Name, Geburtsort oder Datum" value={filter.query}
               onChange={(query) => change({ query })} />
             <label>
@@ -89,7 +89,8 @@ export function PeoplePage({ people, relationships, state, onState, onOpen, onCr
             </label>
             <button type="button" aria-expanded={showFilters} aria-controls="person-filters"
               onClick={() => onState({ ...state, showFilters: !showFilters })}>
-              Weitere Filter{filterCount > 0 && ` (${filterCount} aktiv)`}
+              <span className="wide-only">Weitere Filter</span><span className="narrow-only">Filter</span>
+              {filterCount > 0 && ` (${filterCount} aktiv)`}
             </button>
             {limited && <button type="button" onClick={reset}>Filter zurücksetzen</button>}
           </div>
@@ -159,7 +160,7 @@ export function PeoplePage({ people, relationships, state, onState, onOpen, onCr
           {found.length === 0 ? (
             <p>Keine Person passt zu Suche und Filtern.</p>
           ) : (
-            <table className="people-table">
+            <table className="people-table people-list">
               <thead>
                 <tr><th>Name</th><th>Geboren</th><th>Gestorben</th><th className="wide-only">Geburtsort</th></tr>
               </thead>

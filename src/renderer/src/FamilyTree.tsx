@@ -3,12 +3,15 @@ import type { KeyboardEvent, PointerEvent } from 'react'
 import { formatLifeDates, shortenDate } from '../../shared/life-event'
 import { displayName } from '../../shared/person-name'
 import type { Person, Relationship } from '../../shared/types'
+import { useFontScale } from './font-scale'
 import { cardHeight, cardWidth, layoutFamilyTree, peopleByProximity } from './tree-layout'
 
 const maxPeople = 500
 const minScale = 0.05
 const maxScale = 2
 const readableScale = 0.6
+/** Auf dem Handy passen so etwa zwei Karten nebeneinander. */
+const narrowScale = 0.8
 const padding = 40
 
 interface FamilyTreeProps {
@@ -27,11 +30,28 @@ interface Anchor {
   viewY: number
 }
 
+function limitScale(scale: number): number {
+  return Math.min(maxScale, Math.max(minScale, scale))
+}
+
+/** Abstand und Mitte zweier Finger im sichtbaren Bereich. */
+function fingers(element: HTMLElement, touches: TouchList) {
+  const [first, second] = [touches[0], touches[1]]
+  const bounds = element.getBoundingClientRect()
+  return {
+    distance: Math.max(1, Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY)),
+    x: (first.clientX + second.clientX) / 2 - bounds.left,
+    y: (first.clientY + second.clientY) / 2 - bounds.top
+  }
+}
+
 export function FamilyTree({ people, relationships, selectedPersonId, onSelect, onOpen }: FamilyTreeProps) {
   const viewport = useRef<HTMLDivElement>(null)
   const anchor = useRef<Anchor | null>(null)
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
-  const [scale, setScale] = useState(1)
+  const pinch = useRef<{ distance: number; scale: number; treeX: number; treeY: number } | null>(null)
+  const [scale, setScale] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? narrowScale : 1)
 
   // Nur bei mehr als 500 Personen hängt der Ausschnitt von der Auswahl ab.
   const sectionStart = people.length > maxPeople ? selectedPersonId : null
@@ -47,23 +67,44 @@ export function FamilyTree({ people, relationships, selectedPersonId, onSelect, 
       : relationship.toPersonId === selectedPersonId ? [relationship.fromPersonId] : []
   )), [relationships, selectedPersonId])
 
-  const contentWidth = layout.width + 2 * padding
-  const contentHeight = layout.height + 2 * padding
+  // Karten und Abstände wachsen mit der Schrift; sonst wäre der zweite Teil langer Namen abgeschnitten.
+  const { probe, fontScale } = useFontScale()
+  const contentWidth = layout.width * fontScale + 2 * padding
+  const contentHeight = layout.height * fontScale + 2 * padding
+
+  /** Punkt des Baums unter einer Stelle des sichtbaren Bereichs. */
+  function treePoint(element: HTMLElement, x: number, y: number) {
+    // Ein schmaler Baum steht mittig; dieser Rand gehört nicht zum Baum.
+    const margin = Math.max(0, (element.clientWidth - contentWidth * scale) / 2)
+    return { treeX: (element.scrollLeft + x - margin) / scale, treeY: (element.scrollTop + y) / scale }
+  }
+
+  function startPinch(element: HTMLElement, touches: TouchList) {
+    const { distance, x, y } = fingers(element, touches)
+    pinch.current = { distance, scale, ...treePoint(element, x, y) }
+  }
+
+  function movePinch(element: HTMLElement, touches: TouchList) {
+    if (!pinch.current) return
+    const { distance, x, y } = fingers(element, touches)
+    const { treeX, treeY } = pinch.current
+    const next = limitScale(pinch.current.scale * distance / pinch.current.distance)
+    if (next === scale) {
+      element.scrollLeft = treeX * scale - x
+      element.scrollTop = treeY * scale - y
+      return
+    }
+    anchor.current = { treeX, treeY, viewX: x, viewY: y }
+    setScale(next)
+  }
 
   function zoomTo(nextScale: number, viewX?: number, viewY?: number) {
     const element = viewport.current
     if (!element) return
     const x = viewX ?? element.clientWidth / 2
     const y = viewY ?? element.clientHeight / 2
-    // Ein schmaler Baum steht mittig; dieser Rand gehört nicht zum Baum.
-    const margin = Math.max(0, (element.clientWidth - contentWidth * scale) / 2)
-    anchor.current = {
-      treeX: (element.scrollLeft + x - margin) / scale,
-      treeY: (element.scrollTop + y) / scale,
-      viewX: x,
-      viewY: y
-    }
-    setScale(Math.min(maxScale, Math.max(minScale, nextScale)))
+    anchor.current = { ...treePoint(element, x, y), viewX: x, viewY: y }
+    setScale(limitScale(nextScale))
   }
 
   function showAll() {
@@ -78,8 +119,8 @@ export function FamilyTree({ people, relationships, selectedPersonId, onSelect, 
     const element = viewport.current
     const node = layout.nodes.find((entry) => entry.person.id === personId)
     if (!element || !node) return
-    element.scrollLeft = (node.x + cardWidth / 2 + padding) * scale - element.clientWidth / 2
-    element.scrollTop = (node.y + cardHeight / 2 + padding) * scale - element.clientHeight / 2
+    element.scrollLeft = ((node.x + cardWidth / 2) * fontScale + padding) * scale - element.clientWidth / 2
+    element.scrollTop = ((node.y + cardHeight / 2) * fontScale + padding) * scale - element.clientHeight / 2
   }
 
   function showSelection() {
@@ -91,8 +132,8 @@ export function FamilyTree({ people, relationships, selectedPersonId, onSelect, 
       return
     }
     anchor.current = {
-      treeX: node.x + cardWidth / 2 + padding,
-      treeY: node.y + cardHeight / 2 + padding,
+      treeX: (node.x + cardWidth / 2) * fontScale + padding,
+      treeY: (node.y + cardHeight / 2) * fontScale + padding,
       viewX: element.clientWidth / 2,
       viewY: element.clientHeight / 2
     }
@@ -123,7 +164,7 @@ export function FamilyTree({ people, relationships, selectedPersonId, onSelect, 
     }
     const [start] = [...counts].sort((left, right) => right[1] - left[1])
     centerPerson(start?.[0] ?? layout.nodes[0]?.person.id ?? null)
-  }, [layout])
+  }, [layout, fontScale])
 
   // React registriert Mausrad-Ereignisse passiv; zum Zoomen muss der Bildlauf unterbunden werden.
   const zoomRef = useRef(zoomTo)
@@ -144,6 +185,36 @@ export function FamilyTree({ people, relationships, selectedPersonId, onSelect, 
     }
     element.addEventListener('wheel', onWheel, { passive: false })
     return () => element.removeEventListener('wheel', onWheel)
+  }, [])
+
+  // Zwei Finger zoomen den Baum statt der ganzen Seite; auch dafür darf das Ereignis nicht passiv sein.
+  const pinchRef = useRef({ startPinch, movePinch })
+  pinchRef.current = { startPinch, movePinch }
+  useEffect(() => {
+    const element = viewport.current
+    if (!element) return
+    const onStart = (event: TouchEvent) => {
+      if (event.touches.length === 2) pinchRef.current.startPinch(element, event.touches)
+      else pinch.current = null
+    }
+    const onMove = (event: TouchEvent) => {
+      if (event.touches.length !== 2) return
+      if (event.cancelable) event.preventDefault()
+      pinchRef.current.movePinch(element, event.touches)
+    }
+    const onEnd = () => {
+      pinch.current = null
+    }
+    element.addEventListener('touchstart', onStart, { passive: true })
+    element.addEventListener('touchmove', onMove, { passive: false })
+    element.addEventListener('touchend', onEnd)
+    element.addEventListener('touchcancel', onEnd)
+    return () => {
+      element.removeEventListener('touchstart', onStart)
+      element.removeEventListener('touchmove', onMove)
+      element.removeEventListener('touchend', onEnd)
+      element.removeEventListener('touchcancel', onEnd)
+    }
   }, [])
 
   function onKeyDown(event: KeyboardEvent) {
@@ -176,12 +247,13 @@ export function FamilyTree({ people, relationships, selectedPersonId, onSelect, 
 
   return (
     <>
+      <span ref={probe} className="font-probe" aria-hidden="true">M</span>
       <div className="tree-zoom" role="group" aria-label="Darstellung">
         <button type="button" aria-label="Verkleinern" onClick={() => zoomTo(scale / 1.25)}>−</button>
-        <output aria-label="Zoomstufe">{Math.round(scale * 100)} %</output>
+        <output className="wide-only" aria-label="Zoomstufe">{Math.round(scale * 100)} %</output>
         <button type="button" aria-label="Vergrößern" onClick={() => zoomTo(scale * 1.25)}>+</button>
         <button type="button" onClick={showAll}>Ganzer Baum</button>
-        <button type="button" onClick={() => zoomTo(1)}>100 %</button>
+        <button type="button" className="wide-only" onClick={() => zoomTo(1)}>100 %</button>
         <button type="button" disabled={!selectedPersonId} onClick={showSelection}>
           Zur Auswahl
         </button>
@@ -210,14 +282,16 @@ export function FamilyTree({ people, relationships, selectedPersonId, onSelect, 
               <path
                 key={line.id}
                 d={line.path}
+                transform={fontScale === 1 ? undefined : `scale(${fontScale})`}
                 className={`tree-line ${line.type} ${highlighted ? 'highlighted' : ''}`}
               />
             )))}
           {layout.unconnectedY !== undefined && layout.unconnectedY > 0 && (
-            <text x={0} y={layout.unconnectedY - 16} className="tree-caption">Ohne Verbindung in dieser Ansicht</text>
+            <text x={0} y={(layout.unconnectedY - 16) * fontScale} className="tree-caption">Ohne Verbindung in dieser Ansicht</text>
           )}
           {layout.nodes.map(({ person, x, y }) => (
-            <foreignObject key={person.id} x={x} y={y} width={cardWidth} height={cardHeight}>
+            <foreignObject key={person.id} x={x * fontScale} y={y * fontScale}
+              width={cardWidth * fontScale} height={cardHeight * fontScale}>
               <button
                 type="button"
                 className={`person-card ${selectedPersonId === person.id ? 'selected' : ''} ${

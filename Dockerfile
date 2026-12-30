@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 # Ohne Skripte: Electron würde sonst sein Programm herunterladen, das hier niemand braucht.
 RUN npm ci --ignore-scripts --no-audit --no-fund
-COPY tsconfig.node.json tsconfig.web.json vite.server.config.mts electron.vite.config.ts ./
+COPY tsconfig.node.json tsconfig.web.json vite.server.config.mts electron.vite.config.ts vite.mobile.mts ./
 COPY src ./src
 RUN npm run build:server \
   && npm prune --omit=dev --ignore-scripts --no-audit --no-fund \

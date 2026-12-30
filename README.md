@@ -4,13 +4,15 @@ Ancestry Bonsai ist eine lokale Desktop-Anwendung für übersichtliche Stammbäu
 
 ## Aktueller Stand
 
-Aktuell ist Version 2.2.0. Neu sind Rollen auf dem Server und ein Lesezugang mit Passwort für Verwandte ohne Konto; für den Mac bleibt es bei 2.1.0 ([Versionshinweise](docs/Versionshinweise-2.2.0.md)). Version 2.1.0 brachte den Betrieb auf einem eigenen Server mit Docker und den KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
+Aktuell ist Version 2.3.0. Neu sind eine App für Android, Einladungen per QR-Code, ein KI-Zugang auf dem Server und eine Übersicht in den Einstellungen; ein fertiges Mac-Paket gibt es nur für 2.1.0 ([Versionshinweise](docs/Versionshinweise-2.3.0.md)). Version 2.2.0 brachte Rollen auf dem Server und einen Lesezugang mit Passwort für Verwandte ohne Konto ([Versionshinweise](docs/Versionshinweise-2.2.0.md)). Version 2.1.0 brachte den Betrieb auf einem eigenen Server mit Docker und den KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
 
 - lokale SQLite-Persistenz
 - eigene Seiten für Stammbaum, Personen, Beziehungen, Quellen, Medien, Import und Export, Sicherung, Einstellungen und Hilfe
 - Abgleich desselben Stammbaums zwischen mehreren eigenen Computern über einen gemeinsamen Ordner, verschlüsselt und mit Rückfrage
 - Zusammenführen doppelter Personen, das sich zurücknehmen lässt
 - KI-Zugang (MCP) in der Desktop-App: KI-Programme auf demselben Computer schlagen Personen aus Dokumenten vor, gespeichert wird erst nach einer Prüfung; direktes Ändern nur mit eigener Erlaubnis
+- eine [Android-App](docs/Installation.md#android), die offline bearbeitet und sich mit dem eigenen Server abgleicht
+- KI-Zugang auf dem Server: Claude im Web, auf dem Handy und andere Programme suchen und lesen nach einer Bestätigung im Browser ([Einrichtung](docs/Docker.md#ki-zugang))
 - eine Personenliste mit Filtern, Sortierung und seitenweiser Anzeige sowie eine Detailseite je Person
 - Anlegen, Bearbeiten, Löschen und Wiederherstellen von Personen, Quellen, Belegen und Medien, auch später über eigene Listen
 - Genauigkeit von Ortsangaben („ungefähr“ oder „unsicher“) bei allen Ereignissen
@@ -33,9 +35,9 @@ Noch nicht vollständig implementiert oder nachgewiesen sind unter anderem
 die Anzeige von Archiven und Zeugen
 und die produktive Signierung der Pakete.
 Die vorbereitete Web-/Mobilvariante ist nicht funktionsgleich mit der
-Desktopversion und noch nicht für die Veröffentlichung geeignet: Export, Medien und
-Sicherung fehlen dort, und die Angaben liegen nur im Speicher des Browsers. GEDCOM-Dateien
-lassen sich importieren; sie werden im Browser verarbeitet und nicht hochgeladen.
+Desktopversion und noch nicht für die Veröffentlichung geeignet: Geräteabgleich und die Anzeige von
+Bildern fehlen dort, und die Angaben liegen nur im Speicher des Browsers. Import, Export und Sicherung
+laufen ganz im Browser; nichts wird hochgeladen.
 
 Mit [Docker](docs/Docker.md) läuft Ancestry Bonsai auf einem eigenen Server mit Anmeldung über Pocket ID. Mehrere
 arbeiten dort am selben Stammbaum, und der Server gleicht sich mit Desktop-Apps ab. Eine
@@ -51,7 +53,9 @@ arbeiten dort am selben Stammbaum, und der Server gleicht sich mit Desktop-Apps 
 - [Abnahmeprotokoll](docs/Abnahmeprotokoll.md)
 - [Anforderungen](Requirement.md)
 - [Konzept Geräteabgleich](docs/Konzept-Geraeteabgleich.md) (technischer Aufbau; zwischen Windows und Mac über OneDrive erprobt)
-- [Konzept Rollen und Rechte](docs/Konzept-Rollen.md) (umgesetzt bis auf die Kontenliste)
+- [Konzept Personenabgleich](docs/Konzept-Personenabgleich.md) (Vergleich mit fremden Stammbäumen; [Dienste](docs/Personenabgleich-Betrieb.md) im Probebetrieb, Bedienung in der Desktop-App)
+- [Konzept Android-App](docs/Konzept-Android.md) (offline bearbeiten und abgleichen; seit Version 2.3.0 veröffentlicht; [Bauen](docs/Android-App.md))
+- [Konzept Rollen und Rechte](docs/Konzept-Rollen.md) (umgesetzt bis auf die Kontenliste; mit Einladungen für Verwandte)
 
 ## Voraussetzungen
 
@@ -181,7 +185,7 @@ npm run test:watch
 npm run test:coverage
 ```
 
-Die Tests prüfen unter anderem die Erkennung beider GEDCOM-Versionen, das Auslesen von Personen und das Wiederladen aus einer SQLite-Datenbank. `npm run test:coverage` misst zusätzlich die Testabdeckung und schlägt fehl, wenn sie unter den Vorgaben aus Requirement.md, Abschnitt 11.1, liegt. Lokale GEDCOM-Dateien unter `test/import` werden, falls vorhanden, mitgeprüft, aber nicht in das Repository aufgenommen.
+Die Tests prüfen unter anderem die Erkennung beider GEDCOM-Versionen, das Auslesen von Personen und das Wiederladen aus einer SQLite-Datenbank. `npm test` führt die Tests der Datenbank ein zweites Mal mit SQLite als WebAssembly aus, wie es die Browser-Variante benutzt (`npm run test:mobile`). `npm run test:coverage` misst zusätzlich die Testabdeckung und schlägt fehl, wenn sie unter den Vorgaben aus Requirement.md, Abschnitt 11.1, liegt. Lokale GEDCOM-Dateien unter `test/import` werden, falls vorhanden, mitgeprüft, aber nicht in das Repository aufgenommen.
 
 Zum Ausprobieren und Testen liegen drei Stammbäume mit erfundenen Figuren unter `test/beispiele`: `star-wars.ged` (GEDCOM 7.0, 45 Personen), `mittelerde.ged` (GEDCOM 5.5.1, 257 Personen) und `game-of-thrones.ged` (GEDCOM 7.0, 174 Personen). Sie gehören zum Repository und enthalten keine Daten echter Familien.
 
@@ -199,9 +203,9 @@ Die portable Windows-Version speichert ihre Daten im Ordner `Ancestry Bonsai Dat
 
 ## Datenschutz
 
-GEDCOM-Dateien und die lokale SQLite-Datenbank enthalten personenbezogene Daten. Diese werden standardmäßig lokal gespeichert und nicht automatisch übermittelt. Nur wenn Sie den Geräteabgleich einrichten, legt die App Änderungen verschlüsselt in dem Ordner ab, den Sie dafür wählen.
+GEDCOM-Dateien und die lokale SQLite-Datenbank enthalten personenbezogene Daten. Diese werden standardmäßig lokal gespeichert und nicht automatisch übermittelt. Nur wenn Sie den Geräteabgleich einrichten, legt die App Änderungen verschlüsselt in dem Ordner ab, den Sie dafür wählen. Der Personenabgleich überträgt erst nach Annahme von Einladungen und nur auf Knopfdruck Kennzeichen, keine Namen oder Daten; seine [Grenzen](docs/Konzept-Personenabgleich.md) sollten Sie vorher kennen. Die Datei `personenabgleich.sqlite` im Benutzerprofil (portable Version: im Datenordner) enthält dann Angaben aus dem Stammbaum im Klartext; Sicherungen nehmen sie nicht mit.
 
-Der KI-Zugang ist ab Werk aus. Eingeschaltet nimmt er nur Anfragen von diesem Computer mit gültigem Schlüssel an und liefert keine privaten Personen. Anlegen, ändern und löschen dürfen KI-Programme nur, wenn das eigens erlaubt ist; auch das ist ab Werk aus. Was das KI-Programm mit den übrigen Angaben macht, liegt außerhalb der App. In `ki-zugang.json` im Benutzerprofil (portable Version: im Datenordner) stehen Zustand, Erlaubnis zum Ändern, Port und die Prüfsumme des Schlüssels.
+Der KI-Zugang der Desktop-App ist ab Werk aus. Eingeschaltet nimmt er nur Anfragen von diesem Computer mit gültigem Schlüssel an und liefert keine privaten Personen. Anlegen, ändern und löschen dürfen KI-Programme nur, wenn das eigens erlaubt ist; auch das ist ab Werk aus. Was das KI-Programm mit den übrigen Angaben macht, liegt außerhalb der App. In `ki-zugang.json` im Benutzerprofil (portable Version: im Datenordner) stehen Zustand, Erlaubnis zum Ändern, Port und die Prüfsumme des Schlüssels.
 
 Das Verzeichnis `test/import` ist durch `.gitignore` von Git ausgeschlossen. Importdateien dürfen ohne gesonderte Freigabe nicht veröffentlicht oder weitergegeben werden.
 

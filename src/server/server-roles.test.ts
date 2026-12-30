@@ -14,13 +14,14 @@ const roleEnv = { ROLE_ADMIN_GROUP: 'verwalten', ROLE_EDITOR_GROUP: 'bearbeiten'
 
 /** Unabhängig von der Tabelle notiert, damit ein Versehen dort auffällt. */
 const adminOnly = [
-  'access:create', 'access:list', 'access:remove', 'backup:create', 'backup:restore', 'gedcom:check-export',
-  'gedcom:export', 'gedcom:import', 'gedcom:select', 'guest:remove', 'guest:set-password', 'guest:status', 'sync:join', 'sync:leave', 'sync:publish', 'sync:remove-device',
+  'access:create', 'access:list', 'access:pair', 'access:remove', 'ai:disable', 'ai:enable', 'backup:create', 'backup:restore', 'gedcom:check-export',
+  'gedcom:export', 'gedcom:import', 'gedcom:select', 'guest:remove', 'guest:set-password', 'guest:status', 'invite:create', 'invite:list',
+  'invite:remove', 'invite:renew', 'sync:join', 'sync:leave', 'sync:publish', 'sync:remove-device',
   'sync:select-folder', 'sync:set-up', 'sync:unlock'
 ]
 
 const viewerAllowed = [
-  'media:list', 'media:preview', 'people:list', 'relationships:list', 'session:end', 'session:info', 'settings:get',
+  'ai:remove', 'ai:status', 'media:list', 'media:preview', 'people:list', 'relationships:list', 'session:end', 'session:info', 'settings:get',
   'settings:save', 'sources:list', 'tree:revision'
 ]
 
@@ -78,7 +79,8 @@ describe('Rechte je Anfrage', () => {
     })
     const tree = new Tree(config, new EventLog('', () => {}))
     const known = [...tree.channels, 'session:info', 'session:end', 'gedcom:select', 'backup:restore',
-      'access:list', 'access:create', 'access:remove', 'guest:status', 'guest:set-password', 'guest:remove']
+      'access:list', 'access:create', 'access:pair', 'access:remove', 'invite:list', 'invite:create', 'invite:renew', 'invite:remove', 'guest:status', 'guest:set-password', 'guest:remove',
+      'ai:status', 'ai:enable', 'ai:disable', 'ai:remove']
     await tree.close()
     expect([...roleChannels].sort()).toEqual([...new Set(known)].sort())
     expect(roleChannels.filter((channel) => requiredRole(channel) === 'admin').sort()).toEqual(adminOnly)

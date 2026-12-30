@@ -3,6 +3,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fileNameOf, originalPath } from '../shared/media'
 import type { MediaPreview } from '../shared/types'
+import { toPreview, type Picture } from './sync-pictures'
 
 const maxPreviewSize = 40 * 1024 * 1024
 const isNetworkPath = (path: string): boolean => /^[\\/]{2}/.test(path)
@@ -46,7 +47,7 @@ export function mediaCandidates(file: string, folder: string | undefined, onlyFo
 }
 
 /** Erkennt darstellbare Bilder am Inhalt, denn der Name stammt aus einer fremden Datei. */
-function imageType(bytes: Buffer): string | undefined {
+export function imageType(bytes: Buffer): string | undefined {
   const text = bytes.toString('latin1', 0, 12)
   if (text.startsWith('\xFF\xD8\xFF')) return 'image/jpeg'
   if (text.startsWith('\x89PNG\r\n\x1A\n')) return 'image/png'
@@ -56,9 +57,12 @@ function imageType(bytes: Buffer): string | undefined {
   return undefined
 }
 
-export async function previewMedia(
-  file: string, folder: string | undefined, onlyFolder = false
-): Promise<MediaPreview> {
+export const previewMedia = async (file: string, folder: string | undefined, onlyFolder = false): Promise<MediaPreview> =>
+  toPreview(await readPicture(file, folder, onlyFolder))
+
+export async function readPicture(
+  file: string, folder: string | undefined, onlyFolder = false, maxBytes = maxPreviewSize
+): Promise<Picture> {
   const paths = readings(file)
   if (paths.some(isNetworkPath)) return { problem: 'Dateien auf anderen Rechnern im Netzwerk werden nicht geöffnet.' }
   if (paths.some(isWebAddress)) return { problem: 'Dateien aus dem Internet werden nicht geladen.' }
@@ -66,11 +70,11 @@ export async function previewMedia(
     try {
       const info = await stat(candidate)
       if (!info.isFile()) continue
-      if (info.size > maxPreviewSize) return { problem: 'Die Datei ist für eine Vorschau zu groß.' }
+      if (info.size > maxBytes) return { problem: 'Die Datei ist für eine Vorschau zu groß.' }
       const bytes = await readFile(candidate)
       const type = imageType(bytes)
       return type
-        ? { url: `data:${type};base64,${bytes.toString('base64')}` }
+        ? { type, bytes }
         : { problem: 'Für diese Datei gibt es keine Vorschau.' }
     } catch {
       // Nicht vorhanden oder nicht lesbar: der nächste Ort zählt.

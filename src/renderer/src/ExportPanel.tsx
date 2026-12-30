@@ -3,7 +3,7 @@ import { errorMessage } from '../../shared/error-message'
 import { formatLifeDates } from '../../shared/life-event'
 import { listName } from '../../shared/person-name'
 import { sortPeople } from '../../shared/person-search'
-import { place } from './runtime'
+import { inAndroidApp, place } from './runtime'
 import type { AppSettings, GedcomExportCheck, GedcomExportOptions, GedcomExportReport, Person } from '../../shared/types'
 
 interface ExportPanelProps {
@@ -119,7 +119,7 @@ export function ExportPanel({ people, settings, onStatus }: ExportPanelProps) {
       <div className="actions">
         <button type="button" className="primary" onClick={() => startExport(false)}
           disabled={exporting || check !== null || people.length === 0 || (direction !== 'all' && !branchPersonId)}>
-          {exporting ? 'Wird exportiert...' : place === 'server' ? 'Exportieren und herunterladen' : 'Speicherort wählen und exportieren'}
+          {exporting ? 'Wird exportiert...' : place !== 'desktop' && !inAndroidApp ? 'Exportieren und herunterladen' : 'Speicherort wählen und exportieren'}
         </button>
       </div>
       {check && (

@@ -1,15 +1,11 @@
 import type Database from 'better-sqlite3'
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { mkdir } from 'node:fs/promises'
-import { dirname, isAbsolute, join, relative } from 'node:path'
 import type { SyncTableName } from '../shared/sync-fields'
 import { NewerVersionError, assertPackage, assertStand, type SyncPackage } from '../shared/sync-package'
-import { isRemotePlace, parseConnectionCode, type SyncPlace } from '../shared/sync-place'
+import { isRemotePlace, parseConnectionCode, photoPath, picturePath, type SyncPlace } from '../shared/sync-place'
 import type {
   ConflictDecision, OpenConflicts, SyncDevice, SyncSelection, SyncSetupResult, SyncStateName, SyncStatus
 } from '../shared/types'
-import { createBackup } from './backup-service'
 import { currentSchemaVersion } from './schema'
 import {
   covers, highest, listStands, planCleanUp, readInfo, type DeviceInfo, type FolderContent, type Known, type StandRef
@@ -19,11 +15,12 @@ import {
   beginTree, createStand, incompleteFolderMessage, isOwnPackage, listConflicts, mergePackages, readOwnPackage, readSyncIdentity,
   replaceTree, resolveDeletion, resolveValue, stopSync
 } from './sync-db'
-import { LocalFiles, type SyncFiles } from './sync-files'
+import type { SyncFiles } from './sync-files'
 import {
-  deriveKey, isKeyFor, locateFolder, minPasswordLength, newSalt, readHeader, seal, SyncFolder, unseal, writeHeader,
+  deriveKey, isKeyFor, minPasswordLength, newSalt, readHeader, seal, SyncFolder, unseal, writeHeader,
   type SyncHeader
 } from './sync-folder'
+import { openPicture, sealPhoto, type Picture } from './sync-pictures'
 import { RemoteFiles, SyncPlaceError, type Fetch } from './sync-remote'
 
 /**
@@ -54,10 +51,33 @@ export interface KeyStore {
   reveal(text: string): Promise<string | undefined>
 }
 
+/** Was der Abgleich außerhalb der Datenbank ablegt. */
+export interface SyncStore {
+  readConfig(): string | undefined
+  /** Danach steht entweder die alte oder die neue Fassung vollständig da. */
+  writeConfig(text: string): void
+  removeConfig(): void
+  /** Die erste Sicherung eines Tages; das Ergebnis entfernt ältere und darf scheitern, ohne dass sie ungültig wird. */
+  backUpDaily(database: Database.Database): Promise<() => void>
+  /** Liefert, wo die Sicherung liegt. */
+  backUpBefore(database: Database.Database): Promise<string>
+}
+
+/** Gemeinsame Ordner auf dem Datenträger; auf dem Handy gibt es sie nicht. */
+export interface SyncFolders {
+  isFolder(text: string): boolean
+  open(folder: string, shared?: boolean): SyncFiles
+  /** Findet den Abgleich im gewählten Ordner selbst oder in seinem Unterordner. */
+  locate(selected: string): Promise<{ folder: string; header?: SyncHeader }>
+  /** Ob im gewählten Ordner die Datenbank der App liegt. */
+  holdsDatabase(selected: string): boolean
+}
+
 export interface SyncServiceOptions {
   database: () => Database.Database
-  databasePath: () => string
-  configPath: () => string
+  store: SyncStore
+  /** Fehlt, wenn der Abgleich nur über einen Server geht. */
+  folders?: SyncFolders
   deviceName: string
   keys: KeyStore
   /** Der Server hat genau einen Ort, den seine Einstellungen bestimmen, und legt ihn für andere Benutzer offen. */
@@ -72,18 +92,17 @@ export interface SyncServiceOptions {
   onSuccess?: (action: string, details: Record<string, number>) => void
 }
 
-const backupFolderName = 'sicherungen-abgleich'
-const keptDailyBackups = 7
 const defaultCleanUpFrom = 50
 const unknownName = 'Unbekanntes Gerät'
 /** Bindet den verschlüsselten Zugang an seinen Zweck. */
 const accessPlace = 'zugang'
 const wrongPassword = 'Das Kennwort stimmt nicht.'
 
-function isConfig(value: unknown): value is SyncConfig {
+function isConfig(value: unknown, folders?: SyncFolders): value is SyncConfig {
   const config = value as Partial<SyncConfig> | null
   return typeof config === 'object' && config !== null && typeof config.folder === 'string'
-    && (isRemotePlace(config.folder) ? typeof config.access === 'string' && typeof config.salt === 'string' : isAbsolute(config.folder))
+    && (isRemotePlace(config.folder) ? typeof config.access === 'string' && typeof config.salt === 'string'
+      : folders?.isFolder(config.folder) === true)
     && typeof config.tree === 'string' && typeof config.device === 'string'
     && typeof config.known === 'object' && config.known !== null
     && (config.key === undefined || typeof config.key === 'string') && Array.isArray(config.notDuplicates)
@@ -93,7 +112,7 @@ const countPeople = (database: Database.Database): number =>
   database.prepare('SELECT count(*) FROM people WHERE deleted_at IS NULL').pluck().get() as number
 
 /** Ändert sich mit jedem Schreiben, gleich ob durch diese oder eine andere Verbindung. */
-const changeMark = (database: Database.Database): string =>
+export const changeMark = (database: Database.Database): string =>
   `${database.pragma('data_version', { simple: true })}/${database.prepare('SELECT total_changes()').pluck().get()}`
 
 /** Führt den Abgleich über den gemeinsamen Ordner; alle Schritte laufen nacheinander. */
@@ -133,11 +152,10 @@ export class SyncService {
   }
 
   private readConfig(): SyncConfig | undefined {
-    const path = this.options.configPath()
-    if (!existsSync(path)) return undefined
     try {
-      const config: unknown = JSON.parse(readFileSync(path, 'utf8'))
-      if (isConfig(config)) {
+      const text = this.options.store.readConfig()
+      const config: unknown = text && JSON.parse(text)
+      if (isConfig(config, this.options.folders)) {
         const { removed, cleaned } = readInfo(config)
         const folder = this.options.fixedFolder?.path() ?? config.folder
         return { ...config, folder, removed, cleaned }
@@ -149,15 +167,7 @@ export class SyncService {
   }
 
   private saveConfig(config: SyncConfig): void {
-    const path = this.options.configPath()
-    const temporary = `${path}.${randomUUID()}.tmp`
-    mkdirSync(dirname(path), { recursive: true })
-    try {
-      writeFileSync(temporary, JSON.stringify(config), { flag: 'wx', mode: 0o600 })
-      renameSync(temporary, path)
-    } finally {
-      rmSync(temporary, { force: true })
-    }
+    this.options.store.writeConfig(JSON.stringify(config))
   }
 
   private reset(): void {
@@ -220,14 +230,19 @@ export class SyncService {
     return this.key
   }
 
+  private requireFolders(): SyncFolders {
+    if (!this.options.folders) throw new Error('Auf diesem Gerät geht der Abgleich nur über einen Server.')
+    return this.options.folders
+  }
+
   private filesAt({ folder, access }: SyncPlace): SyncFiles {
-    if (!isRemotePlace(folder)) return new LocalFiles(folder, this.options.fixedFolder?.shared)
+    if (!isRemotePlace(folder)) return this.requireFolders().open(folder, this.options.fixedFolder?.shared)
     if (!access) throw new SyncPlaceError('Der Zugang zum Server fehlt. Sie brauchen einen neuen Verbindungscode.')
     return new RemoteFiles(folder, access, this.options.fetch ?? fetch)
   }
 
-  private placeOf({ folder, access }: SyncConfig, key: Buffer | undefined): SyncPlace {
-    const opened = access && key ? unseal(key, accessPlace, Buffer.from(access, 'base64')) : undefined
+  private async placeOf({ folder, access }: SyncConfig, key: Buffer | undefined): Promise<SyncPlace> {
+    const opened = access && key ? await unseal(key, accessPlace, Buffer.from(access, 'base64')) : undefined
     return { folder, access: opened?.toString('utf8') }
   }
 
@@ -267,7 +282,7 @@ export class SyncService {
         || Object.entries(config.known).some(([device, seq]) => (identity.known[device] ?? 0) < seq)) {
         return this.status('diverged', config)
       }
-      const files = this.filesAt(this.placeOf(config, key))
+      const files = this.filesAt(await this.placeOf(config, key))
       const header = await readHeader(files)
       if (!header) return this.status('unreachable', config, 'Dort fehlt die Datei „abgleich.json“.')
       if (header.tree !== config.tree) return this.status('replaced', config)
@@ -491,40 +506,29 @@ export class SyncService {
     }
   }
 
-  private get backupFolder(): string {
-    return join(dirname(this.options.databasePath()), backupFolderName)
-  }
-
   private async backupOfToday(): Promise<void> {
-    const daily = /^taeglich-\d{4}-\d{2}-\d{2}\.abk$/
-    const path = join(this.backupFolder, `taeglich-${new Date().toISOString().slice(0, 10)}.abk`)
-    if (existsSync(path)) return
+    let removeOld: () => void
     try {
-      await mkdir(this.backupFolder, { recursive: true })
-      await createBackup(this.database, path)
+      removeOld = await this.options.store.backUpDaily(this.database)
     } catch (cause) {
       // Der Fehler betrifft den eigenen Datenträger, nicht den gemeinsamen Ordner.
       throw new Error('Vor dem Übernehmen ließ sich keine Sicherung anlegen. Ist im Datenordner genug Platz frei?', { cause })
     }
-    const old = readdirSync(this.backupFolder).filter((name) => daily.test(name)).sort().slice(0, -keptDailyBackups)
-    for (const name of old) rmSync(join(this.backupFolder, name), { force: true })
+    removeOld()
   }
 
   /** Vor jedem Schritt, der den ganzen Bestand betrifft. */
-  private async backupBefore(): Promise<string> {
-    await mkdir(this.backupFolder, { recursive: true })
-    const path = join(this.backupFolder, `vor-einrichten-${new Date().toISOString().replace(/[:.]/g, '-')}.abk`)
-    await createBackup(this.database, path)
-    return path
+  private backupBefore(): Promise<string> {
+    return this.options.store.backUpBefore(this.database)
   }
 
   selectFolder(selected: string): Promise<SyncSelection> {
     return this.serial(async () => {
-      const inside = relative(dirname(this.options.databasePath()), selected)
-      if (!this.options.fixedFolder && (inside === '' || (!inside.startsWith('..') && !isAbsolute(inside)))) {
+      const folders = this.requireFolders()
+      if (!this.options.fixedFolder && folders.holdsDatabase(selected)) {
         throw new Error('Das ist der Datenordner der App. Bitte einen Ordner wählen, den Ihr Cloud-Dienst überträgt.')
       }
-      const { folder, header } = await locateFolder(selected)
+      const { folder, header } = await folders.locate(selected)
       this.selection = { folder }
       return { folder, exists: header !== undefined }
     })
@@ -540,8 +544,8 @@ export class SyncService {
     })
   }
 
-  private sealAccess({ access }: SyncPlace, key: Buffer): string | undefined {
-    return access && seal(key, accessPlace, Buffer.from(access)).toString('base64')
+  private async sealAccess({ access }: SyncPlace, key: Buffer): Promise<string | undefined> {
+    return access && (await seal(key, accessPlace, Buffer.from(access))).toString('base64')
   }
 
   private async connect(
@@ -550,7 +554,7 @@ export class SyncService {
     this.reset()
     this.key = key
     this.saveConfig({
-      ...config, folder: place.folder, access: this.sealAccess(place, key), salt: salt.toString('base64'),
+      ...config, folder: place.folder, access: await this.sealAccess(place, key), salt: salt.toString('base64'),
       key: await this.options.keys.protect(key.toString('base64'))
     })
   }
@@ -563,8 +567,8 @@ export class SyncService {
       if (!config || !key || !isRemotePlace(config.folder)) throw new Error('Der Abgleich mit einem Server ist gerade nicht bereit.')
       const place = parseConnectionCode(code)
       const header = await readHeader(this.filesAt(place))
-      if (!header || !isKeyFor(key, header)) throw new Error('Auf diesem Server liegt ein anderer Abgleich.')
-      this.saveConfig({ ...config, folder: place.folder, access: this.sealAccess(place, key) })
+      if (!header || !await isKeyFor(key, header)) throw new Error('Auf diesem Server liegt ein anderer Abgleich.')
+      this.saveConfig({ ...config, folder: place.folder, access: await this.sealAccess(place, key) })
       return this.exchange()
     })
   }
@@ -614,13 +618,51 @@ export class SyncService {
     return this.selection
   }
 
-  /** Ohne Kennwort gilt der vorhandene Schlüssel. */
-  private async openHeader(files: SyncFiles, password?: string): Promise<{ header: SyncHeader; key: Buffer }> {
+  /**
+   * Holt ein Bild vom Server. Es wartet nicht auf einen laufenden Abgleich, denn es berührt die Datenbank nicht.
+   * Ist der Server nicht erreichbar, endet das mit einem „SyncPlaceError“.
+   */
+  async loadPicture(mediaId: string): Promise<Picture> {
+    const config = this.readConfig()
+    if (!config || !isRemotePlace(config.folder)) {
+      return { problem: 'Bilder zeigt nur die Android-App, wenn sie mit Ihrem Server verbunden ist.' }
+    }
+    const key = await this.loadKey(config)
+    if (!key) return { problem: 'Bitte zuerst in den Einstellungen das Kennwort des Abgleichs eingeben.' }
+    const sealed = await this.filesAt(await this.placeOf(config, key)).read(`${picturePath}${mediaId}`)
+    return sealed ? openPicture(key, mediaId, sealed)
+      : { problem: 'Der Server braucht eine neuere Version, um Bilder an das Handy zu geben.' }
+  }
+
+  /** Bringt ein neues Foto auf den Server. Wie beim Lesen wartet es nicht auf einen laufenden Abgleich. */
+  async sendPhoto(file: string, photo: Buffer): Promise<void> {
+    const config = this.readConfig()
+    const key = config && isRemotePlace(config.folder) ? await this.loadKey(config) : undefined
+    if (!config || !key) throw new SyncPlaceError('Das Handy ist nicht mit Ihrem Server verbunden.')
+    const files = this.filesAt(await this.placeOf(config, key)) as RemoteFiles
+    if (!await files.put(`${photoPath}${file}`, await sealPhoto(key, file, photo))) {
+      throw new SyncPlaceError('Der Server braucht eine neuere Version, um Fotos anzunehmen.', undefined, 404)
+    }
+  }
+
+  /** Für ein weiteres eigenes Gerät, das den Schlüssel statt des Kennworts bekommt. */
+  shareKey(): Promise<string> {
+    return this.serial(async () => {
+      const config = this.readConfig()
+      const key = config && await this.loadKey(config)
+      if (!key) throw new Error('Bitte zuerst den Geräteabgleich auf dem Server einrichten.')
+      return key.toString('base64')
+    })
+  }
+
+  /** Statt des Kennworts geht auch der Schlüssel selbst. Ohne beides gilt der vorhandene Schlüssel. */
+  private async openHeader(files: SyncFiles, password?: string | Buffer): Promise<{ header: SyncHeader; key: Buffer }> {
     const header = await readHeader(files)
     if (!header) throw new Error('In diesem Ordner liegt kein Abgleich.')
     const config = this.readConfig()
-    const key = password ? await deriveKey(password, header.salt) : config && await this.loadKey(config)
-    if (!key || !isKeyFor(key, header)) {
+    const key = typeof password === 'object' ? password
+      : password ? await deriveKey(password, header.salt) : config && await this.loadKey(config)
+    if (!key || !await isKeyFor(key, header)) {
       throw new Error(password ? wrongPassword : 'Für diesen Abgleich wird das Kennwort gebraucht.')
     }
     return { header, key }
@@ -630,12 +672,12 @@ export class SyncService {
    * Ersetzt den Bestand dieses Geräts durch den aus dem Ordner: beim Einrichten eines weiteren Geräts, nach
    * dem Wiederherstellen einer Sicherung und wenn ein anderes Gerät seinen Stand für alle festgelegt hat.
    */
-  join(password?: string): Promise<SyncSetupResult> {
+  join(password?: string | Buffer): Promise<SyncSetupResult> {
     return this.serial(async () => {
       // Was seit dem letzten Durchlauf geändert wurde, soll im Ordner liegen, bevor der Bestand ersetzt wird.
       if (!this.selection) await this.exchange()
       const previous = this.readConfig()
-      const place = this.selection ?? (previous ? this.placeOf(previous, this.key) : this.requireSelection())
+      const place = this.selection ?? (previous ? await this.placeOf(previous, this.key) : this.requireSelection())
       const location = this.filesAt(place)
       const { header: { tree, salt }, key } = await this.openHeader(location, password)
       const files = new SyncFolder(location, tree, key)
@@ -704,7 +746,7 @@ export class SyncService {
     return this.serial(async () => {
       const config = this.readConfig()
       if (!config) throw new Error('Der Geräteabgleich ist nicht eingerichtet.')
-      const place = this.placeOf(config, await this.loadKey(config))
+      const place = await this.placeOf(config, await this.loadKey(config))
       const { header, key } = await this.openHeader(this.filesAt(place), password)
       return this.publish(place, key, header.salt)
     })
@@ -714,7 +756,7 @@ export class SyncService {
     if (!isRemotePlace(config.folder)) return (await this.openHeader(this.filesAt({ folder: config.folder }), password)).key
     // Den Server erreicht das Gerät erst mit dem Zugang, und den öffnet nur dieser Schlüssel.
     const key = await deriveKey(password, Buffer.from(config.salt!, 'base64'))
-    if (!this.placeOf(config, key).access) throw new Error(wrongPassword)
+    if (!(await this.placeOf(config, key)).access) throw new Error(wrongPassword)
     return key
   }
 
@@ -734,7 +776,7 @@ export class SyncService {
     return this.serial(async () => {
       await this.signOff()
       stopSync(this.database)
-      rmSync(this.options.configPath(), { force: true })
+      this.options.store.removeConfig()
       this.reset()
       this.key = undefined
       this.selection = undefined
@@ -748,7 +790,7 @@ export class SyncService {
     const config = this.readConfig()
     if (!config || !this.key || !['ready', 'update', 'error'].includes(state)) return
     try {
-      const folder = new SyncFolder(this.filesAt(this.placeOf(config, this.key)), config.tree, this.key)
+      const folder = new SyncFolder(this.filesAt(await this.placeOf(config, this.key)), config.tree, this.key)
       config.removed = [...config.removed, config.device].sort()
       await this.writeOwnInfo(folder, config, await this.readFolder(folder, config))
     } catch (error) {

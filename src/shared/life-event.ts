@@ -31,6 +31,7 @@ export function shortenDate(date: string): string {
   return date
     .replace(/\b(\d{4})-\d{1,2}(?:-\d{1,2})?\b/g, '$1')
     .replace(/\b(?:\d{1,2}\.\s*){1,2}(?=\d{3,4}\b)/g, '')
+    .replace(/(?<!\p{L})(?:\d{1,2}\.?\s*)?(?:Januar|Jänner|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) (?=\d{3,4}\b)/giu, '')
     .replace(/\b(?:\d{1,2} )?(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) (?=\d{3,4}\b)/gi, '')
 }
 

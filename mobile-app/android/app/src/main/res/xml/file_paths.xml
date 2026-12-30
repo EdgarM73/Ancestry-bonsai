@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nur diese Ordner lassen sich an andere Apps weitergeben, nicht Datenbank oder Sicherungen. -->
+<paths>
+    <cache-path name="ausgabe" path="ausgabe/" />
+    <!-- Hierhin legt die Kamera-App ein neues Foto; danach löscht die App es dort. -->
+    <external-files-path name="kamera" path="Pictures/" />
+</paths>

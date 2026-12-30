@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { errorMessage } from '../../shared/error-message'
+import { pairingMinutes } from '../../shared/sync-place'
 import type { DeviceAccess } from '../../shared/types'
-import { createAccess, listAccess, removeAccess } from './server-api'
+import { QrCode } from './QrCode'
+import { createAccess, createPairing, listAccess, removeAccess } from './server-api'
 
 const formatDay = (time: string): string => new Date(time).toLocaleDateString('de-DE', { dateStyle: 'medium' })
 
-/** Zugänge der Desktop-Apps zum Abgleich-Ordner des Servers; nur bei der Docker-Version. */
-export function DeviceAccessPanel() {
+/** Zugänge anderer Geräte zum Abgleich-Ordner des Servers; nur bei der Docker-Version. */
+export function DeviceAccessPanel({ onOpenInvitations }: { onOpenInvitations: () => void }) {
   const [entries, setEntries] = useState<DeviceAccess[]>([])
   const [name, setName] = useState('')
   const [created, setCreated] = useState<{ name: string; code: string } | null>(null)
+  const [pairing, setPairing] = useState<{ name: string; link: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -30,13 +33,23 @@ export function DeviceAccessPanel() {
   }
   useEffect(() => void run(async () => {}), [])
 
-  const create = (event: FormEvent): void => {
+  const createQr = (event: FormEvent): void => {
     event.preventDefault()
     void run(async () => {
-      setCreated({ name: name.trim(), code: await createAccess(name) })
+      setCreated(null)
+      setPairing({ name: name.trim(), link: await createPairing(name) })
       setName('')
     })
   }
+
+  const createCode = (): Promise<void> => run(async () => {
+    setPairing(null)
+    setCreated({ name: name.trim(), code: await createAccess(name) })
+    setName('')
+  })
+
+  /** Der Zugang erscheint in der Liste, sobald das Handy den Code eingelöst hat. */
+  const finish = (): Promise<void> => run(async () => setPairing(null))
 
   const copy = (code: string): Promise<void> => run(async () => {
     try {
@@ -56,20 +69,34 @@ export function DeviceAccessPanel() {
   })
 
   return (
-    <section className="card sync-panel" aria-labelledby="access-title">
-      <h3 id="access-title">Desktop-Apps verbinden</h3>
-      <p>Eine Desktop-App ab Version 2.1 gleicht über die Adresse dieses Servers ab, ohne gemeinsamen Ordner. Legen Sie
-        dafür je Gerät einen Verbindungscode an und fügen Sie ihn dort unter <strong>Einstellungen →
+    <section className="card sync-panel" aria-labelledby="settings-section-title">
+      <p>Ihre eigenen Geräte gleichen über die Adresse dieses Servers ab, ohne gemeinsamen Ordner. Die Android-App liest dafür
+        einen QR-Code. In eine Desktop-App ab Version 2.1 fügen Sie einen Verbindungscode unter <strong>Einstellungen →
         Geräteabgleich</strong> ein.</p>
-      <form className="form-grid" onSubmit={create}>
+      <p className="hint">Ein verbundenes Gerät hat den ganzen Stammbaum mit allen privaten Personen und darf alles ändern.
+        Verwandte und Bekannte laden Sie unter{' '}
+        <button type="button" className="link-button in-text" onClick={onOpenInvitations}>Verwandte und Bekannte einladen</button> ein.</p>
+      <form className="form-grid" onSubmit={createQr}>
         <label>
           Name des Geräts
-          <input value={name} maxLength={60} placeholder="z. B. Laptop" onChange={(event) => setName(event.target.value)} />
+          <input value={name} maxLength={60} placeholder="z. B. Laptop oder Handy" onChange={(event) => setName(event.target.value)} />
         </label>
         <div className="person-actions">
-          <button type="submit" disabled={busy || !name.trim()}>Verbindungscode anlegen</button>
+          <button type="submit" disabled={busy || !name.trim()}>QR-Code anlegen</button>
+          <button type="button" disabled={busy || !name.trim()} onClick={createCode}>Verbindungscode anlegen</button>
         </div>
       </form>
+      {pairing && (
+        <>
+          <h3>QR-Code für {pairing.name}</h3>
+          <QrCode text={pairing.link} label={`QR-Code zum Verbinden von ${pairing.name}`} />
+          <p>Öffnen Sie in der Android-App <strong>Menü → Einstellungen → Geräteabgleich</strong> und tippen Sie auf{' '}
+            <strong>QR-Code scannen</strong>. Die App übernimmt den Stammbaum und Ihre Einstellungen von hier.</p>
+          <p className="hint">Der Code gilt {pairingMinutes} Minuten und nur einmal. Er ersetzt auch das Kennwort des Abgleichs:
+            Zeigen Sie ihn niemandem und verschicken Sie ihn nicht.</p>
+          <div className="person-actions"><button type="button" disabled={busy} onClick={finish}>Fertig</button></div>
+        </>
+      )}
       {created && (
         <>
           <div className="form-grid">
@@ -88,7 +115,7 @@ export function DeviceAccessPanel() {
       )}
       {entries.length > 0 && (
         <>
-          <h4 id="access-list">Zugänge</h4>
+          <h3 id="access-list">Zugänge</h3>
           <ul className="sync-devices" aria-labelledby="access-list">
             {entries.map((entry) => (
               <li key={entry.id}>

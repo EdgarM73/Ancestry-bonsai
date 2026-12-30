@@ -1,17 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { errorMessage } from '../../shared/error-message'
+import { isPhotoFile } from '../../shared/media'
 import { paginate } from '../../shared/paging'
 import { displayName } from '../../shared/person-name'
 import type { Media, MediaLink, MediaPreview, MediaRecords, Person } from '../../shared/types'
-import { FormActions, TextField, useSave } from './forms'
+import { FormActions, FormHeading, TextField, useSave } from './forms'
 import type { OnChanged } from './forms'
 import { NotesField } from './Notes'
 import { matchesQuery, Pager, SearchField } from './Paging'
-import { place } from './runtime'
+import { OfflinePicturesPanel } from './OfflinePicturesPanel'
+import { inAndroidApp, place } from './runtime'
 import { useEditing } from './permissions'
 
-/** Auf dem Server legt dessen Betreiber den Medienordner fest. */
-const canChooseFiles = place !== 'server'
+/** Auf dem Server legt dessen Betreiber den Medienordner fest; allein im Browser gibt es keinen. */
+const canChooseFiles = place === 'desktop'
 
 type Owner = { personId: string } | { relationshipId: string }
 
@@ -27,7 +29,15 @@ interface MediaFormProps {
 function MediaForm({ media, owner, available = [], onChanged, onClose }: MediaFormProps) {
   const [draft, setDraft] = useState(media)
   const [existingId, setExistingId] = useState('')
+  const [photo, setPhoto] = useState<Uint8Array | null>(null)
   const { error, saving, run } = useSave()
+  const headingId = useId()
+  const problem = useMemo(() => error ? { message: error } : null, [error])
+  const form = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // Neben dem Foto soll auch „Speichern“ zu sehen sein; unten läge es auf dem Handy außerhalb des Bildschirms.
+    if (photo) form.current?.scrollIntoView({ block: 'start' })
+  }, [photo])
   const change = (changes: Partial<Media>): void => setDraft({ ...draft, ...changes })
   const title = owner ? 'Medium hinzufügen' : media.id ? 'Medium bearbeiten' : 'Medium anlegen'
 
@@ -36,14 +46,22 @@ function MediaForm({ media, owner, available = [], onChanged, onClose }: MediaFo
     if (file) change({ file })
   }, true)
 
+  const choosePhoto = (from: 'camera' | 'gallery'): Promise<void> => run(async () => {
+    const chosen = await window.phone!.choosePhoto(from)
+    if (!chosen) return
+    setPhoto(chosen)
+    if (!draft.title.trim()) change({ title: `Foto vom ${new Date().toLocaleDateString('de-DE')}` })
+  }, true)
+
   const save = (): Promise<void> => run(async () => {
     let mediaId = existingId
     if (!mediaId) {
-      const saved = await window.api.saveMedia(draft)
+      const saved = await (photo ? window.api.addPhoto(draft, photo) : window.api.saveMedia(draft))
       mediaId = saved.id
-      if (owner) {
-        // Schlägt die Zuordnung fehl, legt ein zweiter Versuch das Medium nicht noch einmal an.
+      if (owner || photo) {
+        // Schlägt ein weiterer Schritt fehl, legt ein zweiter Versuch das Medium nicht noch einmal an.
         setDraft(saved)
+        setPhoto(null)
       }
     }
     if (owner) await window.api.linkMedia({ mediaId, ...owner })
@@ -52,7 +70,8 @@ function MediaForm({ media, owner, available = [], onChanged, onClose }: MediaFo
   })
 
   return (
-    <div className="inline-form" role="group" aria-label={title}>
+    <div ref={form} className="inline-form" role="group" aria-labelledby={headingId}>
+      <FormHeading id={headingId} title={title} error={problem} saving={saving} onSave={save} onClose={onClose} />
       <div className="form-grid">
         {available.length > 0 && (
           <label className="wide-label">
@@ -65,7 +84,18 @@ function MediaForm({ media, owner, available = [], onChanged, onClose }: MediaFo
         )}
         {!existingId && (
           <>
-            <TextField wide label="Datei" value={draft.file} onChange={(file) => change({ file })} />
+            {inAndroidApp && !draft.id && (
+              <div className="wide-label">
+                <div className="person-actions">
+                  <button type="button" onClick={() => choosePhoto('camera')}>{photo ? 'Neu aufnehmen' : 'Foto aufnehmen'}</button>
+                  <button type="button" onClick={() => choosePhoto('gallery')}>Aus der Galerie</button>
+                </div>
+                {photo && <PhotoPreview photo={photo} />}
+                <p className="hint">Standort und Kameradaten entfernt die App. Das Foto geht an Ihren Server, sobald er erreichbar ist.</p>
+              </div>
+            )}
+            {/* Der Name eines Fotos verbindet es mit der Datei auf dem Server. */}
+            {!photo && !isPhotoFile(media.file) && <TextField wide label="Datei" value={draft.file} onChange={(file) => change({ file })} />}
             {canChooseFiles && (
               <div className="wide-label">
                 <button type="button" className="link-button" onClick={chooseFile}>Datei auswählen</button>
@@ -76,9 +106,21 @@ function MediaForm({ media, owner, available = [], onChanged, onClose }: MediaFo
           </>
         )}
       </div>
-      <FormActions error={error} saving={saving} onSave={save} onClose={onClose} />
+      <FormActions error={null} saving={saving} onSave={save} onClose={onClose} />
     </div>
   )
+}
+
+function PhotoPreview({ photo }: { photo: Uint8Array }) {
+  const [url, setUrl] = useState<string>()
+  useEffect(() => {
+    const reader = new FileReader()
+    // Kürzere Adressen auf Blobs verbietet die Sicherheitsrichtlinie der App.
+    reader.onload = () => setUrl(String(reader.result))
+    reader.readAsDataURL(new Blob([new Uint8Array(photo)], { type: 'image/*' }))
+    return () => reader.abort()
+  }, [photo])
+  return url ? <div className="media-preview"><img src={url} alt="Ausgewähltes Foto" /></div> : null
 }
 
 interface PreviewProps {
@@ -237,8 +279,11 @@ export function MediaList(
         {folder
           ? `Medienordner: ${folder}`
           : canChooseFiles ? 'Liegen Bilder nicht mehr am ursprünglichen Ort, sucht die App sie im Medienordner.'
+          : inAndroidApp ? 'Die Bilder kommen von Ihrem Server. Einmal angesehene bleiben verkleinert auf dem Handy, auch für unterwegs.'
+          : place === 'browser' ? 'Hier stehen die Angaben zu Ihren Bildern. Die Bilder selbst zeigt die App auf diesem Gerät noch nicht.'
           : 'Bilder zeigt die App, wenn sie im Medienordner des Servers liegen. Hochladen lassen sie sich hier noch nicht.'}
       </p>}
+      {inAndroidApp && media.length > 0 && <OfflinePicturesPanel media={media} />}
       {canChooseFiles && mayEdit && (
         <button type="button" className="link-button" onClick={chooseFolder}>Medienordner auswählen</button>
       )}

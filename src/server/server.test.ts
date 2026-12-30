@@ -173,8 +173,8 @@ describe('Schutz des Servers', () => {
     for (const channel of channels) {
       if ((await client.post(channel, 'kein JSON')).status === 404) missing.push(channel)
     }
-    expect(missing.filter((channel) => !channel.startsWith('ai:') && !channel.startsWith('sync:') && !channel.startsWith('storage:')))
-      .toEqual(['log:show', 'log:clear', 'media:select-file', 'media:select-folder'])
+    expect(missing.filter((channel) => !/^(?:ai|match|sync|storage):/.test(channel)))
+      .toEqual(['log:show', 'log:clear', 'media:offline', 'media:keep', 'media:add-photo', 'media:clear-offline', 'media:select-file', 'media:select-folder'])
     for (const channel of ['constructor', '__proto__', 'toString']) {
       expect((await client.post(channel, '[]')).status, channel).toBe(404)
     }

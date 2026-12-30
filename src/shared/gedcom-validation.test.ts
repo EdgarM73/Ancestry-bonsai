@@ -19,6 +19,14 @@ describe('GEDCOM-Formatprüfung', () => {
     expect(() => parseGedcom('0 HEAD\n2 VERS 7.0\n0 TRLR')).toThrow('Zeile 2')
   })
 
+  it('verträgt mehrere Leerzeichen vor Kennung und Kennwort, wie sie RootsMagic schreibt', () => {
+    expect(parseGedcom('0  _PUBLISH\n1 _USERNAME \n0  @N1@  SNOTE  Text')).toMatchObject([
+      { tag: '_PUBLISH', value: '', children: [{ tag: '_USERNAME' }] },
+      // Das zweite Leerzeichen vor dem Text gehört zum Wert.
+      { xref: '@N1@', tag: 'SNOTE', value: ' Text' }
+    ])
+  })
+
   it('lehnt unvollständige Dateien und doppelte Kennungen ab', () => {
     expect(() => inspectGedcom('0 HEAD\n1 GEDC\n2 VERS 7.0')).toThrow('TRLR')
     expect(() => inspectGedcom(

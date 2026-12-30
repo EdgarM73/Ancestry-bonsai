@@ -1,8 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { access, chmod, mkdir, open, readdir, rename, rm, rmdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-
-export const maxFileBytes = 256 * 1024 * 1024
+import { maxFileBytes } from '../shared/sync-place'
 
 /**
  * Die Dateien eines Abgleich-Orts. Pfade sind relativ und mit „/“ getrennt; was darin steht, ist immer verschlüsselt

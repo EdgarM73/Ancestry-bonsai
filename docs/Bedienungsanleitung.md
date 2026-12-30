@@ -12,6 +12,7 @@ Diese Anleitung beschreibt die Desktop-App für Windows, macOS und Linux. Benutz
 - [Export](#export)
 - [Sichern und wiederherstellen](#sichern-und-wiederherstellen)
 - [Auf mehreren Computern arbeiten](#auf-mehreren-computern-arbeiten)
+- [Gemeinsame Personen mit anderen finden](#gemeinsame-personen-mit-anderen-finden)
 - [Gemeinsam auf einem Server](#gemeinsam-auf-einem-server)
 - [Gelöschtes zurückholen](#gelöschtes-zurückholen)
 - [Private Personen](#private-personen)
@@ -31,7 +32,7 @@ Diese Anleitung beschreibt die Desktop-App für Windows, macOS und Linux. Benutz
 
 **Sie haben schon einen Stammbaum in einem anderen Programm:** Exportieren Sie ihn dort als GEDCOM-Datei und lesen Sie weiter unter [Import](#import).
 
-Die App speichert beim Klick auf **Speichern** sofort. Verlassen Sie ein geändertes Formular, ohne zu speichern, fragt sie nach.
+**Speichern** und **Abbrechen** stehen bei Personen und Beziehungen oben und unten im Formular. Die App speichert beim Klick auf **Speichern** sofort. Verlassen Sie ein geändertes Formular, ohne zu speichern, fragt sie nach.
 
 ## Personen
 
@@ -107,7 +108,7 @@ Bewahren Sie die Originaldatei zusätzlich auf.
 
 ## Personen von einer KI übernehmen
 
-Ein KI-Programm auf Ihrem Computer kann ein Dokument lesen, etwa einen Kirchenbuchauszug, und der App daraus Personen und Beziehungen vorschlagen. Das gibt es nur in der Desktop-App. Sie brauchen dafür ein Programm, das MCP über HTTP unterstützt, zum Beispiel LM Studio oder Claude Code, und darin ein Modell, das Werkzeuge aufrufen kann. Für Scans und Fotos muss es auch Bilder verstehen.
+Ein KI-Programm auf Ihrem Computer kann ein Dokument lesen, etwa einen Kirchenbuchauszug, und der App daraus Personen und Beziehungen vorschlagen. Das gibt es nur in der Desktop-App; auf einem Server kann eine KI [suchen und lesen](#mit-einer-ki-lesen). Sie brauchen dafür ein Programm, das MCP über HTTP unterstützt, zum Beispiel LM Studio oder Claude Code, und darin ein Modell, das Werkzeuge aufrufen kann. Für Scans und Fotos muss es auch Bilder verstehen.
 
 **Einrichten:**
 
@@ -187,9 +188,11 @@ Auf jedem weiteren Computer:
 
 Ab Version 2.1 geht es auch ohne gemeinsamen Ordner, wenn Sie einen Server mit der [Docker-Version](Docker.md#abgleich-mit-desktop-apps) haben:
 
-1. Im Browser auf dem Server unter **Einstellungen → Desktop-Apps verbinden** einen Namen für das Gerät eingeben, einen Verbindungscode anlegen und kopieren. Er ist nur einmal zu sehen.
+1. Im Browser auf dem Server unter **Einstellungen → Geräte verbinden** (bis Version 2.2.0: „Desktop-Apps verbinden“) einen Namen für das Gerät eingeben, einen Verbindungscode anlegen und kopieren. Er ist nur einmal zu sehen.
 2. In der Desktop-App unter **Einstellungen → Geräteabgleich** den Code einfügen und **Mit Server verbinden** drücken.
 3. Wie oben beschrieben das Kennwort festlegen oder eingeben.
+
+**Mit der Android-App** (ab Version 2.3.0): Auf dem Server **QR-Code anlegen** drücken. In der App unter **Menü → Einstellungen → Geräteabgleich** auf **QR-Code scannen** tippen und die Kamera auf den Bildschirm halten. Die App fragt nach und übernimmt dann den Stammbaum und Ihre Einstellungen vom Server, ohne Kennwort. Ein Stammbaum, der schon in der App liegt, wird vorher gesichert. Der QR-Code gilt nur einmal und zehn Minuten. Zeigen Sie ihn niemandem: Er öffnet den ganzen Stammbaum.
 
 Damit auch der Server denselben Stammbaum zeigt, drücken Sie dort unter **Einstellungen → Geräteabgleich** auf **Abgleich einrichten**. Alle Geräte eines Abgleichs müssen denselben Ort benutzen: entweder alle OneDrive oder alle den Server.
 
@@ -229,8 +232,29 @@ Benutzt ein anderes Gerät eine neuere Version, bittet die App um eine Aktualisi
 ### Was der Abgleich nicht leistet
 
 - **Bilddateien und Einstellungen** werden nicht abgeglichen. Kopieren Sie den Bilderordner eigens.
+- **Bilder in der Android-App** (ab Version 2.3.0): Die App holt sie vom Server und behält angesehene verkleinert auf dem Handy. **Medien → Fehlende Bilder herunterladen** holt alle für unterwegs.
+- **Neue Fotos in der Android-App** (ab Version 2.3.0): Unter **Medium hinzufügen** gibt es **Foto aufnehmen** und **Aus der Galerie**. Standort und Kameradaten entfernt die App. Das Foto geht an Ihren Server, sobald er erreichbar ist; bis dahin gibt es das bereinigte Foto nur in der App und in keiner Sicherung. Wie viele warten, steht unter **Medien**. Die Desktop-App zeigt diese Fotos nicht von selbst.
 - **Er ersetzt keine Sicherung:** Auch ein Löschen wird übertragen.
 - Der Cloud-Anbieter sieht Größe und Zeitpunkt der Dateien, aber keine Inhalte.
+
+## Gemeinsame Personen mit anderen finden
+
+Der Personenabgleich zeigt, ob in einem fremden Stammbaum wahrscheinlich dieselbe Person steht. Es gibt ihn nur in der Desktop-App, und Sie brauchen zwei Einladungen des Betreibers.
+
+**Was übertragen wird:** Kennzeichen, keine Namen oder Daten. **Betreibt dieselbe Person beide Dienste, könnte sie häufige Namen und Daten trotzdem durch Ausprobieren ermitteln.** Nehmen Sie nur teil, wenn Sie ihr vertrauen. Private Personen und alle, die noch leben könnten, werden nie hochgeladen.
+
+**Selbst nachsehen:** **Ansehen, was gesendet würde** zeigt schon vor der Teilnahme, wer verglichen würde und welche Angaben in die Kennzeichen eingehen. Dabei wird nichts übertragen. Nach dem Hochladen zeigt **Gesendete Daten ansehen** zu jeder Person die gesendete Kennung und alle Kennzeichen. Daneben steht, woraus sie berechnet sind; das bleibt auf Ihrem Computer.
+
+1. Unter **Einstellungen → Personenabgleich** beide Einladungen einfügen und **Einladungen annehmen** drücken.
+2. **Hochladen vorbereiten** zeigt, wie viele Personen teilnehmen und wie lange es dauert. Hochgeladen ist noch nichts.
+3. **Jetzt hochladen** drücken. Sie können dabei weiterarbeiten. **Anhalten** unterbricht die Berechnung; der nächste Versuch macht dort weiter.
+4. Bei Neuigkeiten erscheint oben ein Hinweis. **Ansehen** zeigt die Treffer und worin die Personen übereinstimmen. Ein Treffer ist ein Hinweis, kein Beweis. **Auch schwächere Treffer zeigen** nennt weitere mögliche, auf die die App nicht von sich aus hinweist.
+5. Möchten Sie den anderen kennenlernen, tragen Sie Kontaktangaben ein und drücken **Kontakt erlauben**. Er sieht sie erst, wenn er ebenfalls zustimmt. Der Betreiber des Austauschservers kann sie lesen.
+
+- Nach Änderungen am Stammbaum laden Sie erneut hoch; von selbst geschieht das nicht. Haben Sie hochgeladene Personen inzwischen als privat gekennzeichnet oder gelöscht, weist die App darauf hin.
+- Nach neuen Treffern fragt die App stündlich, solange sie geöffnet ist.
+- Nehmen Sie nur mit einem Ihrer Geräte teil, sonst findet der Abgleich Ihren eigenen Stammbaum.
+- **Teilnahme beenden** löscht Ihre Kennzeichen, Treffer und Kontaktangaben beim Austauschserver. Ist er nicht erreichbar, können Sie nur die Angaben auf diesem Computer löschen.
 
 ## Gemeinsam auf einem Server
 
@@ -257,9 +281,51 @@ Wer verwaltet, richtet diesen Zugang unter **Einstellungen → Lesezugang mit Pa
 
 **Passwort ändern** und **Ausschalten** melden alle Besucher sofort ab. Kennzeichnen Sie auch später hinzukommende lebende Personen als privat, sonst sehen Besucher sie sofort.
 
+### Mit einer Einladung
+
+Ab Version 2.3.0 können Sie einen QR-Code oder einen Link als Einladung bekommen. Scannen Sie ihn mit der Kamera Ihres Handys und tippen Sie auf **Einladung annehmen**. Danach sind Sie in diesem Browser angemeldet, ohne Passwort. **Melden Sie sich nicht ab:** Um wieder hineinzukommen, brauchen Sie eine neue Einladung, ebenso für ein anderes Gerät oder einen anderen Browser. Öffnet eine Nachrichten-App den Link in ihrem eigenen Fenster, wählen Sie dort zuerst **Im Browser öffnen**.
+
+Wer verwaltet, lädt unter **Einstellungen → Verwandte und Bekannte einladen** ein:
+
+1. Lebende Personen als privat kennzeichnen. Wer nur ansehen darf, sieht sie dann nicht.
+2. Namen eingeben und wählen, ob die Person **ansehen** oder **bearbeiten** darf. Wer bearbeitet, sieht auch private Personen.
+3. Den QR-Code zeigen oder den Link schicken. Er gilt sieben Tage und nur einmal.
+
+Die Liste darunter zeigt, wer eingeladen ist und wann der Zugang zuletzt benutzt wurde. **Entfernen** meldet die Person sofort ab, **Neue Einladung** ist für ein neues oder weiteres Gerät.
+
+### Mit einer KI lesen
+
+Ab Version 2.3.0 kann ein KI-Programm wie Claude im Web, auf dem Handy oder Claude Code im Stammbaum auf dem Server suchen und Personen lesen. Ändern kann es nichts. Wer verwaltet, muss das zuerst unter **Einstellungen → KI-Zugang** einschalten.
+
+**Was die KI liest, geht an ihren Anbieter.** Als privat gekennzeichnete Personen bekommt sie nicht zu sehen, auch dann nicht, wenn Sie selbst sie sehen dürfen.
+
+**Verbinden:**
+
+1. Unter **Einstellungen → KI-Zugang** die Adresse kopieren.
+2. Im KI-Programm eintragen. Bei Claude im Web fügen Sie unter den Einstellungen einen eigenen Connector hinzu. Bei Claude Code hilft dieser Befehl; danach dort `/mcp` eingeben und die Anmeldung starten:
+
+   ```bash
+   claude mcp add --transport http stammbaum https://familie.example.org/mcp
+   ```
+
+3. Es öffnet sich eine Seite des Stammbaums. Melden Sie sich bei Bedarf an, prüfen Sie Programm und Ziel und drücken Sie **Erlauben**. Lässt sich die Seite nicht öffnen, ist Ihr Server vermutlich nur im Heimnetz erreichbar; verbinden Sie dann dort.
+4. Fragen Sie zum Beispiel: „Suche im Stammbaum nach Müller aus Ulm.“
+
+**Erlauben Sie nur, was Sie gerade selbst begonnen haben.** Den Namen des Programms kann jeder frei wählen; verlässlich ist, wohin es zurückgeht, bei Claude `claude.ai`.
+
+- **Trennen** in der Liste nimmt einem Programm sofort den Zugriff.
+- Meldet die KI „Bitte melden Sie sich im Stammbaum neu an“, war Ihre letzte Anmeldung vor über 30 Tagen, oder der Betreiber hat die Gruppen geändert. Melden Sie sich im Browser ab und wieder an. Neu verbinden müssen Sie nichts.
+- Verbinden Sie dasselbe Programm noch einmal, kann in der Liste eine zweite Verbindung stehen. Trennen Sie die, die Sie nicht mehr benutzen.
+
 ### Gleichzeitig arbeiten
 
 Änderungen der anderen erscheinen nach spätestens einer Minute, aber nicht, solange bei Ihnen ein Formular offen ist. Hat inzwischen jemand etwas geändert, weist die App beim Speichern darauf hin. Prüfen Sie dann Ihre Angaben und speichern Sie noch einmal. Übernommen wird dann, was Sie im Formular geändert haben; alles andere bleibt auf dem neuen Stand. Haben beide dieselbe Angabe geändert, gilt Ihre.
+
+### Auf dem Handy
+
+- **Leiste unten:** *Stammbaum*, *Personen* und *Quellen* sind immer erreichbar. Alles Weitere und **Abmelden** stehen unter **Menü**.
+- **Stammbaum:** Mit einem Finger verschieben, mit zwei Fingern zoomen. Tippen Sie eine Person an und dann unten auf **Details öffnen**.
+- **Personen:** **Filter** blendet auch Nachname, Sortierung und Personen je Seite ein.
 
 ### Vorhandenen Stammbaum übernehmen
 
@@ -272,7 +338,7 @@ Zurück geht es genauso. Danach sind es zwei getrennte Stammbäume. Möchten Sie
 ### Was anders ist
 
 - **Dateien:** Import und Wiederherstellen laden eine Datei hoch, Export und Sicherung laden eine herunter.
-- **Bilder:** Die App zeigt nur Bilder aus dem Medienordner, den der Betreiber eingerichtet hat. Hochladen geht noch nicht.
+- **Bilder:** Die App zeigt nur Bilder aus dem Medienordner, den der Betreiber eingerichtet hat, und Fotos aus der Android-App. Im Browser hochladen geht noch nicht.
 - **Einstellungen** gelten für Ihr Konto, nicht für alle.
 - **Geräteabgleich:** Fremde Änderungen übernimmt der Server ohne Rückfrage. Widersprüche entscheidet, wer sie zuerst öffnet.
 - **Einen Datenordner** können Sie dort nicht wählen.
@@ -291,14 +357,20 @@ Die Kennzeichnung verschlüsselt nichts. Datenbank und Sicherung enthalten weite
 
 ## Einstellungen
 
+Ab Version 2.3.0 beginnen die Einstellungen mit einer Übersicht. **Darstellung** und **Datenschutz** ändern Sie direkt dort. Alle anderen Bereiche stehen darunter mit ihrem Zustand, etwa „Aktiv, andere Geräte: 2“, und öffnen sich auf einer eigenen Seite. **← Zurück** führt zur vorigen Seite. Sie sehen nur die Bereiche, die es auf Ihrem Gerät und mit Ihrer Rolle gibt.
+
 | Bereich | Was Sie dort festlegen |
 |---|---|
 | Darstellung | Ansicht des Stammbaums beim Start, Personen je Seite |
 | Datenschutz | Private Personen ausblenden |
+| Geräteabgleich | Stammbaum auf [mehreren Computern](#auf-mehreren-computern-arbeiten) aktuell halten |
+| Geräte verbinden | Auf einem Server: eigene Handys und Computer für den [Geräteabgleich](#auf-mehreren-computern-arbeiten) zulassen und Zugänge widerrufen |
+| Verwandte und Bekannte einladen | Auf einem Server: Konten [per QR-Code oder Link](#mit-einer-einladung) vergeben und wieder entfernen |
+| Lesezugang mit Passwort | Auf einem Server: den Stammbaum [ohne Konto](#nur-ansehen-mit-passwort) ansehen lassen |
+| Personenabgleich | [Gemeinsame Personen](#gemeinsame-personen-mit-anderen-finden) in fremden Stammbäumen finden |
+| KI-Zugang, auf dem Desktop „KI-Zugang (MCP)“ | [KI-Programme](#personen-von-einer-ki-übernehmen) auf diesem Computer zulassen oder aussperren; auf einem Server [KI-Programme verbinden](#mit-einer-ki-lesen) und trennen |
 | Vorgaben für den Export | GEDCOM-Version und Umgang mit privaten Personen |
 | Speicherorte | Datenordner öffnen oder [ändern](Installation.md#datenordner-ändern), Ordner für Sicherungen |
-| Geräteabgleich | Stammbaum auf [mehreren Computern](#auf-mehreren-computern-arbeiten) aktuell halten |
-| KI-Zugang (MCP) | [KI-Programme](#personen-von-einer-ki-übernehmen) auf diesem Computer zulassen oder aussperren |
 | Protokoll | Umfang der Fehleraufzeichnung, Protokoll öffnen oder leeren |
 
 ## Bedienung mit der Tastatur
@@ -317,4 +389,4 @@ Der erste Druck auf die Tabulatortaste zeigt **Zum Inhalt springen** und übersp
 
 ## Unterschiede der Browser-Variante
 
-Die vorbereitete Browser-Variante ist noch nicht zur Veröffentlichung vorgesehen. Export, Medien, Sicherung, Geräteabgleich und das Zusammenführen doppelter Personen fehlen dort. Die Angaben liegen nur im Speicher des Browsers und gehen verloren, wenn dessen Websitedaten gelöscht werden.
+Die vorbereitete Browser-Variante ist noch nicht zur Veröffentlichung vorgesehen. Geräteabgleich, Personenabgleich und KI-Zugang fehlen dort, und von Bildern zeigt sie nur Titel, Notiz und Dateipfad. Sie läuft nur in einem Fenster gleichzeitig. Die Angaben liegen nur im Speicher des Browsers und gehen verloren, wenn dessen Websitedaten gelöscht werden; erstellen Sie deshalb regelmäßig eine Sicherung. Sie lässt sich auch in der Desktop-App wiederherstellen und umgekehrt.

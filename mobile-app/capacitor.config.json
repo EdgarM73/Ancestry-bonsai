@@ -1,0 +1,12 @@
+{
+  "appId": "de.mw29.bonsai",
+  "appName": "Ancestry Bonsai",
+  "webDir": "../out/renderer",
+  "android": {
+    "appendUserAgent": "AncestryBonsaiAndroid",
+    "backgroundColor": "#f4f7f4"
+  },
+  "plugins": {
+    "SystemBars": { "style": "LIGHT" }
+  }
+}
