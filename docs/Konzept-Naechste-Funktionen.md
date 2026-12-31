@@ -2,6 +2,8 @@
 
 **Status: Entwurf vom 30.12.2026, am selben Tag mit den empfohlenen Entscheidungen freigegeben. Nr. 1 bis 3 sind umgesetzt und seit 2.6.0 enthalten, der Rest nicht. Festlegungen für Nr. 1 bis 3: [Plan-Bilder-Suche-Pruefung.md](Plan-Bilder-Suche-Pruefung.md).**
 
+Weitere, am 31.12.2026 freigegebene Entwürfe: [Konzept-Alltag.md](Konzept-Alltag.md) und [Konzept-Forschung.md](Konzept-Forschung.md).
+
 Ziel: Für jede noch fehlende Funktion festhalten, was sie tun soll, wie sie sich bauen lässt und was vorher zu entscheiden ist.
 
 - [Überblick](#überblick)

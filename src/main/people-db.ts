@@ -272,6 +272,7 @@ export function listRelationships(database: Database.Database): Relationship[] {
     JOIN people AS second_person ON second_person.id = relationship.to_person_id
     WHERE relationship.deleted_at IS NULL
       AND first_person.deleted_at IS NULL AND second_person.deleted_at IS NULL
+    ORDER BY relationship.rowid
   `).all().map((row) => {
     const {
       married, marriageDate, marriagePlace, marriagePlaceAccuracy, marriageDescription,

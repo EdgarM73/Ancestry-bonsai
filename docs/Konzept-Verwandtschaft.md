@@ -54,7 +54,7 @@ Zu Nr. 4: Auf dem Server arbeiten mehrere am selben Stammbaum, jeder bräuchte e
 
 ## Bedienung
 
-Auf der Seite einer Person steht unter **Familie** der Knopf **Verwandtschaft berechnen**. Er öffnet eine eigene Seite, auf der die erste Person schon eingetragen ist. Die zweite sucht man mit demselben Feld wie beim Hinzufügen einer Beziehung. Das Ergebnis erscheint sofort nach der Auswahl.
+Auf der Seite einer Person steht oben bei den anderen Knöpfen der Knopf **Verwandtschaft berechnen**. Er öffnet eine eigene Seite, auf der die erste Person schon eingetragen ist. Die zweite sucht man mit demselben Feld wie beim Hinzufügen einer Beziehung. Das Ergebnis erscheint sofort nach der Auswahl.
 
 ```text
 Verwandtschaft berechnen

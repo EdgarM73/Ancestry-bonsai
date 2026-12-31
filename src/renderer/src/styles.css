@@ -458,6 +458,100 @@ main {
   box-shadow: 0 0 0 3px #b8dbc7;
 }
 
+.fan-cell {
+  fill: white;
+  stroke: #7b9285;
+  stroke-width: 1;
+}
+
+.fan-cell.empty {
+  stroke: #c9d7ce;
+}
+
+.fan-cell.middle {
+  fill: #eef2ec;
+}
+
+/* Vier Großelternlinien. Die Lage trennt sie auch ohne Farbe. */
+.fan-cell.branch-0 {
+  fill: #dcefe3;
+}
+
+.fan-cell.branch-1 {
+  fill: #f6e8cf;
+}
+
+.fan-cell.branch-2 {
+  fill: #dde8f4;
+}
+
+.fan-cell.branch-3 {
+  fill: #f4dfe0;
+}
+
+.fan-cell.selected {
+  fill: white;
+}
+
+.fan-outline {
+  fill: none;
+  stroke: #176b4b;
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.tree-canvas .fan-cell:not(.empty) {
+  cursor: pointer;
+}
+
+.fan-link {
+  fill: none;
+  stroke: #18322a;
+  stroke-width: 2.5;
+  stroke-dasharray: 0 5;
+  stroke-linecap: round;
+}
+
+/* 8 Punkt auf dem Papier, am Bildschirm um ein Viertel größer; die Maße stehen in „fan-chart“. */
+.fan-name {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  color: #18322a;
+  background: none;
+  font-size: 0.8333rem;
+  line-height: 1.125;
+  text-align: center;
+}
+
+.print-sheet .fan-name {
+  font-size: 10.667px;
+}
+
+.fan-name strong {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+.fan-name .one-line {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .empty-tree {
   min-height: 200px;
   display: grid;
@@ -542,6 +636,10 @@ li {
 .person-actions {
   display: flex;
   gap: 0.5rem;
+}
+
+.person-page .person-actions {
+  flex-wrap: wrap;
 }
 
 .undo-notice {
@@ -797,6 +895,32 @@ header p[role='status'] {
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
 }
 
+.people-filters {
+  display: block;
+}
+
+.people-filters fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  align-items: end;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.people-filters fieldset + fieldset {
+  margin-top: 1.25rem;
+}
+
+.people-filters legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  color: #4a6358;
+  font-weight: 700;
+}
+
 .list-tools label,
 .filter-panel label {
   display: flex;
@@ -1003,7 +1127,7 @@ button:disabled {
     display: block;
   }
 
-  button:not(.link-button, .name-button, .person-card, .media-preview) {
+  button:not(.link-button, .name-button, .person-card, .fan-name, .media-preview) {
     min-height: 44px;
   }
 
@@ -1160,6 +1284,12 @@ button:disabled {
   margin: 0 0 1rem;
 }
 
+.places-page > ul,
+.places-page > .inline-form,
+.places-page > .list-tools {
+  max-width: 960px;
+}
+
 .check-page .accept-hint {
   flex: none;
 }
@@ -1230,6 +1360,131 @@ button:disabled {
 
 .kinship-page .card > p:last-child {
   margin-bottom: 0;
+}
+
+.timeline,
+.ages {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ages {
+  max-width: 420px;
+}
+
+.timeline th,
+.timeline td,
+.ages th,
+.ages td {
+  padding: 0.3rem 0.75rem 0.3rem 0;
+  border-bottom: 1px solid #dbe5de;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.timeline td {
+  overflow-wrap: anywhere;
+}
+
+.timeline td:first-child {
+  width: 6rem;
+}
+
+.timeline td:nth-child(2) {
+  width: 3rem;
+}
+
+/* Was Angehörige betrifft, tritt hinter das eigene Leben zurück. */
+.timeline .kin td {
+  color: #4a6358;
+}
+
+.timeline .kin .name-button {
+  font-weight: 400;
+}
+
+.statistics-page .card {
+  max-width: 1100px;
+  margin: 0 0 1rem;
+}
+
+.statistics-page h3 {
+  margin-top: 0;
+}
+
+.statistics-page dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin: 0;
+}
+
+.statistics-page dt {
+  color: #4a6358;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.statistics-page dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.statistics-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 0 2.5rem;
+}
+
+.statistics-columns h4 {
+  margin: 0.75rem 0 0.25rem;
+}
+
+.statistics-columns p {
+  margin: 0 0 0.75rem;
+}
+
+.bars {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 2fr) minmax(0, 3fr) 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.2rem 0;
+  border: 0;
+}
+
+.bar-label {
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  height: 0.75rem;
+}
+
+.bar > span {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: #1a6b4a;
+}
+
+.bar-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  .bar > span {
+    background: CanvasText;
+  }
 }
 
 .kin-lines {
@@ -1478,6 +1733,7 @@ button:disabled {
 
   .kinship-page .name-button,
   .family-group .name-button,
+  .places-page .name-button,
   .check-page .name-button {
     padding: 0.6rem 0;
   }
@@ -1651,7 +1907,8 @@ button:disabled {
     padding: 0.5rem 0.75rem;
   }
 
-  .tree-actions button:disabled {
+  /* „Zur Mitte machen“ bleibt stehen, sonst verschöbe jede Auswahl den Fächer. */
+  .tree-actions button:disabled:not(.fan-center) {
     display: none;
   }
 
@@ -1860,24 +2117,118 @@ button:disabled {
   stroke-width: 1;
 }
 
+.list-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.print-page .person-picker {
+  margin-bottom: 0.75rem;
+}
+
+/* Feste Größen wie bei den Karten. */
+.list-paper {
+  box-sizing: border-box;
+  max-width: 210mm;
+  margin-top: 1.25rem;
+  color: #18322a;
+  background: white;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+@media screen {
+  .list-paper {
+    padding: clamp(16px, 5%, 15mm);
+    border: 1px solid #c9d7ce;
+  }
+}
+
+.list-paper h3 {
+  margin: 0 0 4px;
+  font-size: 21px;
+}
+
+.list-paper h4 {
+  margin: 18px 0 6px;
+  font-size: 16px;
+  break-after: avoid;
+}
+
+.list-paper p {
+  margin: 6px 0;
+}
+
+.list-paper .list-legend {
+  margin-bottom: 14px;
+  color: #4a6358;
+  font-size: 12px;
+}
+
+.list-paper ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-paper .list-entry {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 0;
+  border: 0;
+  break-inside: avoid;
+}
+
+.list-number {
+  flex-shrink: 0;
+  min-width: 24px;
+  max-width: 35%;
+  font-variant-numeric: tabular-nums;
+}
+
+.list-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-partner {
+  margin-top: 4px;
+}
+
+.list-text {
+  white-space: pre-line;
+}
+
 @media print {
-  /* Nur die Druckseite: Andere Seiten druckt der Browser wie bisher. */
-  :root:has(.page-print),
-  :root:has(.page-print) body {
+  /* Nur die Druckseiten: Andere Seiten druckt der Browser wie bisher. */
+  :root:has(.page-print, .page-list),
+  :root:has(.page-print, .page-list) body {
     background: white;
   }
 
-  .app:has(> .page-print) {
+  .app:has(> .page-print, > .page-list) {
     display: block;
   }
 
-  .app:has(> .page-print) > :not(.page-print),
-  main.page-print > :not(.print-page),
-  .print-page > :not(.print-sheets) {
+  .app:has(> .page-print, > .page-list) > :not(.page-print, .page-list),
+  main:is(.page-print, .page-list) > :not(.print-page),
+  .print-page > :not(.print-sheets, .list-paper) {
     display: none;
   }
 
-  main.page-print {
+  .list-paper {
+    max-width: none;
+    margin: 0;
+  }
+
+  main:is(.page-print, .page-list) {
     min-height: 0;
     padding: 0;
   }

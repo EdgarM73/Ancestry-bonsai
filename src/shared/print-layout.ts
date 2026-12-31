@@ -51,15 +51,16 @@ function pageOf(paper: Paper, landscape: boolean): Size {
 const inside = (page: Size): Size =>
   ({ width: page.width - 2 * frame.side, height: page.height - frame.top - frame.bottom })
 
-const fitting = (tree: Size, area: Size): number =>
-  Math.min(1, area.width / tree.width, area.height / tree.height)
+const fitting = (tree: Size, area: Size, largest = 1): number =>
+  Math.min(largest, area.width / tree.width, area.height / tree.height)
 
 const whole = (tree: Size): Sheet[] => [{ part: { x: 0, y: 0, ...tree }, row: 1, column: 1 }]
 
-function fitOnePage(tree: Size, paper: Paper): PrintPlan {
+/** „largest“ über 1 vergrößert, bis das Blatt gefüllt ist. */
+export function fitOnePage(tree: Size, paper: Paper, largest = 1): PrintPlan {
   const [wide, tall] = [true, false].map((landscape): PrintPlan => {
     const page = pageOf(paper, landscape)
-    return { page, landscape, scale: fitting(tree, inside(page)), sheets: whole(tree) }
+    return { page, landscape, scale: fitting(tree, inside(page), largest), sheets: whole(tree) }
   })
   return tall.scale > wide.scale ? tall : wide
 }

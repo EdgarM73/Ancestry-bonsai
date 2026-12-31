@@ -1,3 +1,4 @@
+import { foreignCalendarOf } from './foreign-calendar'
 import type { Person, Relationship } from './types'
 
 const months: Record<string, number> = {
@@ -25,7 +26,8 @@ function exists(day: number, month: number, year: number): boolean {
 export function dateProblem(date: string | undefined): string | undefined {
   for (const [pattern, read] of patterns) {
     for (const [text, ...parts] of (date ?? '').matchAll(pattern)) {
-      if (!exists(...read(parts))) return `Den ${text} gibt es nicht. Bitte prüfen.`
+      const day = read(parts)
+      if (!foreignCalendarOf(date!, day[2]) && !exists(...day)) return `Den ${text} gibt es nicht. Bitte prüfen.`
     }
   }
   return undefined
@@ -50,7 +52,9 @@ function comparableYear(date: string | undefined): { year: number; era: string }
   const text = date?.trim() ?? ''
   if (/^(?:vor|nach|zwischen|von|bis|ab|BEF|AFT|BET|FROM|TO)\s/i.test(text)) return undefined
   const match = text.match(/(?<!\d)(\d{4})(?:-\d{1,2}){0,2}(?!\d)(.*)$/)
-  return match ? { year: Number(match[1]), era: match[2].trim() } : undefined
+  if (!match) return undefined
+  const year = Number(match[1])
+  return { year, era: foreignCalendarOf(text, year) ?? match[2].trim() }
 }
 
 /** Vor Christus zählen die Jahre rückwärts. */

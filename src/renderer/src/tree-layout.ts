@@ -1,3 +1,4 @@
+import { defaultFanGenerations } from '../../shared/fan-chart'
 import { collectKin } from '../../shared/kinship'
 import type { KinDirection } from '../../shared/kinship'
 import type { Person, Relationship } from '../../shared/types'
@@ -520,10 +521,21 @@ export function collectHiddenBranch(
 }
 
 export interface TreeState {
-  mode: 'all' | KinDirection
+  mode: 'all' | KinDirection | 'fan'
   /** 0 zeigt alle Generationen oder Schritte. */
   steps: number
   collapsedRootId: string | null
+  /** Mitte des Fächers; ohne Angabe die ausgewählte Person. */
+  centerId?: string
+}
+
+/** Zu Beginn gezeigte Schritte oder Generationen einer Ansicht. */
+export const firstSteps = (mode: TreeState['mode']): number => mode === 'near' ? 2 : mode === 'fan' ? defaultFanGenerations : 0
+
+/** Die Person in der Mitte; fehlt sie inzwischen, tritt die ausgewählte an ihre Stelle. */
+export function findCenter(people: Person[], { mode, centerId }: TreeState, selectedPersonId: string | null): Person | undefined {
+  if (mode !== 'fan') return undefined
+  return people.find(({ id }) => id === centerId) ?? people.find(({ id }) => id === selectedPersonId)
 }
 
 /** Die Personen, die der Baum mit dieser Ansicht zeigt. */
@@ -537,7 +549,7 @@ export function selectVisible(
     descendants.delete(collapsedRootId)
     hidden = collectHiddenBranch(collapsedRootId, descendants, relationships)
   }
-  const shown = mode !== 'all' && selectedPersonId
+  const shown = mode !== 'all' && mode !== 'fan' && selectedPersonId
     ? collectKin(selectedPersonId, relationships, mode, steps || Infinity) : null
   return people.filter(({ id }) => !hidden.has(id) && (!shown || shown.has(id)))
 }

@@ -2,8 +2,33 @@ import type { GedcomExportVersion } from './types'
 
 const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
+/** Kalender mit eigenen Monaten. Die Ergänzungstage der Republik (COMP) zählen höchstens sechs Tage. */
+const otherCalendars = [
+  {
+    pattern: /^(?:@#DHEBREW@|HEBREW) (?:(?:(\d{1,2}) )?([A-Z]{3}) )?(\d{1,4})$/, tags: { '5.5.1': '@#DHEBREW@', '7.0': 'HEBREW' },
+    months: ['TSH', 'CSH', 'KSL', 'TVT', 'SHV', 'ADR', 'ADS', 'NSN', 'IYR', 'SVN', 'TMZ', 'AAV', 'ELL']
+  },
+  {
+    pattern: /^(?:@#DFRENCH R@|FRENCH_R) (?:(?:(\d{1,2}) )?([A-Z]{4}) )?(\d{1,2})$/, tags: { '5.5.1': '@#DFRENCH R@', '7.0': 'FRENCH_R' },
+    months: ['VEND', 'BRUM', 'FRIM', 'NIVO', 'PLUV', 'VENT', 'GERM', 'FLOR', 'PRAI', 'MESS', 'THER', 'FRUC', 'COMP']
+  }
+]
+
+function toOtherCalendar(value: string, version: GedcomExportVersion): string | null {
+  for (const { pattern, tags, months: names } of otherCalendars) {
+    const [matched, day, month, year] = value.toUpperCase().match(pattern) ?? []
+    if (!matched) continue
+    const longest = month === 'COMP' ? 6 : 30
+    if ((month && !names.includes(month)) || (day && (Number(day) < 1 || Number(day) > longest))) return null
+    return [tags[version], day && String(Number(day)), month, year].filter(Boolean).join(' ')
+  }
+  return null
+}
+
 function toDate(text: string, version: GedcomExportVersion): string | null {
   const value = text.trim()
+  const other = toOtherCalendar(value, version)
+  if (other) return other
   const iso = value.match(/^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/)
   const german = value.match(/^(?:(\d{1,2})\.\s*)?(\d{1,2})\.\s*(\d{3,4})$/)
   if (iso || german) {

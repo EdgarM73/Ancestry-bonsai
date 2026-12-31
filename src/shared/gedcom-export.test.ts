@@ -161,4 +161,21 @@ describe('GEDCOM-Datum', () => {
     expect(toGedcomDate('JULIAN 1 MAR 1700', '5.5.1')).toBe('@#DJULIAN@ 1 MAR 1700')
     expect(toGedcomDate('44 BCE', '5.5.1')).toBe('44 B.C.')
   })
+
+  it.each([
+    ['5 TSH 5600', '@#DHEBREW@', 'HEBREW'], ['ADS 5784', '@#DHEBREW@', 'HEBREW'], ['5600', '@#DHEBREW@', 'HEBREW'],
+    ['13 VEND 4', '@#DFRENCH R@', 'FRENCH_R'], ['6 COMP 3', '@#DFRENCH R@', 'FRENCH_R'], ['12', '@#DFRENCH R@', 'FRENCH_R']
+  ])('gibt %s im Kalender %s in beiden Versionen aus', (date, old, current) => {
+    for (const calendar of [old, current]) {
+      expect(toGedcomDate(`${calendar} ${date}`, '5.5.1')).toBe(`${old} ${date}`)
+      expect(toGedcomDate(`${calendar} ${date}`, '7.0')).toBe(`${current} ${date}`)
+    }
+    expect(toGedcomDate(`um ${current} ${date}`, '5.5.1')).toBe(`ABT ${old} ${date}`)
+    expect(toGedcomDate(`BET ${old} ${date} AND 1900`, '7.0')).toBe(`BET ${current} ${date} AND 1900`)
+  })
+
+  it.each(['HEBREW 5 JAN 5600', 'HEBREW 31 TSH 5600', 'HEBREW 5 TSH 5600 BCE', 'FRENCH_R 7 COMP 3', 'FRENCH_R 5 TSH 4',
+    'FRENCH_R 5 VEND 1795', '5 TSH 5600', 'JULIAN 5 TSH 5600'])('gibt %s nicht als Datum aus', (input) => {
+    expect(toGedcomDate(input, '7.0')).toBeNull()
+  })
 })

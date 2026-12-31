@@ -7,6 +7,7 @@ Diese Anleitung beschreibt die Desktop-App für Windows, macOS und Linux. Benutz
 - [Beziehungen](#beziehungen)
 - [Stammbaum ansehen](#stammbaum-ansehen)
 - [Stammbaum drucken](#stammbaum-drucken)
+- [Listen und Familienblatt](#listen-und-familienblatt)
 - [Quellen und Medien](#quellen-und-medien)
 - [Import](#import)
 - [Personen von einer KI übernehmen](#personen-von-einer-ki-übernehmen)
@@ -41,7 +42,7 @@ Diese Anleitung beschreibt die Desktop-App für Windows, macOS und Linux. Benutz
 
 Das Formular zeigt zuerst Name, Geburtsdatum und Geburtsort. Unter **Weitere Angaben** folgen Geschlecht, Rufname, Spitzname, weitere Namen, Tod, weitere Ereignisse wie Beruf oder Bestattung und Notizen.
 
-- **Datum:** Sie dürfen frei schreiben, zum Beispiel `12.3.1900`, `1900`, `um 1900`, `vor 1900` oder `zwischen 1900 und 1910`. Gibt es einen Tag nicht, etwa den 31.02.1950, oder liegt der Tod vor der Geburt, erscheint ein Hinweis. Speichern können Sie trotzdem.
+- **Datum:** Sie dürfen frei schreiben, zum Beispiel `12.3.1900`, `1900`, `um 1900`, `vor 1900` oder `zwischen 1900 und 1910`. Gibt es einen Tag nicht, etwa den 31.02.1950, oder liegt der Tod vor der Geburt, erscheint ein Hinweis. Speichern können Sie trotzdem. Bei einem anderen Kalender schreiben Sie ihn dazu, am besten mit unserem Jahr: `1906 (Rumi 1322)` oder `5. Tischri 5600 (1839)`. Die App rechnet nicht um, sondern benutzt dann unser Jahr zum Sortieren und Filtern.
 - **Ort:** Ist ein Ort eingetragen, können Sie ihn unter **Genauigkeit** als *ungefähr* oder *unsicher* kennzeichnen. Angezeigt wird dann zum Beispiel „Ulm (unsicher)“. Beim Geburtsort steht das Feld unter **Weitere Angaben**.
 - **Verstorben:** Das Kästchen genügt, wenn Sie nur wissen, dass jemand gestorben ist. Datum, Ort und Todesart sind freiwillig.
 
@@ -51,11 +52,46 @@ Das Feld **Person finden** steht auf jeder Seite oben. Es sucht in Namen, Geburt
 
 Unter den genauen Treffern steht **Ähnlich geschrieben**: Namen, die gleich klingen oder sich nur in ein, zwei Buchstaben unterscheiden. So finden Sie mit „Maier“ auch Meyer und mit „Hans“ auch Johann. Das gilt auch in der Personenliste, beim Hinzufügen einer Beziehung und beim Zusammenführen. Jahreszahlen müssen genau stimmen.
 
-Unter **Personen** grenzen Sie die Liste mit Filtern ein, etwa nach Nachname, Geburtsjahr, Geburtsort, Geschlecht oder fehlenden Beziehungen. Sie können die Liste sortieren und festlegen, wie viele Personen auf eine Seite passen. **Vorfahren auflisten** und **Nachkommen auflisten** auf der Seite einer Person zeigen nur deren Zweig.
+Unter **Personen** grenzen Sie die Liste mit Filtern ein, etwa nach Nachname, Geburtsjahr, Geburtsort, Geschlecht oder fehlenden Beziehungen. Sie können die Liste sortieren und festlegen, wie viele Personen auf eine Seite passen. **Vorfahren auflisten** und **Nachkommen auflisten** auf der Seite einer Person zeigen nur deren Zweig. Zum Weitergeben gibt es daneben [Listen und Familienblatt](#listen-und-familienblatt).
+
+**Weitere Filter** hilft auch beim Forschen. Alles Eingestellte gilt zugleich:
+
+- **Lebte im Jahr:** Zeigt alle, die in diesem Jahr nachweislich lebten. Mit **Lebte bis Jahr** wird daraus ein Zeitraum. Reichen die Angaben nicht aus, steht über der Liste, wie viele Personen vielleicht dazugehören. **Vielleicht zeigen** listet sie auf. Gerechnet wird mit höchstens 110 Lebensjahren.
+- **Ort eines Ereignisses:** Findet alle, die je an diesem Ort vorkommen, auch durch Heirat, Beruf oder Tod.
+- **Ereignis oder Merkmal:** Findet zum Beispiel alle mit dem Beruf „Schmied“ oder alle ohne Taufe. Lassen Sie die Art auf **Beliebig**, sucht **Text im Ereignis** überall.
+- **Angabe fehlt**, **Belege** und **Bilder:** Zeigen Lücken, etwa Personen ohne Eltern oder ohne Beleg. Belege einer Partnerschaft zählen hier nicht mit.
+
+**Filter speichern** merkt sich die Einstellung samt Suchtext unter einem Namen. Danach steht sie unter **Gespeicherter Filter** zur Auswahl und lässt sich umbenennen und löschen. Gespeicherte Filter gelten auf diesem Gerät, auf dem Server für Ihr Konto. Der Geräteabgleich überträgt sie nicht; nur beim Einrichten der Android-App per QR-Code kommen sie einmal vom Server mit.
+
+### Orte
+
+**Orte** über der Personenliste listet alle eingetragenen Orte mit der Zahl ihrer Ereignisse. Ein Klick zeigt, was an einem Ort geschah und wem.
+
+Derselbe Ort steht oft verschieden im Stammbaum, etwa „Ulm“ und „Ulm a. d. Donau“. Unter solchen Orten steht **Ähnliche Schreibweise**. Das ist nur ein Hinweis: Ob derselbe Ort gemeint ist, entscheiden Sie.
+
+So vereinheitlichen Sie eine Schreibweise:
+
+1. Öffnen Sie den Ort und wählen Sie **Schreibweise ändern**.
+2. Tragen Sie die neue Schreibweise ein. Vorhandene Orte werden vorgeschlagen.
+3. Nehmen Sie bei Bedarf Einträge aus, die einen anderen Ort meinen, und bestätigen Sie mit **Schreibweise ändern …**.
+
+- **Rückgängig** stellt die alten Schreibweisen wieder her, solange der Hinweis oben sichtbar ist. Danach lassen sich zwei zusammengelegte Orte nicht mehr von selbst trennen.
+- **Unverändert** bleiben Einträge ausgeblendeter privater Personen und entfernter Personen. Auf ausgeblendete weist die Seite hin.
+- **Mit Geräteabgleich:** Ändert ein anderes Gerät gleichzeitig dasselbe Ereignis, fragt der Abgleich später, welche Angabe gilt. Gleichen Sie deshalb vor dem Aufräumen alle Geräte ab.
+- **Gespeicherte Filter** mit der alten Schreibweise müssen Sie selbst anpassen.
+
+Auch beim Eintragen von Personen und Beziehungen schlägt jedes Ortsfeld vorhandene Orte vor.
+
+### Lebenslauf
+
+Auf der Seite einer Person ordnet der **Lebenslauf** ihre Ereignisse nach der Zeit: Geburt, Heirat, Beruf, Tod und die übrigen, dazu blasser Geburt und Tod der Kinder und den Tod von Eltern und Partnern zu ihren Lebzeiten. Er erscheint ab drei Einträgen mit Jahr.
+
+- **Alter** ist ungefähr, wenn nur Jahre bekannt sind. Bei Zeiträumen wie „zwischen 1880 und 1890“ und bei Jahren vor 1000 bleibt es leer.
+- **Ohne Datum** stehen Ereignisse am Ende, ebenso solche in einer anderen Zeitrechnung als die Geburt. Jahre mit ein oder zwei Ziffern, Jahre vor Christus und Jahre fremder Kalender ordnet die App nicht ein.
 
 ### Verwandtschaft berechnen
 
-**Verwandtschaft berechnen** auf der Seite einer Person sagt, wie sie mit einer zweiten verwandt ist, zum Beispiel „Bilbo Beutlin ist der Adoptivvater von Frodo Beutlin“. Darunter stehen die Linien bis zu den gemeinsamen Vorfahren. **Personen tauschen** dreht die Blickrichtung um.
+**Verwandtschaft berechnen** oben auf der Seite einer Person sagt, wie sie mit einer zweiten verwandt ist, zum Beispiel „Bilbo Beutlin ist der Adoptivvater von Frodo Beutlin“. Darunter stehen die Linien bis zu den gemeinsamen Vorfahren. **Personen tauschen** dreht die Blickrichtung um.
 
 - **Mehrere Wege:** Zwei Personen können mehrfach verwandt sein. Es erscheinen bis zu fünf Wege, der engste zuerst.
 - **„2. Grades“:** Ein Cousin 2. Grades hat mit Ihnen Urgroßeltern gemeinsam. Ein Onkel 2. Grades ist ein Cousin eines Elternteils. Im Alltag sagt man dazu oft etwas anderes; deshalb steht die Erklärung dabei.
@@ -84,6 +120,14 @@ Alles Übrige wird ergänzt: Beziehungen, Ereignisse, Belege und Medien beider E
 Sind auch die Eltern doppelt eingetragen, führen Sie diese danach ebenso zusammen. Zwei Personen, zwischen denen eine Beziehung eingetragen ist oder von denen eine Vorfahr der anderen ist, lassen sich nicht zusammenführen.
 
 Direkt danach hilft **Rückgängig**. Später trennen Sie die Einträge unter **Entfernte Personen** mit **Wieder trennen**. Was Sie seit dem Zusammenführen geändert haben, bleibt dabei bei der verbliebenen Person. Haben Sie mehrere Einträge nacheinander zusammengeführt, trennen Sie den letzten zuerst.
+
+### Statistik
+
+**Statistik** über der Personenliste zeigt den Stammbaum in Zahlen: Personen, Partnerschaften, Generationen und Quellen, Geburten und Todesfälle je Jahrzehnt, das mittlere Alter bei Tod und Heirat sowie die häufigsten Namen und Geburtsorte.
+
+- Ein Klick auf einen Nachnamen, einen Geburtsort oder ein Jahrzehnt der Geburten öffnet die passende Personenliste. Beim Geburtsort findet sie auch längere Namen, mit „Ulm“ also auch „Neu-Ulm“.
+- Bei jedem Mittelwert steht, aus wie vielen Personen er stammt. Unter zehn erscheint keiner. Zeiträume, Jahre vor 1000, unmögliche Angaben und ein Alter über 110 Jahren zählen nicht mit.
+- Ausgeblendete private Personen fehlen in allen Zahlen.
 
 ### Bestand prüfen
 
@@ -129,6 +173,7 @@ Es gibt vier Arten: leibliche Eltern und Kinder, Ehe oder Partnerschaft, Adoptio
 - **Verschieben:** Mit der Maus ziehen oder scrollen.
 - **Zoomen:** Mit **−** und **+** oder mit Strg und Mausrad. **Ganzer Baum** zeigt alles, **Zur Auswahl** springt zur gewählten Person.
 - **Ansicht:** *Gesamt*, *Nahe Familie*, *Ahnen* oder *Nachkommen* der gewählten Person, auf Wunsch nur einige Generationen.
+- **Fächer:** Zeigt drei bis sieben Generationen von Ahnen in Ringen um eine Person. Väter stehen links, Mütter rechts, und jede Großelternlinie hat ihre Farbe. Leere Felder sind Ahnen, die noch nicht erfasst sind. Ein gepunkteter Bogen steht für Adoption oder Pflege. **Zur Mitte machen** setzt den Fächer auf die ausgewählte Person.
 - **Zweig ausblenden:** Verbirgt die Nachkommen der gewählten Person. Gelöscht wird dabei nichts.
 
 Durchgezogene Linien verbinden Eltern und Kinder, gestrichelte Partner, gepunktete Adoptiv- und Pflegefamilien. Bei mehr als 500 Personen zeigt der Baum die 500, die der ausgewählten Person am nächsten stehen. Wählen Sie eine andere Person, wandert der Ausschnitt mit.
@@ -148,6 +193,26 @@ Ab Version 2.5.0, noch nicht in der Android-App.
 **Private Personen** werden weggelassen, durch „Privat“ ersetzt oder mit allen Angaben gedruckt. Vorbelegt ist die Einstellung für den Export. Zerfällt der Baum durch das Weglassen in Teile, weist die Seite darauf hin. **Das PDF ist nicht verschlüsselt.**
 
 Die farbige Hervorhebung der gewählten Person, der Zoom und die eingestellte Schriftgröße erscheinen nicht auf dem Papier. Bei mehr als 500 Personen druckt die App dieselben 500, die der Baum zeigt.
+
+**Fächer:** Er kommt immer auf ein Blatt. Auf A4 sind bis zu fünf Generationen gut lesbar, sechs knapp; für sieben nehmen Sie besser A3, im äußersten Ring stehen dann nur noch Namen. Zu lange Namen enden mit „…“. Lassen Sie private Personen weg, bleiben deren Felder und die ihrer Ahnen leer.
+
+## Listen und Familienblatt
+
+Auf der Seite einer Person unter **Familie** auf **Liste drucken** klicken und eine Form wählen:
+
+| Form | Was darin steht |
+|---|---|
+| **Ahnenliste** | die Vorfahren mit Nummern: Der Vater hat die doppelte Nummer seines Kindes, die Mutter eine mehr |
+| **Nachkommenliste** | die Nachkommen und ihre Partner, gegliedert in 1, 1.1, 1.1.1 |
+| **Familienblatt** | ein Paar, die Eltern beider und die Kinder. Hat jemand mehrere Familien, wählen Sie unter **Familie** eine aus |
+
+- **Generationen** begrenzt die Listen. Ob noch weitere erfasst sind, steht über **Drucken**.
+- **Notizen** und **Belege** kommen nur mit Häkchen dazu. Lesen Sie die Vorschau dann vor dem Weitergeben durch: Der Text kann private Personen nennen.
+- **„siehe 12“** heißt: Diese Person kommt mehrfach vor und steht bei Nummer 12 ausführlich.
+- Die Ahnenliste folgt den leiblichen Eltern. Sind nur Adoptiv- oder Pflegeeltern erfasst, folgt sie diesen und schreibt es dazu.
+- **Private Personen** werden weggelassen, durch „Privat“ ersetzt oder mit allen Angaben gedruckt. Beim Weglassen endet die Linie bei dieser Person, beim Ersetzen geht sie weiter.
+
+Gedruckt wird auf A4 hoch. In der Desktop-App gibt es zusätzlich **Als PDF speichern**, im Browser speichern Sie im Druckdialog als PDF. In der Android-App heißt der Verweis **Liste anzeigen**; drucken lässt sich dort noch nicht.
 
 ## Quellen und Medien
 

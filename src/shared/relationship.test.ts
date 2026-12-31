@@ -44,6 +44,8 @@ describe('Einstellungen', () => {
     expect(parseSettings(undefined)).toEqual(defaultSettings)
     expect(normalizeSettings({ pageSize: 7, treeMode: 'near', hidePrivate: 'ja' }))
       .toEqual({ ...defaultSettings, treeMode: 'near' })
+    expect(normalizeSettings({ treeMode: 'fan' }).treeMode).toBe('fan')
+    expect(normalizeSettings({ treeMode: 'aus einer neueren Version' }).treeMode).toBe('all')
   })
 
   it('begrenzt die ausgeblendeten Hinweise und verwirft fremde Werte', () => {

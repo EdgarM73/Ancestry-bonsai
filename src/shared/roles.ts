@@ -16,6 +16,7 @@ const requiredRoles: Record<string, Role> = {
   'tree:revision': 'viewer',
   'people:list': 'viewer', 'people:search': 'editor', 'people:create': 'editor', 'people:update': 'editor',
   'people:mark-private': 'editor', 'people:delete': 'editor', 'people:restore': 'editor', 'people:list-deleted': 'editor',
+  'places:rename': 'editor',
   'people:merge-problem': 'editor', 'people:merge': 'editor', 'deleted:list': 'editor', 'deleted:restore': 'editor',
   'relationships:list': 'viewer', 'relationships:create': 'editor', 'relationships:update': 'editor',
   'relationships:remove': 'editor',

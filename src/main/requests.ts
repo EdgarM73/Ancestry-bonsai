@@ -3,6 +3,7 @@ import { decodeGedcom, prepareImport, previewImport } from '../shared/gedcom-imp
 import type { ExistingRecords } from '../shared/gedcom-import'
 import { parseMedia } from '../shared/gedcom-media'
 import { parseSources } from '../shared/gedcom-sources'
+import type { PlaceChange } from '../shared/places'
 import { normalizeSettings, parseSettings } from '../shared/settings'
 import type {
   AppSettings, Citation, DeletedRecord, GedcomExportOptions, GedcomImportPreview, GedcomImportReport, Media, MediaLink,
@@ -16,6 +17,7 @@ import { assertExportOptions, checkGedcomExport } from './gedcom-export'
 import { deleteMedia, linkMedia, listMedia, saveMedia, unlinkMedia } from './media-db'
 import { findMergeProblem, mergePeople, undoMerge } from './merge-people'
 import { readMetadata, saveMetadata } from './metadata'
+import { renamePlaces } from './places-db'
 import {
   addRelationship, createPerson, importGedcomRecords, listDeletedPeople, listPeople, listRelationships, markPrivate,
   removeRelationship, restorePerson, searchPeople, softDeletePerson, updatePerson, updateRelationship
@@ -33,6 +35,7 @@ export function databaseRequests(
     'people:create': (person: Person) => createPerson(database(), person),
     'people:update': (person: Person) => updatePerson(database(), person),
     'people:mark-private': (personIds: string[], isPrivate: boolean) => markPrivate(database(), personIds, isPrivate),
+    'places:rename': (changes: PlaceChange[]) => renamePlaces(database(), changes),
     'people:delete': (personId: string) => softDeletePerson(database(), personId),
     'people:restore': (personId: string) => {
       if (!undoMerge(database(), personId)) restorePerson(database(), personId)

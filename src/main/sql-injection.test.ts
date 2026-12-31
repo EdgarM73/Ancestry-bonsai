@@ -9,6 +9,7 @@ import {
   addRelationship, createPerson, listPeople, listRelationships, removeRelationship, restorePerson, searchPeople,
   softDeletePerson, updatePerson, updateRelationship
 } from './people-db'
+import { renamePlaces } from './places-db'
 import { deleteCitation, deleteSource, listSourceRecords, saveCitation, saveSource } from './source-db'
 
 const attacks = [
@@ -81,6 +82,8 @@ describe.each(attacks)('SQL in Eingaben: %s', (text) => {
       () => restoreRecord(database, 'source', text), () => restoreRecord(database, 'media', text),
       () => restoreRecord(database, 'citation', text), () => restoreRecord(database, text as 'source', source.id)
     ]) expect(action).toThrow()
+    expect(renamePlaces(database, [{ kind: 'birth', id: text, from: text, to: text + text }])).toEqual([])
+    expect(() => renamePlaces(database, [{ kind: text as 'birth', id: 'a', from: '', to: text }])).toThrow('ungültig')
     expect(listRelationships(database)).toHaveLength(1)
     expect(listSourceRecords(database).sources).toHaveLength(1)
     expect(listMedia(database).media).toHaveLength(1)

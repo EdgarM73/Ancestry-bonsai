@@ -1,6 +1,7 @@
 import { placeAccuracyLabels } from '../../shared/life-event'
 import type { LifeEvent, PlaceAccuracy } from '../../shared/types'
 import { DateField } from './DateField'
+import { PlaceInput } from './PlaceInput'
 
 interface LifeEventFieldsProps {
   label: string
@@ -54,8 +55,7 @@ export function LifeEventFields({
             onChange={(date) => onChange({ ...value, date })} />
           <label>
             {placeLabel}
-            <input value={value.place ?? ''}
-              onChange={(event) => onChange({ ...value, place: event.target.value })} />
+            <PlaceInput value={value.place} onChange={(place) => onChange({ ...value, place })} />
           </label>
           <PlaceAccuracyField placeLabel={placeLabel} place={value.place} value={value.placeAccuracy}
             onChange={(placeAccuracy) => onChange({ ...value, placeAccuracy })} />

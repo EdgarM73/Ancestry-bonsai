@@ -74,9 +74,24 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
           klingen oder sich nur in ein, zwei Buchstaben unterscheiden, etwa Meyer bei „Maier“. In der Personenliste grenzen Filter wie
           Nachname, Geburtsjahr oder Geburtsort die Anzeige ein. „Vorfahren auflisten“ und „Nachkommen auflisten“
           auf der Seite einer Person zeigen nur deren Zweig.</p>
+        <p>„Weitere Filter“ findet auch, wer in einem Jahr lebte, je an einem Ort war, einen Beruf hatte oder wem Eltern, Belege
+          oder Bilder fehlen. „Vielleicht“ heißt, dass Angaben zum Leben fehlen oder ungenau sind.
+          „Filter speichern“ merkt sich eine Einstellung{place === 'server' && ', außer beim gemeinsamen Lesezugang'}.</p>
+      </Topic>
+      <Topic title="Orte">
+        <p>„Orte“ über der Personenliste zeigt alle eingetragenen Orte und was dort geschah. „Ähnliche Schreibweise“ weist auf Orte
+          hin, die dasselbe meinen könnten.</p>
+        {editing && <p>„Schreibweise ändern“ vereinheitlicht sie bei allen ausgewählten Einträgen auf einmal. Das lässt sich mit „Rückgängig“
+          zurücknehmen, solange der Hinweis dazu sichtbar ist.</p>}
+      </Topic>
+      <Topic title="Lebenslauf und Statistik">
+        <p>Der „Lebenslauf“ auf der Seite einer Person ordnet ihre Ereignisse nach der Zeit. Was Angehörige betrifft, steht
+          blasser dazwischen. Er erscheint ab drei Einträgen mit Jahr.</p>
+        <p>„Statistik“ über der Personenliste zeigt den ganzen Stammbaum in Zahlen. Ein Klick auf einen Nachnamen, einen
+          Geburtsort oder ein Jahrzehnt der Geburten öffnet die passende Personenliste.</p>
       </Topic>
       <Topic title="Verwandtschaft berechnen">
-        <p>„Verwandtschaft berechnen“ auf der Seite einer Person sagt, wie sie mit einer zweiten verwandt ist, und zeigt den Weg
+        <p>„Verwandtschaft berechnen“ oben auf der Seite einer Person sagt, wie sie mit einer zweiten verwandt ist, und zeigt den Weg
           über die gemeinsamen Vorfahren. Sind zwei Personen mehrfach verwandt, erscheinen bis zu fünf Wege. Ein Onkel
           2. Grades ist ein Cousin eines Elternteils.</p>
         <p>„Keine Verbindung erfasst“ heißt nur, dass der Stammbaum keine kennt.</p>
@@ -107,6 +122,8 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
           <li>Verschieben: ziehen, scrollen oder Pfeiltasten.</li>
           <li>Zoomen: Schaltflächen, Strg + Mausrad oder die Tasten + und −. Die Taste 0 zeigt den ganzen Baum.</li>
           <li>„Ansicht“ zeigt alle, die nahe Familie, Ahnen oder Nachkommen der ausgewählten Person.</li>
+          <li>„Fächer“ ordnet die Ahnen in Ringen um eine Person, Väter links, Mütter rechts. „Zur Mitte machen“ setzt den
+            Fächer auf die ausgewählte Person.</li>
         </ul>
         <p>Bei mehr als 500 Personen erscheint ein Ausschnitt rund um die ausgewählte Person.</p>
       </Topic>
@@ -119,7 +136,15 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
             zusammen, etwa für den Copyshop.</p>
           : <p>Im Druckdialog des Browsers wählen Sie dasselbe Papier und 100 %. Dort lässt sich auch ein PDF speichern.</p>}
         <p>Private Personen werden weggelassen, durch „Privat“ ersetzt oder mitgedruckt, je nach Auswahl auf der Seite. Das PDF ist nicht verschlüsselt.</p>
+        <p>Der Fächer kommt immer auf ein Blatt. Für sieben Generationen nehmen Sie besser A3. Weggelassene private Personen
+          und ihre Ahnen bleiben als leere Felder stehen.</p>
       </Topic>}
+      <Topic title="Listen und Familienblatt">
+        <p>„{inAndroidApp ? 'Liste anzeigen' : 'Liste drucken'}“ auf der Seite einer Person zeigt ihre Vorfahren, ihre
+          Nachkommen oder ein Blatt für eine Familie. In der Ahnenliste hat der Vater die doppelte Nummer seines Kindes, die
+          Mutter eine mehr. „siehe 12“ heißt, dass die Person bei Nummer 12 ausführlich steht.</p>
+        <p>Notizen und Belege kommen nur mit Häkchen dazu. Sie können private Personen im Text nennen.</p>
+      </Topic>
       {editing && <Topic title="Gelöschtes zurückholen">
         <p>Direkt nach dem Löschen hilft „Rückgängig“. Später finden Sie Personen, Quellen, Medien und
           Belege auf der jeweiligen Seite über „Entfernte Personen“ oder „Gelöschte …“. Gelöschte

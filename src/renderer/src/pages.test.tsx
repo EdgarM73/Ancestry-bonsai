@@ -2,8 +2,9 @@ import type { ComponentProps, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { citableDetails, partnerEventLabels, personEventLabels } from '../../shared/details'
-import { emptyFilter } from '../../shared/person-search'
+import { emptyFilter, type PersonFilter } from '../../shared/person-filter'
 import { checkPeople } from '../../shared/people-check'
+import { listPlaces } from '../../shared/places'
 import { defaultSettings } from '../../shared/settings'
 import type { Citation, Media, MediaRecords, MatchPartner, MatchStatus, OpenConflict, Person, ReadAccess, ReadAccessInput, Relationship, ServerAiStatus, Source, SyncStatus } from '../../shared/types'
 import { AiAccessPanel, ProposalContent, ProposalList, ProposalNotice, setupEntry } from './AiAccess'
@@ -16,14 +17,19 @@ import { ExportPanel } from './ExportPanel'
 import { HelpPage } from './HelpPage'
 import { ImportPanel } from './ImportPanel'
 import { KinshipPage } from './KinshipPage'
+import { ListPage } from './ListPage'
 import { MatchNotice, MatchPanel, describeDuration } from './MatchPanel'
 import { DemoHint } from './DemoHint'
 import { MatchDataSummary, MatchEntryView } from './MatchDataPage'
 import { PartnerCard } from './MatchesPage'
 import { MediaList, MediaOfOwner } from './Media'
 import { initialPeopleList, PeoplePage } from './PeoplePage'
+import { SavedFilters } from './SavedFilters'
 import { MergeHits, MergePage } from './MergePage'
 import { PersonForm } from './PersonForm'
+import { PlaceNamesContext, PlaceSuggestions } from './PlaceInput'
+import { hiddenEntries, renamedMessage, renameQuestion } from './place-texts'
+import { initialPlaceList, PlacePage, PlacesPage } from './PlacesPage'
 import { PersonPage } from './PersonPage'
 import { PersonSearch } from './PersonSearch'
 import { SearchHits } from './SearchHits'
@@ -43,6 +49,7 @@ import { Citations, SourceList } from './Sources'
 import { DeviceAccessPanel } from './DeviceAccessPanel'
 import { InvitationPanel } from './InvitationPanel'
 import { SyncPanel, SyncQuestion } from './SyncPanel'
+import { StatisticsPage } from './StatisticsPage'
 import { initialTree, TreePage } from './TreePage'
 
 /** Bricht aus Text, Attributen und Skripten aus, falls etwas davon ungeschützt in die Seite gelangt. */
@@ -97,7 +104,8 @@ const backupReport = { fileName: 'x.abk', people: 2, createdAt: '2026-12-30T10:0
 
 const personPage = (shown: Person): ReactNode => (
   <PersonPage person={shown} people={people} relationships={relationships} onOpen={none} onEdit={none} onDelete={none}
-    onShowInTree={none} onShowKinship={none} onShowBranch={none} onAddRelationship={none} onEditRelationship={none}>
+    onShowInTree={none} onShowKinship={none} onShowBranch={none} onShowList={none}
+    onAddRelationship={none} onEditRelationship={none}>
     {(details) => (
       <>
         <Citations owner={{ personId: 'a' }} citations={citations} sources={sources} details={details}
@@ -110,7 +118,14 @@ const personPage = (shown: Person): ReactNode => (
 )
 const peoplePage = (state = initialPeopleList): ReactNode => (
   <PeoplePage people={people} relationships={relationships} state={state} onState={none} onOpen={none}
-    onCreate={none} deletedCount={1} onShowDeleted={none} />
+    onCreate={none} deletedCount={1} onShowDeleted={none} onStatistics={none} onPlaces={none} />
+)
+const placesPage = (people: Person[], state = initialPlaceList): ReactNode => (
+  <PlacesPage places={listPlaces(people, relationships)} state={state} onState={none} onOpen={none} />
+)
+const placePage = (people: Person[], name: string, more: Partial<ComponentProps<typeof PlacePage>> = {}): ReactNode => (
+  <PlacePage name={name} places={listPlaces(people, relationships)} hiddenCount={0} syncing={false} onOpen={none} onOpenPerson={none}
+    onRename={async () => true} {...more} />
 )
 const treePage = (state = initialTree, selected: string | null = 'a'): ReactNode => (
   <TreePage people={people} relationships={relationships} selectedPersonId={selected} state={state} onState={none}
@@ -152,6 +167,12 @@ const kinshipPage = (firstId?: string, secondId?: string, more: Partial<Componen
     onOpen={none} {...more} />
 )
 
+const listPage = (more: Partial<ComponentProps<typeof ListPage>> = {}): ReactNode => (
+  <ListPage people={people} relationships={relationships} records={{ sources, citations }} personId="c" onSelect={none}
+    settings={{ ...defaultSettings, exportPrivatePeople: 'include' }} canPrint desktop={desktopPrinter} onStatus={none} {...more} />
+)
+const everything = { events: true, notes: true, citations: true }
+
 const serverAi = (isManager: boolean, status: Partial<ServerAiStatus> = {}) => (
   <ServerAiView isManager={isManager} busy={false} onEnable={none} onDisable={none} onRemove={none} onCopy={none}
     status={{ enabled: true, url: 'https://familie.example.org/mcp', connections: [], ...status }} />
@@ -192,16 +213,23 @@ const pages: Array<[string, ReactNode]> = [
   ['Stammbaum', treePage()],
   ['Stammbaum mit Vorfahren', treePage({ ...initialTree, mode: 'ancestors' }, 'c')],
   ['Stammbaum mit ausgeblendetem Zweig', treePage({ ...initialTree, collapsedRootId: 'a' })],
+  ['Fächer', treePage({ ...initialTree, mode: 'fan', steps: 3 }, 'c')],
+  ['Fächer drucken', printPage({ settings: { ...defaultSettings, exportPrivatePeople: 'include' }, tree: { ...initialTree, mode: 'fan', steps: 3 }, selectedPersonId: 'c' })],
   ['Personenliste', peoplePage()],
   ['Personenliste mit Filtern', peoplePage({
     ...initialPeopleList, showFilters: true,
     filter: { ...emptyFilter, lastName: attack, birthPlace: attack, branch: { personId: 'a', direction: 'descendants' } }
   })],
+  ['Gespeicherte Filter', <SavedFilters saved={[{ name: attack, filter: { ...emptyFilter, query: attack } }]} filter={{ ...emptyFilter, query: attack }}
+    limited onChoose={none} onSave={async () => true} />],
   ['Person', personPage(people[0])],
   ['Person mit Eltern', personPage(people[2])],
   ['Zweite Person auswählen', mergePage()],
   ['Personen vergleichen', mergePage(person('b', { firstName: `${attack}2`, birthDate: `1901 ${attack}` }))],
   ['Verwandtschaft', kinshipPage('a', 'c')],
+  ['Ahnenliste', listPage({ initial: everything })],
+  ['Nachkommenliste', listPage({ personId: 'a', initial: { ...everything, form: 'descendants' } })],
+  ['Familienblatt', listPage({ personId: 'a', initial: { ...everything, form: 'family' } })],
   ['Personenformular', <PersonForm person={people[0]} onSave={later} onClose={none} />],
   ['Beziehungen', (
     <RelationshipsPage people={people} relationships={relationships} state={initialRelationshipList} onState={none}
@@ -240,6 +268,11 @@ const pages: Array<[string, ReactNode]> = [
       title: attack, source: attack, people: [{ id: attack, name: attack, lines: [attack] }], relationships: [attack]
     }} />
   )],
+  ['Statistik', <StatisticsPage people={people} relationships={relationships} records={{ sources, citations }} onShowPeople={none} />],
+  ['Orte', placesPage(people)],
+  ['Ort', placePage(people, attack)],
+  ['Schreibweise ändern', placePage(people, attack, { initiallyRenaming: true })],
+  ['Vorschläge für Orte', <PlaceNamesContext value={[attack]}><PlaceSuggestions /></PlaceNamesContext>],
   ['Gelöschte Einträge', (
     <DeletedPage title="Gelöscht" hint="Hinweis" items={[
       { id: attack, name: attack, detail: attack, deletedAt: '2026-12-23T10:00:00.000Z', onRestore: none }
@@ -374,7 +407,7 @@ describe('Übrige Seiten', () => {
   it('bietet die Prüfung nur zum Bearbeiten und nur mit Personen an', () => {
     const list = (shown: Person[], onCheck?: () => void) => (
       <PeoplePage people={shown} relationships={[]} state={initialPeopleList} onState={none} onOpen={none} onCreate={none}
-        deletedCount={0} onShowDeleted={none} onCheck={onCheck} />
+        deletedCount={0} onShowDeleted={none} onStatistics={none} onPlaces={none} onCheck={onCheck} />
     )
     expect(renderToStaticMarkup(list(people, none))).toContain('>Bestand prüfen<')
     expect(renderToStaticMarkup(list([], none))).not.toContain('Bestand prüfen')
@@ -418,7 +451,7 @@ describe('Übrige Seiten', () => {
     const list = (filter: Partial<typeof emptyFilter>) => renderToStaticMarkup(
       <PeoplePage people={[named('Anna', 'Maier', { sex: 'F' }), named('Berta', 'Meyer', { sex: 'F' }), named('Carl', 'Mayr', { sex: 'M' })]}
         relationships={[]} state={{ ...initialPeopleList, filter: { ...emptyFilter, ...filter } }} onState={none} onOpen={none}
-        onCreate={none} deletedCount={0} onShowDeleted={none} />)
+        onCreate={none} deletedCount={0} onShowDeleted={none} onStatistics={none} onPlaces={none} />)
     const found = list({ query: 'Maier' })
     expect(found).toContain('Personen (1 von 3)')
     expect(found).toMatch(/Maier, Anna.*Ähnlich geschrieben.*Meyer, Berta/s)
@@ -662,9 +695,53 @@ describe('Verwandtschaft berechnen', () => {
     expect(html).not.toContain('role="status"')
   })
 
-  it('steht auch beim Ansehen auf der Seite einer Person', () => {
-    expect(renderToStaticMarkup(<EditingContext value={false}>{personPage(people[0])}</EditingContext>))
-      .toContain('Verwandtschaft berechnen')
+  it('steht auch beim Ansehen oben auf der Seite einer Person', () => {
+    for (const editing of [true, false]) {
+      const html = renderToStaticMarkup(<EditingContext value={editing}>{personPage(people[0])}</EditingContext>)
+      expect(html.split('person-columns')[0]).toContain('Verwandtschaft berechnen')
+      expect(html.match(/Verwandtschaft berechnen/g)).toHaveLength(1)
+    }
+  })
+})
+
+describe('Lebenslauf auf der Personenseite', () => {
+  const [anna, karl]: Person[] = [
+    { id: 'x', firstName: 'Anna', lastName: 'Zorn', birthDate: '1900', death: { date: '1980' }, notes: 'Lange Notiz' },
+    { id: 'y', firstName: 'Karl', lastName: 'Zorn', birthDate: '1925', sex: 'M' }
+  ]
+  const child: Relationship = { id: 'r', type: 'parent_child', fromPersonId: 'x', toPersonId: 'y', status: 'unknown' }
+  const html = (relationships: Relationship[]): string => renderToStaticMarkup(
+    <PersonPage {...(personPage(anna) as { props: ComponentProps<typeof PersonPage> }).props} people={[anna, karl]} relationships={relationships} />)
+
+  it('steht vor den Notizen, blasser bei Angehörigen, und fehlt bei weniger als drei datierten Einträgen', () => {
+    const page = html([child])
+    expect(page).toContain('<tr class="kin"><td>1925</td><td>25</td><td>Geburt des Sohnes <button')
+    expect(page.indexOf('Lebenslauf')).toBeLessThan(page.indexOf('Lange Notiz'))
+    expect(html([])).not.toContain('Lebenslauf')
+  })
+})
+
+describe('Statistik', () => {
+  const page = (people: Person[]): string => renderToStaticMarkup(
+    <StatisticsPage people={people} relationships={[]} records={{ sources: [], citations: [] }} onShowPeople={none} />)
+  const many = (count: number): Person[] => Array.from({ length: count }, (_, index) =>
+    ({ id: `${index}`, firstName: 'Anna', lastName: 'Zorn', birthDate: '1900', death: { date: '1960' } }))
+
+  it('nennt zu jeder Zahl die Grundlage und unter zehn Personen keinen Mittelwert', () => {
+    expect(page(many(12))).toContain('60 Jahre, aus 12 von 12 Verstorbenen')
+    expect(page(many(12))).toContain('Jahr bekannt bei 12 von 12 Personen')
+    expect(page(many(9))).toContain('Kein Mittelwert, berechenbar nur bei 9 von 9 Verstorbenen.')
+    expect(page([])).toContain('Noch keine Personen vorhanden.')
+  })
+
+  it('verweist von Nachnamen und Geburtsjahrzehnten auf die Liste, von Vornamen und Todesjahrzehnten nicht', () => {
+    const html = page(many(12))
+    for (const label of ['Zorn', '1900–1909']) expect(html).toContain(`class="name-button">${label}</button>`)
+    for (const label of ['Anna', '1960–1969']) expect(html).toContain(`<span class="bar-label">${label}</span>`)
+  })
+
+  it('ist auch beim Ansehen erreichbar', () => {
+    expect(renderToStaticMarkup(<EditingContext value={false}>{peoplePage()}</EditingContext>)).toContain('>Statistik</button>')
   })
 })
 
@@ -700,7 +777,7 @@ describe('Seiten auf dem Server ohne die Rolle „Verwalten“', () => {
     const shown: Array<[string, ReactNode]> = [
       ['Person', personPage(people[0])],
       ['Personen', <PeoplePage people={people} relationships={relationships} state={{ ...initialPeopleList, showFilters: true }}
-        onState={none} onOpen={none} onCreate={none} deletedCount={0} onShowDeleted={none} />],
+        onState={none} onOpen={none} onCreate={none} deletedCount={0} onShowDeleted={none} onStatistics={none} onPlaces={none} />],
       ['Beziehungen', <RelationshipsPage people={people} relationships={relationships} state={initialRelationshipList}
         onState={none} onOpenPerson={none} onCreate={none} onEdit={none} onRemove={none} renderDetails={() => null} />],
       ['Quellen', <SourceList sources={sources} citations={citations} deletedCount={0} onShowDeleted={none}
@@ -983,6 +1060,157 @@ describe('Stammbaum drucken', () => {
   })
 })
 
+describe('Filter der Personenliste', () => {
+  const [anna, bert] = [named('Anna', 'Muster', { birthDate: '1850', death: { date: '1920' } }), named('Bert', 'Muster')]
+  const list = (filter: Partial<PersonFilter>, more: Partial<ComponentProps<typeof PeoplePage>> = {}, showPerhaps = false): string =>
+    renderToStaticMarkup(<PeoplePage people={[anna, bert]} relationships={[]} state={{ ...initialPeopleList, showPerhaps, filter: { ...emptyFilter, ...filter } }}
+      onState={none} onOpen={none} onCreate={none} deletedCount={0} onShowDeleted={none} onStatistics={none} onPlaces={none} {...more} />)
+  const saving = { onSaveFilters: async () => true, savedFilters: [{ name: 'Lebte 1900', filter: { ...emptyFilter, livedFrom: '1900' } }] }
+
+  it('trennt sichere von möglichen Treffern', () => {
+    const sure = list({ livedFrom: '1900' })
+    expect(sure).toContain('Personen (1 von 2)')
+    expect(sure).toContain('Eine weitere Person lebte in dieser Zeit vielleicht')
+    expect(sure).toContain('Muster, Anna')
+    expect(sure).not.toContain('Muster, Bert')
+    const open = list({ livedFrom: '1900' }, {}, true)
+    expect(open).toContain('Personen (vielleicht 1 von 2)')
+    expect(open).toContain('Muster, Bert')
+    expect(open).not.toContain('Muster, Anna')
+    expect(list({}, {}, true)).toContain('Personen (2)')
+  })
+
+  it('sagt, dass die Person eines Filters fehlt', () => {
+    expect(list({ branch: { personId: 'weg', direction: 'ancestors' } })).toContain('einer Person, die es hier nicht mehr gibt oder die ausgeblendet ist')
+  })
+
+  it('bietet je nach Lage Speichern oder Umbenennen und Löschen an', () => {
+    expect(list({}, saving)).not.toMatch(/>(?:Filter speichern|Umbenennen|Löschen)</)
+    expect(list({ query: 'a' }, saving)).toContain('>Filter speichern<')
+    expect(list({ livedFrom: '1900' }, saving)).toMatch(/selected="">Lebte 1900<[^]*>Umbenennen<[^]*>Löschen</)
+    expect(list({ query: 'a' })).not.toContain('Filter speichern')
+  })
+})
+
+describe('Orte', () => {
+  const known = [
+    named('Anna', 'Beispiel', { birthPlace: 'Ulm', birthDate: '1850', birthPlaceAccuracy: 'uncertain' }),
+    named('Karl', 'Beispiel', { birthPlace: 'Ulm a. d. Donau' }), named('Otto', 'Probe', { birthPlace: 'Köln' })
+  ]
+  const names = (html: string): string[] => [...html.matchAll(/class="name-button">([^<]*)/g)].map(([, name]) => name)
+
+  it('listet sie mit der Zahl ihrer Ereignisse und ähnlichen Schreibweisen', () => {
+    const html = renderToStaticMarkup(placesPage(known))
+    expect(names(html)).toEqual(['Köln', 'Ulm', 'Ulm a. d. Donau'])
+    expect(html).toContain('Orte (3)')
+    expect(html).toContain('1 Ereignis<')
+    expect(html).toContain('Ähnliche Schreibweise: „Ulm a. d. Donau“')
+    expect(names(renderToStaticMarkup(placesPage(known, { ...initialPlaceList, similarOnly: true })))).toEqual(['Ulm', 'Ulm a. d. Donau'])
+    const searched = renderToStaticMarkup(placesPage(known, { ...initialPlaceList, query: 'kö ' }))
+    expect(names(searched)).toEqual(['Köln'])
+    expect(searched).toContain('Orte (1 von 3)')
+    expect(renderToStaticMarkup(placesPage([]))).toContain('Noch keine Orte eingetragen.')
+  })
+
+  it('zeigt an einem Ort, was dort geschah', () => {
+    const html = renderToStaticMarkup(placePage(known, 'Ulm', { hiddenCount: 2 }))
+    expect(html).toContain('1850 · Geburt')
+    expect(html).toContain('Ulm (unsicher)')
+    expect(names(html)).toEqual(['Anna Beispiel'])
+    expect(html).toContain('2 Einträge mit diesem Ort gehören zu ausgeblendeten privaten Personen')
+    expect(html).toContain('Schreibweise ändern')
+    expect(renderToStaticMarkup(<EditingContext value={false}>{placePage(known, 'Ulm')}</EditingContext>)).not.toContain('Schreibweise ändern')
+    expect(renderToStaticMarkup(placePage(known, 'Bonn'))).toContain('Dieser Ort ist nirgends mehr eingetragen.')
+    const hidden = renderToStaticMarkup(placePage(known, 'Bonn', { hiddenCount: 1 }))
+    expect(hidden).toContain('1 Eintrag mit diesem Ort gehört')
+    expect(hidden).not.toContain('nirgends')
+  })
+
+  it('zeigt vor dem Ändern alle Einträge ausgewählt', () => {
+    const html = renderToStaticMarkup(placePage(known, 'Ulm', { initiallyRenaming: true }))
+    expect(html).toContain('1 von 1 ausgewählt')
+    expect(html).toMatch(/type="checkbox"[^>]*aria-label="Geburt, Anna Beispiel auswählen"[^>]*checked=""/)
+    expect(html).toContain('list="known-places"')
+  })
+
+  it('fragt mit allem, was dabei wichtig ist', () => {
+    const question = { from: 'Ulm a. d. Donau', to: 'Ulm', count: 1, existing: 0, syncing: false }
+    expect(renameQuestion(question)).toBe('„Ulm a. d. Donau“ bei 1 Eintrag in „Ulm“ ändern?')
+    const full = renameQuestion({ ...question, count: 3, existing: 2, syncing: true })
+    expect(full).toContain('bei 3 Einträgen')
+    expect(full).toContain('„Ulm“ steht schon bei 2 Einträgen.')
+    expect(full).toContain('Geräteabgleich')
+    expect(renamedMessage(3, 3)).toBe('Schreibweise bei 3 Einträgen geändert')
+    expect(renamedMessage(3, 2)).toBe('Schreibweise bei 2 Einträgen geändert. 1 Eintrag lautet inzwischen anders.')
+    expect(renamedMessage(3, 0)).toContain('Kein Ort geändert')
+    expect(hiddenEntries(1)).toContain('wird nicht geändert')
+  })
+
+  it('schlägt in jedem Ortsfeld vorhandene Orte vor', () => {
+    const form = renderToStaticMarkup(<PersonForm person={{ ...people[0] }} onSave={later} onClose={none} />)
+    // Geburt, Tod und jedes weitere Ereignis.
+    expect(form.match(/list="known-places"/g)).toHaveLength(2 + Object.keys(personEventLabels).length)
+    const list = renderToStaticMarkup(<PlaceNamesContext value={['Köln', 'Ulm']}><PlaceSuggestions /></PlaceNamesContext>)
+    expect(list).toBe('<datalist id="known-places"><option value="Köln"></option><option value="Ulm"></option></datalist>')
+    expect(renderToStaticMarkup(<PlaceSuggestions />)).toBe('')
+  })
+})
+
+describe('Fächer', () => {
+  const anna: Person = { id: 'anna', firstName: 'Anna', lastName: 'Ahn', sex: 'F', birthDate: '1910' }
+  const clara: Person = { id: 'clara', firstName: 'Clara', lastName: 'Geheim', sex: 'F', birthDate: '1940', private: true }
+  const bert: Person = { id: 'bert', firstName: 'Bert', lastName: 'Kind', birthDate: '1970' }
+  const child = (fromPersonId: string, toPersonId: string): Relationship =>
+    ({ id: fromPersonId + toPersonId, type: 'adoptive_parent_child', fromPersonId, toPersonId, status: 'unknown' })
+  const family = { people: [anna, clara, bert], relationships: [child('anna', 'clara'), child('clara', 'bert')] }
+  const fan = { ...initialTree, mode: 'fan' as const, steps: 3 }
+  const view = (selectedPersonId: string | null, centerId?: string): string => renderToStaticMarkup(
+    <TreePage {...family} selectedPersonId={selectedPersonId} state={{ ...fan, centerId }} onState={none} onSelect={none} onOpen={none} onCreate={none} />)
+  const printed = (privatePeople: 'exclude' | 'replace' | 'include', centerId = 'bert'): string => renderToStaticMarkup(printPage({
+    ...family, selectedPersonId: null, tree: { ...fan, centerId }, settings: { ...defaultSettings, exportPrivatePeople: privatePeople }
+  }))
+
+  it('behält die Mitte, wenn eine andere Person ausgewählt ist, und bietet diese dafür an', () => {
+    const html = view('clara', 'bert')
+    expect(html).toContain('2 von 14 Feldern belegt')
+    expect(html).toContain('aria-label="Nr. 1, Bert Kind, * 1970"')
+    expect(html).toMatch(/aria-pressed="true" aria-label="Nr\. 3, Clara Geheim, \* 1940, adoptiert"/)
+    expect(html).toContain('aria-label="Eltern, 1 von 2 erfasst"')
+    expect(html).toContain('<button type="button" class="fan-center">Zur Mitte machen</button>')
+    expect(view('bert')).toContain('<button type="button" class="fan-center" disabled="">Zur Mitte machen</button>')
+  })
+
+  it('nimmt statt einer gelöschten Mitte die ausgewählte Person und ohne beide den Baum', () => {
+    expect(view('clara', 'fehlt')).toContain('Nr. 1, Clara Geheim')
+    expect(view(null, 'fehlt')).toContain('Bitte eine Person im Baum auswählen')
+  })
+
+  it('hebt mehrfache Vorfahren in jedem ihrer Felder hervor', () => {
+    const person = (id: string, sex: 'F' | 'M'): Person => ({ id, firstName: id, lastName: 'Kreis', sex })
+    const html = renderToStaticMarkup(<TreePage people={[person('Ahn', 'M'), person('Vater', 'M'), person('Mutter', 'F'), person('Kind', 'F')]}
+      relationships={[child('Ahn', 'Vater'), child('Ahn', 'Mutter'), child('Vater', 'Kind'), child('Mutter', 'Kind')]}
+      selectedPersonId="Ahn" state={{ ...fan, centerId: 'Kind' }} onState={none} onSelect={none} onOpen={none} onCreate={none} />)
+    expect(html.match(/aria-pressed="true" aria-label="Nr\. [46], Ahn Kreis/g)).toHaveLength(2)
+    expect(html.match(/class="fan-outline"/g)).toHaveLength(2)
+  })
+
+  it('druckt auf ein Blatt und lässt bei privaten Personen auch deren Ahnen weg', () => {
+    const without = printed('exclude')
+    expect(without).toContain('1 Blatt A4 quer')
+    expect(without).toContain('Ahnen von Bert Kind')
+    expect(without).toContain('leere Felder')
+    expect(without).not.toMatch(/Clara|Geheim|Anna|Größe/)
+    expect(printed('replace')).toMatch(/Privat<\/strong>[^]*Anna Ahn/)
+    expect(printed('replace')).not.toMatch(/Clara|Geheim/)
+    expect(printed('include')).toContain('Clara Geheim')
+  })
+
+  it('verrät eine private Person in der Mitte nicht', () => {
+    expect(printed('exclude', 'clara')).toContain('Im Ausschnitt bleibt niemand übrig.')
+    for (const mode of ['exclude', 'replace'] as const) expect(printed(mode, 'clara')).not.toMatch(/Clara|Geheim/)
+  })
+})
+
 describe('Hinweis der Demo', () => {
   const hint = (more: object): string => renderToStaticMarkup(
     <DemoHint session={{ demo: true, ...more }} mayLeave={() => true} onStatus={() => undefined} />)
@@ -992,5 +1220,122 @@ describe('Hinweis der Demo', () => {
     expect(hint({})).not.toContain('<select')
     const html = hint({ demoTrees: [{ id: 'a', name: 'Mittelerde' }, { id: 'b', name: 'Star Wars' }], demoTree: 'b' })
     expect(html).toContain('<option value="b" selected="">Star Wars</option>')
+  })
+})
+
+describe('Liste drucken', () => {
+  const child = (fromPersonId: string, toPersonId: string): Relationship =>
+    ({ id: fromPersonId + toPersonId, type: 'parent_child', fromPersonId, toPersonId, status: 'unknown' })
+  const plain = (id: string, more: Partial<Person> = {}): Person => ({ id, firstName: id, lastName: 'Muster', ...more })
+  const family = [
+    plain('Kind'), plain('Vater', { sex: 'M', birthDate: '1900', events: [{ id: 'e', type: 'OCCU', value: 'Tischler', notes: 'Meisterbrief' }] }),
+    plain('Geheim', { sex: 'F', private: true, birthDate: '1902', notes: 'Verborgenes', birthPlace: 'Versteck' }),
+    plain('Oma', { sex: 'F', notes: 'Kannte Lieder' })
+  ]
+  const links: Relationship[] = [
+    child('Geheim', 'Kind'), child('Vater', 'Kind'), child('Oma', 'Geheim'),
+    { id: 'ehe', type: 'partner', fromPersonId: 'Vater', toPersonId: 'Geheim', status: 'active', marriage: { date: '1925', place: 'Trauort' },
+      notes: 'Ehenotiz', events: [{ id: 'v', type: 'ENGA', place: 'Verlobungsort' }] }
+  ]
+  const records = {
+    sources: [{ id: 'q', title: 'Kirchenbuch' }, { id: 'g', title: 'Geheimakte' }, { id: 'h', title: 'Heiratsregister' }],
+    citations: [
+      { id: '1', sourceId: 'q', personId: 'Vater', fact: 'birth' as const }, { id: '2', sourceId: 'g', personId: 'Geheim', fact: 'birth' as const },
+      { id: '3', sourceId: 'h', relationshipId: 'ehe', fact: 'marriage' as const }
+    ]
+  }
+  const shown = (privatePeople: 'exclude' | 'replace' | 'include', more: Partial<ComponentProps<typeof ListPage>> = {}): string =>
+    renderToStaticMarkup(listPage({
+      people: family, relationships: links, records, personId: 'Kind', initial: everything,
+      settings: { ...defaultSettings, exportPrivatePeople: privatePeople }, ...more
+    }))
+  /** Nur was auf das Papier kommt. */
+  const paper = (html: string): string => html.slice(html.indexOf('<article')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+  const secrets = /Geheim|1902|Versteck|Verborgenes|1925|Trauort|Ehenotiz|Verlobungsort|Heiratsregister/
+
+  it('zeigt die Ahnenliste mit Nummern, Generationen und allen gewählten Angaben', () => {
+    const text = paper(shown('include'))
+    expect(text).toMatch(/Ausgangsperson 1 Kind Muster .*Generation 1 – Eltern 2 Vater Muster \* 1900 Beruf: Tischler/)
+    expect(text).toMatch(/oo Geheim Muster \* 1902, verheiratet \(1925, Trauort\)/)
+    expect(text).toMatch(/3 Geheim Muster \* 1902, Versteck .*Generation 2 – Großeltern 7 Oma Muster Notizen: Kannte Lieder/)
+    for (const part of ['Meisterbrief', 'Belege: Geburt: Kirchenbuch', 'Heiratsregister', 'Verlobungsort', 'Ehenotiz']) expect(text).toContain(part)
+  })
+
+  it('lässt Ereignisse, Notizen und Belege ohne Häkchen weg', () => {
+    const text = paper(shown('include', { initial: { events: false } }))
+    expect(text).toContain('verheiratet (1925, Trauort)')
+    expect(text).not.toMatch(/Tischler|Meisterbrief|Lieder|Ehenotiz|Verlobungsort|Belege/)
+    expect(paper(shown('include', { initial: {} }))).toMatch(/Tischler(?!.*Meisterbrief)/)
+  })
+
+  it.each(['ancestors', 'descendants', 'family'] as const)('verrät in der Form „%s“ nichts über Private, auch nicht über Ehe und Belege', (form) => {
+    for (const personId of ['Kind', 'Vater', 'Oma']) {
+      for (const mode of ['exclude', 'replace'] as const) {
+        expect(paper(shown(mode, { personId, initial: { ...everything, form } }))).not.toMatch(secrets)
+      }
+    }
+  })
+
+  it('behält beim Ersetzen die Nummern und beendet beim Weglassen die Linie', () => {
+    const replaced = paper(shown('replace'))
+    expect(replaced).toMatch(/3 Privat .*7 Oma Muster/)
+    const left = shown('exclude')
+    expect(paper(left)).not.toMatch(/Privat|Oma/)
+    expect(left).toContain('endet die Linie')
+  })
+
+  it('nennt eine private Ausgangsperson weder im Titel noch auf dem Papier', () => {
+    const left = shown('exclude', { personId: 'Geheim' })
+    expect(left).toContain('Die Ausgangsperson ist privat und wird weggelassen.')
+    expect(left).not.toContain('<article')
+    expect(shown('replace', { personId: 'Geheim' })).toContain('value="Ahnenliste"')
+    expect(shown('include', { personId: 'Geheim' })).toContain('value="Ahnenliste von Geheim Muster"')
+  })
+
+  it('zeigt Familienblatt und Nachkommen', () => {
+    const sheet = shown('include', { personId: 'Vater', initial: { form: 'family' } })
+    expect(sheet).not.toContain('Generationen')
+    expect(sheet).toContain('value="Familienblatt von Vater Muster und Geheim Muster"')
+    expect(paper(sheet)).toMatch(/Eltern: Oma Muster .*oo verheiratet \(1925, Trauort\) .*Kinder 1 Kind Muster/)
+    const descendants = shown('include', { personId: 'Oma', initial: { form: 'descendants' } })
+    expect(descendants).toContain('<strong>4 Personen</strong>')
+    expect(paper(descendants)).toMatch(/1 Oma Muster 1\.1 Geheim Muster .*oo Vater Muster.* 1\.1\.1 Kind Muster/)
+  })
+
+  it('macht auch die Familie mit einem privaten Partner erreichbar', () => {
+    const more = {
+      people: [plain('A'), plain('Offen'), plain('Geheim', { private: true })], personId: 'A', initial: { form: 'family' as const },
+      relationships: ['Offen', 'Geheim'].map((id): Relationship =>
+        ({ id, type: 'partner', fromPersonId: 'A', toPersonId: id, status: 'active' }))
+    }
+    const left = shown('exclude', more)
+    expect(left).toContain('Private Personen (1)')
+    expect(left).toContain('Private Personen fehlen auf dem Familienblatt.')
+    expect(left).not.toMatch(/Geheim|mit Offen/)
+    const replaced = shown('replace', more)
+    expect(replaced).toContain('mit Offen Muster</option>')
+    expect(replaced).toContain('mit Privat</option>')
+    expect(replaced).not.toContain('fehlen auf dem Familienblatt')
+  })
+
+  it('warnt bei Notizen und Belegen vor Namen im Text', () => {
+    const warning = 'können private Personen im Text nennen'
+    expect(shown('exclude', { initial: {} })).not.toContain(warning)
+    expect(shown('exclude', { initial: { notes: true } })).toContain(warning)
+    expect(shown('exclude', { initial: { citations: true } })).toContain(warning)
+  })
+
+  it('bietet Drucken und PDF nur an, wo es möglich ist', () => {
+    expect(shown('include')).toMatch(/Drucken<\/button>.*Als PDF speichern/)
+    const browser = shown('include', { desktop: undefined })
+    expect(browser).toContain('Drucken</button>')
+    expect(browser).not.toContain('Als PDF speichern</button>')
+    const phone = shown('include', { desktop: undefined, canPrint: false })
+    expect(phone).toContain('Liste anzeigen')
+    expect(phone).not.toMatch(/Drucken<\/button>|PDF/)
+  })
+
+  it('ist von der Seite einer Person aus erreichbar', () => {
+    expect(renderToStaticMarkup(personPage(people[0]))).toMatch(/Nachkommen auflisten<\/button><button[^>]*>\s*Liste drucken/)
   })
 })

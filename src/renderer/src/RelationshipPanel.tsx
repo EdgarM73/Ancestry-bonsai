@@ -8,6 +8,7 @@ import { FormHeading } from './forms'
 import type { FormError } from './forms'
 import { DateField } from './DateField'
 import { LifeEventFields } from './LifeEventFields'
+import { PlaceInput } from './PlaceInput'
 import { PersonPicker } from './PersonPicker'
 import { partnerEventLabels, sexLabels } from '../../shared/details'
 import { EventsField } from './DetailFields'
@@ -154,8 +155,8 @@ export function RelationshipPanel({
                 onChange={(birthDate) => setNewPerson({ ...newPerson, birthDate: birthDate || undefined })} />
               <label>
                 Geburtsort
-                <input value={newPerson.birthPlace ?? ''}
-                  onChange={(event) => setNewPerson({ ...newPerson, birthPlace: event.target.value || undefined })} />
+                <PlaceInput value={newPerson.birthPlace}
+                  onChange={(birthPlace) => setNewPerson({ ...newPerson, birthPlace: birthPlace || undefined })} />
               </label>
               <label>
                 Geschlecht

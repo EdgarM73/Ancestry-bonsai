@@ -1,4 +1,5 @@
 import type { AnniversaryKind } from './anniversaries'
+import type { PersonFilter } from './person-filter'
 import type { Fact, FactKind } from './person-match'
 
 /** Wie verlässlich ein Ort ist; ohne Angabe gilt er als genau oder nicht beurteilt. */
@@ -95,7 +96,7 @@ export interface DeletedRecord {
 }
 
 export interface AppSettings {
-  treeMode: 'all' | 'near' | 'ancestors' | 'descendants'
+  treeMode: 'all' | 'near' | 'ancestors' | 'descendants' | 'fan'
   pageSize: number
   /** Blendet private Personen in der App aus; am Export ändert das nichts. */
   hidePrivate: boolean
@@ -104,6 +105,13 @@ export interface AppSettings {
   logLevel: 'all' | 'errors' | 'off'
   /** Auf der Seite „Bestand prüfen“ für richtig befunden; Kennungen aus „people-check“. */
   checkedHints: string[]
+  savedFilters: SavedFilter[]
+}
+
+/** Der Name ist eindeutig. */
+export interface SavedFilter {
+  name: string
+  filter: PersonFilter
 }
 
 /** Nur in der Desktop-Anwendung. */
@@ -438,6 +446,9 @@ export interface GedcomImportReport extends GedcomImportSummary {
 }
 
 export type GedcomExportVersion = '7.0' | '5.5.1'
+
+/** Bestimmt Fenstertitel und Dateiname des PDFs. */
+export type PrintKind = 'tree' | 'list'
 
 export interface GedcomExportOptions {
   version: GedcomExportVersion

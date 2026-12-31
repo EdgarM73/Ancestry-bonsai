@@ -1,7 +1,8 @@
+import type { PlaceChange } from './places'
 import type { Paper } from './print-layout'
 import type {
   AiAccessChange, AiAccessStatus, AppSettings, BackupReport, Citation, ConflictDecision, DataFolderChange, DeletedPerson, DeletedRecord,
-  GedcomExportCheck, GedcomExportOptions, GedcomExportReport, GedcomImportPreview, GedcomImportReport, MatchData, MatchDataEntry, MatchPartner, MatchPreview,
+  GedcomExportCheck, GedcomExportOptions, GedcomExportReport, PrintKind, GedcomImportPreview, GedcomImportReport, MatchData, MatchDataEntry, MatchPartner, MatchPreview,
   MatchStatus, Media, MediaLink, MediaPreview, MediaRecords, MergeChoices, MergeResult, OfflinePictures, OpenConflicts, Person, Relationship, RestoreReport, Source, SourceRecords,
   StorageInfo, StoredPicture, SyncSelection, SyncSetupResult, SyncStatus
 } from './types'
@@ -17,6 +18,8 @@ export function createApi(invoke: Invoke) {
     updatePerson: (person: Person): Promise<Person> => invoke('people:update', person),
     /** Liefert die Personen, bei denen sich die Kennzeichnung geändert hat. */
     markPrivate: (personIds: string[], isPrivate: boolean): Promise<string[]> => invoke('people:mark-private', personIds, isPrivate),
+    /** Liefert die Änderungen, die wirklich erfolgt sind. */
+    renamePlaces: (changes: PlaceChange[]): Promise<PlaceChange[]> => invoke('places:rename', changes),
     deletePerson: (personId: string): Promise<void> => invoke('people:delete', personId),
     restorePerson: (personId: string): Promise<void> => invoke('people:restore', personId),
     findMergeProblem: (firstId: string, secondId: string): Promise<string | null> =>
@@ -112,7 +115,7 @@ export function createApi(invoke: Invoke) {
     /** Nur Desktop: Druckt die gezeigten Blätter; false nach einem Abbruch. */
     printTree: (paper: Paper, landscape: boolean): Promise<boolean> => invoke('print:start', paper, landscape),
     /** Nur Desktop: Speichert die gezeigten Blätter und nennt die Datei; null nach einem Abbruch. */
-    savePrintPdf: (): Promise<string | null> => invoke('print:pdf')
+    savePrintPdf: (kind: PrintKind): Promise<string | null> => invoke('print:pdf', kind)
   }
 }
 

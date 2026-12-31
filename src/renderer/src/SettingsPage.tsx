@@ -67,6 +67,7 @@ export function SettingsPage({ settings, place, groups, sync, match, ai, onChang
               <option value="near">Nahe Familie</option>
               <option value="ancestors">Ahnen</option>
               <option value="descendants">Nachkommen</option>
+              <option value="fan">Fächer</option>
             </select>
           </label>
           <label>

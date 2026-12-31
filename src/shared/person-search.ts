@@ -1,5 +1,6 @@
+import { foreignCalendarOf } from './foreign-calendar'
 import { collectKin } from './kinship'
-import type { Person, Relationship } from './types'
+import type { Person } from './types'
 
 /** Filtert nach allen Namen, Geburtsort und Geburtsdatum; jedes Suchwort muss vorkommen. */
 export function filterPeople(people: Person[], query: string): Person[] {
@@ -15,66 +16,15 @@ export function filterPeople(people: Person[], query: string): Person[] {
   })
 }
 
-/** Die erste drei- oder vierstellige Jahreszahl einer freien Datumsangabe; Jahre vor Christus zählen nicht. */
-export function yearOf(date: string | undefined): number | undefined {
-  if (!date || /\b(?:BCE|BC|B\.C\.)|v\.\s*Chr/i.test(date)) return undefined
-  const year = date.match(/(?<!\d)\d{3,4}(?!\d)/)?.[0]
-  return year ? Number(year) : undefined
+/** Alle drei- oder vierstelligen Jahreszahlen einer freien Datumsangabe; Jahre vor Christus und fremder Kalender zählen nicht. */
+export function yearsIn(date: string | undefined): number[] {
+  if (!date || /\b(?:BCE|BC|B\.C\.)|v\.\s*Chr/i.test(date)) return []
+  return [...date.matchAll(/(?<!\d)\d{3,4}(?!\d)/g)].map(([year]) => Number(year)).filter((year) => !foreignCalendarOf(date, year))
 }
+
+export const yearOf = (date: string | undefined): number | undefined => yearsIn(date)[0]
 
 export type PersonSort = 'lastName' | 'firstName' | 'birthYear'
-
-export interface PersonFilter {
-  query: string
-  lastName: string
-  /** Leer für alle, „unknown“ für fehlende oder andere Angaben. */
-  sex: '' | 'M' | 'F' | 'unknown'
-  bornFrom: string
-  bornTo: string
-  birthPlace: string
-  life: '' | 'living' | 'deceased'
-  privacy: '' | 'private' | 'public'
-  relations: '' | 'none' | 'any'
-  /** Beschränkt die Liste auf einen Familienzweig. */
-  branch?: { personId: string; direction: 'ancestors' | 'descendants' }
-}
-
-export const emptyFilter: PersonFilter = {
-  query: '', lastName: '', sex: '', bornFrom: '', bornTo: '', birthPlace: '', life: '', privacy: '', relations: ''
-}
-
-/** Wie viele Einschränkungen außer dem Suchtext gesetzt sind. */
-export function countFilters({ query: _query, ...filter }: PersonFilter): number {
-  return Object.values(filter).filter((value) => typeof value === 'string' ? value.trim() : value).length
-}
-
-const lower = (text: string | undefined): string => (text ?? '').trim().toLocaleLowerCase('de')
-
-export function applyFilter(people: Person[], relationships: Relationship[], filter: PersonFilter): Person[] {
-  const from = Number.parseInt(filter.bornFrom, 10)
-  const to = Number.parseInt(filter.bornTo, 10)
-  const place = lower(filter.birthPlace)
-  const related = filter.relations
-    ? new Set(relationships.flatMap(({ fromPersonId, toPersonId }) => [fromPersonId, toPersonId]))
-    : undefined
-  const branch = filter.branch && collectKin(filter.branch.personId, relationships, filter.branch.direction)
-  return filterPeople(people, filter.query).filter((person) => {
-    if (filter.lastName && person.lastName.trim() !== filter.lastName) return false
-    if (filter.sex) {
-      const sex = person.sex?.trim().toUpperCase()
-      if (filter.sex === 'unknown' ? sex === 'M' || sex === 'F' : sex !== filter.sex) return false
-    }
-    if (!Number.isNaN(from) || !Number.isNaN(to)) {
-      const year = yearOf(person.birthDate)
-      if (year === undefined || year < from || year > to) return false
-    }
-    if (place && !lower(person.birthPlace).includes(place)) return false
-    if (filter.life && (filter.life === 'deceased') !== Boolean(person.death)) return false
-    if (filter.privacy && (filter.privacy === 'private') !== Boolean(person.private)) return false
-    if (related && (filter.relations === 'any') !== related.has(person.id)) return false
-    return !branch || branch.has(person.id)
-  })
-}
 
 const compare = new Intl.Collator('de', { sensitivity: 'base', numeric: true }).compare
 

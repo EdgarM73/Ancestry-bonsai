@@ -2,7 +2,7 @@
 
 Diese Anleitung gilt für Windows, macOS, Linux und Android. Den Betrieb mit Docker gibt es ab Version 2.1; er steht in einer [eigenen Anleitung](Docker.md).
 
-Die fertigen Pakete stehen auf der [Download-Seite](https://github.com/EdgarM73/Ancestry-bonsai/releases/latest). Selbst gebaute Pakete haben im Dateinamen Leerzeichen, wo dort Punkte stehen, zum Beispiel `Ancestry Bonsai 2.8.0.exe`. **Für den Mac gibt es nur [Version 2.1.0](https://github.com/EdgarM73/Ancestry-bonsai/releases/tag/v2.1.0) fertig.**
+Die fertigen Pakete stehen auf der [Download-Seite](https://github.com/EdgarM73/Ancestry-bonsai/releases/latest). Selbst gebaute Pakete haben im Dateinamen Leerzeichen, wo dort Punkte stehen, zum Beispiel `Ancestry Bonsai 2.9.0.exe`. **Für den Mac gibt es nur [Version 2.1.0](https://github.com/EdgarM73/Ancestry-bonsai/releases/tag/v2.1.0) fertig.**
 
 - [Windows](#windows)
 - [macOS](#macos)
@@ -20,8 +20,8 @@ Voraussetzung ist Windows 10 oder neuer mit 64 Bit. Es gibt zwei Varianten:
 
 | Variante | Datei | Geeignet für |
 |---|---|---|
-| Installation | `Ancestry.Bonsai.Setup.2.8.0.exe` | den festen Einsatz auf einem Computer |
-| Portabel | `Ancestry.Bonsai.2.8.0.exe` | USB-Stick oder Nutzung ohne Installation |
+| Installation | `Ancestry.Bonsai.Setup.2.9.0.exe` | den festen Einsatz auf einem Computer |
+| Portabel | `Ancestry.Bonsai.2.9.0.exe` | USB-Stick oder Nutzung ohne Installation |
 
 Die Versionsnummer im Dateinamen kann abweichen.
 
@@ -50,7 +50,7 @@ Die Daten liegen im Ordner `Ancestry Bonsai Daten` neben der Programmdatei. Kopi
 
 ## macOS
 
-**Ein fertiges Mac-Paket gibt es nur für [Version 2.1.0](https://github.com/EdgarM73/Ancestry-bonsai/releases/tag/v2.1.0).** Neuere Versionen lassen sich auf dem Mac [selbst bauen](#app-selbst-bauen); geprüft ist das für 2.8.0 nicht.
+**Ein fertiges Mac-Paket gibt es nur für [Version 2.1.0](https://github.com/EdgarM73/Ancestry-bonsai/releases/tag/v2.1.0).** Neuere Versionen lassen sich auf dem Mac [selbst bauen](#app-selbst-bauen); geprüft ist das für 2.9.0 nicht.
 
 Voraussetzung ist macOS 13 (Ventura) oder neuer. Das Paket muss zum Chip des Macs passen. Welcher Chip eingebaut ist, steht im Apple-Menü unter **Über diesen Mac**.
 
@@ -86,15 +86,15 @@ Voraussetzung ist ein 64-Bit-System (x86_64) mit grafischer Oberfläche. Geprüf
 
 | Variante | Datei | Geeignet für |
 |---|---|---|
-| Paket | `ancestry-bonsai_2.8.0_amd64.deb` | Ubuntu, Debian und verwandte Systeme |
-| AppImage | `Ancestry.Bonsai-2.8.0.AppImage` | andere Systeme oder Nutzung ohne Installation |
+| Paket | `ancestry-bonsai_2.9.0_amd64.deb` | Ubuntu, Debian und verwandte Systeme |
+| AppImage | `Ancestry.Bonsai-2.9.0.AppImage` | andere Systeme oder Nutzung ohne Installation |
 
 ### Paket installieren
 
 Im Ordner mit der Datei ein Terminal öffnen:
 
 ```sh
-sudo apt install ./ancestry-bonsai_2.8.0_amd64.deb
+sudo apt install ./ancestry-bonsai_2.9.0_amd64.deb
 ```
 
 `apt` richtet fehlende Systembibliotheken mit ein. Danach steht **Ancestry Bonsai** im Anwendungsmenü.
@@ -104,8 +104,8 @@ sudo apt install ./ancestry-bonsai_2.8.0_amd64.deb
 Die Datei ausführbar machen und starten:
 
 ```sh
-chmod +x Ancestry.Bonsai-2.8.0.AppImage
-./Ancestry.Bonsai-2.8.0.AppImage
+chmod +x Ancestry.Bonsai-2.9.0.AppImage
+./Ancestry.Bonsai-2.9.0.AppImage
 ```
 
 Ein AppImage richtet keine Systembibliotheken ein. Auf Ubuntu 24.04 und neuer startet es wegen einer Sicherheitseinstellung des Systems außerdem ohne den Prozessschutz von Chromium (`--no-sandbox`). Verwenden Sie dort das `.deb`-Paket, damit der Schutz aktiv ist.
@@ -121,7 +121,7 @@ Beide Varianten speichern die Daten in `~/.config/ancestry-bonsai`.
 
 Die App braucht Android 10 oder neuer und ist auf einem Pixel 7a mit Android 17 geprüft. Sie arbeitet auch ohne Verbindung. Mit anderen Geräten gleicht sie sich nur über einen [eigenen Server](Docker.md) ab Version 2.3.0 ab, nicht über einen gemeinsamen Ordner.
 
-1. Auf dem Handy `Ancestry.Bonsai-2.8.0.apk` von der Download-Seite laden und öffnen.
+1. Auf dem Handy `Ancestry.Bonsai-2.9.0.apk` von der Download-Seite laden und öffnen.
 2. Android fragt, ob der Browser Apps installieren darf. Das für diese Quelle erlauben und **Installieren** drücken. Die Erlaubnis können Sie danach wieder entziehen.
 3. Die App öffnen. Für den Abgleich unter **Menü → Einstellungen → Geräteabgleich** den QR-Code des Servers scannen ([Anleitung](Bedienungsanleitung.md#auf-mehreren-computern-arbeiten)).
 
@@ -134,11 +134,11 @@ Wer die Unterschrift prüfen will: Das Zertifikat hat den SHA-256-Wert `53f61d5e
 
 ## Von Version 1.0.0 umsteigen
 
-Version 2.8.0 übernimmt den vorhandenen Stammbaum mit allen Angaben und Einstellungen. Beim ersten Start stellt sie, wie alle Versionen ab 2.0.0, die Datenbank auf ein neues Format um. **Version 1.0.0 kann sie danach nicht mehr öffnen.**
+Version 2.9.0 übernimmt den vorhandenen Stammbaum mit allen Angaben und Einstellungen. Beim ersten Start stellt sie, wie alle Versionen ab 2.0.0, die Datenbank auf ein neues Format um. **Version 1.0.0 kann sie danach nicht mehr öffnen.**
 
 1. In Version 1.0.0 unter **Sicherung** eine Sicherung erstellen und die Datei an einem anderen Ort aufbewahren.
 2. Die App schließen.
-3. Version 2.8.0, auf dem Mac 2.1.0, wie oben unter „Aktualisieren und entfernen“ für Ihr System einsetzen. Die portable Datei gehört in denselben Ordner wie die alte, neben `Ancestry Bonsai Daten`.
+3. Version 2.9.0, auf dem Mac 2.1.0, wie oben unter „Aktualisieren und entfernen“ für Ihr System einsetzen. Die portable Datei gehört in denselben Ordner wie die alte, neben `Ancestry Bonsai Daten`.
 4. Starten und unter **Personen** prüfen, ob alle da sind.
 
 Vor der Umstellung legt die App zusätzlich selbst eine Sicherung neben den Stammbaum. Sie heißt `vor-migration-schema-9-….abk`.

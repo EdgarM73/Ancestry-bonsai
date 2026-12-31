@@ -32,7 +32,7 @@ import { SyncService } from './sync-service'
 import { claimInstance, instanceChannel } from './single-instance'
 import { protectWindow } from './window-security'
 import { assertExportOptions, exportGedcomFile } from './gedcom-export-service'
-import { finishPrint, printOptions } from './print'
+import { finishPrint, pdfNames, printOptions } from './print'
 
 let database: Database.Database
 let databasePath = ''
@@ -631,10 +631,11 @@ app.whenReady().then(async () => {
       })
     }), (printed) => ({ printed }))
   })
-  handle('print:pdf', async (event) => {
+  handle('print:pdf', async (event, kind: unknown) => {
+    const { title, fileName } = pdfNames(kind)
     const dialogOptions = {
-      title: 'Stammbaum als PDF speichern',
-      defaultPath: `stammbaum-${new Date().toISOString().slice(0, 10)}.pdf`,
+      title,
+      defaultPath: `${fileName}-${new Date().toISOString().slice(0, 10)}.pdf`,
       filters: [{ name: 'PDF', extensions: ['pdf'] }]
     }
     const window = BrowserWindow.fromWebContents(event.sender)

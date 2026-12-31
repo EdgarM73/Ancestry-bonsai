@@ -9,6 +9,7 @@ import { EventsField, NamesField, NameTypeField } from './DetailFields'
 import { FormHeading } from './forms'
 import type { FormError } from './forms'
 import { LifeEventFields, PlaceAccuracyField } from './LifeEventFields'
+import { PlaceInput } from './PlaceInput'
 import { NotesField } from './Notes'
 
 interface PersonFormProps {
@@ -72,7 +73,7 @@ export function PersonForm({ person, onSave, onClose }: PersonFormProps) {
         <DateField label="Geburtsdatum" value={draft.birthDate} onChange={(birthDate) => change({ birthDate })} />
         <label>
           Geburtsort
-          <input value={draft.birthPlace ?? ''} onChange={(event) => change({ birthPlace: event.target.value })} />
+          <PlaceInput value={draft.birthPlace} onChange={(birthPlace) => change({ birthPlace })} />
         </label>
         <label className="checkbox-label">
           <input type="checkbox" checked={Boolean(draft.private)}

@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
+import { buildFan, fanGenerations } from '../../shared/fan-chart'
 import { formatLifeDates } from '../../shared/life-event'
 import { displayName } from '../../shared/person-name'
 import type { Person, Relationship } from '../../shared/types'
 import { FamilyTree } from './FamilyTree'
-import { selectVisible } from './tree-layout'
+import { FanChart } from './FanChart'
+import { findCenter, firstSteps, selectVisible } from './tree-layout'
 import type { TreeState } from './tree-layout'
 import { useEditing } from './permissions'
 
@@ -29,10 +31,14 @@ export function TreePage(props: TreePageProps) {
   const { people, relationships, selectedPersonId, state, onState, onSelect, onOpen } = props
   const { mode, steps, collapsedRootId } = state
   // In der Gesamtansicht ändert eine neue Auswahl den Ausschnitt nicht.
-  const rootId = mode === 'all' ? null : selectedPersonId
+  const rootId = mode === 'all' || mode === 'fan' ? null : selectedPersonId
   const visiblePeople = useMemo(() => selectVisible(people, relationships, { mode, steps, collapsedRootId }, rootId),
     [people, relationships, mode, steps, rootId, collapsedRootId])
   const selected = people.find((person) => person.id === selectedPersonId)
+  const centerId = findCenter(people, state, selectedPersonId)?.id
+  const fan = useMemo(() => centerId ? buildFan(centerId, people, relationships, steps) : undefined,
+    [centerId, people, relationships, steps])
+  const byId = useMemo(() => new Map(people.map((person) => [person.id, person])), [people])
 
   if (people.length === 0) {
     return (
@@ -59,34 +65,38 @@ export function TreePage(props: TreePageProps) {
             <span>Ansicht</span>
             <select value={mode} onChange={(event) => {
               const next = event.target.value as TreeState['mode']
-              onState({ ...state, mode: next, steps: next === 'near' ? 2 : 0 })
+              onState({ ...state, mode: next, steps: firstSteps(next), centerId: undefined })
             }}>
               <option value="all">Gesamt</option>
               <option value="near">Nahe Familie</option>
               <option value="ancestors">Ahnen</option>
               <option value="descendants">Nachkommen</option>
+              <option value="fan">Fächer</option>
             </select>
           </label>
           {mode !== 'all' && (
             <label>
               <span>{mode === 'near' ? 'Umkreis' : 'Generationen'}</span>
               <select value={steps} onChange={(event) => onState({ ...state, steps: Number(event.target.value) })}>
-                {[1, 2, 3, 4, 5, 6].map((count) => (
+                {(mode === 'fan' ? fanGenerations : [1, 2, 3, 4, 5, 6]).map((count) => (
                   <option key={count} value={count}>
                     {mode === 'near' ? `${count} ${count === 1 ? 'Schritt' : 'Schritte'}` : count}
                   </option>
                 ))}
-                <option value={0}>Alle</option>
+                {mode !== 'fan' && <option value={0}>Alle</option>}
               </select>
             </label>
           )}
-          <button
+          {fan ? (
+            <button type="button" className="fan-center" disabled={!selected || selected.id === centerId}
+              onClick={() => onState({ ...state, centerId: undefined })}>Zur Mitte machen</button>
+          ) : <button
             type="button"
             disabled={!selectedPersonId && !collapsedRootId}
             onClick={() => onState({ ...state, collapsedRootId: collapsedRootId ? null : selectedPersonId })}
           >
             {collapsedRootId ? 'Zweig einblenden' : 'Zweig ausblenden'}
-          </button>
+          </button>}
           {props.onPrint && <button type="button" onClick={props.onPrint}>Drucken</button>}
         </div>
       </div>
@@ -107,12 +117,20 @@ export function TreePage(props: TreePageProps) {
             </>
           )
           : 'Bitte eine Person im Baum auswählen oder oben suchen, um den Ausschnitt einzugrenzen.'}
-        {visiblePeople.length < people.length && (
+        {fan ? <span className="tree-count"> {fan.filled} von {fan.possible} Feldern belegt.</span> : visiblePeople.length < people.length && (
           <span className="tree-count"> {visiblePeople.length} von {people.length} Personen im Ausschnitt.</span>
         )}
       </p>
-      <FamilyTree people={visiblePeople} relationships={relationships} selectedPersonId={selectedPersonId}
-        onSelect={onSelect} onOpen={onOpen} />
+      {fan ? (
+        <FanChart fan={fan} people={byId} selectedPersonId={selectedPersonId} onOpen={onOpen} onSelect={(personId) => {
+          // Sonst rückte jede Auswahl gleich in die Mitte.
+          if (state.centerId !== centerId) onState({ ...state, centerId })
+          onSelect(personId)
+        }} />
+      ) : (
+        <FamilyTree people={visiblePeople} relationships={relationships} selectedPersonId={selectedPersonId}
+          onSelect={onSelect} onOpen={onOpen} />
+      )}
       {collapsedRootId && mode === 'all' && (
         <p role="status">
           Zweig ausgeblendet: {people.length - visiblePeople.length} Personen (Nachkommen und alle,

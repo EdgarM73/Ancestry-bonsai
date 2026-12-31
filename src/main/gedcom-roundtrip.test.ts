@@ -167,6 +167,21 @@ describe('Rundlauf über die Datenbank', () => {
     expect(losses).toEqual(['INDI.ASSO.NOTE', 'INDI._TAUFE.DATE'])
   })
 
+  it('gibt jüdische und republikanische Daten in der Schreibweise beider Versionen weiter', async () => {
+    const person = (hebrew: string, french: string): string =>
+      `0 @I1@ INDI\n1 NAME Anna /Test/\n1 BIRT\n2 DATE ${hebrew} 5 TSH 5600\n1 DEAT\n2 DATE ${french} 13 VEND 4`
+    const old = person('@#DHEBREW@', '@#DFRENCH R@')
+    const current = person('HEBREW', 'FRENCH_R')
+    for (const [content, version] of [[old, '5.5.1'], [current, '7.0']] as const) {
+      const to7 = await exported(load(file(content, version)))
+      expect(to7.text).toContain('2 DATE HEBREW 5 TSH 5600')
+      expect(to7.text).toContain('2 DATE FRENCH_R 13 VEND 4')
+      const to5 = await exported(load(file(content, version)), { version: '5.5.1' })
+      expect(to5.text).toContain('2 DATE @#DHEBREW@ 5 TSH 5600')
+      expect(to5.text).toContain('2 DATE @#DFRENCH R@ 13 VEND 4')
+    }
+  })
+
   it('lehnt ungültige Einstellungen und einen leeren Export ab', async () => {
     const database = load(rich)
     const options: GedcomExportOptions = { version: '7.0', privatePeople: 'include' }

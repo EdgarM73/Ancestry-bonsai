@@ -10,6 +10,8 @@ import { DetailLines } from './DetailFields'
 import { describeEvents } from './RelationshipPanel'
 import { relationshipLabels } from '../../shared/relationship'
 import { useEditing } from './permissions'
+import { inAndroidApp } from './runtime'
+import { Timeline } from './Timeline'
 
 interface PersonPageProps {
   person: Person
@@ -23,6 +25,7 @@ interface PersonPageProps {
   onShowInTree: () => void
   onShowKinship: () => void
   onShowBranch: (direction: 'ancestors' | 'descendants') => void
+  onShowList: () => void
   onAddRelationship: (initial: Partial<Relationship>) => void
   onEditRelationship: (relationshipId: string) => void
   /** Belege und Medien der Person. */
@@ -83,6 +86,7 @@ export function PersonPage(props: PersonPageProps) {
         <div className="person-actions">
           {editing && <button type="button" className="primary" onClick={props.onEdit}>Bearbeiten</button>}
           <button type="button" onClick={props.onShowInTree}>Im Stammbaum zeigen</button>
+          <button type="button" onClick={props.onShowKinship}>Verwandtschaft berechnen</button>
           {editing && props.onMerge && <button type="button" onClick={props.onMerge}>Zusammenführen</button>}
           {editing && <button type="button" className="danger" onClick={props.onDelete}>Löschen</button>}
         </div>
@@ -94,6 +98,7 @@ export function PersonPage(props: PersonPageProps) {
           {person.death && <p>{['Tod', formatEvent(person.death)].filter(Boolean).join(': ')}</p>}
           {person.sex && <p>Geschlecht: {sexLabels[person.sex] ?? person.sex}</p>}
           <DetailLines callName={person.callName} nickname={person.nickname} names={person.names} events={person.events} />
+          <Timeline person={person} people={people} relationships={relationships} onOpen={onOpen} />
           {person.notes && <><h4>Notizen</h4><p className="multiline">{person.notes}</p></>}
           {props.children(citableDetails(person))}
         </section>
@@ -112,8 +117,8 @@ export function PersonPage(props: PersonPageProps) {
             Vorfahren auflisten</button>
           <button type="button" className="link-button" onClick={() => props.onShowBranch('descendants')}>
             Nachkommen auflisten</button>
-          <button type="button" className="link-button" onClick={props.onShowKinship}>
-            Verwandtschaft berechnen</button>
+          <button type="button" className="link-button" onClick={props.onShowList}>
+            {inAndroidApp ? 'Liste anzeigen' : 'Liste drucken'}</button>
         </section>
       </div>
     </article>

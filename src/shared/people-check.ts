@@ -1,6 +1,7 @@
 import { ageProblem, dateProblem, lifeProblem, yearsBetween } from './date-check'
+import { foreignCalendarOf } from './foreign-calendar'
 import { displayName } from './person-name'
-import { sortPeople, yearOf } from './person-search'
+import { sortPeople } from './person-search'
 import { shortHash } from './short-hash'
 import type { Person, Relationship } from './types'
 
@@ -20,12 +21,13 @@ const oldestMother = 55
 /** Das Jahr am Ende der Angabe; folgt noch etwas wie „v. Chr.“, ist es eine andere Zeitrechnung. */
 export function plainYear(date: string | undefined): number | undefined {
   const match = date?.match(/(?<!\d)(\d{4})(?:-\d{1,2}){0,2}[\s.?)]*$/)
-  return match ? Number(match[1]) : undefined
+  const year = match && Number(match[1])
+  return year && !foreignCalendarOf(date!, year) ? year : undefined
 }
 
-/** Auch Jahre wie „44 v. Chr.“ oder „19 VSY“ zählen; „12. Mai“ nicht. */
+/** Auch Jahre wie „44 v. Chr.“, „19 VSY“ oder „HEBREW 5600“ zählen; „12. Mai“ nicht. */
 const hasYear = (date: string | undefined): boolean =>
-  yearOf(date) !== undefined || /\d\s*\p{L}[\p{L}.\s]*$/u.test(date ?? '')
+  /(?<!\d)\d{3,4}(?!\d)|FRENCH[ _]R/.test(date ?? '') || /\d\s*\p{L}[\p{L}.\s]*$/u.test(date ?? '')
 
 export const isBuried = ({ events }: Person): boolean => (events ?? []).some(({ type }) => type === 'BURI' || type === 'CREM')
 

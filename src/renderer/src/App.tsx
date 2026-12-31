@@ -9,6 +9,7 @@ import { ExportPanel } from './ExportPanel'
 import { HelpPage } from './HelpPage'
 import { ImportPanel } from './ImportPanel'
 import { KinshipPage } from './KinshipPage'
+import { ListPage } from './ListPage'
 import { MediaList, MediaOfOwner } from './Media'
 import { initialPeopleList, PeoplePage } from './PeoplePage'
 import { MatchNotice, MatchPanel } from './MatchPanel'
@@ -18,6 +19,9 @@ import { MergePage } from './MergePage'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
 import { PersonSearch } from './PersonSearch'
+import { PlaceNamesContext, PlaceSuggestions } from './PlaceInput'
+import { initialPlaceList, PlacePage, PlacesPage } from './PlacesPage'
+import { renamedMessage } from './place-texts'
 import { PrintPage } from './PrintPage'
 import { RelationshipPanel } from './RelationshipPanel'
 import { initialRelationshipList, RelationshipsPage } from './RelationshipsPage'
@@ -28,7 +32,9 @@ import { Citations, SourceList } from './Sources'
 import { DeviceAccessPanel } from './DeviceAccessPanel'
 import { ServerAiPanel } from './ServerAiPanel'
 import { ReadAccessPanel } from './ReadAccessPanel'
+import { StatisticsPage } from './StatisticsPage'
 import { describeState, SyncPanel, SyncQuestion } from './SyncPanel'
+import { firstSteps } from './tree-layout'
 import { initialTree, TreePage } from './TreePage'
 import { GuestAccessPanel } from './GuestAccessPanel'
 import { InvitationPanel } from './InvitationPanel'
@@ -46,13 +52,14 @@ import { citableDetails } from '../../shared/details'
 import { errorMessage } from '../../shared/error-message'
 import { formatLifeDates } from '../../shared/life-event'
 import { displayName, listName } from '../../shared/person-name'
-import { applyFilter, emptyFilter } from '../../shared/person-search'
-import type { PersonFilter } from '../../shared/person-search'
+import { emptyFilter, findPeople } from '../../shared/person-filter'
+import type { PersonFilter } from '../../shared/person-filter'
+import { countHiddenAt, listPlaces, type PlaceChange } from '../../shared/places'
 import { relationshipLabels, samePair } from '../../shared/relationship'
 import { applyChanges, defaultSettings } from '../../shared/settings'
 import type {
   AppSettings, Citation, DeletedPerson, DeletedRecord, MediaLink, MediaRecords, MergeChoices, Person, Relationship,
-  SourceRecords, SyncStatus
+  SavedFilter, SourceRecords, SyncStatus
 } from '../../shared/types'
 
 type MenuPage =
@@ -64,6 +71,9 @@ type View =
   | { page: 'settings'; section?: SettingsSection }
   | { page: 'print' }
   | { page: 'check' }
+  | { page: 'statistics' }
+  | { page: 'places' }
+  | { page: 'place'; name: string }
   | { page: 'conflicts' }
   | { page: 'matches' }
   | { page: 'match-data'; planned: boolean }
@@ -72,10 +82,11 @@ type View =
   /** Ohne Kennung zum Anlegen. */
   | { page: 'person-form'; personId?: string }
   | { page: 'kinship'; firstId?: string; secondId?: string }
+  | { page: 'list'; personId?: string }
   | { page: 'merge'; personId: string; otherId?: string }
   | { page: 'relationship-form'; relationshipId?: string; initial?: Partial<Relationship> }
 
-/** Die letzte Löschung, Zusammenführung oder Kennzeichnung, solange der Hinweis dazu sichtbar ist. */
+/** Die letzte Löschung, Zusammenführung, Kennzeichnung oder Änderung von Orten, solange der Hinweis dazu sichtbar ist. */
 type Undo = {
   kind: DeletedRecord['kind'] | 'person'
   id: string
@@ -86,6 +97,11 @@ type Undo = {
   kind: 'private'
   /** Nur Personen, die vorher nicht privat waren. */
   ids: string[]
+  message: string
+} | {
+  kind: 'places'
+  /** Die erfolgten Änderungen. */
+  changes: PlaceChange[]
   message: string
 }
 
@@ -187,6 +203,7 @@ export function App({ session }: { session?: Session }) {
   const [history, setHistory] = useState<Array<{ view: View; scroll: number }>>([{ view: { page: 'tree' }, scroll: 0 }])
   const [menuOpen, setMenuOpen] = useState(false)
   const [peopleList, setPeopleList] = useState(initialPeopleList)
+  const [placeList, setPlaceList] = useState(initialPlaceList)
   const [relationshipList, setRelationshipList] = useState(initialRelationshipList)
   const [tree, setTree] = useState(initialTree)
   const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null)
@@ -213,6 +230,7 @@ export function App({ session }: { session?: Session }) {
       : 'Eine KI hat den Stammbaum geändert')).catch((error) => setStatus(errorMessage(error)))
   })
   const matching = useMatching(place === 'desktop')
+  const desktopPrinter = place === 'desktop' ? { print: window.api.printTree, savePdf: window.api.savePrintPdf } : undefined
   const [waitingPhotos, setWaitingPhotos] = useState(0)
   useEffect(() => {
     if (!inAndroidApp || view.page !== 'backup') return
@@ -220,7 +238,7 @@ export function App({ session }: { session?: Session }) {
     window.api.getOfflinePictures().then(({ waiting }) => setWaitingPhotos(waiting)).catch(() => undefined)
   }, [view.page])
   const previousView = useRef(view)
-  const activeMenu: MenuPage = ['person', 'person-form', 'merge', 'check', 'kinship'].includes(view.page) ? 'people'
+  const activeMenu: MenuPage = ['person', 'person-form', 'merge', 'check', 'statistics', 'places', 'place', 'kinship', 'list'].includes(view.page) ? 'people'
     : view.page === 'print' ? 'tree'
     : view.page === 'deleted' ? view.of
     : ['conflicts', 'matches', 'match-data'].includes(view.page) ? 'settings' : view.page === 'relationship-form' ? 'relationships' : view.page as MenuPage
@@ -279,6 +297,17 @@ export function App({ session }: { session?: Session }) {
   const citationsByOwner = useMemo(() => groupByOwner<Citation>(sourceRecords.citations), [sourceRecords])
   const mediaByOwner = useMemo(() => groupByOwner<MediaLink>(mediaRecords.links), [mediaRecords])
 
+  const filterRecords = useMemo(() => ({
+    citations: sourceRecords.citations, links: mediaRecords.links, media: mediaRecords.media, allRelationships: records.relationships
+  }), [sourceRecords, mediaRecords, records.relationships])
+
+  const needsPlaces = ['places', 'place', 'person-form', 'relationship-form'].includes(view.page)
+  const places = useMemo(() => needsPlaces ? listPlaces(people, relationships) : [], [needsPlaces, people, relationships])
+  const openPlace = view.page === 'place' ? view.name : undefined
+  const hiddenAtPlace = useMemo(() => openPlace !== undefined && settings.hidePrivate
+    ? countHiddenAt(openPlace, places, records.people, records.relationships) : 0, [openPlace, settings.hidePrivate, places, records])
+  const placeNames = useMemo(() => places.map(({ name }) => name), [places])
+
   async function refresh() {
     const count = ++refreshCount.current
     const [people, relationships, sourceRecords, mediaRecords, deletedPeople, deletedRecords] = await Promise.all([
@@ -301,7 +330,7 @@ export function App({ session }: { session?: Session }) {
   function applySettings(next: AppSettings) {
     setSettings(next)
     if (next.treeMode !== settings.treeMode) {
-      setTree({ ...initialTree, mode: next.treeMode, steps: next.treeMode === 'near' ? 2 : 0 })
+      setTree({ ...initialTree, mode: next.treeMode, steps: firstSteps(next.treeMode) })
     }
     if (next.pageSize !== settings.pageSize) setPeopleList((list) => ({ ...list, size: next.pageSize, page: 1 }))
   }
@@ -319,6 +348,17 @@ export function App({ session }: { session?: Session }) {
       setStatus(checkedHints.length ? 'Hinweis ausgeblendet' : 'Ausgeblendete Hinweise werden wieder gezeigt')
     } catch (error) {
       setStatus(`Hinweis konnte nicht gespeichert werden: ${errorMessage(error)}`)
+    }
+  }
+
+  async function changeSavedFilters(savedFilters: SavedFilter[], message: string): Promise<boolean> {
+    try {
+      await saveChanges({ ...settings, savedFilters })
+      setStatus(message)
+      return true
+    } catch (error) {
+      setStatus(`Filter konnte nicht gespeichert werden: ${errorMessage(error)}`)
+      return false
     }
   }
 
@@ -419,14 +459,14 @@ export function App({ session }: { session?: Session }) {
 
   function showPeople(filter: Partial<PersonFilter>) {
     if (!mayLeave()) return
-    setPeopleList({ ...peopleList, filter: { ...emptyFilter, ...filter }, page: 1 })
+    setPeopleList({ ...peopleList, filter: { ...emptyFilter, ...filter }, page: 1, showPerhaps: false })
     open({ page: 'people' })
   }
 
   function showInTree(personId: string) {
     if (!mayLeave()) return
     setSelectedPersonId(personId)
-    setTree({ ...tree, collapsedRootId: null })
+    setTree({ ...tree, collapsedRootId: null, centerId: undefined })
     setTreeFocus(treeFocus + 1)
     if (view.page !== 'tree') open({ page: 'tree' })
   }
@@ -507,7 +547,39 @@ export function App({ session }: { session?: Session }) {
     }
   }
 
+  async function renamePlaces(changes: PlaceChange[], to: string): Promise<boolean> {
+    try {
+      const done = await window.api.renamePlaces(changes)
+      const message = renamedMessage(changes.length, done.length)
+      if (done.length > 0) setUndo({ kind: 'places', changes: done, message: renamedMessage(done.length, done.length) })
+      await refresh()
+      if (done.length > 0) replaceView({ page: 'place', name: to })
+      setStatus(message)
+      return done.length > 0
+    } catch (error) {
+      setStatus(`Schreibweise konnte nicht geändert werden: ${errorMessage(error)}`)
+      return false
+    }
+  }
+
+  async function undoPlaces(last: Extract<Undo, { kind: 'places' }>) {
+    // Nur die Seite mit der neuen Schreibweise wechselt; überall sonst bleiben Seite und offene Eingaben.
+    const isShown = view.page === 'place' && view.name === last.changes[0].to
+    if (isShown && !mayLeave()) return
+    try {
+      const back = last.changes.map(({ from, to, ...entry }) => ({ ...entry, from: to, to: from }))
+      const done = await window.api.renamePlaces(back)
+      setUndo((current) => current === last ? null : current)
+      await refresh()
+      if (isShown && done.length > 0) replaceView({ page: 'place', name: done[0].to.trim() })
+      setStatus(done.length === back.length ? 'Schreibweise wurde zurückgenommen' : renamedMessage(back.length, done.length))
+    } catch (error) {
+      setStatus(`Schreibweise konnte nicht zurückgenommen werden: ${errorMessage(error)}`)
+    }
+  }
+
   async function undoLast(last: Undo) {
+    if (last.kind === 'places') return undoPlaces(last)
     if (last.kind !== 'private') return restore(last.kind, last.id, last.done ?? 'Löschung wurde rückgängig gemacht')
     try {
       await window.api.markPrivate(last.ids, false)
@@ -523,7 +595,7 @@ export function App({ session }: { session?: Session }) {
     try {
       if (kind === 'person') await window.api.restorePerson(id)
       else await window.api.restoreRecord(kind, id)
-      if (undo && undo.kind !== 'private' && undo.id === id) setUndo(null)
+      if (undo && 'id' in undo && undo.id === id) setUndo(null)
       await refresh()
       setStatus(message)
     } catch (error) {
@@ -604,7 +676,7 @@ export function App({ session }: { session?: Session }) {
     setRelationshipList(initialRelationshipList)
     const restored = await window.api.getSettings()
     setSettings(restored)
-    setTree({ ...initialTree, mode: restored.treeMode, steps: restored.treeMode === 'near' ? 2 : 0 })
+    setTree({ ...initialTree, mode: restored.treeMode, steps: firstSteps(restored.treeMode) })
     setPeopleList({ ...initialPeopleList, size: restored.pageSize })
     await refresh()
   }
@@ -665,7 +737,7 @@ export function App({ session }: { session?: Session }) {
       case 'guest':
         return (
           <GuestAccessPanel onShowLiving={() => showPeople(perhapsLiving)}
-            livingCount={applyFilter(records.people, [], { ...emptyFilter, ...perhapsLiving }).length} />
+            livingCount={findPeople(records.people, [], { ...emptyFilter, ...perhapsLiving }).found.length} />
         )
       case 'match':
         return (
@@ -707,14 +779,16 @@ export function App({ session }: { session?: Session }) {
         return (
           <PrintPage people={people} relationships={relationships} tree={tree} selectedPersonId={selectedPersonId}
             settings={settings} onStatus={setStatus}
-            desktop={place === 'desktop' ? { print: window.api.printTree, savePdf: window.api.savePrintPdf } : undefined} />
+            desktop={desktopPrinter} />
         )
       case 'people':
         return (
-          <PeoplePage people={people} relationships={relationships} state={peopleList} onState={setPeopleList}
+          <PeoplePage people={people} relationships={relationships} records={filterRecords} state={peopleList} onState={setPeopleList}
             onOpen={openPerson} onCreate={() => open({ page: 'person-form' })}
             deletedCount={deletedPeople.length} onShowDeleted={() => open({ page: 'deleted', of: 'people' })}
-            onCheck={() => open({ page: 'check' })} />
+            onCheck={() => open({ page: 'check' })} onStatistics={() => open({ page: 'statistics' })}
+            onPlaces={() => open({ page: 'places' })}
+            savedFilters={settings.savedFilters} onSaveFilters={session?.guest ? undefined : changeSavedFilters} />
         )
       case 'conflicts':
         return (
@@ -739,6 +813,7 @@ export function App({ session }: { session?: Session }) {
             onShowInTree={() => showInTree(person.id)}
             onShowKinship={() => open({ page: 'kinship', firstId: person.id })}
             onShowBranch={(direction) => showPeople({ branch: { personId: person.id, direction } })}
+            onShowList={() => open({ page: 'list', personId: person.id })}
             onAddRelationship={(initial) => open({ page: 'relationship-form', initial })}
             onEditRelationship={(relationshipId) => open({ page: 'relationship-form', relationshipId })}>
             {(details) => renderRecords({ personId: person.id }, details)}
@@ -755,10 +830,26 @@ export function App({ session }: { session?: Session }) {
           <CheckPage people={people} relationships={relationships} allRelationships={records.relationships} checked={settings.checkedHints}
             onChecked={changeCheckedHints} onMarkPrivate={markPrivate} onOpen={openPerson} />
         )
+      case 'statistics':
+        return <StatisticsPage people={people} relationships={relationships} records={sourceRecords} onShowPeople={showPeople} />
+      case 'places':
+        return <PlacesPage places={places} state={placeList} onState={setPlaceList} onOpen={(name) => open({ page: 'place', name })} />
+      case 'place':
+        return (
+          <PlacePage key={view.name} name={view.name} places={places} hiddenCount={hiddenAtPlace}
+            syncing={sync.status !== null && sync.status.state !== 'off'}
+            onOpen={(name) => open({ page: 'place', name })} onOpenPerson={openPerson} onRename={renamePlaces} />
+        )
       case 'kinship':
         return (
           <KinshipPage people={people} relationships={relationships} firstId={view.firstId} secondId={view.secondId}
             onSelect={(firstId, secondId) => replaceView({ page: 'kinship', firstId, secondId })} onOpen={openPerson} />
+        )
+      case 'list':
+        return (
+          <ListPage people={people} relationships={relationships} records={sourceRecords} personId={view.personId}
+            onSelect={(personId) => replaceView({ page: 'list', personId })} settings={settings} canPrint={!inAndroidApp}
+            desktop={desktopPrinter} onStatus={setStatus} />
         )
       case 'merge': {
         const [person, other] = [view.personId, view.otherId].map((wanted) => people.find(({ id }) => id === wanted))
@@ -884,13 +975,16 @@ export function App({ session }: { session?: Session }) {
             </div>
           </aside>
         )}
-        {hiddenCount > 0 && ['tree', 'print', 'people', 'relationships', 'check', 'kinship'].includes(view.page) && (
+        {hiddenCount > 0 && ['tree', 'print', 'people', 'relationships', 'check', 'statistics', 'places', 'place', 'kinship', 'list'].includes(view.page) && (
           <p className="hint">
             Ausgeblendete private Personen: {hiddenCount}.{' '}
             <button type="button" className="link-button" onClick={() => open({ page: 'settings' })}>Einstellungen</button>
           </p>
         )}
-        {renderPage()}
+        <PlaceNamesContext value={placeNames}>
+          <PlaceSuggestions />
+          {renderPage()}
+        </PlaceNamesContext>
         {/* Bleibt bestehen, damit eine begonnene Importprüfung beim Seitenwechsel erhalten bleibt. */}
         {isManager && <div hidden={view.page !== 'transfer'}>
           <ImportPanel place={place} proposals={ai.status?.proposals} onStatus={setStatus} onImported={refresh}

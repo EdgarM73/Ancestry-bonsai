@@ -173,6 +173,21 @@ describe('Ansehen ohne private Personen', () => {
     expect(await admin.call('people:mark-private', ids, true)).toHaveLength(ids.length)
   })
 
+  it('ändert Orte nur mit der Rolle „Bearbeiten“ und auf dem aktuellen Stand', async () => {
+    const { server, issuer, admin } = await start()
+    const viewer = await signIn(server, issuer, 'ansehen', 'person-2')
+    const { id } = await admin.call('people:create', { id: '', firstName: 'Neu', lastName: 'Test', birthPlace: 'Ulm' })
+    const changes = [{ kind: 'birth', id, from: 'Ulm', to: 'Bonn' }]
+    await expect(viewer.call('places:rename', changes)).rejects.toThrow('nur ansehen')
+    const other = await signIn(server, issuer, 'verwalten', 'person-3')
+    await other.call('people:list')
+    await other.call('people:create', { id: '', firstName: 'Noch', lastName: 'Jemand' })
+    await expect(admin.call('places:rename', changes)).rejects.toThrow('inzwischen an anderer Stelle geändert')
+    await admin.call('people:list')
+    expect(await admin.call('places:rename', changes)).toEqual(changes)
+    expect((await viewer.call('people:list')).map(({ birthPlace }: { birthPlace?: string }) => birthPlace)).toContain('Bonn')
+  })
+
   it('ändert nichts und behält Einstellungen nur mit Konto', async () => {
     const { server, issuer, admin } = await start()
     const viewer = await signIn(server, issuer, 'ansehen', 'person-2')

@@ -3,6 +3,7 @@ import type { FurtherEvent, Person, PersonName } from '../../shared/types'
 import { DateField } from './DateField'
 import { PlaceAccuracyField } from './LifeEventFields'
 import { NotesField } from './Notes'
+import { PlaceInput } from './PlaceInput'
 
 interface NameTypeFieldProps {
   label: string
@@ -104,7 +105,7 @@ export function EventsField({ items, labels, onChange }: EventsFieldProps) {
             <DateField label="Datum" value={event.date} onChange={(date) => change({ date })} />
             <label>
               Ort
-              <input value={event.place ?? ''} onChange={(input) => change({ place: input.target.value })} />
+              <PlaceInput value={event.place} onChange={(place) => change({ place })} />
             </label>
             <PlaceAccuracyField placeLabel="Ort" place={event.place} value={event.placeAccuracy}
               onChange={(placeAccuracy) => change({ placeAccuracy })} />

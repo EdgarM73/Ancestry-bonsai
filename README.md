@@ -4,7 +4,7 @@ Ancestry Bonsai ist eine lokale Desktop-Anwendung für übersichtliche Stammbäu
 
 ## Aktueller Stand
 
-Aktuell ist Version 2.8.0. Neu ist, dass die App berechnet, wie zwei Personen verwandt sind; ein fertiges Mac-Paket gibt es nur für 2.1.0 ([Versionshinweise](docs/Versionshinweise-2.8.0.md)). Version 2.7.0 brachte das Kennzeichnen mehrerer Personen als privat in einem Schritt ([Versionshinweise](docs/Versionshinweise-2.7.0.md)). Version 2.6.0 brachte Bilder in der Sicherung, die Suche nach ähnlich geschriebenen Namen, eine Prüfung des ganzen Bestands und auf dem Server Jahrestage für Home Assistant und Kalender ([Versionshinweise](docs/Versionshinweise-2.6.0.md)). Version 2.5.0 brachte das Drucken des Stammbaums, auch als PDF, und Hilfen beim Eintragen von Personen ([Versionshinweise](docs/Versionshinweise-2.5.0.md)). Version 2.3.0 brachte eine App für Android, Einladungen per QR-Code, einen KI-Zugang auf dem Server und eine Übersicht in den Einstellungen ([Versionshinweise](docs/Versionshinweise-2.3.0.md)). Version 2.2.0 brachte Rollen auf dem Server und einen Lesezugang mit Passwort für Verwandte ohne Konto ([Versionshinweise](docs/Versionshinweise-2.2.0.md)). Version 2.1.0 brachte den Betrieb auf einem eigenen Server mit Docker und den KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
+Aktuell ist Version 2.9.0. Neu sind Listen und Familienblatt zum Drucken, ein Fächer der Ahnen, Lebenslauf, Statistik, speicherbare Filter und ein Ortsverzeichnis; ein fertiges Mac-Paket gibt es nur für 2.1.0 ([Versionshinweise](docs/Versionshinweise-2.9.0.md)). Version 2.8.0 brachte die Berechnung, wie zwei Personen verwandt sind ([Versionshinweise](docs/Versionshinweise-2.8.0.md)). Version 2.7.0 brachte das Kennzeichnen mehrerer Personen als privat in einem Schritt ([Versionshinweise](docs/Versionshinweise-2.7.0.md)). Version 2.6.0 brachte Bilder in der Sicherung, die Suche nach ähnlich geschriebenen Namen, eine Prüfung des ganzen Bestands und auf dem Server Jahrestage für Home Assistant und Kalender ([Versionshinweise](docs/Versionshinweise-2.6.0.md)). Version 2.5.0 brachte das Drucken des Stammbaums, auch als PDF, und Hilfen beim Eintragen von Personen ([Versionshinweise](docs/Versionshinweise-2.5.0.md)). Version 2.3.0 brachte eine App für Android, Einladungen per QR-Code, einen KI-Zugang auf dem Server und eine Übersicht in den Einstellungen ([Versionshinweise](docs/Versionshinweise-2.3.0.md)). Version 2.2.0 brachte Rollen auf dem Server und einen Lesezugang mit Passwort für Verwandte ohne Konto ([Versionshinweise](docs/Versionshinweise-2.2.0.md)). Version 2.1.0 brachte den Betrieb auf einem eigenen Server mit Docker und den KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
 
 - lokale SQLite-Persistenz
 - eigene Seiten für Stammbaum, Personen, Beziehungen, Quellen, Medien, Import und Export, Sicherung, Einstellungen und Hilfe
@@ -14,7 +14,8 @@ Aktuell ist Version 2.8.0. Neu ist, dass die App berechnet, wie zwei Personen ve
 - eine [Android-App](docs/Installation.md#android), die offline bearbeitet und sich mit dem eigenen Server abgleicht
 - KI-Zugang auf dem Server: Claude im Web, auf dem Handy und andere Programme suchen und lesen nach einer Bestätigung im Browser ([Einrichtung](docs/Docker.md#ki-zugang))
 - Lesezugänge auf dem Server: Home Assistant, Skripte und Kalender zeigen die nächsten Geburtstage, Todestage und Hochzeitstage ([Einrichtung](docs/Docker.md#lesezugänge-für-programme))
-- eine Personenliste mit Filtern, Sortierung und seitenweiser Anzeige sowie eine Detailseite je Person
+- eine Personenliste mit Sortierung, seitenweiser Anzeige und speicherbaren Filtern, auch nach Lücken und Belegen, sowie eine Detailseite je Person
+- ein Ortsverzeichnis, das ähnliche Schreibweisen zeigt und auf einmal vereinheitlicht
 - Anlegen, Bearbeiten, Löschen und Wiederherstellen von Personen, Quellen, Belegen und Medien, auch später über eigene Listen
 - Genauigkeit von Ortsangaben („ungefähr“ oder „unsicher“) bei allen Ereignissen
 - frei wählbaren Datenordner in den Einstellungen (nicht bei der portablen Version)
@@ -23,9 +24,11 @@ Aktuell ist Version 2.8.0. Neu ist, dass die App berechnet, wie zwei Personen ve
 - Verwandtschaft zweier Personen berechnen, mit allen Wegen über gemeinsame Vorfahren
 - Prüfung des ganzen Bestands auf unmögliche, unwahrscheinliche und fehlende Angaben
 - Eltern-Kind-, Partner-, Adoptiv- und Pflegebeziehungen
-- Stammbaumansicht für alle, die nahe Familie, Ahnen oder Nachkommen, begrenzbar auf wenige Generationen
+- Stammbaumansicht für alle, die nahe Familie, Ahnen oder Nachkommen, begrenzbar auf wenige Generationen, und als Fächer der Ahnen
 - Auswahl, Zoom und temporäres Ausblenden von Zweigen
 - Drucken des gezeigten Ausschnitts auf ein oder mehrere Blätter, in der Desktop-App auch als PDF, noch nicht in der Android-App
+- Lebenslauf auf der Seite einer Person und eine Statistik über den ganzen Stammbaum
+- Ahnenliste, Nachkommenliste und Familienblatt zum Drucken, in der Desktop-App auch als PDF, in der Android-App zum Lesen
 - Importprüfung und bestätigten Import von GEDCOM-Dateien
 - Unterstützung der Versionserkennung für GEDCOM 7.0 (einschließlich 7.0.x), 5.5.1 und 5.5, jeweils in UTF-8
 - GEDCOM-Export (7.0 und 5.5.1) des ganzen Stammbaums oder eines Familienzweigs mit Verlustbericht

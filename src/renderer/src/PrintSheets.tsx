@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react'
+import { memo, useMemo, type ReactNode } from 'react'
 import { frame, overlaps, pathBoxes, px, type Box, type PrintPlan } from '../../shared/print-layout'
 import { PersonCardText } from './FamilyTree'
 import { cardHeight, cardWidth, type TreeLayout } from './tree-layout'
@@ -29,7 +29,7 @@ export function treeSize(layout: TreeLayout, content: Box[]): { width: number; h
 }
 
 /** Nur was den Ausschnitt berührt: Sonst enthielte jedes Blatt den ganzen Baum. */
-const SheetTree = memo(function SheetTree({ layout, part }: { layout: TreeLayout; part: Box }) {
+export const SheetTree = memo(function SheetTree({ layout, part }: { layout: TreeLayout; part: Box }) {
   return (
     <>
       {layout.lines.filter(({ path }) => pathBoxes(path).some((box) => overlaps(box, part))).map((line) => (
@@ -55,16 +55,18 @@ function cornerMarks({ x, y, width, height }: Box): string {
 }
 
 interface PrintSheetsProps {
-  layout: TreeLayout
+  /** Zeichnet, was den Ausschnitt berührt. */
+  draw: (part: Box) => ReactNode
+  legend: string
   plan: PrintPlan
   title: string
   date: string
   people: number
 }
 
-export function PrintSheets({ layout, plan, title, date, people }: PrintSheetsProps) {
+export function PrintSheets({ draw, legend, plan, title, date, people }: PrintSheetsProps) {
   const { page, scale, sheets } = plan
-  const trees = useMemo(() => sheets.map(({ part }) => <SheetTree layout={layout} part={part} />), [layout, sheets])
+  const trees = useMemo(() => sheets.map(({ part }) => draw(part)), [draw, sheets])
   const inner = page.width - 2 * frame.side
   return (
     <div className="print-sheets" role="region" aria-label="Vorschau">
@@ -82,7 +84,7 @@ export function PrintSheets({ layout, plan, title, date, people }: PrintSheetsPr
             <svg {...area} viewBox={`${part.x} ${part.y} ${part.width} ${part.height}`}>{trees[index]}</svg>
             {sheets.length > 1 && <path d={cornerMarks(area)} className="print-mark" />}
             <text x={frame.side} y={footer - 14} className="print-note">
-              Durchgezogen: Eltern und Kinder · gestrichelt: Partnerschaft · gepunktet: Adoptiv- oder Pflegebeziehung
+              {legend}
             </text>
             <text x={frame.side} y={footer} className="print-note">{date} · {people} {people === 1 ? 'Person' : 'Personen'}</text>
             {sheets.length > 1 && (

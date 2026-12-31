@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { applyFilter, countFilters, countLastNames, emptyFilter, filterPeople, sortPeople, yearOf } from './person-search'
-import type { PersonFilter } from './person-search'
+import { countFilters, emptyFilter, findPeople, type PersonFilter } from './person-filter'
+import { countLastNames, filterPeople, sortPeople, yearOf } from './person-search'
 import type { Person, Relationship } from './types'
 
 const people: Person[] = [
@@ -34,7 +34,7 @@ describe('Personenfilter', () => {
     { id: 'r', type: 'parent_child', fromPersonId: 'a', toPersonId: 'b', status: 'active' }
   ]
   const found = (changes: Partial<PersonFilter>) =>
-    applyFilter(family, relationships, { ...emptyFilter, ...changes }).map(({ id }) => id)
+    findPeople(family, relationships, { ...emptyFilter, ...changes }).found.map(({ id }) => id)
 
   it('schränkt nach jeder Angabe ein', () => {
     expect(found({})).toEqual(['a', 'b', 'c'])

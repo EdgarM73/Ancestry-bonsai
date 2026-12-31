@@ -17,6 +17,7 @@ Stand: 23.12.2026, Programmversion 1.0.0, Schema 9. Die Prüfungen vor den [Nach
 - [Umstieg von Version 1.0.0](#umstieg-von-version-100)
 - [Pakete 2.0.0](#pakete-200)
 - [Pakete 2.1.0](#pakete-210)
+- [Pakete 2.9.0](#pakete-290)
 - [Pakete 2.8.0](#pakete-280)
 - [Pakete 2.7.0](#pakete-270)
 - [Pakete 2.6.0](#pakete-260)
@@ -24,6 +25,12 @@ Stand: 23.12.2026, Programmversion 1.0.0, Schema 9. Die Prüfungen vor den [Nach
 - [Pakete 2.3.0](#pakete-230)
 - [Pakete 2.2.0](#pakete-220)
 - [Einstellungen als Übersicht](#einstellungen-als-übersicht)
+- [Listen und Familienblatt](#listen-und-familienblatt)
+- [Lebenslauf und Statistik](#lebenslauf-und-statistik)
+- [Fächerdiagramm](#fächerdiagramm)
+- [Bessere Filter](#bessere-filter)
+- [Ortsverzeichnis](#ortsverzeichnis)
+- [Fremde Kalender](#fremde-kalender)
 - [Offene Prüfungen](#offene-prüfungen)
 
 ## Testumgebung
@@ -520,6 +527,32 @@ Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
 
 **Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
 
+### Pakete 2.9.0
+
+Gebaut am 31.12.2026 aus `e8758a7` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten. Vor dem Bau bestanden alle Tests: 1627 unter Windows (einer entfällt), 1612 unter Linux (vier entfallen) und 767 für die Android-App (vier entfallen). Unter Linux fehlen zusätzlich zwölf Tests, die Beispieldateien außerhalb des Projekts lesen. Für macOS gibt es kein Paket.
+
+| Prüfung | Windows, entpackt und portabel | Linux, `.deb` entpackt und AppImage |
+|---|---|---|
+| Umstieg von 2.8.0: Bestand bleibt; bei der portablen Fassung im selben Ordner | bestanden | bestanden, `.deb` |
+| Abgleich mit einem Server auf demselben Rechner über die Webadresse, Änderungen in beide Richtungen | bestanden | bestanden |
+| KI-Zugang mit und ohne Erlaubnis zum direkten Ändern | bestanden | bestanden |
+| Neustart, Beenden, keine Konsolenfehler | bestanden | bestanden |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt |
+| Lebenslauf, Ahnenliste in der Vorschau, Statistik, Fächer | bestanden, entpackt | bestanden, `.deb` |
+| Filter „Lebte im Jahr“, speichern, nach Neustart noch da | bestanden, entpackt | bestanden, `.deb` |
+| Ort umbenennen und rückgängig machen | bestanden, entpackt | bestanden, `.deb` |
+| Danach öffnet 2.8.0 die Daten wieder | bestanden, entpackt | bestanden, `.deb` |
+
+**Nicht geprüft:** Listen und Fächer aus den Paketen drucken oder als PDF speichern. Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt es Datei für Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert. Die Android-App trägt dasselbe Zertifikat wie die bisherigen Ausgaben, die Version 2.9.0 (20900) und die neuen Seiten; auf einem Handy gestartet wurde sie noch nicht.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.9.0.exe` | `e39c0e566b14eaed4d6bbf9737f1fbd79defe59d9cfa00f16b5715138126e1da` |
+| `Ancestry Bonsai Setup 2.9.0.exe` | `8ac7dc06413878fb2c0c881f633cb04b8ab8adeaf5135fd803f0c227761bdef2` |
+| `ancestry-bonsai_2.9.0_amd64.deb` | `d9295034068835dbeeeace166c710d64d72c54fb46d32cba3dc5863528d1a1a2` |
+| `Ancestry Bonsai-2.9.0.AppImage` | `9e1bea342728b4c84f8e383b4d3117d73eba9ead6deccf2cc426f4a5c3a77a52` |
+| `Ancestry Bonsai-2.9.0.apk` | `3755ef05516fab1e27bd9475b0f7fe2d51749b9f62fcbe3adc14494d1433a2c7` |
+
 ### Pakete 2.8.0
 
 Gebaut am 30.12.2026 aus `8589bd6` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten. Vor dem Bau bestanden alle Tests: 1438 unter Windows (einer entfällt), 1423 unter Linux (vier entfallen) und 735 für die Android-App (vier entfallen). Unter Linux fehlen zusätzlich zwölf Tests, die Beispieldateien außerhalb des Projekts lesen. Für macOS gibt es kein Paket.
@@ -543,6 +576,12 @@ Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt es Datei für Datei m
 | `ancestry-bonsai_2.8.0_amd64.deb` | `2e964e50f3f81dda16fb741236744c2eb092e555c725d1b7814bf8ba18abb225` |
 | `Ancestry Bonsai-2.8.0.AppImage` | `0805f2accf3c9736528ddfefe15cb0867d20945df70c3a7e32d65d23b96141c1` |
 | `Ancestry Bonsai-2.8.0.apk` | `7a945437892abed1374ade48b25e43203562f85720d947050a8772e9310f40de` |
+
+**Veröffentlicht am 30.12.2026:** Die fünf Dateien lassen sich ohne Anmeldung abrufen und haben dieselben Prüfsummen.
+
+**Server des Auftraggebers auf 2.8.0,** 30.12.2026, 23:04 Uhr: Gegenüber dem Stand `60fb5cf` ändern sich nur Versionsnummer und Dokumentation. Vorher gesichert (Datenbanken, Bilder, Image `vor-2.8.0`). Danach sind alle Tabellen beider Datenbanken gleich, 32 Bilddateien vorhanden, der Container ist gesund und meldet keine Fehler. `/lesen/v1/jahrestage` antwortet im Heimnetz ohne Schlüssel mit 401 und öffentlich mit 404.
+
+**Demos auf 2.8.0,** 30.12.2026, 23:05 Uhr, bei Render und auf dem NAS: Beide nennen in den Einstellungen 2.8.0 und bieten **Verwandtschaft berechnen** an. Gerechnet wurde dort am selben Abend mit dem Stand davor, siehe [Verwandtschaft berechnen](#verwandtschaft-berechnen).
 
 ### Pakete 2.7.0
 
@@ -1246,7 +1285,118 @@ Stand 30.12.2026, seit 2.8.0 enthalten. Grundlage: [Konzept-Verwandtschaft.md](K
 
 **Dabei gefunden und behoben:** Adoptiveltern hießen in der Erklärung „Vater“ und „Mutter“, eine Mutter erschien zusätzlich als „Partnerin“ eines Verwandten, und der Text zur Kette sprach fälschlich von mehreren Partnerschaften.
 
+**In den Demos,** 30.12.2026, Stand `60fb5cf`: Leia Organa und Luke Skywalker sind Schwester und Bruder (NAS), Daenerys Targaryen ist Partnerin und Tante von Jon Schnee (Render). Keine Konsolenfehler.
+
 **Nicht geprüft:** echter Stammbaum, Android-App am Gerät, Vorleseprogramm. Die gepackte Desktop-App ist unter [Pakete 2.8.0](#pakete-280) geprüft.
+
+## Listen und Familienblatt
+
+Stand 31.12.2026, seit 2.9.0 enthalten. Grundlage: [Plan-Listen.md](Plan-Listen.md). Geprüft nur mit den Beispielstammbäumen und erfundenen Personen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Von jeder Person der drei Beispielstammbäume aus: Vorfahren und Nachkommen je genau einmal ausführlich, jeder Verweis führt zu einer vorhandenen Nummer | bestanden; dritte Elternteile stehen unter „Weitere Eltern“ |
+| Von Hand gerechnete Nummern, Ahnenschwund, Kreis in den Daten, 60 Generationen | bestanden |
+| Alle drei Formen als PDF aus Electron, Demo-Server mit den echten Sicherheitsregeln | A4, Seitenzahlen vorhanden, keine Meldung in der Konsole |
+| Private Mutter mit Geburt, Beleg und Heirat: weglassen, ersetzen, zeigen, je Form mit Notizen und Belegen | Text und Titel der PDFs enthalten genau das Gewählte |
+| Mehrere Familien, eine davon mit privatem Partner | nach Korrektur bestanden; vorher war diese Familie nicht erreichbar |
+| Reihenfolge ohne Geburtsjahr und Geschlecht | nach Korrektur fest nach der Eintragung; vorher legte die Abfrage keine fest |
+| Breite 375, 900 und 1280 Pixel, alle drei Formen, Nachkommen von Finwë in allen Generationen | kein waagerechtes Scrollen |
+| Aussehen des PDFs | nach Korrektur bestanden; vorher standen Trennlinien dazwischen und die Nummern über den Namen |
+
+**Nicht geprüft:** echter Ausdruck, Speicherdialog und Druckdialog der gebauten Desktop-App (mit einer Liste und erneut mit dem Baum, denn beide benutzen jetzt denselben Code), Firefox und Safari, Android-App auf dem Handy. Ahnenliste in der Vorschau der gepackten Desktop-App: [Pakete 2.9.0](#pakete-290).
+
+## Lebenslauf und Statistik
+
+Stand 31.12.2026, seit 2.9.0 enthalten. Grundlage: [Plan-Lebenslauf-Statistik.md](Plan-Lebenslauf-Statistik.md). Geprüft nur mit den Beispielstammbäumen und einer erfundenen Familie mit 45 Personen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Personen, Partnerschaften, Quellen, Geburten und Todesfälle je Jahrzehnt gegen eine Zählung mit Suchmustern direkt in den drei Beispieldateien | gleich, als automatischer Test |
+| Alle 18 Verweise der Statistik im Browser angeklickt | 17 Listen mit genau der genannten Zahl; „Musterdorf“ findet wie vorgesehen auch „Neu-Musterdorf“ |
+| Drei private Personen ausgeblendet | fehlen in Personen, Jahrzehnten und Namen |
+| Breite 375, 900 und 1280 Pixel | kein waagerechtes Scrollen, keine Meldung in der Konsole |
+| Lebensläufe aus „Game of Thrones“ und „Mittelerde“ durchgelesen | Reihenfolge und Alter stimmen; Jahre vor 1000 haben kein Alter |
+
+Dabei gefunden und behoben: „BET 1810 AND 1814“ galt als eigene Zeitrechnung, „n. A. E.“ und „v. A. E.“ dagegen nicht; auf dem Handy stand nach einem umbrochenen Namen ein einzelnes Komma. Die Durchsicht am Ende fand eine Zeile „NaN. Jahrhundert“ bei Angaben in fremden Kalendern und eine falsche Reihenfolge bei genauen Tagen im selben Jahr; beides hat jetzt Tests.
+
+**Grenze:** Bei „Star Wars“ erscheint kein Lebenslauf und nur eine Geburt je Jahrzehnt, weil Jahre wie „19 VSY“ nur zwei Ziffern haben; bei „Game of Thrones“ fehlt jedes Alter, weil die Jahre dreistellig sind.
+
+**Nicht geprüft:** Vorleseprogramm, Android-App auf dem Handy. Die gepackte Desktop-App ist unter [Pakete 2.9.0](#pakete-290) kurz geprüft.
+
+## Fächerdiagramm
+
+Stand 31.12.2026, seit 2.9.0 enthalten. Grundlage: [Plan-Faecher.md](Plan-Faecher.md). Geprüft mit einer erfundenen Ahnentafel aus 189 Personen in sieben Generationen, mit sehr langen Namen, Lücken, einer Adoption und einer privaten Person.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Jede Ecke jedes Textkastens liegt im eigenen Feld, bei 3 bis 7 Generationen | bestanden, als automatischer Test |
+| Auswählen, **Zur Mitte machen**, Doppelklick mit der Maus im Browser | bestanden |
+| Ziehen an Name oder Farbfläche einer nicht ausgewählten Person | verschiebt nur, wählt nicht aus |
+| Zoomen mit zwei Fingern, nachgestellt bei 375 Pixel Breite | bestanden |
+| Breite 375, 900 und 1280 Pixel | kein waagerechtes Scrollen der Seite, keine Meldung in der Konsole |
+| Baum nach dem Umbau: Start bei der ausgewählten Person, Ziehen, Tasten +, − und 0, Strg + Mausrad | wie vorher; ohne Strg zoomt das Mausrad nicht |
+| Mehrfache Vorfahren in jedem Feld hervorgehoben, unbekannte Ansicht aus anderer Version wird **Gesamt** | bestanden, als automatischer Test |
+| PDF aus Electron: 3, 5 und 6 Generationen auf A4, 7 auf A3 | je genau eine Seite, alle angesehen, lange Namen gekürzt |
+| Private Person weggelassen, ersetzt, mit allen Angaben | Angaben nur im dritten Fall im Blatt |
+
+Dabei gefunden und behoben: Ein Doppelklick auf eine noch nicht ausgewählte Person öffnete sie nicht; auf dem Handy verschob die erste Auswahl den Fächer nach unten.
+
+**Nicht geprüft:** echter Ausdruck, Vorleseprogramm, Drucken und PDF in der Desktop-App, Android-App auf dem Handy, Firefox und Safari. Die Ansicht in der gepackten Desktop-App ist unter [Pakete 2.9.0](#pakete-290) kurz geprüft.
+
+## Bessere Filter
+
+Stand 31.12.2026, seit 2.9.0 enthalten. Grundlage: [Plan-Filter.md](Plan-Filter.md). Geprüft mit zwei erfundenen Familien, 4 und 45 Personen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Jede Bedingung einzeln und drei Verbindungen | bestanden, als automatischer Test |
+| „Lebte im Jahr“ bei fehlenden, ungenauen, widersprüchlichen und fremden Angaben | bestanden, als automatischer Test |
+| 5.000 Personen mit fünf Bedingungen zugleich | 48 ms auf dem Entwicklungsrechner; der automatische Test erlaubt 500 ms |
+| Unbekannte Werte und Filter aus zwei Fenstern | bestanden, als automatischer Test der Berechnung |
+| Speichern, Neuladen, Auswählen, Umbenennen und Löschen im Browser | bestanden |
+| Gespeicherter Filter mit Markup im Namen | bleibt Text |
+| Person eines Filters entfernt | die Seite nennt den Grund, als automatischer Test |
+| Breite 375 und 900 Pixel | kein waagerechtes Scrollen der Seite |
+| Breite 1280 Pixel | angesehen |
+
+Dabei gefunden und behoben: Nach dem Speichern eines Filters galt die Eingabe weiter als nicht gespeichert, und die App fragte beim Verlassen nach.
+
+Nur als automatischer Test, nicht im Browser: **Ereignis ist: Nicht vorhanden** und ein Zeitraum mit **Lebte bis Jahr**.
+
+**Nicht geprüft:** Android-App auf dem Handy, Vorleseprogramm, zwei echte Fenster gleichzeitig, Firefox und Safari. Die gepackte Desktop-App ist unter [Pakete 2.9.0](#pakete-290) kurz geprüft.
+
+## Ortsverzeichnis
+
+Stand 31.12.2026, seit 2.9.0 enthalten. Grundlage: [Plan-Ortsverzeichnis.md](Plan-Ortsverzeichnis.md). Im Browser geprüft mit einer erfundenen Familie von 5 Personen und 8 Orten.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Alle Arten von Ereignissen ändern, alles andere bleibt gleich | bestanden, als automatischer Test |
+| Zurücknehmen stellt den alten Stand genau her, auch Leerzeichen am Rand | bestanden, als automatischer Test |
+| GEDCOM-Export nach dem Ändern | enthält nur die neue Schreibweise, als automatischer Test |
+| Inzwischen geänderte, entfernte und unbekannte Einträge | bleiben unverändert, als automatischer Test |
+| Fehler mitten im Ändern | nichts geändert, als automatischer Test |
+| Abgleich mit zwei Beständen: Ort und Name gleichzeitig | beides gilt, ohne Rückfrage, als automatischer Test |
+| Abgleich mit zwei Beständen: Ort und Datum desselben Ereignisses gleichzeitig | Rückfrage auf beiden, als automatischer Test |
+| Rolle **Ansehen** | abgelehnt, als automatischer Test |
+| Veralteter Stand im Browser | abgelehnt, nichts geändert, als automatischer Test |
+| 3.000 Orte auf ähnliche Schreibweisen prüfen | 50 bis 100 ms auf dem Entwicklungsrechner; der automatische Test erlaubt 2 Sekunden |
+| Vereinheitlichen mit einem ausgenommenen Eintrag, Rückfrage abbrechen, Rückgängig im Browser | bestanden |
+| Personenseite, Filter und Formular nach dem Ändern | zeigen die neue Schreibweise |
+| Breite 375, 900 und 1280 Pixel | kein waagerechtes Scrollen der Seite |
+
+Nur als automatischer Test, nicht im Browser: der Satz zum Geräteabgleich in der Rückfrage und die Meldung, wenn einzelne Einträge inzwischen anders lauten. Der Druck liest denselben gespeicherten Text und wurde dafür nicht eigens geprüft.
+
+**Nicht geprüft:** Android-App auf dem Handy, Vorleseprogramm, Abgleich zwischen echten Geräten, Firefox und Safari. Die gepackte Desktop-App ist unter [Pakete 2.9.0](#pakete-290) kurz geprüft.
+
+## Fremde Kalender
+
+Stand 31.12.2026, seit 2.9.0 enthalten. Grundlage: [Konzept-Forschung.md, F1](Konzept-Forschung.md#f1-weitere-kalender), Etappe 1.
+
+**Automatische Tests:** `foreign-calendar.test.ts` prüft Jahr, Alter, Sortierung und Hinweise, `gedcom-export.test.ts` und `gedcom-roundtrip.test.ts` die Ausgabe jüdischer und republikanischer Daten in GEDCOM 5.5.1 und 7.0 aus Dateien beider Versionen.
+
+**Nicht geprüft:** eine echte Datei mit solchen Daten aus einem anderen Programm.
 
 ## Mehrere Personen als privat kennzeichnen
 
@@ -1276,7 +1426,7 @@ KI-Zugang, Kalender, Abgleich zweier Geräte, Abbruch mitten im Speichern und di
 
 **Auf dem Pixel 7a in Chrome,** 30.12.2026, hochkant (411 × 788) und quer (869 × 302), gegen einen Testserver mit erfundenen Personen: Alle auswählen, einzelne abwählen, über zwei Seiten, Rückfrage abbrechen und bestätigen sowie **Rückgängig** bestanden. Danach waren genau die 28 ausgewählten Personen privat, nach **Rückgängig** keine mehr. Hochkant blieben nach dem Öffnen einer Person und „← Zurück“ Auswahl und Stelle erhalten. Die Zeile mit Zahl und Knopf bleibt sichtbar, die Kästchen messen quer 44 × 44 Pixel. Der Knopf ist quer 42 Pixel hoch, wie fast alle Knöpfe der App in dieser Breite.
 
-**Ansage der Auswahl,** nach 2.7.0 geändert, in keiner Version: Ein Vorleseprogramm hätte beim Auswählen nur die geänderte Zahl ansagen können. Jetzt ist der Text als Statusmeldung gekennzeichnet, wie die übrigen Meldungen der App. Edge gibt „28 ausgewählt“ damit als Ganzes weiter; mit einem Vorleseprogramm selbst nicht geprüft. Alle Tests bestehen: 1379 unter Windows (einer entfällt) und 735 für die Android-App (vier entfallen). Die Browserprüfung bestand einmal vollständig; zwei weitere Läufe brachen beim Bildschirmfoto ab, weil Edge ohne sichtbares Fenster nicht mehr zeichnete, ohne fehlgeschlagene Prüfung davor. Die Ursache ist ungeklärt.
+**Ansage der Auswahl,** nach 2.7.0 geändert, seit 2.8.0 enthalten: Ein Vorleseprogramm hätte beim Auswählen nur die geänderte Zahl ansagen können. Jetzt ist der Text als Statusmeldung gekennzeichnet, wie die übrigen Meldungen der App. Edge gibt „28 ausgewählt“ damit als Ganzes weiter; mit einem Vorleseprogramm selbst nicht geprüft. Alle Tests bestehen: 1379 unter Windows (einer entfällt) und 735 für die Android-App (vier entfallen). Die Browserprüfung bestand einmal vollständig; zwei weitere Läufe brachen beim Bildschirmfoto ab, weil Edge ohne sichtbares Fenster nicht mehr zeichnete, ohne fehlgeschlagene Prüfung davor. Die Ursache ist ungeklärt.
 
 **Nicht geprüft:** die Android-App auf dem Pixel, iPhone, Vorleseprogramm und der echte Stammbaum. Die gepackte Desktop-App ist unter [Pakete 2.7.0](#pakete-270) geprüft.
 
@@ -1285,6 +1435,11 @@ KI-Zugang, Kalender, Abgleich zweier Geräte, Abbruch mitten im Speichern und di
 - Lesezugänge: mit einem Kalender unter Android
 - Bilder sichern: Sicherung direkt auf einen USB-Stick, unter macOS
 - „Bestand prüfen“ und ähnliche Namen: mit einem Vorleseprogramm
+- Listen und Familienblatt: echter Ausdruck, Druck- und Speicherdialog der Desktop-App, Pixel 7a
+- Lebenslauf und Statistik: Vorleseprogramm, Desktop-App, Pixel 7a
+- Ortsverzeichnis: Desktop-App, Pixel 7a (auch die Vorschläge im Ortsfeld), Vorleseprogramm, Abgleich zwischen echten Geräten, Firefox, Safari
+- Bessere Filter: Desktop-App, Pixel 7a, Vorleseprogramm, zwei Fenster gleichzeitig, Firefox, Safari
+- Fächerdiagramm: echter Ausdruck, Vorleseprogramm, Desktop-App, Pixel 7a, Firefox, Safari
 - Drucken: Firefox, Safari, macOS; unter Linux der Druckdialog und das Aussehen
 - Einstellungen als Übersicht: auf dem echten Server mit einem Konto und mit einem Vorleseprogramm; Desktop-App und Pixel 7a sind geprüft
 - Einladungen: auf einem echten Handy, über den Reverse Proxy
