@@ -1,11 +1,17 @@
 import type Database from 'better-sqlite3'
 import { sourceKey } from '../shared/source'
 import type { Source } from '../shared/types'
+import { backfillResearch } from './backfill-research'
 import { backfillDetails, backfillLifeEvents, backfillMedia, backfillNotes, backfillSources } from './backfill-life-events'
 
 export interface Migration {
   version: number
   up: (database: Database.Database) => void
+  /**
+   * Trägt nach, was frühere Importe zu den neuen Tabellen enthalten. Läuft erst, wenn alle Umstellungen fertig sind,
+   * und muss auf jedem Gerät dieselben Zeilen mit denselben Kennungen ergeben.
+   */
+  backfill?: (database: Database.Database) => void
 }
 
 /**
@@ -286,6 +292,133 @@ export const migrations: Migration[] = [
         ALTER TABLE people ADD COLUMN merged_undo TEXT;
       `)
     }
+  },
+  {
+    // Aufgaben, Beteiligte, Archive, Medien an Belegen, Ortsangaben und Porträts.
+    version: 12,
+    up: (database) => {
+      const region = (columns: string[]): string => `(
+            (${columns.map((column) => `${column} IS NULL`).join(' AND ')})
+            OR (${columns.map((column) => `${column} IS NOT NULL`).join(' AND ')}
+              AND region_x BETWEEN 0 AND 1 AND region_y BETWEEN 0 AND 1
+              AND ${columns.slice(2).map((column) => `${column} > 0 AND ${column} <= 1`).join(' AND ')})
+          )`
+      database.exec(`
+        CREATE TABLE participants (
+          id TEXT PRIMARY KEY,
+          person_id TEXT REFERENCES people(id),
+          relationship_id TEXT REFERENCES relationships(id),
+          fact TEXT NOT NULL CHECK (fact IN ('birth', 'death', 'marriage', 'divorce', 'event')),
+          detail_id TEXT,
+          participant_id TEXT REFERENCES people(id),
+          name TEXT,
+          role TEXT NOT NULL,
+          role_text TEXT,
+          notes TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          deleted_at TEXT,
+          CHECK ((person_id IS NULL) <> (relationship_id IS NULL)),
+          CHECK ((participant_id IS NULL) <> (name IS NULL)),
+          CHECK ((fact = 'event') = (detail_id IS NOT NULL))
+        );
+        CREATE INDEX idx_participants_person ON participants(person_id);
+        CREATE INDEX idx_participants_relationship ON participants(relationship_id);
+        CREATE INDEX idx_participants_detail ON participants(detail_id);
+        CREATE INDEX idx_participants_participant ON participants(participant_id);
+
+        CREATE TABLE repositories (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          address TEXT,
+          url TEXT,
+          notes TEXT,
+          import_key TEXT,
+          updated_at TEXT NOT NULL,
+          deleted_at TEXT
+        );
+        ALTER TABLE sources ADD COLUMN repository_id TEXT REFERENCES repositories(id);
+        ALTER TABLE sources ADD COLUMN call_number TEXT;
+        CREATE INDEX idx_sources_repository ON sources(repository_id);
+
+        CREATE TABLE media_links_new (
+          id TEXT PRIMARY KEY,
+          media_id TEXT NOT NULL REFERENCES media(id),
+          person_id TEXT REFERENCES people(id),
+          relationship_id TEXT REFERENCES relationships(id),
+          source_id TEXT REFERENCES sources(id),
+          fact TEXT CHECK (fact IN ('birth', 'death', 'marriage', 'divorce', 'event')),
+          detail_id TEXT,
+          citation_id TEXT REFERENCES citations(id),
+          region_x REAL,
+          region_y REAL,
+          region_width REAL,
+          region_height REAL,
+          created_at TEXT NOT NULL,
+          deleted_at TEXT,
+          CHECK ((person_id IS NOT NULL) + (relationship_id IS NOT NULL) + (source_id IS NOT NULL) = 1),
+          CHECK ((fact IS 'event') = (detail_id IS NOT NULL)),
+          CHECK ${region(['region_x', 'region_y', 'region_width', 'region_height'])}
+        );
+        INSERT INTO media_links_new (rowid, id, media_id, person_id, relationship_id, created_at, deleted_at)
+          SELECT rowid, id, media_id, person_id, relationship_id, created_at, deleted_at FROM media_links ORDER BY rowid;
+        DROP TABLE media_links;
+        ALTER TABLE media_links_new RENAME TO media_links;
+        CREATE INDEX idx_media_links_media ON media_links(media_id);
+        CREATE INDEX idx_media_links_person ON media_links(person_id);
+        CREATE INDEX idx_media_links_relationship ON media_links(relationship_id);
+        CREATE INDEX idx_media_links_source ON media_links(source_id);
+
+        CREATE TABLE portraits (
+          id TEXT PRIMARY KEY,
+          person_id TEXT NOT NULL REFERENCES people(id),
+          media_id TEXT NOT NULL REFERENCES media(id),
+          region_x REAL NOT NULL,
+          region_y REAL NOT NULL,
+          region_size REAL NOT NULL,
+          sha256 TEXT NOT NULL,
+          image BLOB NOT NULL,
+          created_at TEXT NOT NULL,
+          deleted_at TEXT,
+          CHECK ${region(['region_x', 'region_y', 'region_size'])}
+        );
+        CREATE INDEX idx_portraits_person ON portraits(person_id);
+        CREATE INDEX idx_portraits_media ON portraits(media_id);
+
+        CREATE TABLE place_details (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          other_names TEXT,
+          parent TEXT,
+          latitude REAL,
+          longitude REAL,
+          notes TEXT,
+          updated_at TEXT NOT NULL,
+          deleted_at TEXT,
+          CHECK ((latitude IS NULL) = (longitude IS NULL)),
+          CHECK (latitude IS NULL OR (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180))
+        );
+        CREATE INDEX idx_place_details_name ON place_details(name);
+
+        CREATE TABLE tasks (
+          id TEXT PRIMARY KEY,
+          person_id TEXT REFERENCES people(id),
+          relationship_id TEXT REFERENCES relationships(id),
+          text TEXT NOT NULL,
+          description TEXT,
+          done_at TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          deleted_at TEXT,
+          CHECK (person_id IS NULL OR relationship_id IS NULL)
+        );
+        CREATE INDEX idx_tasks_person ON tasks(person_id);
+        CREATE INDEX idx_tasks_relationship ON tasks(relationship_id);
+
+        ALTER TABLE sync_packages ADD COLUMN backfill INTEGER NOT NULL DEFAULT 0;
+      `)
+    },
+    backfill: (database) => backfillResearch(database)
   }
 ]
 

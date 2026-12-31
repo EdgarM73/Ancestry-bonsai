@@ -145,12 +145,21 @@ export function newOwners(
   }
 }
 
+type NewCitation = Omit<Citation, 'id'>
+
 /** Belege ohne Zuordnung zu einer Person oder Partnerschaft und doppelte entfallen. */
 export function resolveCitations(
+  citations: ParsedCitation[], sourceIdOf: (fileId: string) => string, owners: CitationOwners
+): NewCitation[] {
+  return resolveCitationLines(citations, sourceIdOf, owners).map(({ citation }) => citation)
+}
+
+/** Nennt zu jedem Beleg auch alle Zeilen der Datei, aus denen er entstand. */
+export function resolveCitationLines(
   citations: ParsedCitation[], sourceIdOf: (fileId: string) => string, { personIdOf, relationshipIdOf }: CitationOwners
-): Array<Omit<Citation, 'id'>> {
-  const resolved = new Map<string, Omit<Citation, 'id'>>()
-  for (const { partnerIds, personId: filePersonId, sourceId, detailId, about: _about, lineNumber: _line, ...details } of citations) {
+): Array<{ citation: NewCitation; lines: number[] }> {
+  const resolved = new Map<string, { citation: NewCitation; lines: number[] }>()
+  for (const { partnerIds, personId: filePersonId, sourceId, detailId, about: _about, lineNumber, ...details } of citations) {
     const personId = filePersonId ? personIdOf(filePersonId) : undefined
     const relationshipId = partnerIds ? relationshipIdOf(...partnerIds) : undefined
     if (!personId && !relationshipId) continue
@@ -162,7 +171,9 @@ export function resolveCitations(
       detailId: detailId && importedDetailId((personId ?? relationshipId)!, detailId)
     }
     const key = JSON.stringify(citation)
-    if (!resolved.has(key)) resolved.set(key, citation)
+    const entry = resolved.get(key) ?? { citation, lines: [] }
+    if (lineNumber !== undefined) entry.lines.push(lineNumber)
+    resolved.set(key, entry)
   }
   return [...resolved.values()]
 }

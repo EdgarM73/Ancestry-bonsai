@@ -2,17 +2,29 @@ import type Database from 'better-sqlite3'
 import { randomUUID } from 'node:crypto'
 import type { ParsedMedia } from '../shared/gedcom-media'
 import { mediaKey, normalizeMedia } from '../shared/media'
-import type { Media, MediaLink, MediaRecords } from '../shared/types'
+import type { Media, MediaLink, MediaRecords, MediaRegion } from '../shared/types'
 import { readMetadata, saveMetadata } from './metadata'
 import { withoutNulls } from './rows'
 import type { CitationOwners } from '../shared/gedcom-sources'
+import { importedDetailId } from '../shared/details'
 import { prepared } from './prepared'
+import { assertEventOf } from './research-db'
+import { citationLineKey, type StoredCitations } from './source-db'
 
-/** Medien, die ausschließlich gelöschten Einträgen zugeordnet sind, bleiben verborgen. */
+/**
+ * Medien, die ausschließlich gelöschten Einträgen zugeordnet sind, bleiben verborgen. Fehlt das Ereignis oder der Beleg,
+ * gilt das Medium für die Person oder Partnerschaft insgesamt.
+ */
 export function listMedia(database: Database.Database): MediaRecords {
   const links = database.prepare(`
-    SELECT link.id, link.media_id AS mediaId, link.person_id AS personId, link.relationship_id AS relationshipId
+    SELECT link.id, link.media_id AS mediaId, link.person_id AS personId, link.relationship_id AS relationshipId,
+           link.source_id AS sourceId, citation.id AS citationId, event.id AS detailId,
+           CASE WHEN link.detail_id IS NOT NULL AND event.id IS NULL THEN NULL ELSE link.fact END AS fact,
+           region_x AS x, region_y AS y, region_width AS width, region_height AS height
     FROM media_links AS link
+    LEFT JOIN sources AS source ON source.id = link.source_id
+    LEFT JOIN citations AS citation ON citation.id = link.citation_id AND citation.deleted_at IS NULL
+    LEFT JOIN events AS event ON event.id = link.detail_id AND event.deleted_at IS NULL
     LEFT JOIN people AS person ON person.id = link.person_id
     LEFT JOIN relationships AS relationship ON relationship.id = link.relationship_id
     LEFT JOIN people AS first_person ON first_person.id = relationship.from_person_id
@@ -20,9 +32,13 @@ export function listMedia(database: Database.Database): MediaRecords {
     WHERE link.deleted_at IS NULL
       AND ((person.id IS NOT NULL AND person.deleted_at IS NULL)
         OR (relationship.id IS NOT NULL AND relationship.deleted_at IS NULL
-          AND first_person.deleted_at IS NULL AND second_person.deleted_at IS NULL))
+          AND first_person.deleted_at IS NULL AND second_person.deleted_at IS NULL)
+        OR (source.id IS NOT NULL AND source.deleted_at IS NULL))
     ORDER BY link.rowid
-  `).all().map((row) => withoutNulls<MediaLink>(row))
+  `).all().map((row): MediaLink => {
+    const { x, y, width, height, ...link } = withoutNulls<MediaLink & Partial<MediaRegion>>(row)
+    return x === undefined ? link : { ...link, region: { x, y: y!, width: width!, height: height! } }
+  })
   const visible = new Set(links.map((link) => link.mediaId))
   const linked = new Set((database.prepare(
     'SELECT DISTINCT media_id AS id FROM media_links WHERE deleted_at IS NULL'
@@ -72,16 +88,28 @@ function insertLink(database: Database.Database, link: Omit<MediaLink, 'id'>): s
   prepared(database, `
     INSERT INTO media_links (id, media_id, person_id, relationship_id, created_at) VALUES (?, ?, ?, ?, ?)
   `).run(id, link.mediaId, link.personId ?? null, link.relationshipId ?? null, new Date().toISOString())
+  // Der Nachtrag für Schema 8 liefert diese Angaben nie, denn die Spalten gibt es dort noch nicht.
+  if (link.fact || link.citationId) {
+    prepared(database, 'UPDATE media_links SET fact = ?, detail_id = ?, citation_id = ? WHERE id = ?')
+      .run(link.fact ?? null, link.detailId ?? null, link.citationId ?? null, id)
+  }
+  if (link.region) {
+    const { x, y, width, height } = link.region
+    prepared(database, 'UPDATE media_links SET region_x = ?, region_y = ?, region_width = ?, region_height = ? WHERE id = ?')
+      .run(x, y, width, height, id)
+  }
   return id
 }
 
 /**
  * Übernimmt die Medien einer Datei. Schon vorhandene werden wiederverwendet, auch wenn sie seither
  * geändert wurden. Medien, die nur zu bereits vorhandenen Personen gehören, entfallen wie deren
- * übrige Angaben; gelöschte kehren nur mit einer neuen Zuordnung zurück.
+ * übrige Angaben; gelöschte kehren nur mit einer neuen Zuordnung zurück. „citations“ sind die Belege aus derselben
+ * Datei; ohne sie, wie im Nachtrag für Schema 8, stehen alle Medien nur bei Person oder Partnerschaft.
  */
 export function importMedia(
-  database: Database.Database, { media, links }: ParsedMedia, { personIdOf, relationshipIdOf }: CitationOwners
+  database: Database.Database, { media, links }: ParsedMedia, { personIdOf, relationshipIdOf }: CitationOwners,
+  citations?: StoredCitations
 ): void {
   const rows = database.prepare(`
     SELECT id, title, file, import_key AS importKey, deleted_at AS deletedAt FROM media
@@ -105,11 +133,16 @@ export function importMedia(
     if (!linked.has(entry.id) && !deleted.has(mediaKey(entry))) mediaIdOf(entry.id)
   }
   const stored = new Set<string>()
-  for (const { mediaId, personId: filePersonId, partnerIds } of links) {
+  for (const { mediaId, personId: filePersonId, partnerIds, fact, detailId, citationLine } of links) {
     const personId = filePersonId ? personIdOf(filePersonId) : undefined
     const relationshipId = partnerIds ? relationshipIdOf(...partnerIds) : undefined
     if (!personId && !relationshipId) continue
-    const link = { mediaId: mediaIdOf(mediaId), personId, relationshipId }
+    const ownerId = (personId ?? relationshipId)!
+    const target = citations && {
+      fact, detailId: detailId && importedDetailId(ownerId, detailId),
+      citationId: citationLine === undefined ? undefined : citations.get(citationLineKey(ownerId, citationLine))
+    }
+    const link = { mediaId: mediaIdOf(mediaId), personId, relationshipId, ...target }
     const key = JSON.stringify(link)
     if (stored.has(key)) continue
     stored.add(key)
@@ -136,28 +169,52 @@ export function deleteMedia(database: Database.Database, mediaId: string): void 
       'UPDATE media SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL'
     ).run(now, now, mediaId)
     if (result.changes !== 1) throw new Error('Medium wurde nicht gefunden.')
-    database.prepare('UPDATE media_links SET deleted_at = ? WHERE media_id = ? AND deleted_at IS NULL').run(now, mediaId)
+    for (const table of ['media_links', 'portraits']) {
+      database.prepare(`UPDATE ${table} SET deleted_at = ? WHERE media_id = ? AND deleted_at IS NULL`).run(now, mediaId)
+    }
   })()
 }
 
-export function linkMedia(database: Database.Database, link: Omit<MediaLink, 'id'>): MediaLink {
-  findMedia(database, link.mediaId)
-  if (Boolean(link.personId) === Boolean(link.relationshipId)) {
-    throw new Error('Ein Medium gehört zu genau einer Person oder Partnerschaft.')
+function normalizeRegion(region: MediaRegion): MediaRegion {
+  const [x, y, width, height] = [region.x, region.y, region.width, region.height]
+    .map((value) => typeof value === 'number' ? Number(value.toFixed(6)) : Number.NaN)
+  if (![x, y, width, height].every((value) => value >= 0 && value <= 1) || width === 0 || height === 0) {
+    throw new Error('Der Ausschnitt ist ungültig.')
   }
-  const owner = link.personId
-    ? database.prepare('SELECT 1 FROM people WHERE id = ? AND deleted_at IS NULL').get(link.personId)
-    : database.prepare(`
+  return { x, y, width, height }
+}
+
+/** Ordnet ein Medium einer Person, einer Partnerschaft oder einer Quelle zu, auf Wunsch genau einem Ereignis oder Beleg. */
+export function linkMedia(database: Database.Database, input: Omit<MediaLink, 'id'>): MediaLink {
+  const { mediaId, personId, relationshipId, sourceId, fact, detailId, citationId } = input
+  findMedia(database, mediaId)
+  if ([personId, relationshipId, sourceId].filter(Boolean).length !== 1) {
+    throw new Error('Ein Medium gehört zu genau einer Person, Partnerschaft oder Quelle.')
+  }
+  const exists = (sql: string, ...values: unknown[]): boolean => database.prepare(sql).get(...values) !== undefined
+  if (personId && !exists('SELECT 1 FROM people WHERE id = ? AND deleted_at IS NULL', personId)
+    || relationshipId && !exists(`
         SELECT 1 FROM relationships WHERE id = ? AND relationship_type = 'partner' AND deleted_at IS NULL
-      `).get(link.relationshipId)
-  if (!owner) throw new Error('Die Person oder Partnerschaft wurde nicht gefunden.')
-  if (database.prepare(`
-    SELECT 1 FROM media_links
-    WHERE media_id = ? AND person_id IS ? AND relationship_id IS ? AND deleted_at IS NULL
-  `).get(link.mediaId, link.personId ?? null, link.relationshipId ?? null)) {
-    throw new Error('Dieses Medium ist hier bereits zugeordnet.')
+      `, relationshipId)) throw new Error('Die Person oder Partnerschaft wurde nicht gefunden.')
+  if (sourceId && (!exists('SELECT 1 FROM sources WHERE id = ? AND deleted_at IS NULL', sourceId) || fact || detailId || citationId)) {
+    throw new Error('Die Quelle wurde nicht gefunden.')
   }
-  return { ...link, id: insertLink(database, link) }
+  if (fact && citationId) throw new Error('Ein Medium gehört zu einem Ereignis oder zu einem Beleg, nicht zu beiden.')
+  if (fact || detailId) assertEventOf(database, { personId, relationshipId, fact: fact!, detailId })
+  if (citationId && !exists(
+    'SELECT 1 FROM citations WHERE id = ? AND person_id IS ? AND relationship_id IS ? AND deleted_at IS NULL',
+    citationId, personId ?? null, relationshipId ?? null)) throw new Error('Der Beleg wurde nicht gefunden.')
+  const target = [personId, relationshipId, sourceId, fact, detailId, citationId].map((value) => value ?? null)
+  if (exists(`
+    SELECT 1 FROM media_links WHERE media_id = ? AND person_id IS ? AND relationship_id IS ? AND source_id IS ?
+      AND fact IS ? AND detail_id IS ? AND citation_id IS ? AND deleted_at IS NULL
+  `, mediaId, ...target)) throw new Error('Dieses Medium ist hier bereits zugeordnet.')
+  const link = { ...input, ...input.region ? { region: normalizeRegion(input.region) } : {} }
+  if (!sourceId) return { ...link, id: insertLink(database, link) }
+  const id = randomUUID()
+  prepared(database, 'INSERT INTO media_links (id, media_id, source_id, created_at) VALUES (?, ?, ?, ?)')
+    .run(id, mediaId, sourceId, new Date().toISOString())
+  return { ...link, id }
 }
 
 export function unlinkMedia(database: Database.Database, linkId: string): void {

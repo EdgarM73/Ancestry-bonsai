@@ -80,6 +80,13 @@ main {
   font: inherit;
 }
 
+/* In den schmalen Spalten einer Personenseite reicht der Platz nicht immer für zwei Felder. */
+@media (min-width: 768px) {
+  .inline-form .form-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(200px, 50% - 1rem)), 1fr));
+  }
+}
+
 .detail-list {
   margin: 0;
   padding: 0.75rem 1rem;
@@ -1040,11 +1047,45 @@ label textarea {
 }
 
 .family-group li {
+  align-items: flex-start;
   padding: 0.4rem 0;
 }
 
 .family-group li .link-button {
   margin-right: 0;
+}
+
+.family-group li:has(.inline-form) {
+  flex-wrap: wrap;
+}
+
+.family-group li:has(.inline-form) > .entry {
+  flex-basis: 100%;
+}
+
+.event-line .fact {
+  margin: 1em 0 0;
+}
+
+.participants {
+  margin: 0;
+  padding-left: 1rem;
+}
+
+.participants li,
+.family-group .participants li {
+  display: block;
+  padding: 0.25rem 0;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+
+.participant-actions {
+  display: inline-block;
+}
+
+.family-group .participant-actions .link-button:first-child {
+  margin-right: 1rem;
 }
 
 .more-fields {
@@ -1282,6 +1323,11 @@ button:disabled {
 .check-page .card {
   max-width: 960px;
   margin: 0 0 1rem;
+}
+
+/* Auch ein sehr langer Name ohne Leerzeichen bleibt auf der Seite. */
+.places-page {
+  overflow-wrap: anywhere;
 }
 
 .places-page > ul,
@@ -1733,7 +1779,10 @@ button:disabled {
 
   .kinship-page .name-button,
   .family-group .name-button,
+  .participants .name-button,
   .places-page .name-button,
+  .repositories-page .name-button,
+  .sources-page .name-button,
   .check-page .name-button {
     padding: 0.6rem 0;
   }

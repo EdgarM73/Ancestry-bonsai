@@ -22,3 +22,5 @@ coverage/
 *.jsonl
 Ancestry Bonsai Daten/
 !test/beispiele/*.ged
+!test/datenbank/*.ged
+!test/datenbank/*.sqlite

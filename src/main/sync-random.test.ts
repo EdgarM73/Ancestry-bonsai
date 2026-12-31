@@ -8,7 +8,7 @@ import {
   restorePerson, softDeletePerson, updatePerson, updateRelationship
 } from './people-db'
 import { deleteCitation, deleteSource, listSourceRecords, saveCitation, saveSource } from './source-db'
-import { exportPackages, listConflicts, mergePackages, resolveDeletion, resolveValue } from './sync-db'
+import { captureBackfill, exportPackages, listConflicts, mergePackages, resolveDeletion, resolveValue } from './sync-db'
 import { allPackages, exchange, expectValid, openDevices, openNewcomer, snapshot, type Device } from './sync-test-devices'
 
 // Auch die Kennungen stammen aus der Zufallsfolge, sonst liefe derselbe Ablauf jedes Mal anders.
@@ -180,9 +180,36 @@ function act(device: Device, random: Random): void {
           sources: { sources: [{ id: '@S1@', title: word() }], citations: [] }
         })
     },
+    // Wie nach einer Aktualisierung: Jedes Gerät trägt zu denselben Quellen und Ereignissen dasselbe nach.
+    backfill: () => {
+      if (!random.chance(0.4)) return false
+      captureBackfill(device, () => {
+        device.exec(`
+          INSERT OR IGNORE INTO repositories (id, import_key, name, updated_at) VALUES ('r', 'archiv', 'Archiv', '2020-01-01');
+          UPDATE sources SET repository_id = 'r', call_number = 'KB 1' WHERE repository_id IS NULL;
+          INSERT OR IGNORE INTO participants
+            (id, person_id, relationship_id, fact, detail_id, name, role, created_at, updated_at)
+            SELECT 'p-' || id, person_id, relationship_id, 'event', id, 'Berta', 'godparent', '2020-01-01', '2020-01-01' FROM events;
+        `)
+      })
+      return true
+    },
+    editBackfilled: () => {
+      const now = new Date().toISOString()
+      return random.pick([
+        () => device.prepare('UPDATE repositories SET name = ?, updated_at = ?').run(word(), now),
+        () => device.prepare('UPDATE repositories SET deleted_at = ?, updated_at = ?').run(random.chance(0.5) ? now : null, now),
+        () => device.prepare('UPDATE sources SET repository_id = NULL, call_number = NULL, updated_at = ? WHERE id = ?')
+          .run(now, random.pick(sources)?.id),
+        () => device.prepare('UPDATE participants SET name = ?, updated_at = ? WHERE detail_id = ?')
+          .run(word(), now, random.pick(person?.events ?? [])?.id),
+        () => device.prepare('UPDATE participants SET deleted_at = ?, updated_at = ? WHERE detail_id = ?')
+          .run(now, now, random.pick(person?.events ?? [])?.id)
+      ])!().changes > 0
+    },
     decide: () => decideOne(device, random)
   }
-  const name = random.pick([...Object.keys(actions), 'editPerson', 'editPerson', 'editRelationship', 'addRelationship'])!
+  const name = random.pick([...Object.keys(actions), 'editPerson', 'editPerson', 'editRelationship', 'addRelationship', 'editBackfilled'])!
   try {
     if (actions[name]()) done.add(name)
   } catch (error) {
@@ -339,7 +366,7 @@ describe('Geräteabgleich mit zufälligen Abläufen', () => {
     }
     if (runs < 20) return
     // Der Test wäre wertlos, wenn die schwierigen Fälle gar nicht vorkämen.
-    expect(done.size).toBe(19)
+    expect(done.size).toBe(21)
     expect([...seen].sort()).toEqual(['cycle', 'deleted', 'partner', 'value'])
   }, 120_000)
 

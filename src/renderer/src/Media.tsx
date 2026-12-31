@@ -173,7 +173,8 @@ export function MediaOfOwner(
   const [adding, setAdding] = useState(false)
   const mayEdit = useEditing()
   const [editingId, setEditingId] = useState<string | null>(null)
-  const linked = links.flatMap((link) => {
+  // Dasselbe Bild kann bei der Person und zugleich an einem Ereignis oder Beleg stehen; hier erscheint es einmal.
+  const linked = [...new Map(links.map((link) => [link.mediaId, link])).values()].flatMap((link) => {
     const media = records.media.find((entry) => entry.id === link.mediaId)
     return media ? [{ link, media }] : []
   })
@@ -182,7 +183,7 @@ export function MediaOfOwner(
   async function unlink(link: MediaLink) {
     if (!window.confirm('Dieses Medium hier entfernen? Der Eintrag und die Datei bleiben erhalten.')) return
     try {
-      await window.api.unlinkMedia(link.id)
+      for (const { id } of links.filter(({ mediaId }) => mediaId === link.mediaId)) await window.api.unlinkMedia(id)
       await onChanged('Zuordnung entfernt')
     } catch (error) {
       onError(`Zuordnung konnte nicht entfernt werden: ${errorMessage(error)}`)
@@ -245,8 +246,9 @@ export function MediaList(
   /** Leere Kennung beim Anlegen. */
   const [editingId, setEditingId] = useState<string | null>(null)
   const linksOf = (mediaId: string): MediaLink[] => links.filter((link) => link.mediaId === mediaId)
-  const personsOf = (mediaId: string): Person[] => linksOf(mediaId).flatMap(({ personId }) =>
-    people.find((person) => person.id === personId) ?? [])
+  const personsOf = (mediaId: string): Person[] =>
+    [...new Set(linksOf(mediaId).map(({ personId }) => personId))].flatMap((personId) =>
+      people.find((person) => person.id === personId) ?? [])
   const found = media.filter((entry) => matchesQuery(query, [
     entry.title, entry.file, entry.notes, ...personsOf(entry.id).map(displayName)
   ]))

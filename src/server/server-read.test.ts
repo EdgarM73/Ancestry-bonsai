@@ -286,3 +286,15 @@ describe('Verwalten der Zugänge', () => {
     await expect(create({ name: '' })).rejects.toThrow('Bitte einen Namen')
   })
 })
+
+it('Lesezugänge liefern nach Beteiligten, Ortsangaben und Aufgaben dasselbe wie vorher', async () => {
+  const { id } = await add('Sam', '1980-03-12')
+  const [key, calendar] = [await keyOf(), await calendarOf()]
+  const answers = async (): Promise<string[]> => [await (await list(key)).text(), await (await get(calendar)).text()]
+  const before = await answers()
+  expect(before.join()).toContain('Sam')
+  await frodo.call('participants:save', { id: '', personId: id, fact: 'birth', role: 'witness', name: 'GEHEIM' })
+  await frodo.call('places:save-details', { name: 'GEHEIM', notes: 'GEHEIM' })
+  await frodo.call('tasks:save', { id: '', text: 'GEHEIM', personId: id })
+  expect(await answers()).toEqual(before)
+})

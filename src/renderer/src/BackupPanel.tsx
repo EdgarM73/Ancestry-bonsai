@@ -32,6 +32,9 @@ export function BackupResult({ report: { people, createdAt, pictures } }: { repo
         {pictures.missing.length > maxMissing && ` und ${pictures.missing.length - maxMissing} weitere`}
       </p>
     )}
+    {pictures?.leftOut !== undefined && pictures.leftOut > 0 && (
+      <p className="hint">{pictures.leftOut} außerhalb des Medienordners, auf Ihren Wunsch nicht mitgesichert.</p>
+    )}
   </>)
 }
 

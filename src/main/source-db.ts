@@ -1,6 +1,6 @@
 import type Database from 'better-sqlite3'
 import { randomUUID } from 'node:crypto'
-import { resolveCitations } from '../shared/gedcom-sources'
+import { resolveCitationLines } from '../shared/gedcom-sources'
 import type { CitationOwners, ParsedSources } from '../shared/gedcom-sources'
 import { normalizeCitation, normalizeSource, sourceKey } from '../shared/source'
 import type { Citation, Source, SourceRecords } from '../shared/types'
@@ -37,8 +37,9 @@ export function listSourceRecords(database: Database.Database): SourceRecords {
     'SELECT DISTINCT source_id AS id FROM citations WHERE deleted_at IS NULL'
   ).all() as Array<{ id: string }>).map((row) => row.id))
   const sources = database.prepare(`
-    SELECT id, title, author, publication, abbreviation, text, notes FROM sources
-    WHERE deleted_at IS NULL ORDER BY title, rowid
+    SELECT id, title, author, publication, abbreviation, text, notes, call_number AS callNumber,
+      (SELECT place.id FROM repositories AS place WHERE place.id = repository_id AND place.deleted_at IS NULL) AS repositoryId
+    FROM sources WHERE deleted_at IS NULL ORDER BY title, rowid
   `).all().map((row) => withoutNulls<Source>(row))
     .filter((source) => visible.has(source.id) || !cited.has(source.id))
   return { sources, citations }
@@ -78,14 +79,21 @@ function insertCitation(database: Database.Database, citation: Omit<Citation, 'i
   return id
 }
 
+/** Kennungen neuer Belege nach ihrem Besitzer und ihrer Zeile in der Datei. */
+export type StoredCitations = Map<string, string>
+export const citationLineKey = (ownerId: string, line: number): string => JSON.stringify([ownerId, line])
+
 /** Speichert die Belege einer Datei; ohne Zuordnung zu Person oder Partnerschaft entfallen sie. */
 export function storeCitations(
   database: Database.Database,
   citations: ParsedSources['citations'],
   sourceIdOf: (fileId: string) => string,
   owners: CitationOwners
-): void {
-  for (const citation of resolveCitations(citations, sourceIdOf, owners)) insertCitation(database, citation)
+): StoredCitations {
+  return new Map(resolveCitationLines(citations, sourceIdOf, owners).flatMap(({ citation, lines }) => {
+    const id = insertCitation(database, citation)
+    return lines.map((line) => [citationLineKey((citation.personId ?? citation.relationshipId)!, line), id] as const)
+  }))
 }
 
 /**
@@ -95,7 +103,7 @@ export function storeCitations(
  */
 export function importSources(
   database: Database.Database, { sources, citations }: ParsedSources, owners: CitationOwners
-): void {
+): StoredCitations {
   const rows = database.prepare(`
     SELECT id, title, author, publication, import_key AS importKey, deleted_at AS deletedAt FROM sources
   `).all() as Array<Source & { importKey: string | null; deletedAt: string | null }>
@@ -125,12 +133,29 @@ export function importSources(
     const key = sourceKey(source)
     if (known.has(key) || !deleted.has(key)) sourceIdOf(source.id)
   }
-  storeCitations(database, citations, sourceIdOf, owners)
+  return storeCitations(database, citations, sourceIdOf, owners)
+}
+
+/** Fehlende Angaben bleiben unverändert, leerer Text entfernt sie. */
+function saveArchive(database: Database.Database, id: string, { repositoryId, callNumber }: Partial<Source>): void {
+  if (repositoryId?.trim() && !prepared(database, 'SELECT 1 FROM repositories WHERE id = ? AND deleted_at IS NULL').get(repositoryId.trim())) {
+    throw new Error('Das Archiv wurde nicht gefunden.')
+  }
+  for (const [column, value] of [['repository_id', repositoryId], ['call_number', callNumber]] as const) {
+    if (value !== undefined) prepared(database, `UPDATE sources SET ${column} = ? WHERE id = ?`).run(value.trim() || null, id)
+  }
 }
 
 /** Legt eine Quelle ohne Kennung neu an, sonst wird die vorhandene geändert. */
 export function saveSource(database: Database.Database, input: Source): Source {
-  const source = normalizeSource(input)
+  return database.transaction(() => {
+    const source = storeSource(database, normalizeSource(input))
+    saveArchive(database, source.id, input)
+    return source
+  })()
+}
+
+function storeSource(database: Database.Database, source: Source): Source {
   if (!source.id) return { ...source, id: insertSource(database, source) }
   const result = database.prepare(`
     UPDATE sources SET title = ?, author = ?, publication = ?, abbreviation = ?, text = ?, notes = ?, updated_at = ?

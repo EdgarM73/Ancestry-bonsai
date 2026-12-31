@@ -17,6 +17,7 @@ Stand: 23.12.2026, Programmversion 1.0.0, Schema 9. Die Prüfungen vor den [Nach
 - [Umstieg von Version 1.0.0](#umstieg-von-version-100)
 - [Pakete 2.0.0](#pakete-200)
 - [Pakete 2.1.0](#pakete-210)
+- [Pakete 2.10.0](#pakete-2100)
 - [Pakete 2.9.0](#pakete-290)
 - [Pakete 2.8.0](#pakete-280)
 - [Pakete 2.7.0](#pakete-270)
@@ -527,6 +528,41 @@ Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
 
 **Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
 
+### Pakete 2.10.0
+
+Gebaut am 31.12.2026 aus `897fa63` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten. Vor dem Bau bestanden alle Tests: 1871 unter Windows (einer entfällt), 1856 unter Linux (vier entfallen) und 913 für die Android-App (vier entfallen). Unter Linux fehlen zusätzlich zwölf Tests, die Beispieldateien außerhalb des Projekts lesen. Für macOS gibt es kein Paket.
+
+Diese Version stellt die Datenbank auf Schema 12 um. Der erfundene Bestand dafür stammt aus 2.9.0 und hat 260 Personen.
+
+| Prüfung | Windows | Linux |
+|---|---|---|
+| Bestand aus 2.9.0 öffnen: alte Angaben unverändert, Beteiligte, Archiv und Koordinaten nachgetragen, Sicherung von vorher liegt daneben | bestanden, entpackt; portabel ohne Vergleich der einzelnen Angaben | bestanden, `.deb` |
+| Beteiligte und Ortsangaben eintragen, Archiv ansehen, neu starten | bestanden, entpackt und portabel | bestanden, `.deb` |
+| Danach 2.9.0 mit denselben Daten starten: Datenbank bleibt Byte für Byte unverändert. Die Meldung selbst wurde hier nicht abgelesen, sondern bei der [Desktop-Prüfung](#schema-12-in-der-desktop-app) | bestanden, entpackt | bestanden, `.deb` |
+| Zurück zu 2.9.0 mit der Sicherung von vor der Umstellung, wie in der Anleitung | bestanden, 2.9.0 lief dabei nicht als fertiges Paket | nicht geprüft |
+| Zwei verbundene Geräte nacheinander von 2.9.0 umstellen: das alte meldet, dass es ein Update braucht; seine Änderung kommt danach an, alles gleich | bestanden, entpackt; 2.9.0 lief dabei nicht als fertiges Paket | nicht geprüft |
+| Abgleich mit einem Server auf demselben Rechner über die Webadresse, Änderungen in beide Richtungen | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| KI-Zugang mit und ohne Erlaubnis zum direkten Ändern | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Lebenslauf, Ahnenliste, Statistik, Fächer, Filter, Ort umbenennen und rückgängig machen | bestanden, entpackt | bestanden, `.deb` |
+| Portable Datei ein zweites Mal starten | der zweite Start beendet sich, die offene App arbeitet weiter | – |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt, `.deb` und AppImage |
+
+**Nicht geprüft:** Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt es Datei für Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert. Die signierte Android-App trägt dasselbe Zertifikat wie die bisherigen Ausgaben, die Version 2.10.0 (21000) und die neuen Seiten; auf dem Handy wurde sie erst nach dieser Prüfung gestartet, siehe unten.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.10.0.exe` | `65bed5e5ddf98194db9e831e37af3fc0ce6347eff117792fe9040c65db732885` |
+| `Ancestry Bonsai Setup 2.10.0.exe` | `3e600573bebb86b460829d0ab3916a46ed0c063d829fe050df2bef68cc47f222` |
+| `ancestry-bonsai_2.10.0_amd64.deb` | `ed263c089e6e0d4a23964395842f07ed15253bfac9d0a4c5beb828b3a781ae62` |
+| `Ancestry Bonsai-2.10.0.AppImage` | `63e04f152d0fe0227a5098e649f5d31fdb4be0742c5afdf7ade9d2b42b7e9aff` |
+| `Ancestry Bonsai-2.10.0.apk` | `de01ba786b8a8ee10668ff2c2191c4c4d798df3a173256c62082fc66f5bb5ecf` |
+
+**Server des Auftraggebers auf 2.10.0,** 31.12.2026, 19:38 Uhr: Vorher gesichert (Datenbanken, Abgleichordner, Bilder, Image `vor-2.10.0`) und die Sicherung zur Probe geöffnet. Danach steht die Datenbank auf Schema 12 und ist unbeschädigt. In allen Tabellen beider Datenbanken sind die bisherigen Spalten gleich, bis auf die Schemanummer und die Aufzeichnungen des Abgleichs. Aus dem früheren Import kamen zwei Beteiligte hinzu. Die Sicherung `vor-migration-schema-11-….abk` liegt im Datenordner, alle 32 Bilddateien sind vorhanden, der Container ist gesund und meldet keine Fehler. `/lesen/v1/jahrestage` antwortet im Heimnetz ohne Schlüssel mit 401 und öffentlich mit 404. Angemeldet wurde dort nicht.
+
+**Android-App 2.10.0 auf dem Pixel 7a,** 31.12.2026, 19:43 Uhr: Die signierte Ausgabe ließ sich über 2.9.0 installieren und startet. Alle Personen sind da, und sie zeigt an, dass sie mit dem umgestellten Server abgleicht. Der bot zwei geänderte Einträge an; nach dem Übernehmen stehen die beiden ergänzten Beteiligten bei ihren Ereignissen, auf dem Server ist nichts doppelt. Neues eingetragen wurde dort nicht.
+
+Dabei aufgefallen, mit Schriftgröße 130 %: Im Hinweis auf neue Änderungen ragt **Übernehmen** etwas über den Rand des Kastens, wenn der Name des Servers lang ist. Ist auf der Seite **Personen** ein Filter gesetzt, wird das Suchfeld sehr schmal. Beides lässt sich bedienen.
+
 ### Pakete 2.9.0
 
 Gebaut am 31.12.2026 aus `e8758a7` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten. Vor dem Bau bestanden alle Tests: 1627 unter Windows (einer entfällt), 1612 unter Linux (vier entfallen) und 767 für die Android-App (vier entfallen). Unter Linux fehlen zusätzlich zwölf Tests, die Beispieldateien außerhalb des Projekts lesen. Für macOS gibt es kein Paket.
@@ -552,6 +588,16 @@ Gebaut am 31.12.2026 aus `e8758a7` unter Windows und Ubuntu (WSL), geprüft nur 
 | `ancestry-bonsai_2.9.0_amd64.deb` | `d9295034068835dbeeeace166c710d64d72c54fb46d32cba3dc5863528d1a1a2` |
 | `Ancestry Bonsai-2.9.0.AppImage` | `9e1bea342728b4c84f8e383b4d3117d73eba9ead6deccf2cc426f4a5c3a77a52` |
 | `Ancestry Bonsai-2.9.0.apk` | `3755ef05516fab1e27bd9475b0f7fe2d51749b9f62fcbe3adc14494d1433a2c7` |
+
+**Veröffentlicht am 31.12.2026:** Die fünf Dateien lassen sich ohne Anmeldung abrufen und haben dieselben Prüfsummen.
+
+**Server des Auftraggebers auf 2.9.0,** 31.12.2026, 10:54 Uhr: Vorher gesichert (Datenbanken, Bilder, Image `vor-2.9.0`). Danach sind alle Tabellen beider Datenbanken gleich, 32 Bilddateien vorhanden, der Container ist gesund und meldet keine Fehler. `/lesen/v1/jahrestage` antwortet im Heimnetz ohne Schlüssel mit 401 und öffentlich mit 404. Angemeldet wurde dort nicht.
+
+**Demos auf 2.9.0,** 31.12.2026, auf dem NAS (10:55 Uhr) und bei Render (10:56 Uhr): Beide nennen in den Einstellungen 2.9.0, zeigen Statistik und Ortsverzeichnis und bieten **Liste drucken** an, ohne Konsolenfehler. Der Lebenslauf erschien bei Render; auf dem NAS hatte keine der zwölf geöffneten Personen genug datierte Einträge. Fächer, Filter und Umbenennen wurden dort nicht ausprobiert.
+
+**Android-App 2.9.0 auf dem Pixel 7a,** 31.12.2026, 11:00 Uhr: Das Update über 2.8.0 behielt den Bestand, der Abgleich mit dem echten Server lief danach von selbst. Orte, Statistik, Fächer und Lebenslauf wurden geöffnet und angesehen, ohne Fehler im Protokoll. Nicht ausprobiert: Listen, Filter, Umbenennen von Orten und die Vorschläge im Ortsfeld.
+
+**Drucken und PDF,** 31.12.2026: Der Auftraggeber hat bestätigt, dass Drucken und PDF klappen. Gerät, Seiten, Einstellungen und Papier sind nicht festgehalten.
 
 ### Pakete 2.8.0
 
@@ -1304,7 +1350,7 @@ Stand 31.12.2026, seit 2.9.0 enthalten. Grundlage: [Plan-Listen.md](Plan-Listen.
 | Breite 375, 900 und 1280 Pixel, alle drei Formen, Nachkommen von Finwë in allen Generationen | kein waagerechtes Scrollen |
 | Aussehen des PDFs | nach Korrektur bestanden; vorher standen Trennlinien dazwischen und die Nummern über den Namen |
 
-**Nicht geprüft:** echter Ausdruck, Speicherdialog und Druckdialog der gebauten Desktop-App (mit einer Liste und erneut mit dem Baum, denn beide benutzen jetzt denselben Code), Firefox und Safari, Android-App auf dem Handy. Ahnenliste in der Vorschau der gepackten Desktop-App: [Pakete 2.9.0](#pakete-290).
+**Nicht geprüft:** echter Ausdruck, Speicherdialog und Druckdialog der gebauten Desktop-App (mit einer Liste und erneut mit dem Baum, denn beide benutzen jetzt denselben Code), Firefox und Safari, Android-App auf dem Handy. Ahnenliste in der Vorschau der gepackten Desktop-App: [Pakete 2.9.0](#pakete-290). Nachtrag vom 31.12.2026: Drucken und PDF hat der Auftraggeber allgemein bestätigt, siehe [Pakete 2.9.0](#pakete-290).
 
 ## Lebenslauf und Statistik
 
@@ -1342,7 +1388,7 @@ Stand 31.12.2026, seit 2.9.0 enthalten. Grundlage: [Plan-Faecher.md](Plan-Faeche
 
 Dabei gefunden und behoben: Ein Doppelklick auf eine noch nicht ausgewählte Person öffnete sie nicht; auf dem Handy verschob die erste Auswahl den Fächer nach unten.
 
-**Nicht geprüft:** echter Ausdruck, Vorleseprogramm, Drucken und PDF in der Desktop-App, Android-App auf dem Handy, Firefox und Safari. Die Ansicht in der gepackten Desktop-App ist unter [Pakete 2.9.0](#pakete-290) kurz geprüft.
+**Nicht geprüft:** echter Ausdruck, Vorleseprogramm, Drucken und PDF in der Desktop-App, Android-App auf dem Handy, Firefox und Safari. Die Ansicht in der gepackten Desktop-App ist unter [Pakete 2.9.0](#pakete-290) kurz geprüft. Nachtrag vom 31.12.2026: Drucken und PDF hat der Auftraggeber allgemein bestätigt, siehe [Pakete 2.9.0](#pakete-290).
 
 ## Bessere Filter
 
@@ -1398,6 +1444,208 @@ Stand 31.12.2026, seit 2.9.0 enthalten. Grundlage: [Konzept-Forschung.md, F1](Ko
 
 **Nicht geprüft:** eine echte Datei mit solchen Daten aus einem anderen Programm.
 
+## Gemeinsame Datenbankversion, Fundament
+
+Stand 31.12.2026, seit 2.10.0 enthalten. Grundlage: [Plan-Datenbankversion.md](Plan-Datenbankversion.md), Aufgaben 1 bis 6. Geprüft nur unter Windows und mit erfundenen Daten.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Alle Tests | 1753 bestanden, einer entfällt |
+| Tests für die Android-App | 889 bestanden, vier entfallen, einer gescheitert; seine Datei besteht allein |
+| Einzelne Fehler, wenn beide Reihen gleichzeitig laufen | Im ersten Durchgang scheiterte in beiden Reihen ein Test zu Fotos vom Handy („nicht erreichbar“), im zweiten einer zu Bildern in Sicherungen („address already in use“). Beide Reihen suchen sich freie Ports und können sie einander wegnehmen; beim ersten Fehler ist das nur vermutet. Beide Dateien bestehen allein. |
+| Typprüfung, Bau der Desktop-App und des Servers | bestanden |
+| Datenbank, Pakete und Gesamtstand aus 2.9.0 (`test/datenbank`) | lassen sich umstellen und übernehmen |
+| Lese-API, Kalender und KI-Zugang vor und nach neuen Einträgen | dieselben Antworten |
+| Bild nur an einer Quelle | in Bildersicherung und Bildern für unterwegs enthalten, für **Ansehen** gesperrt |
+| Export früherer Importe gegen den Export aus 2.9.0 | in 7.0 gleich, bis auf ein Archiv, das in beiden Dateien stand und jetzt einmal erscheint; bei zusammengeführten Personen kommen Beteiligte und Koordinaten hinzu, die bisher verloren gingen |
+
+Dauer mit 5.000 Personen, 10.000 Beteiligten und einem Import, je einmal gemessen:
+
+| Vorgang | 2.9.0 | Schema 12 |
+|---|---|---|
+| Erstes Öffnen mit Umstellung | – | 3,7 s |
+| Öffnen danach | unter 0,1 s | unter 0,1 s |
+| Durchlauf ohne Änderung | 1,2 s | 1,4 s |
+| Eine Änderung festhalten | 1,6 s | 1,9 s |
+| Eine Änderung übernehmen | 1,9 s | 1,7 s |
+| Alles auf einem neuen Gerät übernehmen | 1,5 s | 4,5 s |
+| Export prüfen | 1,1 s | 1,6 s |
+
+Ein neues Gerät braucht länger, weil es zuerst den Bestand mit Schema 11 übernimmt und dabei den Nachtrag noch einmal errechnet, auch wenn er schon im Ordner liegt. Auf dem Handy dauern Umstellung und Übernahme voraussichtlich deutlich länger; gemessen ist das nicht.
+
+**Nicht geprüft:** Umstellung eines echten Bestands, echte Geräte, Umstellung auf dem Handy außerhalb der Tests, Linux. Nachtrag: Linux ist unter [Pakete 2.10.0](#pakete-2100) geprüft, das Handy unter [Pixel 7a](#pixel-7a).
+
+## Beteiligte an Ereignissen
+
+Stand 31.12.2026, seit 2.10.0 enthalten. Grundlage: [Plan-Beteiligte.md](Plan-Beteiligte.md). Geprüft nur unter Windows und mit erfundenen Daten.
+
+**Automatische Tests:** 1782 bestanden, einer entfällt; Fassung für die Android-App 891 bestanden, vier entfallen. Beide Typprüfungen sowie der Bau von Desktop und Server gelingen.
+
+**Im Browser** gegen einen lokalen Server mit einem erfundenen Stammbaum aus einer GEDCOM-7.0-Datei:
+
+| Geprüft | Ergebnis |
+|---|---|
+| Übernommene Paten, Hebamme, Trauzeugin und Pfarrer | stehen bei Taufe, Geburt und Heirat, mit Rolle nach Geschlecht oder im Wortlaut der Datei |
+| Person über die Suche und mit der Eingabetaste wählen, nur einen Namen eintragen, leer speichern | bestanden, leer erscheint eine Meldung im Formular |
+| Seite mit offenem Formular verlassen | die App fragt nach |
+| Entfernen und **Rückgängig** | Eintrag samt Notiz wieder da |
+| Taufe im Formular löschen und unter **Gelöschte Ereignisse** zurückholen | die Taufe kehrt mit ihren Paten zurück |
+| Rückverweis | „1901 Patin bei der Taufe von Karl Beispiel“, nach Jahren geordnet |
+| Private Personen ausgeblendet | der private Zeuge fehlt ohne Hinweis |
+| Familienblatt mit **Beteiligte**, Private weglassen | private fehlen, das Auswahlfeld nennt ihre Zahl |
+| Personenseite bei 375, 900 und 1280 Pixeln, **Beziehungen** bei 375 und 1280, **Liste drucken** bei 375 und 900, Personenliste und Gelöschtes bei 375 | nichts ragt über den Rand |
+| Oberfläche ohne Bearbeitungsrecht | keine Knöpfe, keine Scheidung ohne Beteiligte |
+
+Was die Rolle **Ansehen** vom Server bekommt, prüfen automatische Tests. Im Browser war dafür nur die Oberfläche nachgestellt.
+
+**Dabei gefunden und behoben:** Formulare am Eintrag, auch das für Belege, ragten in den schmalen Spalten einer Personenseite 20 Pixel über ihren Rahmen. Das Formular an einer Heirat war auf dem Handy nur 152 Pixel breit. Wer eine Heirat mit Trauzeugen entfernte, konnte die Art der Beziehung nicht mehr ändern, weil der unsichtbare Eintrag noch zählte.
+
+**Bekannt:** Nach dem Öffnen, Abbrechen oder Entfernen steht die Tastatur auf keinem Feld mehr, wie schon bei den Belegen.
+
+**Nicht geprüft:** Desktop-App und Android-App selbst, ein ganzer Durchgang nur mit der Tastatur, Ausdruck auf Papier, Vorleseprogramm, echter Bestand, Firefox, Safari, Linux.
+
+## Archive und Signaturen
+
+Stand 31.12.2026, seit 2.10.0 enthalten. Grundlage: [Plan-Archive.md](Plan-Archive.md). Geprüft nur unter Windows und mit erfundenen Daten.
+
+**Automatische Tests:** 1821 bestanden, einer entfällt; Fassung für die Android-App 898 bestanden, vier entfallen. Beide Typprüfungen sowie der Bau von Desktop und Server gelingen.
+
+**Im Browser** gegen einen lokalen Server mit einem erfundenen Stammbaum aus einer GEDCOM-7.0-Datei:
+
+| Geprüft | Ergebnis |
+|---|---|
+| Übernommene Archive mit Anschrift, Webadresse und Notiz | stehen bei der Quelle, in der Übersicht und auf ihrer Seite |
+| Zwei Archive mit gleichem Namen | in der Auswahl durch die Anschrift zu unterscheiden |
+| Neues Archiv im Formular der Quelle | angelegt und zugeordnet; ohne Titel der Quelle entsteht keines |
+| Verbindung bricht nach dem Anlegen des Archivs ab, dann noch einmal speichern | ein Archiv, nicht zwei |
+| Archiv löschen, Autor der Quelle ändern, Archiv zurückholen | die Quelle nennt es wieder |
+| Archiv löschen, dann **Rückgängig** | die Quelle nennt es ohne Neuladen wieder |
+| **Kein Archiv** | Zuordnung weg, Signatur bleibt |
+| 375, 900 und 1280 Pixel, mit langem Namen und langer Webadresse | nichts ragt über den Rand |
+| Oberfläche ohne Bearbeitungsrecht | keine Knöpfe, keine Notizen |
+
+Hin- und Rückweg in GEDCOM 7.0 und 5.5.1, gefährliche Webadressen und was die Rolle **Ansehen** vom Server bekommt, prüfen automatische Tests. Im Browser war für **Ansehen** nur die Oberfläche nachgestellt.
+
+**Dabei gefunden und behoben:**
+
+- Der Server gab der Rolle **Ansehen** die Notizen zu Archiven und Orten. Das betraf nur diesen Branch.
+- Änderte jemand anders gleichzeitig dasselbe Archiv oder denselben Beteiligten, überschrieb ein zweiter Versuch dessen Angaben. Auch das nur auf diesem Branch.
+- Eine Signatur ohne Archiv ging beim erneuten Import verloren.
+
+**Bekannt:** Ein sehr langer Archivname steht in der Liste der Quellen auf einer eigenen Zeile.
+
+**Nicht geprüft:** Desktop-App und Android-App selbst, dort vor allem, ob eine Webadresse im Browser des Geräts aufgeht; Vorleseprogramm, echter Bestand, Firefox, Safari, Linux.
+
+## Ortsangaben
+
+Stand 31.12.2026, seit 2.10.0 enthalten. Grundlage: [Plan-Ortsangaben.md](Plan-Ortsangaben.md). Geprüft nur unter Windows und mit erfundenen Daten.
+
+**Automatische Tests:** 1870 bestanden, einer entfällt; Fassung für die Android-App 912 bestanden, vier entfallen. Beide Typprüfungen sowie der Bau von Desktop und Server gelingen.
+
+**Im Browser** gegen einen lokalen Server mit einem erfundenen Stammbaum aus einer GEDCOM-7.0-Datei:
+
+| Geprüft | Ergebnis |
+|---|---|
+| Koordinaten aus der Datei | stehen auf der Seite des Orts |
+| Stadtteil, Stadt, Land und Staat nacheinander eingetragen | die Kette stimmt auf jeder Seite; Orte ohne Ereignis stehen in der Liste und lassen sich bearbeiten |
+| Die Stadt in ihren eigenen Stadtteil gelegt | abgelehnt, mit Grund im Formular |
+| Eine einzelne Zahl als Koordinaten, Zeitraum ohne Namen | gemeldet, nichts gespeichert |
+| Koordinaten mit Dezimalkomma | gelesen und mit Punkt angezeigt |
+| Ort in seinen übergeordneten umbenannt, dann **Rückgängig** | kein Ort liegt in sich selbst, danach alles wie vorher |
+| Speichern | Fokus zurück auf **Angaben bearbeiten** |
+| 375, 900 und 1280 Pixel | nichts ragt über den Rand |
+| Oberfläche ohne Bearbeitungsrecht | keine Knöpfe, keine Notizen |
+
+Entfernte Koordinaten nach einem zweiten Import, gleichzeitige Änderungen und was die Rolle **Ansehen** vom Server bekommt, prüfen automatische Tests. Im Browser war für **Ansehen** nur die Oberfläche nachgestellt.
+
+**Dabei gefunden und behoben:**
+
+- Ein sehr langer Ortsname ohne Leerzeichen ragte auf dem Handy über den Rand. Das betrifft auch 2.9.0.
+- Die Rolle **Ansehen** hätte den Ort einer gelöschten privaten Person als übergeordneten Ort sehen können. Das betraf nur diesen Branch.
+- Die Importprüfung nannte Archive und Zeugen noch als nicht angezeigt. Das betraf nur diesen Branch.
+
+**Bekannt:** Wird ein übergeordneter Ort umbenannt, nennen die darin liegenden Orte weiter den alten Namen.
+
+**Nicht geprüft:** Desktop-App und Android-App selbst, Abgleich zwischen echten Geräten, Vorleseprogramm, echter Bestand, Firefox, Safari, Linux.
+
+## Schema 12 in der Desktop-App
+
+Am 31.12.2026 unter Windows mit dem Stand `8d7af67` (Branch `datenbankversion`). Das gebaute Programm lief in Electron mit eigenen Wegwerf-Ordnern, nicht als fertiges Paket. Den alten Bestand erzeugte der Programmcode aus 2.9.0: der Mittelerde-Stammbaum und eine kleine erfundene Datei mit Paten, Zeugin, Archiv und Koordinaten, zusammen 260 Personen. Dateidialoge bekamen feste Antworten.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Bestand aus 2.9.0 öffnen | umgestellt auf Schema 12; in neun verglichenen Tabellen alle alten Spalten unverändert; Sicherung `vor-migration-schema-11-….abk` liegt daneben |
+| Nachtrag aus früheren Importen | Pate, Zeugin, Archiv, Signatur und Koordinaten sind da |
+| Beteiligte, Archiv und Ortsangaben im Fenster eintragen, App neu starten | alles gespeichert |
+| Webadresse eines Archivs | wird an den Browser des Computers übergeben |
+| Sicherung erstellen, Angaben löschen, wiederherstellen | Stand wie vorher |
+| Sicherung von vor der Umstellung wiederherstellen | wird erneut umgestellt und ergänzt |
+| Export in 7.0 und 5.5.1, Import der 7.0-Datei in eine leere App | Beteiligte, Archiv und Koordinaten kommen wieder an |
+| 2.9.0 öffnet Schema 12 | lehnt mit Hinweis ab, Daten unverändert |
+| Zwei Geräte auf 2.9.0 mit gemeinsamem Ordner, eines zuerst aktualisiert | das alte übernimmt nichts mehr und meldet, dass es ein Update braucht; seine eigene Änderung kommt nach dem Update beim anderen an; danach alle Einträge gleich |
+| Beide Geräte tragen je eine Hälfte eines Kreises ein | die Seite des Orts weist darauf hin, nichts hängt |
+
+**Dabei gefunden, behoben und in der App nachgeprüft:**
+
+- Wurde ein Ort schon in 2.9.0 umbenannt, standen seine Koordinaten nach der Umstellung nur bei der alten Schreibweise und waren nicht zu sehen. Eine ähnliche Schreibweise bekommt sie jetzt auch.
+- Nach dem Speichern oder Abbrechen bei Beteiligten sprang der Fokus nicht auf den benutzten Knopf zurück.
+
+Danach bestanden 1871 automatische Tests, einer entfällt; Fassung für die Android-App 913 bestanden, vier entfallen. Beide Typprüfungen sowie der Bau von Desktop und Server gelingen.
+
+**Bekannt:** Ist die neue Schreibweise nicht ähnlich, etwa „Danzig“ und „Gdańsk“, bleiben die Koordinaten bei der alten und müssen von Hand eingetragen werden.
+
+### Windows-Testversion 2.10.0-beta.1
+
+Am 31.12.2026 aus `29abcab` gebaut, nicht veröffentlicht. Die Nummer wurde nur für den Bau gesetzt, `package.json` bleibt bei 2.9.0. Geprüft mit demselben erfundenen Bestand aus 2.9.0 in Wegwerf-Ordnern.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Portable Datei neben einem Bestand aus 2.9.0 starten | umgestellt und ergänzt, Sicherung von vorher liegt daneben, die Daten bleiben neben der Programmdatei |
+| Beteiligte und Ortsangaben eintragen, Archiv und Stammbaum ansehen, neu starten | gespeichert, keine Fehlermeldung |
+| Portable Datei ein zweites Mal starten | der zweite Start beendet sich, die offene App arbeitet weiter |
+| Nach dem Beenden | keine Reste im temporären Ordner |
+| Entpacktes Programm mit eigenem Datenordner | dieselben Prüfungen bestanden |
+| Installationsdatei | enthält genau dieses Programm; nur entpackt und verglichen, nicht ausgeführt |
+| Zwei verbundene Geräte von 2.9.0 nacheinander auf das entpackte Programm desselben Baus umstellen | das alte meldet, dass es ein Update braucht; seine eigene Änderung kommt danach an, alle Einträge sind gleich |
+| Datenbanken nach der Prüfung | unbeschädigt |
+
+SHA-256 der portablen Datei `24dd6dea3569af454196019a65a80120e9a16633314a189ed5f60d936e641856`, der Installationsdatei `bd3e8f210100db7a8e490aee341402c2887563a3ed339e3ae46e4d9de21139e1`.
+
+### Server im Container
+
+Am 31.12.2026 im Homelab mit dem Stand `6a4f3a7`, danach abgebaut: zwei eigene Container hinter SWAG mit eigenen Datenträgern, erfundenem Anmeldedienst und dem erfundenen Bestand von oben. Der alte Stand war dasselbe Image wie auf dem Server des Auftraggebers (2.9.0); dessen Container und die Demo blieben unberührt. Der Desktop war das entpackte Programm von 2.10.0-beta.1.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Server zuerst aktualisieren | Sicherung von vorher angelegt, alle alten Angaben unverändert, Beteiligte, Archiv und Koordinaten ergänzt, die Anmeldung gilt weiter |
+| Desktop mit 2.9.0 am neuen Server | meldet, dass er ein Update braucht; seine eigene Änderung kommt nach dem Update an |
+| Desktop zuerst aktualisieren | der Server mit 2.9.0 meldet, dass er ein Update braucht, und arbeitet weiter; eine dort inzwischen angelegte Person kommt nach dem Update an |
+| Abgleich nach beiden Updates und nach Eingaben am Server | alle Einträge auf Server und Desktop gleich, auch nach einem Neustart |
+| Rolle **Ansehen** | Speichern von Beteiligten, Archiven und Ortsangaben abgelehnt (403) |
+| Beteiligte und Ortsangaben im Browser eintragen, Archive ansehen | gelingt; die Archivseite passt auch auf 375 Pixel Breite |
+| Sicherung am Server erstellen | gelingt |
+| 2.9.0 mit umgestellten Daten starten | startet nicht und nennt den Grund, die Datenbank bleibt unverändert |
+| Demo aus demselben Image | startet mit 257 Personen |
+| Aufruf über das Gateway aus dem Internet | nur die Startseite von SWAG |
+
+**Nicht geprüft:** Installation, Start und Entfernen der installierten App, auch über einer vorhandenen Version, Dateidialoge im fertigen Paket, Wiederherstellen einer Sicherung im Container, Start über Komodo, Abgleich zwischen verschiedenen Computern, macOS, Linux.
+
+### Pixel 7a
+
+Am 31.12.2026 mit dem Stand `feceeb5`, Android 17, WebView 159, Schriftgröße 130 %. Eine eigene Test-App neben der echten, zuerst mit dem Stand 2.9.0, dann als Update; dazu wieder ein Server im Homelab und ein Desktop, alle mit demselben erfundenen Bestand. Test-App und Server sind entfernt, die anderen Apps auf dem Gerät blieben unverändert.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Update über eine App mit 260 Personen | alle alten Angaben unverändert, Beteiligte, Archiv und Koordinaten ergänzt; Installation und Start zusammen unter 4 Sekunden |
+| Pixel zuerst aktualisieren | Server und Desktop mit 2.9.0 melden, dass sie ein Update brauchen; danach alle drei gleich |
+| Pixel zuletzt aktualisieren | es meldet, dass es ein Update braucht; seine eigene Änderung kommt nach dem Update an, danach alle drei gleich |
+| Neue Eingaben auf allen Seiten, App neu starten | alle drei gleich |
+| Beteiligte eintragen, mit Berührung und Bildschirmtastatur | gelingt, **Speichern** bleibt über der Tastatur sichtbar, nichts ragt über den Rand |
+| Ortsangaben ändern, Archiv ansehen | gelingt |
+| Webadresse eines Archivs antippen | öffnet Chrome, **Zurück** führt in die App |
+
+**Nicht geprüft:** signierte Ausgabe, Inhalt der Sicherung, die die App vor der Umstellung in ihrem eigenen Bereich anlegt, Umstellung mit sehr großem Bestand, Vorleseprogramm.
+
 ## Mehrere Personen als privat kennzeichnen
 
 Stand 30.12.2026, auf `main` (`871ad51`), seit 2.7.0 enthalten. Grundlage: [Konzept-Privat-kennzeichnen.md](Konzept-Privat-kennzeichnen.md) und [Plan-Privat-kennzeichnen.md](Plan-Privat-kennzeichnen.md).
@@ -1430,16 +1678,33 @@ KI-Zugang, Kalender, Abgleich zweier Geräte, Abbruch mitten im Speichern und di
 
 **Nicht geprüft:** die Android-App auf dem Pixel, iPhone, Vorleseprogramm und der echte Stammbaum. Die gepackte Desktop-App ist unter [Pakete 2.7.0](#pakete-270) geprüft.
 
+## Sicherheitsprüfung vom 31.12.2026
+
+Die Korrekturen sind seit 2.10.0 enthalten.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Sicherung mit fremdem Netzwerkordner wiederherstellen | die App fragt; ohne Zustimmung gilt der bisherige Ordner weiter (Test `foreign-folders.test.ts`) |
+| Bisheriger Netzwerkordner, lokale Ordner | werden ohne Rückfrage übernommen |
+| Medium verweist auf eine Datei außerhalb des Medienordners, Bilder mitsichern | die App fragt einmal je Datei; abgelehnte Dateien kopiert sie nicht (Test `outside-files.test.ts`) |
+
+Beide Rückfragen liefen auch in der gebauten, nicht gepackten Desktop-App unter Windows, mit eigenem Datenordner und vorgegebenen Antworten. Nicht geprüft: das Aussehen der Rückfragen, die Rückfrage beim Wechsel des Datenordners, die Rechte der temporären Ordner unter Linux, `ELECTRON_RENDERER_URL` in der gepackten App und `/einladung/` hinter SWAG.
+
 ## Offene Prüfungen
 
 - Lesezugänge: mit einem Kalender unter Android
 - Bilder sichern: Sicherung direkt auf einen USB-Stick, unter macOS
+- Einladungen hinter SWAG: annehmen und nachsehen, dass der Link in keinem Protokoll steht
 - „Bestand prüfen“ und ähnliche Namen: mit einem Vorleseprogramm
-- Listen und Familienblatt: echter Ausdruck, Druck- und Speicherdialog der Desktop-App, Pixel 7a
+- Beteiligte: nur mit der Tastatur, Vorleseprogramm, Ausdruck, Firefox, Safari
+- Archive: Vorleseprogramm, Firefox, Safari
+- Schema 12: Installationsdatei für Windows ausführen, auch über einer vorhandenen Version
+- Ortsangaben: Abgleich zwischen echten Geräten, Vorleseprogramm, Firefox, Safari
+- Listen und Familienblatt: Ausdruck mit bekannten Einstellungen, Pixel 7a
 - Lebenslauf und Statistik: Vorleseprogramm, Desktop-App, Pixel 7a
 - Ortsverzeichnis: Desktop-App, Pixel 7a (auch die Vorschläge im Ortsfeld), Vorleseprogramm, Abgleich zwischen echten Geräten, Firefox, Safari
 - Bessere Filter: Desktop-App, Pixel 7a, Vorleseprogramm, zwei Fenster gleichzeitig, Firefox, Safari
-- Fächerdiagramm: echter Ausdruck, Vorleseprogramm, Desktop-App, Pixel 7a, Firefox, Safari
+- Fächerdiagramm: Ausdruck auf A4 mit fünf Generationen, Vorleseprogramm, Zoom mit zwei Fingern auf dem Pixel 7a, Firefox, Safari
 - Drucken: Firefox, Safari, macOS; unter Linux der Druckdialog und das Aussehen
 - Einstellungen als Übersicht: auf dem echten Server mit einem Konto und mit einem Vorleseprogramm; Desktop-App und Pixel 7a sind geprüft
 - Einladungen: auf einem echten Handy, über den Reverse Proxy

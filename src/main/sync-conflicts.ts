@@ -3,10 +3,11 @@ import { eventLabel, nameTypeLabels, sexLabels } from '../shared/details'
 import { placeAccuracyLabels } from '../shared/life-event'
 import { displayName } from '../shared/person-name'
 import { relationshipLabels } from '../shared/relationship'
+import { readFormerNames, roleLabels } from '../shared/research'
 import { factLabels, qualityLabels } from '../shared/source'
 import { readGroup, syncTables, type SyncRow, type SyncTableName, type SyncValue } from '../shared/sync-fields'
 import type { SyncConflict } from '../shared/sync-merge'
-import type { CitedFact, ConflictChoice, ConflictLine, OpenConflict, PossibleDuplicate } from '../shared/types'
+import type { CitedFact, ConflictChoice, ConflictLine, OpenConflict, ParticipantRole, PossibleDuplicate } from '../shared/types'
 import { prepared } from './prepared'
 
 /** Macht aus den Widersprüchen des Abgleichs lesbare Fragen. */
@@ -14,12 +15,16 @@ import { prepared } from './prepared'
 const groupLabels: Record<string, string> = {
   name: 'Name', sex: 'Geschlecht', private: 'Privat', birth: 'Geburt', death: 'Tod', notes: 'Notizen',
   kind: 'Art der Beziehung', status: 'Status', marriage: 'Heirat', divorce: 'Scheidung', event: 'Ereignis',
-  source: 'Quelle', text: 'Text der Quelle', citation: 'Beleg', medium: 'Medium'
+  source: 'Quelle', text: 'Text der Quelle', citation: 'Beleg', medium: 'Medium',
+  owner: 'Zuordnung der Aufgabe', task: 'Aufgabe', participant: 'Beteiligung', repository: 'Archiv', archive: 'Archiv der Quelle',
+  target: 'Stelle des Mediums', region: 'Bildausschnitt', names: 'Frühere Namen', parent: 'Übergeordneter Ort',
+  coordinates: 'Koordinaten'
 }
 
 const recordLabels: Record<SyncTableName, string> = {
   people: 'Person', person_names: 'Name', relationships: 'Beziehung', events: 'Ereignis', sources: 'Quelle',
-  citations: 'Beleg', media: 'Medium', media_links: 'Zuordnung eines Mediums', gedcom_import_sources: 'Import'
+  citations: 'Beleg', media: 'Medium', media_links: 'Zuordnung eines Mediums', gedcom_import_sources: 'Import',
+  participants: 'Beteiligung', repositories: 'Archiv', portraits: 'Porträt', place_details: 'Angaben zu einem Ort', tasks: 'Aufgabe'
 }
 
 const columnLabels: Record<string, string> = {
@@ -29,7 +34,17 @@ const columnLabels: Record<string, string> = {
   from_person_id: 'Von', to_person_id: 'Zu', status: 'Status', type: 'Art', value: 'Inhalt', date: 'Datum',
   place: 'Ort', place_accuracy: 'Genauigkeit', description: 'Beschreibung', title: 'Titel', author: 'Autor',
   publication: 'Veröffentlichung', abbreviation: 'Abkürzung', text: 'Text', source_id: 'Quelle', fact: 'Belegt',
-  detail_id: 'Einzelangabe', page: 'Fundstelle', quality: 'Einschätzung', file: 'Datei', format: 'Dateiart'
+  detail_id: 'Einzelangabe', page: 'Fundstelle', quality: 'Einschätzung', file: 'Datei', format: 'Dateiart',
+  person_id: 'Person', relationship_id: 'Partnerschaft', participant_id: 'Beteiligte Person', name: 'Name', role: 'Rolle',
+  role_text: 'Rolle im Wortlaut', address: 'Anschrift', url: 'Webadresse', repository_id: 'Archiv', call_number: 'Signatur',
+  citation_id: 'Beleg', region_x: 'Von links', region_y: 'Von oben', region_width: 'Breite', region_height: 'Höhe',
+  other_names: 'Frühere Namen', parent: 'Übergeordneter Ort', latitude: 'Breitengrad', longitude: 'Längengrad'
+}
+
+/** Wo eine Spalte in einer Tabelle etwas anderes bedeutet. */
+const ownColumnLabels: Partial<Record<SyncTableName, Record<string, string>>> = {
+  participants: { fact: 'Anlass', detail_id: 'Ereignis' }, media_links: { fact: 'Anlass', detail_id: 'Ereignis' },
+  tasks: { text: 'Aufgabe' }
 }
 
 const statusLabels: Record<string, string> = { active: 'Aktiv', ended: 'Beendet', unknown: 'Unbekannt' }
@@ -42,6 +57,11 @@ function findRow(database: Database.Database, table: SyncTableName, id: SyncValu
 function personName(database: Database.Database, id: SyncValue): string {
   const row = findRow(database, 'people', id)
   return row ? displayName({ firstName: String(row.first_name), lastName: String(row.last_name) }) : 'Unbekannte Person'
+}
+
+function relationshipName(database: Database.Database, id: SyncValue): string {
+  const row = findRow(database, 'relationships', id)
+  return row ? [row.from_person_id, row.to_person_id].map((person) => personName(database, person)).join(' und ') : 'Unbekannte Partnerschaft'
 }
 
 const eventName = (row: SyncRow): string => eventLabel({
@@ -66,7 +86,15 @@ function formatValue(database: Database.Database, table: SyncTableName, column: 
     case 'status': return statusLabels[text] ?? text
     case 'fact': return factLabels[text as CitedFact] ?? text
     case 'quality': return qualityLabels[Number(value)] ?? text
-    case 'from_person_id': case 'to_person_id': return personName(database, value)
+    case 'from_person_id': case 'to_person_id': case 'person_id': case 'participant_id': return personName(database, value)
+    case 'relationship_id': return relationshipName(database, value)
+    case 'role': return roleLabels[text as ParticipantRole] ?? text
+    case 'repository_id': return String(findRow(database, 'repositories', value)?.name ?? 'Unbekanntes Archiv')
+    case 'citation_id': return formatValue(database, 'citations', 'source_id', findRow(database, 'citations', value)?.source_id ?? null)
+    case 'other_names': return (readFormerNames(text) ?? [])
+      .map(({ name, period }) => period ? `${name} (${period})` : name).join(', ')
+    case 'latitude': case 'longitude': return text.replace('.', ',')
+    case 'region_x': case 'region_y': case 'region_width': case 'region_height': return `${Math.round(Number(value) * 100)} %`
     case 'source_id': return String(findRow(database, 'sources', value)?.title ?? 'Unbekannte Quelle')
     case 'detail_id': return detailName(database, value)
     case 'type': return table === 'events' ? eventLabel({ id: '', type: text }) : text
@@ -82,7 +110,7 @@ function describeChoices(
   const columns = syncTables[table].groups[group]
   const isShown = columns.map((_, index) => values.some((value) => value[index] !== null && value[index] !== ''))
   return values.map((value) => columns.flatMap((column, index) => isShown[index] ? [{
-    label: columnLabels[column] ?? columnLabels[column.replace(/^(?:birth|death|marriage|divorce)_/, '')] ?? column,
+    label: ownColumnLabels[table]?.[column] ?? columnLabels[column] ?? columnLabels[column.replace(/^(?:birth|death|marriage|divorce)_/, '')] ?? column,
     text: formatValue(database, table, column, value[index])
   }] : []))
 }
@@ -94,12 +122,22 @@ function ownersOf(database: Database.Database, table: SyncTableName, row: SyncRo
   return row.person_id ? [row.person_id] : []
 }
 
+const personColumns = ['from_person_id', 'to_person_id', 'person_id', 'participant_id']
+
+/** Personen, die eine Fassung nennt; auch sie können privat sein. */
+const peopleIn = (table: SyncTableName, group: string, value: SyncValue[]): SyncValue[] =>
+  syncTables[table].groups[group].flatMap((column, index) => personColumns.includes(column) ? [value[index]] : [])
+
 function recordTitle(database: Database.Database, table: SyncTableName, row: SyncRow): string {
   switch (table) {
     case 'people': return personName(database, row.id)
     case 'person_names': return displayName({ firstName: String(row.given_name ?? ''), lastName: String(row.surname ?? '') })
     case 'relationships': return formatValue(database, table, 'relationship_type', row.relationship_type)
     case 'events': return eventName(row)
+    case 'participants': return row.name === null ? personName(database, row.participant_id) : String(row.name)
+    case 'repositories': case 'place_details': return String(row.name)
+    case 'tasks': return String(row.text)
+    case 'portraits': return personName(database, row.person_id)
     case 'sources': case 'media': return String(row.title || row.file)
     case 'citations': return formatValue(database, table, 'source_id', row.source_id)
     case 'media_links': return String(findRow(database, 'media', row.media_id)?.title ?? '')
@@ -127,7 +165,9 @@ export function describeConflicts(
       title: record && record !== label ? `${label}: ${record}` : label,
       people,
       ...(mergedInto ? { mergedInto: personName(database, mergedInto) } : {}),
-      private: [...owners, mergedInto].some((owner) => findRow(database, 'people', owner)?.private === 1),
+      private: [
+        ...owners, mergedInto, row.participant_id ?? null, ...group ? values.flatMap((value) => peopleIn(table, group, value)) : []
+      ].some((owner) => findRow(database, 'people', owner)?.private === 1),
       choices: values.map((value, index): ConflictChoice => {
         const version = kind === 'value' ? conflict.versions[index] : undefined
         return {

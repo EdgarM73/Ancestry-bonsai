@@ -2,6 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, renameSync, writeFileSync } from '
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createBackup } from './backup-service'
+import { captureBackfill } from './sync-db'
 import { base, Device, pair, password, settle, shared } from './sync-test-computers'
 
 describe('Ausgetauschter Bestand', () => {
@@ -55,6 +56,28 @@ describe('Ausgetauschter Bestand', () => {
     await settle(first, second)
     await first.restore(archive)
     expect(await first.service.check()).toMatchObject({ state: 'diverged' })
+  })
+
+  it.each([1, 2, 3])('erkennt eine alte Sicherung auch, wenn der Nachtrag beim Öffnen Nummern vergibt (%i)', async (count) => {
+    const [first, second] = await pair()
+    const archive = join(base, 'alt.abk')
+    await createBackup(first.database, archive)
+    first.person('Clara')
+    await first.sync()
+    first.person('Dora')
+    await settle(first, second)
+    await first.restore(archive)
+    for (let index = 0; index < count; index++) {
+      captureBackfill(first.database, () => first.database.prepare(
+        "INSERT INTO repositories (id, name, import_key, updated_at) VALUES (?, 'Archiv', ?, '2026-01-01')").run(`r${index}`, `r${index}`))
+    }
+    // Die Nachträge haben wirklich Nummern belegt, die im Ordner schon vergeben sind.
+    const own = first.database.prepare(`
+      SELECT backfill FROM sync_packages WHERE device_id = (SELECT device_id FROM sync_state) ORDER BY seq
+    `).pluck().all()
+    expect(own.slice(-count)).toEqual(Array(count).fill(1))
+    expect(await first.service.check()).toMatchObject({ state: 'diverged' })
+    expect(await second.sync()).toMatchObject({ state: 'ready', incoming: 0 })
   })
 
   it('erkennt eine kopierte Datenbank, die dieselben Nummern vergibt', async () => {

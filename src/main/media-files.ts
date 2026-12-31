@@ -8,8 +8,13 @@ import { readRestoredList } from './media-backup'
 import { toPreview, type Picture } from './sync-pictures'
 
 const maxPreviewSize = 40 * 1024 * 1024
-const isNetworkPath = (path: string): boolean => /^[\\/]{2}/.test(path)
+export const isNetworkPath = (path: string): boolean => /^[\\/]{2}/.test(path)
 const isWebAddress = (path: string): boolean => /^[a-z][a-z\d+.-]+:/i.test(path)
+
+export function isInside(folder: string, path: string): boolean {
+  const steps = relative(folder, path)
+  return steps !== '' && !steps.startsWith('..') && !isAbsolute(steps)
+}
 
 function readings(file: string): string[] {
   let path = originalPath(file)
@@ -37,14 +42,10 @@ export function mediaCandidates(file: string, folder: string | undefined, onlyFo
   return [...new Set(readings(file).filter((path) => !isNetworkPath(path) && !isWebAddress(path)).flatMap((path) => {
     const own = isAbsolute(path) && !onlyFolder ? [path] : []
     if (!folder) return own
-    const inside = (candidate: string): boolean => {
-      const steps = relative(folder, candidate)
-      return steps !== '' && !steps.startsWith('..') && !isAbsolute(steps)
-    }
     const found = [
       ...(isAbsolute(path) ? [] : [resolve(folder, path)]), join(folder, fileNameOf(path))
     ]
-    return [...own, ...found.filter(inside)]
+    return [...own, ...found.filter((candidate) => isInside(folder, candidate))]
   }))]
 }
 

@@ -10,6 +10,11 @@ import {
   softDeletePerson, updatePerson, updateRelationship
 } from './people-db'
 import { renamePlaces } from './places-db'
+import { deletePortrait, listPortraits, savePortrait } from './portraits-db'
+import {
+  deleteParticipant, deleteRepository, deleteTask, listParticipants, listPlaceDetails, listRepositories, listTasks, saveParticipant,
+  savePlaceDetails, saveRepository, saveTask
+} from './research-db'
 import { deleteCitation, deleteSource, listSourceRecords, saveCitation, saveSource } from './source-db'
 
 const attacks = [
@@ -79,6 +84,16 @@ describe.each(attacks)('SQL in Eingaben: %s', (text) => {
       () => saveCitation(database, { id: '', sourceId: source.id, personId: 'a', fact: 'event', detailId: text }),
       () => deleteMedia(database, text), () => findMedia(database, text), () => unlinkMedia(database, text),
       () => linkMedia(database, { mediaId: media.id, personId: text }),
+      () => deleteParticipant(database, text), () => deleteRepository(database, text), () => deleteTask(database, text),
+      () => deletePortrait(database, text), () => saveTask(database, { id: '', text: 'X', personId: text }),
+      () => saveTask(database, { id: text, text: 'X' }), () => saveRepository(database, { id: text, name: 'X' }),
+      () => saveParticipant(database, { id: '', personId: 'a', fact: 'birth', participantId: text, role: 'witness' }),
+      () => saveParticipant(database, { id: '', personId: 'a', fact: text as 'birth', name: 'X', role: 'witness' }),
+      () => linkMedia(database, { mediaId: media.id, sourceId: text }),
+      () => linkMedia(database, { mediaId: media.id, personId: 'a', citationId: text }),
+      () => savePortrait(database, { personId: 'a', mediaId: text, x: 0, y: 0, size: 1, url: text }),
+      () => restoreRecord(database, 'event', text), () => restoreRecord(database, 'participant', text),
+      () => restoreRecord(database, 'repository', text), () => restoreRecord(database, 'task', text),
       () => restoreRecord(database, 'source', text), () => restoreRecord(database, 'media', text),
       () => restoreRecord(database, 'citation', text), () => restoreRecord(database, text as 'source', source.id)
     ]) expect(action).toThrow()
@@ -87,6 +102,20 @@ describe.each(attacks)('SQL in Eingaben: %s', (text) => {
     expect(listRelationships(database)).toHaveLength(1)
     expect(listSourceRecords(database).sources).toHaveLength(1)
     expect(listMedia(database).media).toHaveLength(1)
+    expect(listPortraits(database, [text])).toEqual([])
+  })
+
+  it('bleibt in Beteiligten, Archiven, Orten und Aufgaben reiner Text', () => {
+    saveParticipant(database, { id: '', personId: 'a', fact: 'birth', name: text, role: 'other', roleText: text, notes: text })
+    const archive = saveRepository(database, { id: '', name: text, address: text, url: text, notes: text })
+    saveSource(database, { id: '', title: 'Quelle', repositoryId: archive.id, callNumber: text })
+    savePlaceDetails(database, { name: text, parent: `${text}!`, notes: text, otherNames: [{ name: text, period: text }] })
+    saveTask(database, { id: '', text, description: text })
+    expect(listParticipants(database)).toMatchObject([{ name: text, roleText: text, notes: text }])
+    expect(listRepositories(database)).toMatchObject([{ name: text, address: text, url: text, notes: text }])
+    expect(listSourceRecords(database).sources).toMatchObject([{ repositoryId: archive.id, callNumber: text }])
+    expect(listPlaceDetails(database)).toEqual([{ name: text, parent: `${text}!`, notes: text, otherNames: [{ name: text, period: text }] }])
+    expect(listTasks(database)).toMatchObject([{ text, description: text }])
   })
 
   it('bleibt in Quellen, Belegen, Medien, Beziehungen und Einstellungen reiner Text', () => {

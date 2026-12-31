@@ -1,0 +1,117 @@
+{
+ "imported": {
+  "v7": {
+   "text": "﻿0 HEAD\r\n1 GEDC\r\n2 VERS 7.0\r\n1 SOUR ANCESTRY_BONSAI\r\n2 NAME Ancestry Bonsai\r\n0 @I1@ INDI\r\n1 NAME Karl /Beispiel/\r\n2 GIVN Karl\r\n2 SURN Beispiel\r\n1 BIRT\r\n2 DATE 2 MAR 1901\r\n2 PLAC Neustadt\r\n3 MAP\r\n4 LATI N54.1072\r\n4 LONG E10.8158\r\n2 ASSO @I5@\r\n3 ROLE OTHER\r\n4 PHRASE Hebamme\r\n1 DEAT\r\n2 DATE 1970\r\n2 ASSO @I3@\r\n3 ROLE OTHER\r\n4 PHRASE Anzeigender\r\n1 BAPM\r\n2 DATE 10 MAR 1901\r\n2 PLAC Ulm\r\n3 MAP\r\n4 LATI N48.4011\r\n4 LONG E9.9876\r\n2 ASSO @I6@\r\n3 ROLE GODP\r\n2 ASSO @VOID@\r\n3 PHRASE Berta Ohneeintrag\r\n3 ROLE GODP\r\n3 NOTE Aus Ulm\r\n2 SOUR @S3@\r\n3 PAGE 7\r\n1 RESI\r\n2 DATE 1930\r\n2 PLAC Neustadt\r\n3 MAP\r\n4 LATI N51.0239\r\n4 LONG E14.2164\r\n1 SEX M\r\n1 FAMS @F1@\r\n1 ASSO @I5@\r\n2 ROLE FRIEND\r\n0 @I2@ INDI\r\n1 NAME Karl /Beispiel/\r\n2 GIVN Karl\r\n2 SURN Beispiel\r\n1 BIRT\r\n2 DATE 1901\r\n1 CONF\r\n2 DATE 1915\r\n2 PLAC Bonn am Rhein\r\n3 MAP\r\n4 LATI N50.7374\r\n4 LONG E7.0982\r\n2 ASSO @I4@\r\n3 ROLE WITN\r\n0 @I3@ INDI\r\n1 RESN CONFIDENTIAL\r\n1 NAME Emil /Geheim/\r\n2 GIVN Emil\r\n2 SURN Geheim\r\n0 @I4@ INDI\r\n1 NAME Anna /Muster/\r\n2 GIVN Anna\r\n2 SURN Muster\r\n1 SEX F\r\n1 FAMS @F1@\r\n0 @I5@ INDI\r\n1 NAME Frieda /Nachbar/\r\n2 GIVN Frieda\r\n2 SURN Nachbar\r\n0 @I6@ INDI\r\n1 NAME Otto /Pate/\r\n2 GIVN Otto\r\n2 SURN Pate\r\n0 @I7@ INDI\r\n1 NAME Yusuf /Zweitdatei/\r\n2 GIVN Yusuf\r\n2 SURN Zweitdatei\r\n0 @I8@ INDI\r\n1 NAME Zoe /Zweitdatei/\r\n2 GIVN Zoe\r\n2 SURN Zweitdatei\r\n1 BIRT\r\n2 DATE 1890\r\n2 PLAC Ulm\r\n3 MAP\r\n4 LATI N48.4011\r\n4 LONG E9.9876\r\n1 ASSO @I7@\r\n2 ROLE OTHER\r\n3 PHRASE Pate bei der Taufe\r\n1 SOUR @S2@\r\n2 PAGE 3\r\n0 @F1@ FAM\r\n1 HUSB @I1@\r\n1 WIFE @I4@\r\n1 MARR\r\n2 DATE 5 MAY 1925\r\n2 PLAC Ulm\r\n3 MAP\r\n4 LATI N48.4011\r\n4 LONG E9.9876\r\n2 ASSO @I6@\r\n3 ROLE WITN\r\n4 PHRASE Trauzeuge\r\n2 ASSO @I5@\r\n3 ROLE WITN\r\n0 @S1@ SOUR\r\n1 TITL Adressbuch\r\n1 REPO @X1@\r\n0 @S2@ SOUR\r\n1 TITL Chronik\r\n1 REPO @X2@\r\n2 CALN C 5\r\n0 @S3@ SOUR\r\n1 TITL Taufbuch Ulm\r\n1 REPO @X3@\r\n2 CALN KB 12\r\n3 MEDI BOOK\r\n1 REPO @X1@\r\n2 CALN Film 99\r\n0 @O1@ OBJE\r\n1 FILE taufe.jpg\r\n2 FORM image/jpeg\r\n2 TITL Taufurkunde\r\n0 @X1@ REPO\r\n1 NAME Landesarchiv\r\n0 @X2@ REPO\r\n1 NAME stadtarchiv  Ulm\r\n1 ADDR Weinhof 12\r\n2 CONT 89073 Ulm\r\n0 @X3@ REPO\r\n1 NAME Stadtarchiv Ulm\r\n1 ADDR Weinhof 12\r\n2 CONT 89073 Ulm\r\n1 WWW https://archiv.example.org\r\n1 PHON 0123 456\r\n1 NOTE Nur nach Anmeldung\r\n0 TRLR\r\n",
+   "people": 8,
+   "families": 1,
+   "protectedPeople": 0,
+   "losses": []
+  },
+  "v5": {
+   "text": "0 HEAD\r\n1 SOUR ANCESTRY_BONSAI\r\n2 NAME Ancestry Bonsai\r\n1 SUBM @U1@\r\n1 GEDC\r\n2 VERS 5.5.1\r\n2 FORM LINEAGE-LINKED\r\n1 CHAR UTF-8\r\n0 @U1@ SUBM\r\n1 NAME Unbekannt\r\n0 @I1@ INDI\r\n1 NAME Karl /Beispiel/\r\n2 GIVN Karl\r\n2 SURN Beispiel\r\n1 BIRT\r\n2 DATE 2 MAR 1901\r\n2 PLAC Neustadt\r\n3 MAP\r\n4 LATI N54.1072\r\n4 LONG E10.8158\r\n1 DEAT\r\n2 DATE 1970\r\n1 BAPM\r\n2 DATE 10 MAR 1901\r\n2 PLAC Ulm\r\n3 MAP\r\n4 LATI N48.4011\r\n4 LONG E9.9876\r\n2 SOUR @S3@\r\n3 PAGE 7\r\n1 RESI\r\n2 DATE 1930\r\n2 PLAC Neustadt\r\n3 MAP\r\n4 LATI N51.0239\r\n4 LONG E14.2164\r\n1 SEX M\r\n1 FAMS @F1@\r\n1 ASSO @I5@\r\n2 RELA FRIEND\r\n0 @I2@ INDI\r\n1 NAME Karl /Beispiel/\r\n2 GIVN Karl\r\n2 SURN Beispiel\r\n1 BIRT\r\n2 DATE 1901\r\n1 CONF\r\n2 DATE 1915\r\n2 PLAC Bonn am Rhein\r\n3 MAP\r\n4 LATI N50.7374\r\n4 LONG E7.0982\r\n0 @I3@ INDI\r\n1 RESN confidential\r\n1 NAME Emil /Geheim/\r\n2 GIVN Emil\r\n2 SURN Geheim\r\n0 @I4@ INDI\r\n1 NAME Anna /Muster/\r\n2 GIVN Anna\r\n2 SURN Muster\r\n1 SEX F\r\n1 FAMS @F1@\r\n0 @I5@ INDI\r\n1 NAME Frieda /Nachbar/\r\n2 GIVN Frieda\r\n2 SURN Nachbar\r\n0 @I6@ INDI\r\n1 NAME Otto /Pate/\r\n2 GIVN Otto\r\n2 SURN Pate\r\n0 @I7@ INDI\r\n1 NAME Yusuf /Zweitdatei/\r\n2 GIVN Yusuf\r\n2 SURN Zweitdatei\r\n0 @I8@ INDI\r\n1 NAME Zoe /Zweitdatei/\r\n2 GIVN Zoe\r\n2 SURN Zweitdatei\r\n1 BIRT\r\n2 DATE 1890\r\n2 PLAC Ulm\r\n3 MAP\r\n4 LATI N48.4011\r\n4 LONG E9.9876\r\n1 ASSO @I7@\r\n2 RELA Pate bei der Taufe\r\n1 SOUR @S2@\r\n2 PAGE 3\r\n0 @F1@ FAM\r\n1 HUSB @I1@\r\n1 WIFE @I4@\r\n1 MARR\r\n2 DATE 5 MAY 1925\r\n2 PLAC Ulm\r\n3 MAP\r\n4 LATI N48.4011\r\n4 LONG E9.9876\r\n0 @S1@ SOUR\r\n1 TITL Adressbuch\r\n1 REPO @X1@\r\n0 @S2@ SOUR\r\n1 TITL Chronik\r\n1 REPO @X2@\r\n2 CALN C 5\r\n0 @S3@ SOUR\r\n1 TITL Taufbuch Ulm\r\n1 REPO @X3@\r\n2 CALN KB 12\r\n1 REPO @X1@\r\n2 CALN Film 99\r\n0 @O1@ OBJE\r\n1 FILE taufe.jpg\r\n2 FORM jpg\r\n2 TITL Taufurkunde\r\n0 @X1@ REPO\r\n1 NAME Landesarchiv\r\n0 @X2@ REPO\r\n1 NAME stadtarchiv  Ulm\r\n1 ADDR Weinhof 12\r\n2 CONT 89073 Ulm\r\n0 @X3@ REPO\r\n1 NAME Stadtarchiv Ulm\r\n1 ADDR Weinhof 12\r\n2 CONT 89073 Ulm\r\n1 WWW https://archiv.example.org\r\n1 PHON 0123 456\r\n1 NOTE Nur nach Anmeldung\r\n0 TRLR\r\n",
+   "people": 8,
+   "families": 1,
+   "protectedPeople": 0,
+   "losses": [
+    {
+     "path": "SOUR.REPO.CALN.MEDI",
+     "label": "Sonstige Angaben eines anderen Programms",
+     "count": 1
+    },
+    {
+     "path": "FAM.MARR.ASSO",
+     "label": "Zeugen und andere Beteiligte",
+     "count": 2
+    },
+    {
+     "path": "INDI.BIRT.ASSO",
+     "label": "Zeugen und andere Beteiligte",
+     "count": 1
+    },
+    {
+     "path": "INDI.DEAT.ASSO",
+     "label": "Zeugen und andere Beteiligte",
+     "count": 1
+    },
+    {
+     "path": "INDI.BAPM.ASSO",
+     "label": "Zeugen und andere Beteiligte",
+     "count": 2
+    },
+    {
+     "path": "INDI.CONF.ASSO",
+     "label": "Zeugen und andere Beteiligte",
+     "count": 1
+    }
+   ]
+  }
+ },
+ "merged": {
+  "v7": {
+   "text": "﻿0 HEAD\r\n1 GEDC\r\n2 VERS 7.0\r\n1 SOUR ANCESTRY_BONSAI\r\n2 NAME Ancestry Bonsai\r\n0 @I1@ INDI\r\n1 NAME Karl /Beispiel/\r\n2 GIVN Karl\r\n2 SURN Beispiel\r\n1 BIRT\r\n2 DATE 2 MAR 1901\r\n2 PLAC Neustadt\r\n1 DEAT\r\n2 DATE 1970\r\n1 CONF\r\n2 DATE 1915\r\n2 PLAC Bonn\r\n2 ASSO @I3@\r\n3 ROLE WITN\r\n1 BAPM\r\n2 DATE 10 MAR 1901\r\n2 PLAC Ulm\r\n3 MAP\r\n4 LATI N48.4011\r\n4 LONG E9.9876\r\n2 ASSO @I5@\r\n3 ROLE GODP\r\n2 ASSO @VOID@\r\n3 PHRASE Berta Ohneeintrag\r\n3 ROLE GODP\r\n3 NOTE Aus Ulm\r\n2 SOUR @S3@\r\n3 PAGE 7\r\n1 RESI\r\n2 DATE 1930\r\n2 PLAC Neustadt\r\n3 MAP\r\n4 LATI N51.0239\r\n4 LONG E14.2164\r\n1 SEX M\r\n1 FAMS @F1@\r\n1 OBJE @O1@\r\n1 ASSO @I4@\r\n2 ROLE FRIEND\r\n0 @I2@ INDI\r\n1 RESN CONFIDENTIAL\r\n1 NAME Emil /Geheim/\r\n2 GIVN Emil\r\n2 SURN Geheim\r\n0 @I3@ INDI\r\n1 NAME Anna /Muster/\r\n2 GIVN Anna\r\n2 SURN Muster\r\n1 SEX F\r\n1 FAMS @F1@\r\n0 @I4@ INDI\r\n1 NAME Frieda /Nachbar/\r\n2 GIVN Frieda\r\n2 SURN Nachbar\r\n0 @I5@ INDI\r\n1 NAME Otto /Pate/\r\n2 GIVN Otto\r\n2 SURN Pate\r\n1 NOTE Eine Notiz\r\n0 @I6@ INDI\r\n1 NAME Yusuf /Zweitdatei/\r\n2 GIVN Yusuf\r\n2 SURN Zweitdatei\r\n0 @I7@ INDI\r\n1 NAME Zoe /Zweitdatei/\r\n2 GIVN Zoe\r\n2 SURN Zweitdatei\r\n1 BIRT\r\n2 DATE 1890\r\n2 PLAC Ulm\r\n3 MAP\r\n4 LATI N48.4011\r\n4 LONG E9.9876\r\n1 ASSO @I6@\r\n2 ROLE OTHER\r\n3 PHRASE Pate bei der Taufe\r\n1 SOUR @S2@\r\n2 PAGE 3\r\n0 @F1@ FAM\r\n1 HUSB @I1@\r\n1 WIFE @I3@\r\n1 MARR\r\n2 DATE 5 MAY 1925\r\n2 PLAC Ulm\r\n3 MAP\r\n4 LATI N48.4011\r\n4 LONG E9.9876\r\n2 ASSO @I5@\r\n3 ROLE WITN\r\n4 PHRASE Trauzeuge\r\n2 ASSO @I4@\r\n3 ROLE WITN\r\n1 OBJE @O1@\r\n0 @S1@ SOUR\r\n1 TITL Adressbuch\r\n1 REPO @X1@\r\n0 @S2@ SOUR\r\n1 TITL Chronik\r\n1 REPO @X2@\r\n2 CALN C 5\r\n0 @S3@ SOUR\r\n1 TITL Taufbuch Ulm\r\n1 REPO @X3@\r\n2 CALN KB 12\r\n3 MEDI BOOK\r\n1 REPO @X1@\r\n2 CALN Film 99\r\n0 @O1@ OBJE\r\n1 FILE taufe.jpg\r\n2 FORM image/jpeg\r\n2 TITL Taufurkunde\r\n0 @X1@ REPO\r\n1 NAME Landesarchiv\r\n0 @X2@ REPO\r\n1 NAME stadtarchiv  Ulm\r\n1 ADDR Weinhof 12\r\n2 CONT 89073 Ulm\r\n0 @X3@ REPO\r\n1 NAME Stadtarchiv Ulm\r\n1 ADDR Weinhof 12\r\n2 CONT 89073 Ulm\r\n1 WWW https://archiv.example.org\r\n1 PHON 0123 456\r\n1 NOTE Nur nach Anmeldung\r\n0 TRLR\r\n",
+   "people": 7,
+   "families": 1,
+   "protectedPeople": 0,
+   "losses": [
+    {
+     "path": "INDI.BIRT.PLAC.MAP",
+     "label": "Koordinaten",
+     "count": 1
+    },
+    {
+     "path": "INDI.BIRT.ASSO",
+     "label": "Zeugen und andere Beteiligte",
+     "count": 1
+    },
+    {
+     "path": "INDI.DEAT.ASSO",
+     "label": "Zeugen und andere Beteiligte",
+     "count": 1
+    }
+   ]
+  },
+  "v5": {
+   "text": "0 HEAD\r\n1 SOUR ANCESTRY_BONSAI\r\n2 NAME Ancestry Bonsai\r\n1 SUBM @U1@\r\n1 GEDC\r\n2 VERS 5.5.1\r\n2 FORM LINEAGE-LINKED\r\n1 CHAR UTF-8\r\n0 @U1@ SUBM\r\n1 NAME Unbekannt\r\n0 @I1@ INDI\r\n1 NAME Karl /Beispiel/\r\n2 GIVN Karl\r\n2 SURN Beispiel\r\n1 BIRT\r\n2 DATE 2 MAR 1901\r\n2 PLAC Neustadt\r\n1 DEAT\r\n2 DATE 1970\r\n1 CONF\r\n2 DATE 1915\r\n2 PLAC Bonn\r\n1 BAPM\r\n2 DATE 10 MAR 1901\r\n2 PLAC Ulm\r\n3 MAP\r\n4 LATI N48.4011\r\n4 LONG E9.9876\r\n2 SOUR @S3@\r\n3 PAGE 7\r\n1 RESI\r\n2 DATE 1930\r\n2 PLAC Neustadt\r\n3 MAP\r\n4 LATI N51.0239\r\n4 LONG E14.2164\r\n1 SEX M\r\n1 FAMS @F1@\r\n1 OBJE @O1@\r\n1 ASSO @I4@\r\n2 RELA FRIEND\r\n0 @I2@ INDI\r\n1 RESN confidential\r\n1 NAME Emil /Geheim/\r\n2 GIVN Emil\r\n2 SURN Geheim\r\n0 @I3@ INDI\r\n1 NAME Anna /Muster/\r\n2 GIVN Anna\r\n2 SURN Muster\r\n1 SEX F\r\n1 FAMS @F1@\r\n0 @I4@ INDI\r\n1 NAME Frieda /Nachbar/\r\n2 GIVN Frieda\r\n2 SURN Nachbar\r\n0 @I5@ INDI\r\n1 NAME Otto /Pate/\r\n2 GIVN Otto\r\n2 SURN Pate\r\n1 NOTE Eine Notiz\r\n0 @I6@ INDI\r\n1 NAME Yusuf /Zweitdatei/\r\n2 GIVN Yusuf\r\n2 SURN Zweitdatei\r\n0 @I7@ INDI\r\n1 NAME Zoe /Zweitdatei/\r\n2 GIVN Zoe\r\n2 SURN Zweitdatei\r\n1 BIRT\r\n2 DATE 1890\r\n2 PLAC Ulm\r\n3 MAP\r\n4 LATI N48.4011\r\n4 LONG E9.9876\r\n1 ASSO @I6@\r\n2 RELA Pate bei der Taufe\r\n1 SOUR @S2@\r\n2 PAGE 3\r\n0 @F1@ FAM\r\n1 HUSB @I1@\r\n1 WIFE @I3@\r\n1 MARR\r\n2 DATE 5 MAY 1925\r\n2 PLAC Ulm\r\n3 MAP\r\n4 LATI N48.4011\r\n4 LONG E9.9876\r\n1 OBJE @O1@\r\n0 @S1@ SOUR\r\n1 TITL Adressbuch\r\n1 REPO @X1@\r\n0 @S2@ SOUR\r\n1 TITL Chronik\r\n1 REPO @X2@\r\n2 CALN C 5\r\n0 @S3@ SOUR\r\n1 TITL Taufbuch Ulm\r\n1 REPO @X3@\r\n2 CALN KB 12\r\n1 REPO @X1@\r\n2 CALN Film 99\r\n0 @O1@ OBJE\r\n1 FILE taufe.jpg\r\n2 FORM jpg\r\n2 TITL Taufurkunde\r\n0 @X1@ REPO\r\n1 NAME Landesarchiv\r\n0 @X2@ REPO\r\n1 NAME stadtarchiv  Ulm\r\n1 ADDR Weinhof 12\r\n2 CONT 89073 Ulm\r\n0 @X3@ REPO\r\n1 NAME Stadtarchiv Ulm\r\n1 ADDR Weinhof 12\r\n2 CONT 89073 Ulm\r\n1 WWW https://archiv.example.org\r\n1 PHON 0123 456\r\n1 NOTE Nur nach Anmeldung\r\n0 TRLR\r\n",
+   "people": 7,
+   "families": 1,
+   "protectedPeople": 0,
+   "losses": [
+    {
+     "path": "INDI.BIRT.PLAC.MAP",
+     "label": "Koordinaten",
+     "count": 1
+    },
+    {
+     "path": "SOUR.REPO.CALN.MEDI",
+     "label": "Sonstige Angaben eines anderen Programms",
+     "count": 1
+    },
+    {
+     "path": "FAM.MARR.ASSO",
+     "label": "Zeugen und andere Beteiligte",
+     "count": 2
+    },
+    {
+     "path": "INDI.CONF.ASSO",
+     "label": "Zeugen und andere Beteiligte",
+     "count": 1
+    },
+    {
+     "path": "INDI.BAPM.ASSO",
+     "label": "Zeugen und andere Beteiligte",
+     "count": 2
+    },
+    {
+     "path": "INDI.BIRT.ASSO",
+     "label": "Zeugen und andere Beteiligte",
+     "count": 1
+    },
+    {
+     "path": "INDI.DEAT.ASSO",
+     "label": "Zeugen und andere Beteiligte",
+     "count": 1
+    }
+   ]
+  }
+ }
+}

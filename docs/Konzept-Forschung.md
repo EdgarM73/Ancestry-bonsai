@@ -1,6 +1,6 @@
 # Konzept: Funktionen für die Forschung
 
-**Status: Entwurf vom 31.12.2026, am selben Tag mit den empfohlenen Entscheidungen und der vorgeschlagenen Reihenfolge freigegeben. Umgesetzt sind F1, Etappe 1, und F2, seit 2.9.0 enthalten.**
+**Status: Entwurf vom 31.12.2026, am selben Tag mit den empfohlenen Entscheidungen und der vorgeschlagenen Reihenfolge freigegeben. Umgesetzt sind F1, Etappe 1, und F2, seit 2.9.0 enthalten, sowie F4 und F5, seit 2.10.0.**
 
 Ziel: Festhalten, was noch zu klären ist, woher eine Angabe stammt und wer bei einem Ereignis dabei war. Was im Alltag fehlt, steht in [Konzept-Alltag.md](Konzept-Alltag.md).
 
@@ -56,6 +56,8 @@ Eine neue Tabelle ist schnell angelegt. Teuer ist, was daran hängt:
 - **Frühere Importe** liegen vollständig in der Datenbank. Die Migration kann ihre Angaben nachtragen, wie bisher schon bei Medien und Quellen. Der Abgleich darf das nicht für eine Bearbeitung halten; das [Konzept](Konzept-Geraeteabgleich.md) verlangt dafür, eigene Änderungen vorher festzuhalten.
 
 Deshalb gehören in **eine** Version mit neuem Aufbau: F3, F4, F5, F6, [Ortsangaben](Konzept-Alltag.md#etappe-2-angaben-zum-ort) und [Porträts](Konzept-Naechste-Funktionen.md#5-porträts-im-stammbaum). Zuerst entstehen alle Tabellen, danach die Oberflächen. Was nicht fertig wird, darf als leere Tabelle ausgeliefert werden.
+
+Die Umsetzung beschreibt [Plan-Datenbankversion.md](Plan-Datenbankversion.md), am 31.12.2026 freigegeben. Das Fundament und die Etappen 3 (Beteiligte), 4 (Archive) und 6 (Ortsangaben) sind seit 2.10.0 enthalten. Die Tabellen für die Etappen 2, 5 und 7 gibt es schon, ihre Oberflächen fehlen noch.
 
 ## F1. Weitere Kalender
 
@@ -139,6 +141,8 @@ Die fett gedruckten Jahre sind falsch. Sie wirken auf Sortierung, Filter und Pr�
 
 ## F4. Paten, Zeugen und andere Beteiligte
 
+**Umgesetzt am 31.12.2026,** seit 2.10.0 enthalten, siehe [Plan-Beteiligte.md](Plan-Beteiligte.md).
+
 **Heute:** Aus GEDCOM bleiben Paten und Zeugen unsichtbar erhalten. Eintragen lassen sie sich nur als Text in den Notizen. Dabei verraten gerade sie oft Verwandtschaft und Nachbarschaft.
 
 **Bedienung**
@@ -174,6 +178,8 @@ Was sich in 5.5.1 nicht ausdrücken lässt, wird Notiz und steht im Exportberich
 **Fertig, wenn** eine Taufe mit zwei Paten in 7.0 unverändert hin- und zurückkommt, in 5.5.1 ohne Verlust der Namen, und frühere Importe ihre Zeugen nach der Aktualisierung zeigen.
 
 ## F5. Archive und Signaturen
+
+**Umgesetzt am 31.12.2026,** seit 2.10.0 enthalten, siehe [Plan-Archive.md](Plan-Archive.md).
 
 **Heute:** Eine Quelle hat Titel, Verfasser, Veröffentlichung, Kurztitel, Text und Notizen. Wo das Original liegt, steht höchstens in den Notizen; importierte Archive sind unsichtbar.
 

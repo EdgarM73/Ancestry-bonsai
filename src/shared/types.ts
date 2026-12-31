@@ -84,9 +84,9 @@ export interface MergeResult {
   removedId: string
 }
 
-/** Gelöschte Quelle, gelöschter Beleg oder gelöschtes Medium. */
+/** Alles, was sich außer Personen und Beziehungen löschen und zurückholen lässt. */
 export interface DeletedRecord {
-  kind: 'source' | 'citation' | 'media'
+  kind: 'source' | 'citation' | 'media' | 'event' | 'participant' | 'repository' | 'task'
   id: string
   title: string
   detail?: string
@@ -482,7 +482,13 @@ export interface BackupReport {
   createdAt: string
   sha256: string
   /** Fehlt bei Sicherungen ohne Bilder; „missing“ nennt die Titel der Medien, deren Datei nicht zu finden war. */
-  pictures?: { saved: number; missing: string[]; problem?: string }
+  pictures?: {
+    saved: number
+    missing: string[]
+    problem?: string
+    /** Medien, deren Datei außerhalb des Medienordners liegt und auf Wunsch nicht dabei ist. */
+    leftOut?: number
+  }
 }
 
 export interface RestoreReport {
@@ -516,6 +522,73 @@ export interface Source {
   abbreviation?: string
   text?: string
   notes?: string
+  repositoryId?: string
+  /** Signatur, unter der das Archiv die Quelle führt. */
+  callNumber?: string
+}
+
+/** Rolle eines Beteiligten; „other“ trägt ihren Wortlaut selbst. */
+export type ParticipantRole = 'godparent' | 'best_man' | 'witness' | 'clergy' | 'informant' | 'neighbor' | 'other'
+
+/** „event“ meint ein weiteres Ereignis, das „detailId“ nennt. */
+export type EventFact = 'birth' | 'death' | 'marriage' | 'divorce' | 'event'
+
+/** Pate, Zeuge oder andere beteiligte Person an einem Ereignis, mit eigenem Eintrag oder nur mit Namen. */
+export interface Participant {
+  id: string
+  personId?: string
+  relationshipId?: string
+  fact: EventFact
+  detailId?: string
+  participantId?: string
+  name?: string
+  role: ParticipantRole
+  /** Bei „other“ die Rolle selbst, sonst ein abweichender Wortlaut. */
+  roleText?: string
+  notes?: string
+}
+
+/** Ein Archiv oder eine Bibliothek. */
+export interface Repository {
+  id: string
+  name: string
+  address?: string
+  url?: string
+  notes?: string
+}
+
+export interface FormerPlaceName {
+  name: string
+  period?: string
+}
+
+/** Angaben zu einem Ort; sie gelten für alle Ereignisse mit genau diesem Ortstext. */
+export interface PlaceDetails {
+  name: string
+  otherNames?: FormerPlaceName[]
+  parent?: string
+  latitude?: number
+  longitude?: number
+  notes?: string
+}
+
+export interface Task {
+  id: string
+  personId?: string
+  relationshipId?: string
+  text: string
+  description?: string
+  /** Fehlt, solange die Aufgabe offen ist. */
+  doneAt?: string
+  createdAt: string
+}
+
+/** Ausschnitt eines Bilds in Anteilen von Breite und Höhe, von 0 bis 1. */
+export interface MediaRegion {
+  x: number
+  y: number
+  width: number
+  height: number
 }
 
 /** Angabe, die ein Beleg stützt; "general" gilt für die Person oder Partnerschaft insgesamt. */
@@ -554,12 +627,44 @@ export interface Media {
   notes?: string
 }
 
-/** Ordnet ein Medium genau einer Person oder einer Partnerschaft zu. */
+/**
+ * Ordnet ein Medium genau einer Person, einer Partnerschaft oder einer Quelle zu. An einem Ereignis oder Beleg steht
+ * zusätzlich, an welchem; die Person oder Partnerschaft bleibt dabei genannt.
+ */
 export interface MediaLink {
   id: string
   mediaId: string
   personId?: string
   relationshipId?: string
+  sourceId?: string
+  fact?: EventFact
+  detailId?: string
+  citationId?: string
+  region?: MediaRegion
+}
+
+/** Kleines quadratisches Bild einer Person aus einem Medium; der Ausschnitt in Anteilen, „size“ von der kürzeren Seite. */
+export interface Portrait {
+  id: string
+  personId: string
+  mediaId: string
+  x: number
+  y: number
+  size: number
+  /** JPEG als Data-URL. */
+  url: string
+}
+
+export type NewPortrait = Omit<Portrait, 'id'>
+
+/** Was es seit Schema 12 zusätzlich zu Personen, Quellen und Medien gibt. */
+export interface ResearchRecords {
+  participants: Participant[]
+  repositories: Repository[]
+  places: PlaceDetails[]
+  tasks: Task[]
+  /** Nur zum Zählen, deshalb ohne Bild. */
+  portraits: Array<Pick<Portrait, 'personId'>>
 }
 
 export interface MediaRecords {

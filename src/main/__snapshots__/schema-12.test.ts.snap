@@ -1,0 +1,265 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Neue Tabellen im Abgleich > beschreiben neue Widersprüche auf Deutsch 1`] = `
+[
+  {
+    "lines": [
+      [
+        {
+          "label": "Von links",
+          "text": "20 %",
+        },
+        {
+          "label": "Von oben",
+          "text": "10 %",
+        },
+        {
+          "label": "Breite",
+          "text": "20 %",
+        },
+        {
+          "label": "Höhe",
+          "text": "20 %",
+        },
+      ],
+      [
+        {
+          "label": "Von links",
+          "text": "10 %",
+        },
+        {
+          "label": "Von oben",
+          "text": "10 %",
+        },
+        {
+          "label": "Breite",
+          "text": "20 %",
+        },
+        {
+          "label": "Höhe",
+          "text": "20 %",
+        },
+      ],
+    ],
+    "title": "Bildausschnitt: Bild",
+  },
+  {
+    "lines": [
+      [
+        {
+          "label": "Anlass",
+          "text": "Tod",
+        },
+      ],
+      [
+        {
+          "label": "Anlass",
+          "text": "Geburt",
+        },
+      ],
+    ],
+    "title": "Stelle des Mediums: Bild",
+  },
+  {
+    "lines": [
+      [
+        {
+          "label": "Anlass",
+          "text": "Geburt",
+        },
+        {
+          "label": "Beteiligte Person",
+          "text": "B Test",
+        },
+        {
+          "label": "Rolle",
+          "text": "Andere Rolle",
+        },
+        {
+          "label": "Rolle im Wortlaut",
+          "text": "Hebamme",
+        },
+      ],
+      [
+        {
+          "label": "Anlass",
+          "text": "Geburt",
+        },
+        {
+          "label": "Beteiligte Person",
+          "text": "B Test",
+        },
+        {
+          "label": "Rolle",
+          "text": "Pate oder Patin",
+        },
+        {
+          "label": "Rolle im Wortlaut",
+          "text": "–",
+        },
+      ],
+    ],
+    "title": "Beteiligung: B Test",
+  },
+  {
+    "lines": [
+      [
+        {
+          "label": "Breitengrad",
+          "text": "49",
+        },
+        {
+          "label": "Längengrad",
+          "text": "9,5",
+        },
+      ],
+      [
+        {
+          "label": "Breitengrad",
+          "text": "48",
+        },
+        {
+          "label": "Längengrad",
+          "text": "9,5",
+        },
+      ],
+    ],
+    "title": "Koordinaten: Ulm",
+  },
+  {
+    "lines": [
+      [
+        {
+          "label": "Frühere Namen",
+          "text": "Ulmen (bis 1800)",
+        },
+      ],
+      [
+        {
+          "label": "Frühere Namen",
+          "text": "Olm (bis 1800)",
+        },
+      ],
+    ],
+    "title": "Frühere Namen: Ulm",
+  },
+  {
+    "lines": [
+      [
+        {
+          "label": "Übergeordneter Ort",
+          "text": "Bayern",
+        },
+      ],
+      [
+        {
+          "label": "Übergeordneter Ort",
+          "text": "Baden",
+        },
+      ],
+    ],
+    "title": "Übergeordneter Ort: Ulm",
+  },
+  {
+    "lines": [
+      [
+        {
+          "label": "Notizen",
+          "text": "y",
+        },
+      ],
+      [
+        {
+          "label": "Notizen",
+          "text": "x",
+        },
+      ],
+    ],
+    "title": "Notizen: Zwei",
+  },
+  {
+    "lines": [
+      [
+        {
+          "label": "Name",
+          "text": "Zwei",
+        },
+        {
+          "label": "Anschrift",
+          "text": "Weg 2",
+        },
+      ],
+      [
+        {
+          "label": "Name",
+          "text": "Eins",
+        },
+        {
+          "label": "Anschrift",
+          "text": "Weg 1",
+        },
+      ],
+    ],
+    "title": "Archiv: Zwei",
+  },
+  {
+    "lines": [
+      [
+        {
+          "label": "Archiv",
+          "text": "Zweites",
+        },
+        {
+          "label": "Signatur",
+          "text": "2",
+        },
+      ],
+      [
+        {
+          "label": "Archiv",
+          "text": "Zwei",
+        },
+        {
+          "label": "Signatur",
+          "text": "1",
+        },
+      ],
+    ],
+    "title": "Archiv der Quelle: Buch",
+  },
+  {
+    "lines": [
+      [
+        {
+          "label": "Person",
+          "text": "–",
+        },
+      ],
+      [
+        {
+          "label": "Person",
+          "text": "B Test",
+        },
+      ],
+    ],
+    "title": "Zuordnung der Aufgabe: Zwei",
+  },
+  {
+    "lines": [
+      [
+        {
+          "label": "Aufgabe",
+          "text": "Zwei",
+        },
+      ],
+      [
+        {
+          "label": "Aufgabe",
+          "text": "Eins",
+        },
+      ],
+    ],
+    "title": "Aufgabe: Zwei",
+  },
+]
+`;

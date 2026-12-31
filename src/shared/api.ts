@@ -3,7 +3,8 @@ import type { Paper } from './print-layout'
 import type {
   AiAccessChange, AiAccessStatus, AppSettings, BackupReport, Citation, ConflictDecision, DataFolderChange, DeletedPerson, DeletedRecord,
   GedcomExportCheck, GedcomExportOptions, GedcomExportReport, PrintKind, GedcomImportPreview, GedcomImportReport, MatchData, MatchDataEntry, MatchPartner, MatchPreview,
-  MatchStatus, Media, MediaLink, MediaPreview, MediaRecords, MergeChoices, MergeResult, OfflinePictures, OpenConflicts, Person, Relationship, RestoreReport, Source, SourceRecords,
+  MatchStatus, Media, MediaLink, MediaPreview, MediaRecords, MergeChoices, MergeResult, OfflinePictures, OpenConflicts, Person, Relationship, RestoreReport, Source, NewPortrait,
+  Participant, PlaceDetails, Portrait, Repository, Task, SourceRecords,
   StorageInfo, StoredPicture, SyncSelection, SyncSetupResult, SyncStatus
 } from './types'
 
@@ -56,6 +57,21 @@ export function createApi(invoke: Invoke) {
     /** Legt ein Medium mit einem neuen Foto an; nur in der Android-App. */
     addPhoto: (media: Media, photo: Uint8Array): Promise<Media> => invoke('media:add-photo', media, photo),
     clearOfflinePictures: (): Promise<void> => invoke('media:clear-offline'),
+    listTasks: (): Promise<Task[]> => invoke('tasks:list'),
+    /** Ohne Kennung neu; „createdAt“ vergibt die Datenbank. */
+    saveTask: (task: Omit<Task, 'createdAt'>): Promise<Task> => invoke('tasks:save', task),
+    deleteTask: (taskId: string): Promise<void> => invoke('tasks:delete', taskId),
+    listParticipants: (): Promise<Participant[]> => invoke('participants:list'),
+    saveParticipant: (participant: Participant): Promise<Participant> => invoke('participants:save', participant),
+    deleteParticipant: (participantId: string): Promise<void> => invoke('participants:delete', participantId),
+    listRepositories: (): Promise<Repository[]> => invoke('repositories:list'),
+    saveRepository: (repository: Repository): Promise<Repository> => invoke('repositories:save', repository),
+    deleteRepository: (repositoryId: string): Promise<void> => invoke('repositories:delete', repositoryId),
+    listPlaceDetails: (): Promise<PlaceDetails[]> => invoke('places:list-details'),
+    savePlaceDetails: (details: PlaceDetails): Promise<PlaceDetails> => invoke('places:save-details', details),
+    listPortraits: (personIds: string[]): Promise<Portrait[]> => invoke('portraits:list', personIds),
+    savePortrait: (portrait: NewPortrait): Promise<Portrait> => invoke('portraits:save', portrait),
+    deletePortrait: (portraitId: string): Promise<void> => invoke('portraits:delete', portraitId),
     selectMediaFile: (): Promise<string | null> => invoke('media:select-file'),
     selectMediaFolder: (): Promise<string | null> => invoke('media:select-folder'),
     createRelationship: (relationship: Relationship, newPerson?: Person): Promise<Relationship> =>
@@ -124,6 +140,7 @@ export type Api = ReturnType<typeof createApi>
 /** Anfragen an den Server, die nichts am Stammbaum ändern. Alles andere gilt dort als Änderung. */
 export const readOnlyChannels = new Set([
   'people:list', 'people:search', 'people:merge-problem', 'people:list-deleted', 'settings:get', 'settings:save',
+  'tasks:list', 'participants:list', 'repositories:list', 'places:list-details', 'portraits:list',
   'deleted:list', 'relationships:list', 'sources:list', 'media:list', 'media:preview', 'gedcom:check-export',
   'gedcom:select', 'gedcom:export', 'backup:create', 'tree:revision', 'session:info', 'session:end',
   'sync:check', 'sync:apply', 'sync:select-folder', 'sync:unlock', 'sync:leave', 'sync:remove-device', 'sync:list-open',

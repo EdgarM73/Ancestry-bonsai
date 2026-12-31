@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3'
+import { captureBackfill } from './sync-db'
 import { migrations as allMigrations, readSchemaVersion, type Migration } from './schema'
 
 /** Welche Umstellungen dieser Datenbank noch fehlen. */
@@ -20,6 +21,9 @@ export function applyMigrations(database: Database.Database, pending: Migration[
     database.pragma('foreign_keys = OFF')
     database.transaction(() => {
       for (const migration of pending) migration.up(database)
+      const backfills = pending.flatMap(({ backfill }) => backfill ?? [])
+      // Erst jetzt hat die Datenbank den Aufbau, den der Abgleich kennt; auch bei einem Sprung über mehrere Schemas.
+      if (backfills.length > 0) captureBackfill(database, () => { for (const backfill of backfills) backfill(database) })
       database.prepare("INSERT OR REPLACE INTO metadata (key, value) VALUES ('schema_version', ?)")
         .run(String(pending[pending.length - 1].version))
     })()

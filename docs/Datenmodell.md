@@ -1,6 +1,6 @@
 # Datenmodell
 
-Stand: Schema 11. Dieses Dokument beschreibt die umgesetzte Datenbank. Der ursprüngliche Entwurf steht in [Requirement.md, Abschnitt 8](../Requirement.md#8-datenmodell); die [Abweichungen](#abweichungen-vom-entwurf) sind unten aufgeführt.
+Stand: Schema 12, seit Version 2.10.0. Version 2.9.0 hatte Schema 11. Dieses Dokument beschreibt die umgesetzte Datenbank. Der ursprüngliche Entwurf steht in [Requirement.md, Abschnitt 8](../Requirement.md#8-datenmodell); die [Abweichungen](#abweichungen-vom-entwurf) sind unten aufgeführt.
 
 Maßgeblich sind die Migrationen in [schema.ts](../src/main/schema.ts). Die Typen der Anwendung stehen in [types.ts](../src/shared/types.ts).
 
@@ -24,6 +24,14 @@ erDiagram
   media ||--o{ media_links : "zugeordnet über"
   people ||--o{ media_links : ""
   relationships ||--o{ media_links : ""
+  sources ||--o{ media_links : ""
+  people ||--o{ participants : "Ereignis von / beteiligt"
+  relationships ||--o{ participants : ""
+  repositories ||--o{ sources : "verwahrt"
+  people ||--o{ portraits : "zeigt sich mit"
+  media ||--o{ portraits : "Ausschnitt aus"
+  people ||--o{ tasks : ""
+  relationships ||--o{ tasks : ""
   gedcom_import_sources ||--o{ gedcom_person_mappings : "ordnet zu"
   people ||--o{ gedcom_person_mappings : ""
 ```
@@ -69,11 +77,33 @@ Weitere Ereignisse und Merkmale einer Person (`person_id`) oder Partnerschaft (`
 
 ### sources und citations
 
-`sources` enthält Titel, Verfasser, Veröffentlichung, Kurztitel, Text und Notizen. `citations` verbindet eine Quelle mit einer Person oder Beziehung. `fact` nennt die belegte Angabe, `detail_id` bei Bedarf den genauen Namen oder das genaue Ereignis. Dazu kommen Seite, Datum, Abschrift, Verlässlichkeit (`quality`) und Notizen.
+`sources` enthält Titel, Verfasser, Veröffentlichung, Kurztitel, Text und Notizen. `citations` verbindet eine Quelle mit einer Person oder Beziehung. `fact` nennt die belegte Angabe, `detail_id` bei Bedarf den genauen Namen oder das genaue Ereignis. Dazu kommen Seite, Datum, Abschrift, Verlässlichkeit (`quality`) und Notizen. Seit Schema 12 nennt eine Quelle auch ihr Archiv (`repository_id`) und die Signatur (`call_number`).
 
 ### media und media_links
 
-`media` enthält Titel, Pfad (`file`), Format und Notizen, aber nicht die Datei selbst. `media_links` ordnet ein Medium Personen oder Beziehungen zu.
+`media` enthält Titel, Pfad (`file`), Format und Notizen, aber nicht die Datei selbst. `media_links` ordnet ein Medium genau einer Person, Beziehung oder Quelle zu.
+
+Seit Schema 12 kann die Zuordnung genauer sein: `fact` und `detail_id` nennen ein Ereignis, `citation_id` einen Beleg. `region_x` bis `region_height` halten fest, wo die Person im Bild ist, als Anteile von 0 bis 1.
+
+### participants
+
+Paten, Zeugen und andere Beteiligte an einem Ereignis (Schema 12). `person_id` oder `relationship_id` sagt, wem das Ereignis gehört, `fact` und `detail_id`, welches es ist. Beteiligt ist entweder eine Person (`participant_id`) oder nur ein Name (`name`). `role` ist die Rolle, `role_text` ihr Wortlaut. Wurde die beteiligte Person zusammengeführt, gilt beim Lesen die verbleibende.
+
+### repositories
+
+Archive mit Name, Anschrift, Internetadresse und Notizen (Schema 12).
+
+### place_details
+
+Angaben zu einem Ort (Schema 12): andere Namen, übergeordneter Ort, Koordinaten und Notizen. Verbunden sind sie über den Wortlaut des Ortes (`name`); Personen und Ereignisse speichern ihn weiter als Text.
+
+### portraits
+
+Quadratischer Ausschnitt eines Mediums als Porträt einer Person (Schema 12), samt kleinem Bild (`image`, höchstens 15 KB) und dessen Prüfsumme. Je Person gilt eines.
+
+### tasks
+
+Aufgaben mit Text, Beschreibung und Zeitpunkt der Erledigung (`done_at`), zu einer Person, einer Beziehung oder allgemein (Schema 12).
 
 ### gedcom_import_sources und gedcom_person_mappings
 
@@ -92,6 +122,8 @@ Grundlage des [Geräteabgleichs](Konzept-Geraeteabgleich.md#änderungen-festhalt
 ## Migrationen
 
 Beim Start aktualisiert die App ältere Datenbanken in einem Schritt. Vorher entsteht `vor-migration-schema-….abk` neben der Datenbank. Schlägt die Aktualisierung fehl, bleibt der alte Stand erhalten. Eine Datenbank aus einer neueren Programmversion öffnet die App nicht. Veröffentlichte Migrationen werden nie geändert, nur ergänzt.
+
+Schema 12 legt nicht nur Tabellen an, sondern trägt auch nach, was in den Originaldateien früherer Importe steht: Beteiligte, Archive, Koordinaten und Medien an Ereignissen, Belegen und Quellen. Neue Importe gehen denselben Weg ([backfill-research.ts](../src/main/backfill-research.ts)).
 
 ## Browser-Variante
 

@@ -6,6 +6,8 @@ import { listDeletedRecords } from './deleted-records'
 import { openDatabase } from './database'
 import { listMedia } from './media-db'
 import { listDeletedPeople, listPeople, listRelationships } from './people-db'
+import { listPortraits } from './portraits-db'
+import { listParticipants, listPlaceDetails, listRepositories, listTasks } from './research-db'
 import { listSourceRecords } from './source-db'
 import { exportPackages, listConflicts, mergePackages, startSync } from './sync-db'
 
@@ -51,7 +53,9 @@ export function snapshot(device: Device): unknown {
       `).all()
     ])),
     people: listPeople(device), deletedPeople: listDeletedPeople(device), relationships: listRelationships(device),
-    sources: listSourceRecords(device), media: listMedia(device), deletedRecords: listDeletedRecords(device)
+    sources: listSourceRecords(device), media: listMedia(device), deletedRecords: listDeletedRecords(device),
+    participants: listParticipants(device), repositories: listRepositories(device), places: listPlaceDetails(device),
+    tasks: listTasks(device), portraits: listPortraits(device, listPeople(device).map(({ id }) => id))
   }
 }
 
@@ -87,16 +91,22 @@ export function expectValid(device: Device): void {
       AND (married OR divorced OR notes IS NOT NULL
         OR id IN (SELECT relationship_id FROM events WHERE deleted_at IS NULL AND relationship_id IS NOT NULL)
         OR id IN (SELECT relationship_id FROM citations WHERE deleted_at IS NULL AND relationship_id IS NOT NULL)
-        OR id IN (SELECT relationship_id FROM media_links WHERE deleted_at IS NULL AND relationship_id IS NOT NULL))
+        OR id IN (SELECT relationship_id FROM media_links WHERE deleted_at IS NULL AND relationship_id IS NOT NULL)
+        OR id IN (SELECT relationship_id FROM participants WHERE deleted_at IS NULL AND relationship_id IS NOT NULL)
+        OR id IN (SELECT relationship_id FROM tasks WHERE deleted_at IS NULL AND relationship_id IS NOT NULL))
   `), 'Partnerangaben nur an Partnerschaften').toEqual([])
   expect(rows(`
     SELECT 1 FROM media_links WHERE deleted_at IS NULL
-    GROUP BY media_id, person_id, relationship_id HAVING count(*) > 1
+    GROUP BY media_id, person_id, relationship_id, source_id, fact, detail_id, citation_id HAVING count(*) > 1
   `), 'keine doppelte Zuordnung').toEqual([])
+  expect(rows('SELECT 1 FROM portraits WHERE deleted_at IS NULL GROUP BY person_id HAVING count(*) > 1'),
+    'höchstens ein Porträt').toEqual([])
   expect(rows(`
     SELECT citation.id FROM citations AS citation JOIN sources AS source ON source.id = citation.source_id
     WHERE citation.deleted_at IS NULL AND source.deleted_at IS NOT NULL
     UNION ALL SELECT link.id FROM media_links AS link JOIN media ON media.id = link.media_id
     WHERE link.deleted_at IS NULL AND media.deleted_at IS NOT NULL
+    UNION ALL SELECT portrait.id FROM portraits AS portrait JOIN media ON media.id = portrait.media_id
+    WHERE portrait.deleted_at IS NULL AND media.deleted_at IS NOT NULL
   `), 'keine Zuordnung zu gelöschten Quellen oder Medien').toEqual([])
 }

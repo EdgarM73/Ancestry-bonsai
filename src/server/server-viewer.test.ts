@@ -127,6 +127,85 @@ describe('Ansehen ohne private Personen', () => {
     expect(await everything(admin)).toContain(secret)
   })
 
+  it('nennt zu Ereignissen, Archiven, Orten und Porträts nichts von privaten Personen', async () => {
+    const { server, issuer, admin } = await start()
+    await admin.call('people:list')
+    const person = async (firstName: string, more: object = {}): Promise<string> =>
+      (await admin.call('people:create', { id: '', firstName, lastName: 'Beutlin', ...more })).id
+    const bilbo = await person('Bilbo', { birthPlace: 'Hobbingen', events: [{ id: 'fest', type: 'EVEN', value: 'Fest', place: 'Festwiese' }] })
+    const frodo = await person(`${secret} Frodo`, { private: true, birthPlace: `${secret} Bockland` })
+    const sam = await person('Sam')
+    const godparent = (entry: object): Promise<{ id: string }> =>
+      admin.call('participants:save', { id: '', role: 'godparent', fact: 'birth', ...entry })
+    const shownEntry = await godparent({ personId: bilbo, participantId: sam })
+    await godparent({ personId: bilbo, participantId: frodo, notes: secret })
+    await godparent({ personId: bilbo, name: `${secret} Name` })
+    await godparent({ personId: frodo, participantId: sam, notes: secret })
+    await admin.call('participants:save', { id: '', personId: bilbo, fact: 'event', detailId: 'fest', participantId: frodo, role: 'witness' })
+    await admin.call('tasks:save', { id: '', text: `${secret} Aufgabe`, personId: bilbo })
+
+    const archive = async (name: string): Promise<string> => (await admin.call('repositories:save', { id: '', name, notes: `${secret} Notiz` })).id
+    const source = async (title: string, repositoryId: string, ...owners: string[]): Promise<string> => {
+      const { id } = await admin.call('sources:save', { id: '', title, repositoryId, callNumber: 'KB 1' })
+      for (const personId of owners) await admin.call('citations:save', { id: '', sourceId: id, fact: 'general', personId })
+      return id
+    }
+    const open = await archive('Kreisarchiv')
+    const own = await source('Kirchenbuch', open, bilbo)
+    const mixed = await source('Chronik', open, bilbo, frodo)
+    await source(`${secret} Ausweis`, await archive(`${secret} Archiv`), frodo)
+    const parents = { Hobbingen: 'Westviertel', Westviertel: 'Auenland', Auenland: undefined, Festwiese: `${secret} Bockland`, [`${secret} Bockland`]: undefined }
+    for (const [name, parent] of Object.entries(parents)) {
+      await admin.call('places:save-details', { name, parent, notes: `${secret} Notiz` })
+    }
+    await admin.call('places:save-details', { name: 'Alte Schreibweise' })
+    // Auch der Ort einer privaten Person im Papierkorb bleibt verborgen.
+    const lobelia = await person(`${secret} Lobelia`, { private: true, events: [{ id: 'umzug', type: 'RESI', place: `${secret} Hartbottel` }] })
+    await admin.call('people:delete', lobelia)
+    await admin.call('places:save-details', { name: 'Auenland', parent: `${secret} Hartbottel` })
+
+    const media = async (title: string, ...links: object[]): Promise<string> => {
+      const { id } = await admin.call('media:save', { id: '', title, file: 'bild.png' })
+      for (const link of links) await admin.call('media:link', { mediaId: id, ...link })
+      return id
+    }
+    const shownMedia = await media('Bilbo', { personId: bilbo }, { sourceId: own })
+    const hidden = [
+      await media(`${secret} nur an der Quelle`, { sourceId: own }),
+      await media(`${secret} Quelle nennt Frodo`, { personId: bilbo }, { sourceId: mixed }),
+      await media(`${secret} Frodo war dabei`, { personId: bilbo, fact: 'event', detailId: 'fest' }),
+      await media(`${secret} Porträt`, { personId: sam })
+    ]
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 0xff, 0xd9]).toString('base64')
+    const portrait = (personId: string, mediaId: string): Promise<{ id: string }> => admin.call('portraits:save', {
+      personId, mediaId, x: 0, y: 0, size: 1, url: `data:image/jpeg;base64,${jpeg}`
+    })
+    const shownPortrait = await portrait(bilbo, shownMedia)
+    await portrait(frodo, hidden[3])
+    await portrait(sam, hidden[3])
+
+    const viewer = await signIn(server, issuer, 'ansehen', 'person-2')
+    expect(await viewer.call('participants:list')).toMatchObject([{ id: shownEntry.id, participantId: sam }])
+    expect((await viewer.call('repositories:list')).map(({ name }: { name: string }) => name)).toEqual(['Kreisarchiv'])
+    expect(await viewer.call('places:list-details')).toEqual([
+      { name: 'Auenland' }, { name: 'Festwiese' }, { name: 'Hobbingen', parent: 'Westviertel' }, { name: 'Westviertel', parent: 'Auenland' }
+    ])
+    const { media: pictures, links } = await viewer.call('media:list')
+    expect(pictures.map(({ id }: { id: string }) => id)).toEqual([shownMedia])
+    expect(links).toHaveLength(2)
+    expect((await viewer.call('portraits:list', [bilbo, frodo, sam])).map(({ id }: { id: string }) => id)).toEqual([shownPortrait.id])
+    for (const id of hidden) {
+      expect(await admin.call('media:preview', id)).toHaveProperty('url')
+      await expect(viewer.call('media:preview', id)).rejects.toThrow('Medium wurde nicht gefunden.')
+    }
+    await expect(viewer.call('tasks:list')).rejects.toThrow('nur ansehen')
+    for (const channel of ['participants:list', 'repositories:list', 'places:list-details', 'media:list', 'sources:list']) {
+      expect(JSON.stringify(await viewer.call(channel)), channel).not.toContain(secret)
+    }
+    expect(await admin.call('participants:list')).toHaveLength(5)
+    expect(await admin.call('tasks:list')).toHaveLength(1)
+  })
+
   it('folgt sofort, wenn jemand als privat gekennzeichnet wird', async () => {
     const { server, issuer, admin } = await start()
     const { shownMedia } = await fill(admin)
@@ -202,9 +281,10 @@ describe('Ansehen ohne private Personen', () => {
     expect(await guest.call('settings:get')).toEqual(defaultSettings)
     expect(await guest.call('session:info')).toEqual({ demo: false, guest: true, role: 'viewer' })
     for (const channel of roleChannels.filter((name) => !name.startsWith('session:'))) {
-      const allowed = ['media:list', 'media:preview', 'people:list', 'relationships:list', 'settings:get', 'sources:list',
-        'tree:revision'].includes(channel)
-      expect((await guest.post(channel, '[]')).status, channel).toBe(!allowed ? 403 : channel === 'media:preview' ? 400 : 200)
+      const allowed = ['media:list', 'media:preview', 'participants:list', 'people:list', 'places:list-details', 'portraits:list',
+        'relationships:list', 'repositories:list', 'settings:get', 'sources:list', 'tree:revision'].includes(channel)
+      expect((await guest.post(channel, '[]')).status, channel)
+        .toBe(!allowed ? 403 : ['media:preview', 'portraits:list'].includes(channel) ? 400 : 200)
     }
     expect(await admin.call('people:list')).toEqual([])
   })

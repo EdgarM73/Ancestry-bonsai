@@ -16,6 +16,11 @@ export interface PackageInfo {
   clock: number
   /** Höchste bekannte Paketnummer je anderem Gerät. */
   known: Record<string, number>
+  /**
+   * Von der App aus früheren Importen nachgetragen, nicht von jemandem eingegeben. Solche Fassungen gelten nur, solange
+   * es keine andere gibt, und halten nichts Gelöschtes am Leben.
+   */
+  backfill?: true
 }
 
 /** Eine noch nicht ersetzte Fassung einer Angabe. */
@@ -90,6 +95,8 @@ export function isDeletion({ value }: Version): boolean {
 
 const deletionTime = ({ value }: Version): string | null => (JSON.parse(value) as [string | null])[0]
 
+const ownedTables: SyncTableName[] = ['events', 'participants', 'citations', 'media_links', 'portraits', 'tasks']
+
 /** Die Datensätze, zu denen eine Zeile gehört. Wer sie ändert, braucht auch diese weiterhin. */
 export function parentsOf(table: SyncTableName, row: SyncRow): Array<[SyncTableName, string]> {
   const candidates: Array<[SyncTableName, SyncValue | undefined]> = []
@@ -103,20 +110,33 @@ export function parentsOf(table: SyncTableName, row: SyncRow): Array<[SyncTableN
     case 'citations':
       candidates.push([row.fact === 'event' ? 'events' : 'person_names', row.detail_id], ['sources', row.source_id])
       break
+    case 'participants':
+      candidates.push(['events', row.detail_id], ['people', row.participant_id])
+      break
+    case 'sources':
+      candidates.push(['repositories', row.repository_id])
+      break
     case 'media_links':
+      candidates.push(
+        ['media', row.media_id], ['sources', row.source_id], ['citations', row.citation_id], ['events', row.detail_id])
+      break
+    case 'portraits':
       candidates.push(['media', row.media_id])
       break
   }
-  if (table === 'events' || table === 'citations' || table === 'media_links') {
-    candidates.push(['people', row.person_id], ['relationships', row.relationship_id])
-  }
+  if (ownedTables.includes(table)) candidates.push(['people', row.person_id], ['relationships', row.relationship_id])
   return candidates.filter((entry): entry is [SyncTableName, string] => typeof entry[1] === 'string')
 }
 
 /** Zeilen, die die App zusammen mit ihrem Datensatz löscht und wiederherstellt. */
-export const dependentTables: Partial<Record<SyncTableName, [table: SyncTableName, column: string]>> = {
-  people: ['person_names', 'person_id'], sources: ['citations', 'source_id'], media: ['media_links', 'media_id']
+export const dependentTables: Partial<Record<SyncTableName, Array<[table: SyncTableName, column: string]>>> = {
+  people: [['person_names', 'person_id']], events: [['participants', 'detail_id']], sources: [['citations', 'source_id']],
+  media: [['media_links', 'media_id'], ['portraits', 'media_id']]
 }
+
+/** Umgekehrt: womit eine Zeile gelöscht wird. */
+const removedWith = new Map(Object.entries(dependentTables).flatMap(([owner, tables]) =>
+  tables.map(([table, column]) => [table, [owner as SyncTableName, column]] as const)))
 
 interface Entry {
   table: SyncTableName
@@ -130,6 +150,16 @@ interface Entry {
 function changesOf({ groups }: Entry): Version[] {
   return [...groups].flatMap(([group, versions]) =>
     group === 'importKey' || group === 'merged' ? [] : group === deletionGroup ? versions.filter((version) => !isDeletion(version)) : versions)
+    .filter(({ info }) => !info.backfill)
+}
+
+/** Ein Nachtrag weicht jeder Fassung, die jemand eingegeben hat. „origin“ steht fest und ist immer dieselbe. */
+function withoutBackfills(groups: Groups): Groups {
+  if (![...groups.values()].some((versions) => versions.length > 1 && versions.some(({ info }) => info.backfill))) return groups
+  return new Map([...groups].map(([group, versions]) => {
+    const entered = versions.filter(({ info }) => !info.backfill)
+    return [group, group === 'origin' || entered.length === 0 ? versions : entered]
+  }))
 }
 
 /** Eine Löschung gilt nicht, wenn ein anderes Gerät gleichzeitig etwas am Datensatz geändert hat. */
@@ -181,8 +211,8 @@ function keepDependents(entries: Map<string, Entry>, conflicts: SyncConflict[], 
   for (const entry of entries.values()) {
     const key = recordKey(entry.table, entry.id)
     const versions = entry.groups.get(deletionGroup) ?? []
-    const owner = Object.entries(dependentTables).find(([, [table]]) => table === entry.table)
-    const times = owner && keptTimes.get(recordKey(owner[0] as SyncTableName, String(entry.row[owner[1][1]])))
+    const owner = removedWith.get(entry.table)
+    const times = owner && keptTimes.get(recordKey(owner[0], String(entry.row[owner[1]])))
     const removedTogether = times !== undefined
       && versions.some((version) => isDeletion(version) && times.has(deletionTime(version)))
     if (removedTogether && !entry.alive) {
@@ -324,12 +354,32 @@ function settleRelationships(
 
 function settleLinks(links: Iterable<Entry>, merged: Map<string, string[]>): void {
   const same = groupBy([...links].filter((entry) => entry.alive), ({ row }) =>
-    JSON.stringify([row.media_id, row.person_id, row.relationship_id]))
+    JSON.stringify([
+      row.media_id, row.person_id, row.relationship_id, row.source_id, row.fact, row.detail_id, row.citation_id
+    ]))
   for (const members of same.values()) {
     if (members.length === 1) continue
     const ids = members.map((entry) => entry.id)
     for (const id of ids) merged.set(recordKey('media_links', id), ids)
-    for (const entry of members.slice(1)) hide(entry)
+    const [leader, ...others] = members
+    const regions = members.flatMap((entry) => entry.groups.get('region') ?? [])
+    if (regions.length > 0) {
+      leader.groups = new Map(leader.groups).set('region', regions)
+      applyGroup(leader, 'region')
+    }
+    others.forEach(hide)
+  }
+}
+
+/** Je Person gilt nur das zuletzt gewählte Porträt. Wer es löscht, löscht die abgelösten mit. */
+function settlePortraits(portraits: Iterable<Entry>, merged: Map<string, string[]>): void {
+  const setAt = ({ groups }: Entry): Version => latestVersion(groups.get('origin')!)
+  const byPerson = groupBy([...portraits].filter((entry) => entry.alive), ({ row }) => String(row.person_id))
+  for (const members of byPerson.values()) {
+    if (members.length === 1) continue
+    const ids = members.map((entry) => entry.id)
+    for (const id of ids) merged.set(recordKey('portraits', id), ids)
+    for (const entry of members.sort((left, right) => compareVersions(setAt(right), setAt(left))).slice(1)) hide(entry)
   }
 }
 
@@ -341,9 +391,12 @@ function applyGroup({ table, groups, row }: Entry, group: string): void {
   syncTables[table].groups[group].forEach((column, index) => { row[column] = values[index] })
 }
 
+/** Hier gilt ohne Rückfrage die spätere Fassung oder eine eigene Regel. */
+const silentGroups = new Set([deletionGroup, 'origin', 'importKey', 'primary', 'merged', 'done'])
+
 function findValueConflicts(entry: Entry, conflicts: SyncConflict[]): void {
   for (const [group, versions] of entry.groups) {
-    if (versions.length < 2 || [deletionGroup, 'origin', 'importKey', 'primary', 'merged'].includes(group)) continue
+    if (versions.length < 2 || silentGroups.has(group)) continue
     // Der Hauptname steht doppelt; gemeldet wird er dort, wo auch Rufname und Art stehen.
     if (entry.table === 'people' && group === 'name' && entry.children.some((child) => child.row.is_primary === 1)) continue
     const distinct = new Map<string, Version>()
@@ -362,7 +415,8 @@ function findValueConflicts(entry: Entry, conflicts: SyncConflict[]): void {
 export function project(state: SyncState): Projection {
   const entries = new Map<string, Entry>()
   for (const table of syncTableNames) {
-    const created = [...state[table]].map(([id, groups]) => {
+    const created = [...state[table]].map(([id, all]) => {
+      const groups = withoutBackfills(all)
       const origin = groups.get('origin')
       if (!origin) throw new Error(`Der Datensatz ${table} wurde nie angelegt.`)
       // Führen zwei Geräte dieselben Personen zusammen, legen beide dieselben Kopien an.
@@ -398,6 +452,7 @@ export function project(state: SyncState): Projection {
   const absorbed = new Set(of('people').filter(({ alive, row }) => !alive && row.merged_into !== null).map(({ id }) => id))
   settleRelationships(of('relationships'), absorbed, merged, conflicts)
   settleLinks(of('media_links'), merged)
+  settlePortraits(of('portraits'), merged)
 
   const rows = Object.fromEntries(syncTableNames.map((table) => [table, new Map()])) as unknown as Projection['rows']
   for (const entry of entries.values()) {
@@ -408,10 +463,14 @@ export function project(state: SyncState): Projection {
     if (entry.alive) findValueConflicts(entry, conflicts)
     rows[entry.table].set(entry.id, entry.row)
   }
+  // Fehlt nur die nähere Bestimmung, etwa das Ereignis oder das Archiv, ist der Eintrag weiter zu sehen.
+  const isDetail = (table: SyncTableName, parent: SyncTableName): boolean =>
+    ['events', 'person_names', 'repositories'].includes(parent)
+    || (table === 'media_links' && ['sources', 'citations'].includes(parent))
   const visible = (table: SyncTableName, id: string): boolean => {
     const entry = entries.get(recordKey(table, id))!
     return entry.alive && parentsOf(table, entry.row).every(([parentTable, parentId]) =>
-      parentTable === 'events' || parentTable === 'person_names' || visible(parentTable, parentId))
+      isDetail(table, parentTable) || visible(parentTable, parentId))
   }
   const shown = conflicts.filter((conflict) => {
     const { row } = entries.get(recordKey(conflict.table, conflict.id))!

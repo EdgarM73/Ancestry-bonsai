@@ -5,7 +5,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   assertPictureList, copyRestoredPictures, pictureListName, restoredFolderName, restorePictures, storedName, storePictures, type FindFile, type PictureList
 } from './media-backup'
+import { openDatabase } from './database'
+import { linkMedia, listStoredMedia, saveMedia } from './media-db'
 import { findMediaFile } from './media-files'
+import { saveSource } from './source-db'
 
 const directories: string[] = []
 const temporaryDirectory = (): string => {
@@ -38,6 +41,18 @@ afterEach(() => {
 })
 
 describe('Bilder sichern', () => {
+  it('sichert auch ein Bild, das nur an einer Quelle hängt', async () => {
+    const root = temporaryDirectory()
+    const database = openDatabase(':memory:')
+    const { id } = saveMedia(database, { id: '', title: 'Scan', file: write(join(root, 'a', 'scan.jpg'), 'eins') })
+    linkMedia(database, { mediaId: id, sourceId: saveSource(database, { id: '', title: 'Kirchenbuch' }).id })
+    const media = listStoredMedia(database)
+    database.close()
+    const { list } = await storePictures(media, find, join(root, 'ziel'))
+    expect(list.pictures).toMatchObject([{ mediaId: id, name: 'scan.jpg' }])
+    expect(readFileSync(join(root, 'ziel', 'scan.jpg'), 'utf8')).toBe('eins')
+  })
+
   it('sichert gleichnamige Dateien mit verschiedenem Inhalt getrennt', async () => {
     const { root, media } = sample()
     const folder = join(root, 'ziel')

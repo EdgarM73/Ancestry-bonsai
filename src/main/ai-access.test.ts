@@ -12,7 +12,8 @@ import { openDatabase } from './database'
 import { EventLog } from './event-log'
 import { createPerson, createRelationship, listPeople, listRelationships, softDeletePerson } from './people-db'
 import { checkImport, runImport } from './requests'
-import { listSourceRecords } from './source-db'
+import { deleteTask, saveParticipant, savePlaceDetails, saveRepository, saveTask } from './research-db'
+import { listSourceRecords, saveSource } from './source-db'
 
 let folder: string
 let database: Database.Database
@@ -483,4 +484,24 @@ describe('Direktes Ändern', () => {
     expect(ai.status().changes).toBeUndefined()
     expect(failures).toEqual([])
   })
+})
+
+it('KI-Programme erfahren nichts von Aufgaben, Beteiligten, Archiven und Ortsangaben', async () => {
+  const client = await connect()
+  const answers = async (): Promise<string[]> => {
+    const { tools } = await client.listTools()
+    const names = tools.map(({ name }) => name).filter((name) => ['personen_suchen', 'person_lesen', 'geloeschte_personen'].includes(name))
+    return Promise.all(names.map(async (name) =>
+      (await call(client, name, name === 'personen_suchen' ? { suche: 'Müller' } : name === 'person_lesen' ? { id: 'hans' } : {})).text))
+  }
+  const before = await answers()
+  expect(before.length).toBeGreaterThanOrEqual(2)
+  const archive = saveRepository(database, { id: '', name: 'GEHEIM' })
+  saveSource(database, { id: '', title: 'GEHEIM', repositoryId: archive.id, callNumber: 'GEHEIM' })
+  saveParticipant(database, { id: '', personId: 'hans', fact: 'birth', role: 'witness', participantId: 'geheim', notes: 'GEHEIM' })
+  savePlaceDetails(database, { name: 'Ulm', latitude: 48.4, longitude: 9.99, notes: 'GEHEIM' })
+  const task = saveTask(database, { id: '', text: 'GEHEIM', personId: 'hans' })
+  expect(await answers()).toEqual(before)
+  deleteTask(database, task.id)
+  expect(await answers()).toEqual(before)
 })

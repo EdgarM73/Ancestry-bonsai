@@ -40,7 +40,8 @@ function yearAt(date: string | undefined): number {
   return year === undefined ? Infinity : eraOf(date).startsWith('v.') ? -year : year
 }
 
-function compareDates(left: PlaceEntry, right: PlaceEntry): number {
+/** Nach Jahr und Tag; Undatiertes zuletzt. */
+export function compareDates(left: { date?: string }, right: { date?: string }): number {
   const [first, second] = [yearAt(left.date), yearAt(right.date)]
   if (first !== second) return first < second ? -1 : 1
   return Number(!left.date) - Number(!right.date) || dayInYear(left.date) - dayInYear(right.date)

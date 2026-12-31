@@ -17,6 +17,7 @@ export interface KnownPerson {
 
 /** Ein früherer Import: die Originaldatei und welche ihrer Kennungen zu welcher Person wurde. */
 export interface EarlierImport {
+  importId?: string
   text: string
   /** „originalId“ ist die beim Import vergebene Kennung, falls die Person seither zusammengeführt wurde. */
   mapping: Array<{ sourceId: string; personId: string; originalId?: string }>

@@ -1,6 +1,6 @@
 # Ancestry Bonsai mit Docker
 
-Stand: Version 2.9.0. Die Installation mit Anmeldung über Pocket ID läuft als Container auf einem NAS. Die öffentliche [Demo](https://ancestry-demo.akkaya.info) läuft seit dem 30.12.2026 [bei Render](#demo-bei-render), vorher ebenfalls auf dem NAS. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
+Stand: Version 2.10.0. Die Installation mit Anmeldung über Pocket ID läuft als Container auf einem NAS. Die öffentliche [Demo](https://ancestry-demo.akkaya.info) läuft seit dem 30.12.2026 [bei Render](#demo-bei-render), vorher ebenfalls auf dem NAS. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
 
 Mit Docker läuft Ancestry Bonsai auf einem eigenen Server und wird im Browser benutzt. Alle, die sich anmelden dürfen, arbeiten am selben Stammbaum.
 
@@ -157,6 +157,7 @@ Für Verwandte und Bekannte, die ein eigenes Konto bekommen sollen, aber keines 
 - Diese Konten hängen nicht an Gruppen und Anmeldedienst. Wer dort gesperrt wird, bleibt hier angemeldet, bis Sie den Zugang entfernen.
 - **Bearbeiten** zeigt auch private Personen.
 - Mit `GUEST_ORIGIN` führen Einladungen zum Ansehen über diese Adresse, zum Bearbeiten immer über `ORIGIN`. Lässt der Reverse Proxy außen nur bestimmte Pfade zu, muss `/einladung/` dazukommen.
+- **Wer den Link einer offenen Einladung kennt, kann sie annehmen.** Der Reverse Proxy soll `/einladung/` deshalb in kein Protokoll schreiben, bei nginx mit `access_log off;` und `error_log /dev/null crit;`. `compose.swag.yaml` bringt das für `ORIGIN` mit; einen eigenen Eintrag für `GUEST_ORIGIN` ergänzen Sie selbst.
 
 ### KI-Zugang
 
@@ -278,6 +279,8 @@ Der Sensor zeigt den nächsten Jahrestag, sein Attribut `jahrestage` die ganze L
 ## Daten und Updates
 
 Alles liegt im Volume `ancestry-bonsai-data`: `ancestry-bonsai.sqlite` mit dem Stammbaum, `konten.sqlite` mit den Konten, `abgleich` mit den Dateien des Geräteabgleichs, dazu `fotos` mit neuen Fotos aus der Android-App. Nach dem Wiederherstellen einer Sicherung kommt vielleicht `Wiederhergestellte Bilder` hinzu. Das Volume bleibt bei Neustart und Update erhalten. Vor einer Änderung des Datenbankaufbaus legt der Server dort selbst eine Sicherung ab.
+
+**Update auf 2.10.0:** Diese Version stellt die Datenbank um; 2.9.0 startet danach mit diesen Daten nicht mehr. Kopieren Sie vorher bei angehaltenem Server den ganzen Datenordner. Für einen Rückweg brauchen Sie diese Kopie und das alte Image zusammen. Aktualisieren Sie verbundene Geräte [am selben Tag](Installation.md#von-290-oder-älter-umsteigen).
 
 Ein Volume schützt nicht vor einem defekten Datenträger. Sichern Sie es zusätzlich oder setzen Sie `BACKUP_DIR` auf einen eigens eingebundenen Ordner.
 

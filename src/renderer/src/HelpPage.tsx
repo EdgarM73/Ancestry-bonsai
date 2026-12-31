@@ -80,15 +80,30 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
       </Topic>
       <Topic title="Orte">
         <p>„Orte“ über der Personenliste zeigt alle eingetragenen Orte und was dort geschah. „Ähnliche Schreibweise“ weist auf Orte
-          hin, die dasselbe meinen könnten.</p>
+          hin, die dasselbe meinen könnten. Die Suche findet Orte auch unter früheren Namen und über den übergeordneten Ort.</p>
         {editing && <p>„Schreibweise ändern“ vereinheitlicht sie bei allen ausgewählten Einträgen auf einmal. Das lässt sich mit „Rückgängig“
           zurücknehmen, solange der Hinweis dazu sichtbar ist.</p>}
+        {editing && <p>„Angaben bearbeiten“ hält übergeordneten Ort, frühere Namen, Koordinaten und Notizen fest. Kreis und Land
+          lassen sich nacheinander eintragen: beim Dorf den Kreis, beim Kreis das Land.</p>}
       </Topic>
       <Topic title="Lebenslauf und Statistik">
         <p>Der „Lebenslauf“ auf der Seite einer Person ordnet ihre Ereignisse nach der Zeit. Was Angehörige betrifft, steht
           blasser dazwischen. Er erscheint ab drei Einträgen mit Jahr.</p>
         <p>„Statistik“ über der Personenliste zeigt den ganzen Stammbaum in Zahlen. Ein Klick auf einen Nachnamen, einen
           Geburtsort oder ein Jahrzehnt der Geburten öffnet die passende Personenliste.</p>
+      </Topic>
+      <Topic title="Paten, Zeugen und andere Beteiligte">
+        {editing && <p>„Beteiligte hinzufügen“ steht bei jedem Ereignis, auch bei Geburt, Tod und Heirat. Wählen Sie eine Person aus dem Stammbaum
+          oder tragen Sie nur einen Namen ein, dazu die Rolle.</p>}
+        <p>Bei der beteiligten Person steht unter „Beteiligt an Ereignissen“, wo sie dabei war, zum Beispiel „1901 Pate bei der Taufe von Karl
+          Beispiel“. Für die Verwandtschaft zählt das nicht.</p>
+        {place === 'server' && editing && <p>Wer nur ansehen darf, sieht Beteiligte nur, wenn sie einen eigenen Eintrag haben und nicht privat sind.</p>}
+      </Topic>
+      <Topic title="Quellen und Archive">
+        <p>Bei jeder Quelle steht, in welchem Archiv sie liegt und unter welcher Signatur. „Archive“ auf der Seite „Quellen“ zeigt
+          alle Archive; auf der Seite eines Archivs stehen Anschrift, Webadresse und alles, was Sie dort nachsehen können.</p>
+        {editing && <p>Archiv und Signatur tragen Sie im Formular der Quelle ein. Löschen Sie ein Archiv, bleiben seine Quellen erhalten.</p>}
+        {place === 'server' && editing && <p>Wer nur ansehen darf, sieht die Notizen zu Archiven nicht.</p>}
       </Topic>
       <Topic title="Verwandtschaft berechnen">
         <p>„Verwandtschaft berechnen“ oben auf der Seite einer Person sagt, wie sie mit einer zweiten verwandt ist, und zeigt den Weg
@@ -143,11 +158,13 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
         <p>„{inAndroidApp ? 'Liste anzeigen' : 'Liste drucken'}“ auf der Seite einer Person zeigt ihre Vorfahren, ihre
           Nachkommen oder ein Blatt für eine Familie. In der Ahnenliste hat der Vater die doppelte Nummer seines Kindes, die
           Mutter eine mehr. „siehe 12“ heißt, dass die Person bei Nummer 12 ausführlich steht.</p>
-        <p>Notizen und Belege kommen nur mit Häkchen dazu. Sie können private Personen im Text nennen.</p>
+        <p>Notizen, Belege und Beteiligte kommen nur mit Häkchen dazu. Notizen und Belege können private Personen im Text nennen. Private
+          Beteiligte fehlen beim Weglassen und beim Ersetzen.</p>
       </Topic>
       {editing && <Topic title="Gelöschtes zurückholen">
-        <p>Direkt nach dem Löschen hilft „Rückgängig“. Später finden Sie Personen, Quellen, Medien und
-          Belege auf der jeweiligen Seite über „Entfernte Personen“ oder „Gelöschte …“. Gelöschte
+        <p>Direkt nach dem Löschen hilft „Rückgängig“. Später finden Sie Personen, Quellen, Belege, Archive und
+          Medien auf der jeweiligen Seite über „Entfernte Personen“ oder „Gelöschte …“. Ereignisse und Beteiligte stehen über
+          der Personenliste unter „Gelöschte Ereignisse“. Gelöschte
           Beziehungen lassen sich nicht zurückholen.</p>
       </Topic>}
       <>

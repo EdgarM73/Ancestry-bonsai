@@ -1,5 +1,4 @@
 import type Database from 'better-sqlite3'
-import { createHash } from 'node:crypto'
 import { joinTexts, mergePersons } from '../shared/merge-people'
 import { mediaKey } from '../shared/media'
 import { displayName } from '../shared/person-name'
@@ -8,6 +7,10 @@ import { sourceKey } from '../shared/source'
 import { columnsOf, readGroup, syncTables, type SyncRow, type SyncTableName, type SyncValue } from '../shared/sync-fields'
 import type { MergeChoices, MergeResult, Source } from '../shared/types'
 import { unspecifiedType } from './details-db'
+import {
+  activeRows, addedCopies, contentGroups, contentOf, copyId, digestOf, findRow, movedParticipant, readRecord,
+  type ChangedGroup, type Copy, type CopyTable, type MergeRecord, type Owner, type Row
+} from './merged-records'
 import { listPeople, softDeletePerson, updatePerson } from './people-db'
 import { prepared } from './prepared'
 
@@ -17,62 +20,7 @@ import { prepared } from './prepared'
  * Originalen lässt sich der Schritt jederzeit zurücknehmen.
  */
 
-type CopyTable = 'person_names' | 'relationships' | 'events' | 'citations' | 'media_links'
-type Row = SyncRow & { id: string }
-type Owner = { person_id: string | null; relationship_id: string | null }
-
-interface Copy {
-  table: CopyTable
-  id: string
-  /** Der Eintrag, von dem die Kopie stammt. */
-  from: string
-  /** Prüfsumme des Inhalts beim Zusammenführen; weicht sie ab, wurde die Kopie seither geändert. */
-  digest: string
-}
-
-interface ChangedGroup {
-  table: 'people' | 'person_names' | 'relationships'
-  id: string
-  group: string
-  before: SyncValue[]
-  after: SyncValue[]
-}
-
-/** Steht bei der entfernten Person in der Spalte merged_undo. */
-interface MergeRecord {
-  copies: Copy[]
-  changes: ChangedGroup[]
-}
-
-const digestOf = (content: string): string => createHash('sha256').update(content).digest('hex')
-
-/**
- * Auf allen Geräten gleich, damit ein doppelt ausgeführtes Zusammenführen nichts verdoppelt. Die Zuordnung
- * gehört dazu: Angaben einer Partnerschaft können je nach Gerät zu verschiedenen Beziehungen kommen.
- */
-const copyId = (table: CopyTable, from: string, row: SyncRow): string =>
-  `m-${digestOf(JSON.stringify([from, readGroup(table, 'origin', row)])).slice(0, 32)}`
-
 const isSame = (left: unknown, right: unknown): boolean => JSON.stringify(left) === JSON.stringify(right)
-
-function findRow(database: Database.Database, table: SyncTableName, id: string): Row | undefined {
-  return prepared(database, `SELECT * FROM ${table} WHERE id = ?`).get(id) as Row | undefined
-}
-
-function activeRows(database: Database.Database, table: CopyTable, column: string, ownerId: string): Row[] {
-  return prepared(database, `SELECT * FROM ${table} WHERE ${column} = ? AND deleted_at IS NULL ORDER BY rowid`)
-    .all(ownerId) as Row[]
-}
-
-const contentGroups = (table: SyncTableName): string[] =>
-  Object.keys(syncTables[table].groups).filter((group) => group !== 'origin')
-
-const contentOf = (table: SyncTableName, row: SyncRow): SyncValue[][] =>
-  contentGroups(table).map((group) => readGroup(table, group, row))
-
-function readRecord(row: Row): MergeRecord {
-  return row.merged_undo ? JSON.parse(String(row.merged_undo)) as MergeRecord : { copies: [], changes: [] }
-}
 
 /** Beziehungen zusammengeführter Einträge zählen nicht mehr. */
 function isAncestor(database: Database.Database, ancestorId: string, personId: string): boolean {
@@ -143,7 +91,7 @@ class Merger {
   }
 
   private copy(table: CopyTable, source: Row, replaced: Partial<SyncRow>, from = source.id): string {
-    const columns = columnsOf(table)
+    const columns = [...columnsOf(table), ...table === 'portraits' ? ['image'] : []]
     const row: SyncRow = { ...source, ...replaced, deleted_at: null, ...syncTables[table].hasUpdatedAt ? { updated_at: this.now } : {} }
     const id = copyId(table, from, row)
     const existing = findRow(this.database, table, id)
@@ -193,6 +141,10 @@ class Merger {
     const rows = (table: CopyTable, ownerId: string): Row[] => activeRows(this.database, table, column, ownerId)
     const content = (table: CopyTable) => (row: Row): unknown => contentOf(table, row)
     this.copyMissing('events', rows('events', from), rows('events', target), to, content('events'))
+    const participants = rows('participants', from).flatMap((row) =>
+      movedParticipant(row, to, (id) => this.details.get(id)) ?? [])
+    this.copyMissing('participants', participants, rows('participants', target), to, content('participants'))
+    this.moveTasks(column, from, target)
 
     const sourceKeyOf = (id: SyncValue): string => sourceKey(
       prepared(this.database, 'SELECT title, author, publication FROM sources WHERE id = ?').get(id) as Source)
@@ -209,7 +161,31 @@ class Merger {
 
     const mediaKeyOf = (row: Row): string => mediaKey(
       prepared(this.database, 'SELECT title, file FROM media WHERE id = ?').get(row.media_id) as { title: string; file: string })
-    this.copyMissing('media_links', rows('media_links', from), rows('media_links', target), to, mediaKeyOf)
+    const links = rows('media_links', from).map((row): Row => {
+      const detail = row.detail_id === null ? undefined : this.details.get(String(row.detail_id))
+      return {
+        ...row, fact: row.detail_id !== null && !detail ? null : row.fact, detail_id: detail ?? null,
+        citation_id: (row.citation_id !== null && this.details.get(String(row.citation_id))) || null
+      }
+    })
+    this.copyMissing('media_links', links, rows('media_links', target), to, (row) =>
+      [mediaKeyOf(row), readGroup('media_links', 'target', row)])
+  }
+
+  /** Aufgaben werden umgehängt statt kopiert, sonst wäre eine inzwischen erledigte nach dem Trennen doppelt da. */
+  private moveTasks(column: 'person_id' | 'relationship_id', from: string, target: string): void {
+    for (const { id } of prepared(this.database, `SELECT id FROM tasks WHERE ${column} = ? ORDER BY rowid`).all(from) as Row[]) {
+      this.track('tasks', id, () => prepared(this.database, `UPDATE tasks SET ${column} = ?, updated_at = ? WHERE id = ?`)
+        .run(target, this.now, id))
+    }
+  }
+
+  /** Ein vorhandenes Porträt der verbleibenden Person bleibt. */
+  copyPortrait(): void {
+    if (activeRows(this.database, 'portraits', 'person_id', this.keptId).length > 0) return
+    for (const row of activeRows(this.database, 'portraits', 'person_id', this.removed.id)) {
+      this.copy('portraits', row, { person_id: this.keptId })
+    }
   }
 
   copyNames(): void {
@@ -326,6 +302,7 @@ export function mergePeople(
     }
     merger.copyNames()
     merger.copyDetails(removed.id, { person_id: kept.id, relationship_id: null })
+    merger.copyPortrait()
     merger.copyRelationships()
     merger.finish()
     return { personId: kept.id, removedId: removed.id }
@@ -345,7 +322,9 @@ export function undoMerge(database: Database.Database, personId: string): boolea
       throw new Error(`Der Eintrag wurde inzwischen selbst zusammengeführt. Bitte zuerst dies rückgängig machen: ${
         displayName({ firstName: String(kept.first_name), lastName: String(kept.last_name) })}.`)
     }
-    const { copies, changes } = readRecord(removed)
+    const record = readRecord(removed)
+    const copies = [...record.copies, ...addedCopies(database, removed, record)]
+    const { changes } = record
     const now = new Date().toISOString()
     revertChanges(database, changes, now)
     removeCopies(database, copies, now)
@@ -387,19 +366,16 @@ function removeCopies(database: Database.Database, copies: Copy[], now: string):
     prepared(database, `UPDATE ${table} SET deleted_at = ?${syncTables[table].hasUpdatedAt ? ', updated_at = ?' : ''} WHERE id = ?`)
       .run(now, ...syncTables[table].hasUpdatedAt ? [now] : [], id)
   }
-  copies.filter(({ table }) => table !== 'relationships').forEach(remove)
+  copies.filter(({ table }) => table !== 'relationships' && table !== 'events').forEach(remove)
+  // Ein Ereignis, zu dem seither Beteiligte hinzukamen, bleibt mit ihnen bestehen.
+  copies.filter(({ table, id }) => table === 'events' && prepared(database,
+    'SELECT 1 FROM participants WHERE detail_id = ? AND deleted_at IS NULL').get(id) === undefined).forEach(remove)
   // Eine Partnerschaft, zu der seither etwas hinzukam, bleibt mit diesen Angaben bestehen.
   copies.filter(({ table, id }) => table === 'relationships' && prepared(database, `
     SELECT 1 FROM events WHERE relationship_id = @id AND deleted_at IS NULL
     UNION ALL SELECT 1 FROM citations WHERE relationship_id = @id AND deleted_at IS NULL
     UNION ALL SELECT 1 FROM media_links WHERE relationship_id = @id AND deleted_at IS NULL
+    UNION ALL SELECT 1 FROM participants WHERE relationship_id = @id AND deleted_at IS NULL
+    UNION ALL SELECT 1 FROM tasks WHERE relationship_id = @id AND deleted_at IS NULL
   `).get({ id }) === undefined).forEach(remove)
-}
-
-/** Woher die Kopien aller geltenden Zusammenführungen stammen. */
-export function listCopyOrigins(database: Database.Database): Map<string, string> {
-  const rows = database.prepare(
-    'SELECT merged_undo FROM people WHERE merged_into IS NOT NULL AND deleted_at IS NOT NULL'
-  ).all() as Row[]
-  return new Map(rows.flatMap((row) => readRecord(row).copies.map(({ id, from }) => [id, from] as const)))
 }

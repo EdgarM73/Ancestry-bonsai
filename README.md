@@ -4,7 +4,7 @@ Ancestry Bonsai ist eine lokale Desktop-Anwendung für übersichtliche Stammbäu
 
 ## Aktueller Stand
 
-Aktuell ist Version 2.9.0. Neu sind Listen und Familienblatt zum Drucken, ein Fächer der Ahnen, Lebenslauf, Statistik, speicherbare Filter und ein Ortsverzeichnis; ein fertiges Mac-Paket gibt es nur für 2.1.0 ([Versionshinweise](docs/Versionshinweise-2.9.0.md)). Version 2.8.0 brachte die Berechnung, wie zwei Personen verwandt sind ([Versionshinweise](docs/Versionshinweise-2.8.0.md)). Version 2.7.0 brachte das Kennzeichnen mehrerer Personen als privat in einem Schritt ([Versionshinweise](docs/Versionshinweise-2.7.0.md)). Version 2.6.0 brachte Bilder in der Sicherung, die Suche nach ähnlich geschriebenen Namen, eine Prüfung des ganzen Bestands und auf dem Server Jahrestage für Home Assistant und Kalender ([Versionshinweise](docs/Versionshinweise-2.6.0.md)). Version 2.5.0 brachte das Drucken des Stammbaums, auch als PDF, und Hilfen beim Eintragen von Personen ([Versionshinweise](docs/Versionshinweise-2.5.0.md)). Version 2.3.0 brachte eine App für Android, Einladungen per QR-Code, einen KI-Zugang auf dem Server und eine Übersicht in den Einstellungen ([Versionshinweise](docs/Versionshinweise-2.3.0.md)). Version 2.2.0 brachte Rollen auf dem Server und einen Lesezugang mit Passwort für Verwandte ohne Konto ([Versionshinweise](docs/Versionshinweise-2.2.0.md)). Version 2.1.0 brachte den Betrieb auf einem eigenen Server mit Docker und den KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
+Aktuell ist Version 2.10.0. Neu sind Paten, Zeugen und andere Beteiligte, Archive mit Signaturen und Angaben zu Orten. Sie stellt die Datenbank um; ältere Versionen können den Stammbaum danach nicht mehr öffnen. Ein fertiges Mac-Paket gibt es nur für 2.1.0 ([Versionshinweise](docs/Versionshinweise-2.10.0.md)). Version 2.9.0 brachte Listen und Familienblatt zum Drucken, einen Fächer der Ahnen, Lebenslauf, Statistik, speicherbare Filter und ein Ortsverzeichnis ([Versionshinweise](docs/Versionshinweise-2.9.0.md)). Version 2.8.0 brachte die Berechnung, wie zwei Personen verwandt sind ([Versionshinweise](docs/Versionshinweise-2.8.0.md)). Version 2.7.0 brachte das Kennzeichnen mehrerer Personen als privat in einem Schritt ([Versionshinweise](docs/Versionshinweise-2.7.0.md)). Version 2.6.0 brachte Bilder in der Sicherung, die Suche nach ähnlich geschriebenen Namen, eine Prüfung des ganzen Bestands und auf dem Server Jahrestage für Home Assistant und Kalender ([Versionshinweise](docs/Versionshinweise-2.6.0.md)). Version 2.5.0 brachte das Drucken des Stammbaums, auch als PDF, und Hilfen beim Eintragen von Personen ([Versionshinweise](docs/Versionshinweise-2.5.0.md)). Version 2.3.0 brachte eine App für Android, Einladungen per QR-Code, einen KI-Zugang auf dem Server und eine Übersicht in den Einstellungen ([Versionshinweise](docs/Versionshinweise-2.3.0.md)). Version 2.2.0 brachte Rollen auf dem Server und einen Lesezugang mit Passwort für Verwandte ohne Konto ([Versionshinweise](docs/Versionshinweise-2.2.0.md)). Version 2.1.0 brachte den Betrieb auf einem eigenen Server mit Docker und den KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
 
 - lokale SQLite-Persistenz
 - eigene Seiten für Stammbaum, Personen, Beziehungen, Quellen, Medien, Import und Export, Sicherung, Einstellungen und Hilfe
@@ -15,7 +15,9 @@ Aktuell ist Version 2.9.0. Neu sind Listen und Familienblatt zum Drucken, ein F�
 - KI-Zugang auf dem Server: Claude im Web, auf dem Handy und andere Programme suchen und lesen nach einer Bestätigung im Browser ([Einrichtung](docs/Docker.md#ki-zugang))
 - Lesezugänge auf dem Server: Home Assistant, Skripte und Kalender zeigen die nächsten Geburtstage, Todestage und Hochzeitstage ([Einrichtung](docs/Docker.md#lesezugänge-für-programme))
 - eine Personenliste mit Sortierung, seitenweiser Anzeige und speicherbaren Filtern, auch nach Lücken und Belegen, sowie eine Detailseite je Person
-- ein Ortsverzeichnis, das ähnliche Schreibweisen zeigt und auf einmal vereinheitlicht
+- Paten, Zeugen und andere Beteiligte an jedem Ereignis, mit Rückverweis bei der beteiligten Person
+- Archive und Signaturen zu jeder Quelle, mit einer Seite je Archiv
+- ein Ortsverzeichnis, das ähnliche Schreibweisen zeigt und auf einmal vereinheitlicht, mit übergeordnetem Ort, früheren Namen, Koordinaten und Notizen
 - Anlegen, Bearbeiten, Löschen und Wiederherstellen von Personen, Quellen, Belegen und Medien, auch später über eigene Listen
 - Genauigkeit von Ortsangaben („ungefähr“ oder „unsicher“) bei allen Ereignissen
 - frei wählbaren Datenordner in den Einstellungen (nicht bei der portablen Version)
@@ -39,8 +41,7 @@ Aktuell ist Version 2.9.0. Neu sind Listen und Familienblatt zum Drucken, ein F�
 - Paket-Skripte für Windows, Linux und macOS sowie eine [Installationsanleitung](docs/Installation.md) für alle drei Systeme
 
 Noch nicht vollständig implementiert oder nachgewiesen sind unter anderem
-die Anzeige von Archiven und Zeugen
-und die produktive Signierung der Pakete.
+die produktive Signierung der Pakete.
 Die vorbereitete Web-/Mobilvariante ist nicht funktionsgleich mit der
 Desktopversion und noch nicht für die Veröffentlichung geeignet: Geräteabgleich und die Anzeige von
 Bildern fehlen dort, und die Angaben liegen nur im Speicher des Browsers. Import, Export und Sicherung
@@ -111,14 +112,14 @@ Ein in den Einstellungen gewählter Datenordner steht in `speicherort.json` im B
 
 Der Import übernimmt alle Namen einer Person mit Art, Spitz- und Rufnamen, Geschlecht, Geburt, Tod,
 Heirat und Scheidung, weitere Ereignisse und Merkmale wie Bestattung, Beruf oder Wohnort
-(jeweils Datum, Ort und Beschreibung), Notizen sowie Familienbeziehungen. Namenszusätze wie
-„von“ und Zeugen eines Ereignisses zeigt die App nicht an, gibt sie beim Export aber weiter.
+(jeweils Datum, Ort und Beschreibung), Notizen sowie Familienbeziehungen. Paten, Zeugen und andere
+Beteiligte erscheinen bei ihrem Ereignis. Namenszusätze wie „von“ zeigt die App nicht an, gibt sie beim Export aber weiter.
 Mehrere Notizen einer Person werden zu einem Text zusammengefasst; Notizen zu Orten
 werden nicht übernommen. Quellen erscheinen in einer eigenen Liste, ihre Belege mit Fundstelle
 und Verlässlichkeit bei der jeweiligen Person oder Partnerschaft. Beides lässt
 sich dort anlegen, ändern und löschen; eine umbenannte Quelle wird beim erneuten Import
 wiedererkannt. Von Medien werden Titel, Notiz und Dateipfad übernommen, die Dateien selbst bleiben an ihrem
-Ort. Archive zeigt die App nicht an. Der bestätigte
+Ort. Von mehreren Archiven einer Quelle zeigt die App das erste an. Der bestätigte
 Originalinhalt wird zusätzlich unverändert in SQLite gespeichert; beim Export ergänzt die App daraus,
 was sie selbst nicht kennt. Sterbedaten, Heirat,
 Scheidung, weitere Namen und Ereignisse, Beschreibungen, Notizen, Quellen, Medien und Rufnamen aus früheren Importen trägt die Anwendung beim ersten Start nach der
@@ -143,7 +144,7 @@ gelöschte Personen werden bei einem erneuten Import wieder angelegt.
 
 Statt des ganzen Stammbaums lässt sich ein Zweig exportieren: eine Person mit ihren Vorfahren oder mit ihren Nachkommen, deren Partnern und den anderen Elternteilen der Kinder.
 
-Angaben aus importierten Dateien, die die App nicht anzeigt, etwa Zeugen, Namenszusätze, Koordinaten, Archive oder eigene Kürzel anderer Programme, werden an die zugehörige Person, Familie, Quelle oder das Ereignis angehängt, solange es diese in der App noch gibt. Verweise werden auf die neuen Kennungen umgeschrieben; Verweise auf nicht enthaltene oder geschützte Personen entfallen samt ihrem Text. Kopfdaten und Änderungszeitpunkte des anderen Programms werden nicht übernommen. Zwischen GEDCOM 7.0 und 5.5.1 lässt sich nicht alles übersetzen. Was fehlen würde, auch der Beziehungsstatus „Beendet“ ohne Scheidung, zeigt die App vorher an und exportiert erst nach einer Bestätigung. Ohne eigene Meldung entfällt nur der Status „Aktiv“.
+Angaben aus importierten Dateien, die die App nicht anzeigt, etwa Namenszusätze, weitere Archive einer Quelle oder eigene Kürzel anderer Programme, werden an die zugehörige Person, Familie, Quelle oder das Ereignis angehängt, solange es diese in der App noch gibt. Verweise werden auf die neuen Kennungen umgeschrieben; Verweise auf nicht enthaltene oder geschützte Personen entfallen samt ihrem Text. Kopfdaten und Änderungszeitpunkte des anderen Programms werden nicht übernommen. Zwischen GEDCOM 7.0 und 5.5.1 lässt sich nicht alles übersetzen. Was fehlen würde, auch der Beziehungsstatus „Beendet“ ohne Scheidung, zeigt die App vorher an und exportiert erst nach einer Bestätigung. Ohne eigene Meldung entfällt nur der Status „Aktiv“.
 
 Die Datei enthält personenbezogene Daten unverschlüsselt. Für eine vollständige Sicherung die Funktion **Sicherung** verwenden.
 

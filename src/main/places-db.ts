@@ -1,5 +1,6 @@
 import type Database from 'better-sqlite3'
 import type { PlaceChange, PlaceKind } from '../shared/places'
+import { copyPlaceDetails } from './research-db'
 
 const columns: Record<PlaceKind, [table: string, column: string]> = {
   birth: ['people', 'birth_place'],
@@ -20,6 +21,11 @@ export function renamePlaces(database: Database.Database, changes: PlaceChange[]
   const updates = Object.fromEntries(Object.entries(columns).map(([kind, [table, column]]) => [kind, database.prepare(
     `UPDATE ${table} SET ${column} = ?, updated_at = ? WHERE id = ? AND ${column} = ? AND deleted_at IS NULL`
   )]))
-  return database.transaction(() => changes.filter(({ kind, id, from, to }) =>
-    from !== to && updates[kind].run(to, now, id, from).changes === 1))()
+  return database.transaction(() => {
+    const done = changes.filter(({ kind, id, from, to }) => from !== to && updates[kind].run(to, now, id, from).changes === 1)
+    for (const [from, to] of new Map(done.map(({ from, to }) => [JSON.stringify([from, to]), [from, to] as const])).values()) {
+      copyPlaceDetails(database, from, to)
+    }
+    return done
+  })()
 }

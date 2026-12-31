@@ -1,8 +1,9 @@
-import { describeEvent, describeName, hasValue, nameTypeLabels } from '../../shared/details'
+import { describeEvent, describeName, eventLabel, hasValue, nameTypeLabels } from '../../shared/details'
 import type { FurtherEvent, Person, PersonName } from '../../shared/types'
 import { DateField } from './DateField'
 import { PlaceAccuracyField } from './LifeEventFields'
 import { NotesField } from './Notes'
+import { EventLine } from './Participants'
 import { PlaceInput } from './PlaceInput'
 
 interface NameTypeFieldProps {
@@ -127,7 +128,8 @@ export function EventsField({ items, labels, onChange }: EventsFieldProps) {
 
 /** Weitere Namen und Ereignisse in der Personen- und Beziehungsliste. */
 export function DetailLines(
-  { callName, nickname, names = [], events = [] }: Pick<Person, 'callName' | 'nickname' | 'names' | 'events'>
+  { owner, callName, nickname, names = [], events = [] }:
+    Pick<Person, 'callName' | 'nickname' | 'names' | 'events'> & { owner: { personId: string } | { relationshipId: string } }
 ) {
   return (
     <>
@@ -135,9 +137,10 @@ export function DetailLines(
       {nickname && <div className="hint">Spitzname: {nickname}</div>}
       {names.map((name) => <div key={name.id} className="hint">{describeName(name)}</div>)}
       {events.map((event) => (
-        <div key={event.id} className="hint multiline">
+        <EventLine key={event.id} event={{ ...owner, fact: 'event', detailId: event.id }} type={event.type}
+          label={eventLabel(event)} className="hint multiline">
           {[describeEvent(event), event.notes].filter(Boolean).join('\n')}
-        </div>
+        </EventLine>
       ))}
     </>
   )

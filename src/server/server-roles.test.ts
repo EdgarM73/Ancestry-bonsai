@@ -21,7 +21,8 @@ const adminOnly = [
 ]
 
 const viewerAllowed = [
-  'ai:remove', 'ai:status', 'media:list', 'media:preview', 'people:list', 'relationships:list', 'session:end', 'session:info', 'settings:get',
+  'ai:remove', 'ai:status', 'media:list', 'media:preview', 'participants:list', 'people:list', 'places:list-details',
+  'portraits:list', 'relationships:list', 'repositories:list', 'session:end', 'session:info', 'settings:get',
   'settings:save', 'sources:list', 'tree:revision'
 ]
 

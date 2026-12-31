@@ -16,6 +16,7 @@ import { MatchNotice, MatchPanel } from './MatchPanel'
 import { MatchDataPage } from './MatchDataPage'
 import { MatchesPage } from './MatchesPage'
 import { MergePage } from './MergePage'
+import { groupByEvent, ParticipantsContext } from './Participants'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
 import { PersonSearch } from './PersonSearch'
@@ -25,6 +26,7 @@ import { renamedMessage } from './place-texts'
 import { PrintPage } from './PrintPage'
 import { RelationshipPanel } from './RelationshipPanel'
 import { initialRelationshipList, RelationshipsPage } from './RelationshipsPage'
+import { RepositoriesPage, RepositoryPage } from './Repositories'
 import { SettingsPage } from './SettingsPage'
 import { ExportDefaultsPanel, LogPanel, StoragePanel } from './SettingsPanels'
 import { sectionGroups, sectionTitle, type SettingsSection } from './settings-sections'
@@ -54,16 +56,19 @@ import { formatLifeDates } from '../../shared/life-event'
 import { displayName, listName } from '../../shared/person-name'
 import { emptyFilter, findPeople } from '../../shared/person-filter'
 import type { PersonFilter } from '../../shared/person-filter'
+import { withParents } from '../../shared/place-details'
 import { countHiddenAt, listPlaces, type PlaceChange } from '../../shared/places'
 import { relationshipLabels, samePair } from '../../shared/relationship'
 import { applyChanges, defaultSettings } from '../../shared/settings'
 import type {
-  AppSettings, Citation, DeletedPerson, DeletedRecord, MediaLink, MediaRecords, MergeChoices, Person, Relationship,
-  SavedFilter, SourceRecords, SyncStatus
+  AppSettings, Citation, DeletedPerson, DeletedRecord, MediaLink, MediaRecords, MergeChoices, Participant, Person, PlaceDetails, Relationship,
+  Repository, SavedFilter, SourceRecords, SyncStatus
 } from '../../shared/types'
 
 type MenuPage =
   'tree' | 'people' | 'relationships' | 'sources' | 'media' | 'transfer' | 'backup' | 'settings' | 'help'
+
+type DeletedList = 'people' | 'events' | 'sources' | 'repositories' | 'media'
 
 type View =
   | { page: Exclude<MenuPage, 'settings'> }
@@ -74,10 +79,12 @@ type View =
   | { page: 'statistics' }
   | { page: 'places' }
   | { page: 'place'; name: string }
+  | { page: 'repositories' }
+  | { page: 'repository'; repositoryId: string }
   | { page: 'conflicts' }
   | { page: 'matches' }
   | { page: 'match-data'; planned: boolean }
-  | { page: 'deleted'; of: 'people' | 'sources' | 'media' }
+  | { page: 'deleted'; of: DeletedList }
   | { page: 'person'; personId: string }
   /** Ohne Kennung zum Anlegen. */
   | { page: 'person-form'; personId?: string }
@@ -105,7 +112,34 @@ type Undo = {
   message: string
 }
 
-const recordLabels: Record<DeletedRecord['kind'], string> = { source: 'Quelle', citation: 'Beleg', media: 'Medium' }
+const recordLabels: Record<DeletedRecord['kind'], string> = {
+  event: 'Ereignis', participant: 'Beteiligte Person', repository: 'Archiv', task: 'Aufgabe',
+  source: 'Quelle', citation: 'Beleg', media: 'Medium'
+}
+
+const isSourceRecord = (kind: DeletedRecord['kind']): boolean => kind === 'source' || kind === 'citation'
+const isEventRecord = (kind: DeletedRecord['kind']): boolean => kind === 'event' || kind === 'participant'
+
+const deletedTexts: Record<Exclude<DeletedList, 'people'>, {
+  title: string; hint: string; includes: (kind: DeletedRecord['kind']) => boolean
+}> = {
+  events: {
+    title: 'Gelöschte Ereignisse und Beteiligte', includes: isEventRecord,
+    hint: 'Mit einem Ereignis kehren auch die Beteiligten zurück, die mit ihm gelöscht wurden.'
+  },
+  sources: {
+    title: 'Gelöschte Quellen und Belege', includes: isSourceRecord,
+    hint: 'Mit einer Quelle kehren auch die Belege zurück, die mit ihr gelöscht wurden.'
+  },
+  repositories: {
+    title: 'Gelöschte Archive', includes: (kind) => kind === 'repository',
+    hint: 'Nach dem Wiederherstellen nennen seine Quellen das Archiv wieder.'
+  },
+  media: {
+    title: 'Gelöschte Medien', includes: (kind) => kind === 'media',
+    hint: 'Beim Wiederherstellen kehren auch die Zuordnungen des Mediums zurück.'
+  }
+}
 
 const menu: Array<{ page: MenuPage; label: string }> = [
   { page: 'tree', label: 'Stammbaum' },
@@ -134,12 +168,16 @@ interface AllRecords {
   relationships: Relationship[]
   sourceRecords: SourceRecords
   mediaRecords: MediaRecords
+  participants: Participant[]
+  repositories: Repository[]
+  /** Auch mit ausgeblendeten privaten Personen vollständig: Ein Formular darf keinen unsichtbaren Verweis löschen. */
+  placeDetails: PlaceDetails[]
   deletedPeople: DeletedPerson[]
   deletedRecords: DeletedRecord[]
 }
 
 const noRecords: AllRecords = {
-  people: [], relationships: [], deletedPeople: [], deletedRecords: [],
+  people: [], relationships: [], participants: [], repositories: [], placeDetails: [], deletedPeople: [], deletedRecords: [],
   sourceRecords: { sources: [], citations: [] }, mediaRecords: { media: [], links: [] }
 }
 
@@ -154,22 +192,33 @@ function withoutPrivate(records: AllRecords): AllRecords {
     ids.has(entry.personId ?? entry.relationshipId ?? '')
   const { sourceRecords, mediaRecords } = records
   const citations = sourceRecords.citations.filter(isShown)
-  const links = mediaRecords.links.filter(isShown)
   const keep = <T extends { id: string }>(entries: T[], shown: string[], all: string[]): T[] => {
     const [shownIds, allIds] = [new Set(shown), new Set(all)]
     return entries.filter(({ id }) => shownIds.has(id) || !allIds.has(id))
   }
+  const sources = keep(sourceRecords.sources, citations.map((entry) => entry.sourceId),
+    sourceRecords.citations.map((entry) => entry.sourceId))
+  // Ein Bild an einer Quelle bleibt nur, wenn es nicht zugleich allein zu privaten Personen gehört.
+  const owned = new Set(mediaRecords.links.filter(({ sourceId }) => !sourceId).map(({ mediaId }) => mediaId))
+  const shown = new Set(mediaRecords.links.filter(isShown).map(({ mediaId }) => mediaId))
+  const shownSources = new Set(sources.map(({ id }) => id))
+  const links = mediaRecords.links.filter((link) => link.sourceId
+    ? shownSources.has(link.sourceId) && (shown.has(link.mediaId) || !owned.has(link.mediaId)) : isShown(link))
   return {
     people,
     relationships,
+    participants: records.participants.filter((entry) => isShown(entry) && (!entry.participantId || ids.has(entry.participantId))),
     deletedPeople: records.deletedPeople.filter((person) => !person.private),
-    deletedRecords: records.deletedRecords.filter(({ owners }) =>
-      owners.length === 0 || owners.some((owner) => ids.has(owner))),
+    // Der Titel eines Beteiligten nennt eine zweite Person.
+    deletedRecords: records.deletedRecords.filter(({ kind, owners }) => kind === 'participant'
+      ? owners.every((owner) => ids.has(owner)) : owners.length === 0 || owners.some((owner) => ids.has(owner))),
     sourceRecords: {
-      sources: keep(sourceRecords.sources, citations.map((entry) => entry.sourceId),
-        sourceRecords.citations.map((entry) => entry.sourceId)),
+      sources,
       citations
     },
+    repositories: keep(records.repositories, sources.flatMap(({ repositoryId }) => repositoryId ?? []),
+      sourceRecords.sources.flatMap(({ repositoryId }) => repositoryId ?? [])),
+    placeDetails: records.placeDetails,
     mediaRecords: {
       ...mediaRecords,
       media: keep(mediaRecords.media, links.map((entry) => entry.mediaId), mediaRecords.links.map((entry) => entry.mediaId)),
@@ -191,7 +240,7 @@ function groupByOwner<T extends { personId?: string; relationshipId?: string }>(
 export function App({ session }: { session?: Session }) {
   const [records, setRecords] = useState<AllRecords>(noRecords)
   const [settings, setSettings] = useState(defaultSettings)
-  const { people, relationships, sourceRecords, mediaRecords, deletedPeople, deletedRecords } = useMemo(
+  const { people, relationships, sourceRecords, mediaRecords, participants, repositories, placeDetails, deletedPeople, deletedRecords } = useMemo(
     () => settings.hidePrivate ? withoutPrivate(records) : records, [records, settings.hidePrivate])
   const hiddenCount = records.people.length - people.length
   const [loading, setLoading] = useState(true)
@@ -240,7 +289,8 @@ export function App({ session }: { session?: Session }) {
   const previousView = useRef(view)
   const activeMenu: MenuPage = ['person', 'person-form', 'merge', 'check', 'statistics', 'places', 'place', 'kinship', 'list'].includes(view.page) ? 'people'
     : view.page === 'print' ? 'tree'
-    : view.page === 'deleted' ? view.of
+    : view.page === 'deleted' ? view.of === 'events' ? 'people' : view.of === 'repositories' ? 'sources' : view.of
+    : ['repositories', 'repository'].includes(view.page) ? 'sources'
     : ['conflicts', 'matches', 'match-data'].includes(view.page) ? 'settings' : view.page === 'relationship-form' ? 'relationships' : view.page as MenuPage
 
   useEffect(() => {
@@ -296,13 +346,15 @@ export function App({ session }: { session?: Session }) {
 
   const citationsByOwner = useMemo(() => groupByOwner<Citation>(sourceRecords.citations), [sourceRecords])
   const mediaByOwner = useMemo(() => groupByOwner<MediaLink>(mediaRecords.links), [mediaRecords])
+  const participantsByEvent = useMemo(() => groupByEvent(participants), [participants])
 
   const filterRecords = useMemo(() => ({
     citations: sourceRecords.citations, links: mediaRecords.links, media: mediaRecords.media, allRelationships: records.relationships
   }), [sourceRecords, mediaRecords, records.relationships])
 
   const needsPlaces = ['places', 'place', 'person-form', 'relationship-form'].includes(view.page)
-  const places = useMemo(() => needsPlaces ? listPlaces(people, relationships) : [], [needsPlaces, people, relationships])
+  const places = useMemo(() => needsPlaces ? withParents(listPlaces(people, relationships), placeDetails) : [],
+    [needsPlaces, people, relationships, placeDetails])
   const openPlace = view.page === 'place' ? view.name : undefined
   const hiddenAtPlace = useMemo(() => openPlace !== undefined && settings.hidePrivate
     ? countHiddenAt(openPlace, places, records.people, records.relationships) : 0, [openPlace, settings.hidePrivate, places, records])
@@ -310,16 +362,21 @@ export function App({ session }: { session?: Session }) {
 
   async function refresh() {
     const count = ++refreshCount.current
-    const [people, relationships, sourceRecords, mediaRecords, deletedPeople, deletedRecords] = await Promise.all([
+    const [people, relationships, sourceRecords, mediaRecords, participants, repositories, placeDetails, deletedPeople, deletedRecords] = await Promise.all([
       window.api.listPeople(),
       window.api.listRelationships(),
       window.api.listSources(),
       window.api.listMedia(),
+      window.api.listParticipants(),
+      window.api.listRepositories(),
+      window.api.listPlaceDetails(),
       isEditor ? window.api.listDeletedPeople() : [],
       isEditor ? window.api.listDeletedRecords() : []
     ])
     // Ein späterer Aufruf hat neuere Angaben, auch wenn er früher fertig war.
-    if (count === refreshCount.current) setRecords({ people, relationships, sourceRecords, mediaRecords, deletedPeople, deletedRecords })
+    if (count === refreshCount.current) {
+      setRecords({ people, relationships, sourceRecords, mediaRecords, participants, repositories, placeDetails, deletedPeople, deletedRecords })
+    }
   }
 
   /** Übernimmt die gespeicherten Vorgaben auch in die gerade gezeigten Listen. */
@@ -375,17 +432,30 @@ export function App({ session }: { session?: Session }) {
   }
 
   async function sourcesChanged(message: string, deleted?: Pick<DeletedRecord, 'kind' | 'id'>) {
-    const [sourceRecords, deletedRecords] = await Promise.all([
-      window.api.listSources(), window.api.listDeletedRecords()
+    const [sourceRecords, repositories, deletedRecords] = await Promise.all([
+      window.api.listSources(), window.api.listRepositories(), window.api.listDeletedRecords()
     ])
-    setRecords((current) => ({ ...current, sourceRecords, deletedRecords }))
+    setRecords((current) => ({ ...current, sourceRecords, repositories, deletedRecords }))
     if (deleted) setUndo({ ...deleted, message })
+    setStatus(message)
+  }
+
+  async function placesChanged(message: string) {
+    const placeDetails = await window.api.listPlaceDetails()
+    setRecords((current) => ({ ...current, placeDetails }))
     setStatus(message)
   }
 
   async function mediaChanged(message: string, deleted?: Pick<DeletedRecord, 'kind' | 'id'>) {
     const [mediaRecords, deletedRecords] = await Promise.all([window.api.listMedia(), window.api.listDeletedRecords()])
     setRecords((current) => ({ ...current, mediaRecords, deletedRecords }))
+    if (deleted) setUndo({ ...deleted, message })
+    setStatus(message)
+  }
+
+  async function participantsChanged(message: string, deleted?: Pick<DeletedRecord, 'kind' | 'id'>) {
+    const [participants, deletedRecords] = await Promise.all([window.api.listParticipants(), window.api.listDeletedRecords()])
+    setRecords((current) => ({ ...current, participants, deletedRecords }))
     if (deleted) setUndo({ ...deleted, message })
     setStatus(message)
   }
@@ -514,6 +584,24 @@ export function App({ session }: { session?: Session }) {
     })
   }
 
+  async function deleteRepository({ id, name }: Repository) {
+    // Die Zahl nennt auch Quellen ausgeblendeter Personen.
+    const count = records.sourceRecords.sources.filter(({ repositoryId }) => repositoryId === id).length
+    const consequence = count === 0 ? '' : ` ${count === 1 ? 'Seine Quelle bleibt erhalten, nennt'
+      : `Seine ${count} Quellen bleiben erhalten, nennen`} es aber nicht mehr.`
+    if (!window.confirm(`Archiv „${name}“ wirklich löschen?${consequence}`)) return
+    try {
+      await window.api.deleteRepository(id)
+      setHistory((entries) => {
+        const remaining = entries.filter(({ view }) => view.page !== 'repository' || view.repositoryId !== id)
+        return remaining.length > 0 ? remaining : [{ view: { page: 'repositories' }, scroll: 0 }]
+      })
+      await sourcesChanged('Archiv gelöscht', { kind: 'repository', id })
+    } catch (error) {
+      setStatus(`Archiv konnte nicht gelöscht werden: ${errorMessage(error)}`)
+    }
+  }
+
   async function mergePeople(first: Person, second: Person, choices: MergeChoices) {
     try {
       const { personId, removedId } = await window.api.mergePeople(first.id, second.id, choices)
@@ -603,7 +691,7 @@ export function App({ session }: { session?: Session }) {
     }
   }
 
-  function renderDeleted(of: 'people' | 'sources' | 'media') {
+  function renderDeleted(of: DeletedList) {
     if (of === 'people') {
       return (
         <DeletedPage key={of} title="Entfernte Personen"
@@ -630,13 +718,13 @@ export function App({ session }: { session?: Session }) {
       return names.join(' und ') || undefined
     }
     return (
-      <DeletedPage key={of} title={of === 'media' ? 'Gelöschte Medien' : 'Gelöschte Quellen und Belege'}
-        hint={of === 'media' ? 'Beim Wiederherstellen kehren auch die Zuordnungen des Mediums zurück.'
-          : 'Mit einer Quelle kehren auch die Belege zurück, die mit ihr gelöscht wurden.'}
-        items={deletedRecords.filter(({ kind }) => (kind === 'media') === (of === 'media')).map((record) => ({
+      <DeletedPage key={of} title={deletedTexts[of].title} hint={deletedTexts[of].hint}
+        items={deletedRecords.filter(({ kind }) => deletedTexts[of].includes(kind)).map((record) => ({
           id: record.id, name: `${record.kind === 'citation' ? 'Beleg für ' : ''}${record.title}`,
           deletedAt: record.deletedAt,
-          detail: [record.detail, ...record.kind === 'source' ? [] : record.owners.map(nameOf)].filter(Boolean).join(' · '),
+          // Bei Beteiligten steht hinter dem Besitzer des Ereignisses noch die beteiligte Person selbst.
+          detail: [record.detail, ...record.kind === 'source' ? []
+            : (record.kind === 'participant' ? record.owners.slice(0, 1) : record.owners).map(nameOf)].filter(Boolean).join(' · '),
           onRestore: () => restore(record.kind, record.id, `${recordLabels[record.kind]} wiederhergestellt`)
         }))} />
     )
@@ -786,6 +874,8 @@ export function App({ session }: { session?: Session }) {
           <PeoplePage people={people} relationships={relationships} records={filterRecords} state={peopleList} onState={setPeopleList}
             onOpen={openPerson} onCreate={() => open({ page: 'person-form' })}
             deletedCount={deletedPeople.length} onShowDeleted={() => open({ page: 'deleted', of: 'people' })}
+            deletedEventCount={deletedRecords.filter(({ kind }) => isEventRecord(kind)).length}
+            onShowDeletedEvents={() => open({ page: 'deleted', of: 'events' })}
             onCheck={() => open({ page: 'check' })} onStatistics={() => open({ page: 'statistics' })}
             onPlaces={() => open({ page: 'places' })}
             savedFilters={settings.savedFilters} onSaveFilters={session?.guest ? undefined : changeSavedFilters} />
@@ -833,12 +923,12 @@ export function App({ session }: { session?: Session }) {
       case 'statistics':
         return <StatisticsPage people={people} relationships={relationships} records={sourceRecords} onShowPeople={showPeople} />
       case 'places':
-        return <PlacesPage places={places} state={placeList} onState={setPlaceList} onOpen={(name) => open({ page: 'place', name })} />
+        return <PlacesPage places={places} details={placeDetails} state={placeList} onState={setPlaceList} onOpen={(name) => open({ page: 'place', name })} />
       case 'place':
         return (
-          <PlacePage key={view.name} name={view.name} places={places} hiddenCount={hiddenAtPlace}
+          <PlacePage key={view.name} name={view.name} places={places} details={placeDetails} hiddenCount={hiddenAtPlace}
             syncing={sync.status !== null && sync.status.state !== 'off'}
-            onOpen={(name) => open({ page: 'place', name })} onOpenPerson={openPerson} onRename={renamePlaces} />
+            onOpen={(name) => open({ page: 'place', name })} onOpenPerson={openPerson} onRename={renamePlaces} onChanged={placesChanged} />
         )
       case 'kinship':
         return (
@@ -847,7 +937,7 @@ export function App({ session }: { session?: Session }) {
         )
       case 'list':
         return (
-          <ListPage people={people} relationships={relationships} records={sourceRecords} personId={view.personId}
+          <ListPage people={people} relationships={relationships} records={sourceRecords} participants={participants} personId={view.personId}
             onSelect={(personId) => replaceView({ page: 'list', personId })} settings={settings} canPrint={!inAndroidApp}
             desktop={desktopPrinter} onStatus={setStatus} />
         )
@@ -882,10 +972,27 @@ export function App({ session }: { session?: Session }) {
         // Beim Löschen zählen auch die Belege ausgeblendeter Personen.
         return (
           <SourceList sources={sourceRecords.sources} citations={records.sourceRecords.citations}
-            deletedCount={deletedRecords.filter(({ kind }) => kind !== 'media').length}
+            deletedCount={deletedRecords.filter(({ kind }) => isSourceRecord(kind)).length}
             onShowDeleted={() => open({ page: 'deleted', of: 'sources' })}
+            repositories={repositories} onOpenRepository={(repositoryId) => open({ page: 'repository', repositoryId })}
+            onShowRepositories={() => open({ page: 'repositories' })}
             onChanged={sourcesChanged} onError={setStatus} />
         )
+      case 'repositories':
+        return (
+          <RepositoriesPage repositories={repositories} sources={sourceRecords.sources}
+            deletedCount={deletedRecords.filter(({ kind }) => kind === 'repository').length}
+            onShowDeleted={() => open({ page: 'deleted', of: 'repositories' })}
+            onOpen={(repositoryId) => open({ page: 'repository', repositoryId })} onChanged={sourcesChanged} />
+        )
+      case 'repository': {
+        const repository = repositories.find(({ id }) => id === view.repositoryId)
+        if (!repository) return <p>Dieses Archiv ist nicht mehr vorhanden.</p>
+        return (
+          <RepositoryPage key={repository.id} repository={repository} sources={sourceRecords.sources}
+            citations={records.sourceRecords.citations} onDelete={() => void deleteRepository(repository)} onChanged={sourcesChanged} />
+        )
+      }
       case 'media':
         return (
           <MediaList records={mediaRecords} people={people}
@@ -983,7 +1090,10 @@ export function App({ session }: { session?: Session }) {
         )}
         <PlaceNamesContext value={placeNames}>
           <PlaceSuggestions />
-          {renderPage()}
+          <ParticipantsContext value={{
+            participants, byEvent: participantsByEvent, people, relationships, onOpen: openPerson,
+            onChanged: participantsChanged, onError: setStatus
+          }}>{renderPage()}</ParticipantsContext>
         </PlaceNamesContext>
         {/* Bleibt bestehen, damit eine begonnene Importprüfung beim Seitenwechsel erhalten bleibt. */}
         {isManager && <div hidden={view.page !== 'transfer'}>

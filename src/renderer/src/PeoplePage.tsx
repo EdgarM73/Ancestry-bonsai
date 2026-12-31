@@ -37,6 +37,9 @@ interface PeoplePageProps {
   onCreate: () => void
   deletedCount: number
   onShowDeleted: () => void
+  /** Gelöschte Ereignisse und Beteiligte. */
+  deletedEventCount?: number
+  onShowDeletedEvents?: () => void
   /** Öffnet die Prüfung des ganzen Bestands. */
   onCheck?: () => void
   onStatistics: () => void
@@ -87,6 +90,9 @@ export function PeoplePage({ people, relationships, records, state, onState, onO
         <div className="person-actions">
           {props.deletedCount > 0 && (
             <button type="button" onClick={props.onShowDeleted}>Entfernte Personen ({props.deletedCount})</button>
+          )}
+          {Boolean(props.deletedEventCount) && (
+            <button type="button" onClick={props.onShowDeletedEvents}>Gelöschte Ereignisse ({props.deletedEventCount})</button>
           )}
           {people.length > 0 && <button type="button" onClick={props.onPlaces}>Orte</button>}
           {people.length > 0 && <button type="button" onClick={props.onStatistics}>Statistik</button>}

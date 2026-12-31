@@ -2,10 +2,14 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { formatPlace, shortenDate } from '../../shared/life-event'
 import { paginate } from '../../shared/paging'
 import { displayName } from '../../shared/person-name'
+import { formatCoordinates, isInsideItself, parentChain, parentsOf } from '../../shared/place-details'
 import { placeKey, similarPlaces, type KnownPlace, type PlaceChange, type PlaceEntry } from '../../shared/places'
+import type { FormerPlaceName, PlaceDetails } from '../../shared/types'
+import type { OnChanged } from './forms'
 import { matchesQuery, Pager, SearchField } from './Paging'
 import { useEditing } from './permissions'
 import { hiddenEntries, renameQuestion } from './place-texts'
+import { PlaceDetailsForm } from './PlaceDetailsForm'
 import { PlaceInput } from './PlaceInput'
 import { toggled } from './selection'
 
@@ -18,19 +22,26 @@ export interface PlaceListState {
 }
 export const initialPlaceList: PlaceListState = { query: '', similarOnly: false, page: 1 }
 
+const formerName = ({ name, period }: FormerPlaceName): string => period ? `${name} (${period})` : name
+const countEvents = (count: number): string => count === 0 ? 'Kein Ereignis' : count === 1 ? '1 Ereignis' : `${count} Ereignisse`
+
 interface PlacesPageProps {
+  /** Auch übergeordnete Orte, an denen selbst nichts geschah. */
   places: KnownPlace[]
+  details: PlaceDetails[]
   state: PlaceListState
   onState: (state: PlaceListState) => void
   onOpen: (name: string) => void
 }
 
-export function PlacesPage({ places, state, onState, onOpen }: PlacesPageProps) {
+export function PlacesPage({ places, details, state, onState, onOpen }: PlacesPageProps) {
   const similar = useMemo(() => similarPlaces(places.map(({ name }) => name)), [places])
   const { query } = state
   const similarOnly = state.similarOnly && similar.size > 0
-  const found = places.filter(({ name }) => (!similarOnly || similar.has(name))
-    && (!query.trim() || matchesQuery(query.trim(), [name])))
+  const parents = useMemo(() => parentsOf(details), [details])
+  const formerNames = useMemo(() => new Map(details.map(({ name, otherNames }) => [name, otherNames ?? []])), [details])
+  const found = places.filter(({ name }) => (!similarOnly || similar.has(name)) && (!query.trim()
+    || matchesQuery(query.trim(), [name, ...parentChain(name, parents), ...(formerNames.get(name) ?? []).map((former) => former.name)])))
   const page = paginate(found, state.page, perPage)
   return (
     <section className="places-page" aria-labelledby="places-title">
@@ -38,7 +49,7 @@ export function PlacesPage({ places, state, onState, onOpen }: PlacesPageProps) 
       {places.length === 0 ? <p>Noch keine Orte eingetragen.</p> : (
         <>
           <div className="list-tools">
-            <SearchField label="Orte suchen" placeholder="Name des Ortes" value={query}
+            <SearchField label="Orte suchen" placeholder="Name, auch früherer" value={query}
               onChange={(query) => onState({ ...state, query, page: 1 })} />
             {similar.size > 0 && (
               <label className="checkbox-label">
@@ -50,15 +61,19 @@ export function PlacesPage({ places, state, onState, onOpen }: PlacesPageProps) 
           </div>
           {found.length === 0 ? <p>Kein Ort passt zur Suche.</p> : (
             <ul>
-              {page.items.map(({ name, entries }) => (
-                <li key={name}>
+              {page.items.map(({ name, entries }) => {
+                const chain = parentChain(name, parents)
+                const former = formerNames.get(name) ?? []
+                return <li key={name}>
                   <div className="entry">
                     <button type="button" className="name-button" onClick={() => onOpen(name)}>{name}</button>{' '}
-                    <span className="hint">{entries.length === 1 ? '1 Ereignis' : `${entries.length} Ereignisse`}</span>
+                    <span className="hint">{countEvents(entries.length)}</span>
+                    {chain.length > 0 && <div className="hint">Liegt in: {chain.join(' › ')}</div>}
+                    {former.length > 0 && <div className="hint">Frühere Namen: {former.map(formerName).join(', ')}</div>}
                     {similar.has(name) && <div className="hint">Ähnliche Schreibweise: {listShort(similar.get(name)!)}</div>}
                   </div>
                 </li>
-              ))}
+              })}
             </ul>
           )}
           <Pager page={page} label="Orte" onPage={(next) => onState({ ...state, page: next })} />
@@ -74,7 +89,9 @@ const listShort = (names: string[]): string => names.slice(0, shownSimilar).map(
 
 interface PlacePageProps {
   name: string
+  /** Auch übergeordnete Orte, an denen selbst nichts geschah. */
   places: KnownPlace[]
+  details: PlaceDetails[]
   /** Einträge ausgeblendeter privater Personen an diesem Ort. */
   hiddenCount: number
   syncing: boolean
@@ -82,24 +99,35 @@ interface PlacePageProps {
   onOpenPerson: (personId: string) => void
   /** Liefert, ob gespeichert wurde; meldet einen Fehler selbst. */
   onRename: (changes: PlaceChange[], to: string) => Promise<boolean>
+  onChanged: OnChanged
   /** Für die Tests. */
-  initiallyRenaming?: boolean
+  initialForm?: PlaceForm
 }
 
-export function PlacePage({ name, places, hiddenCount, syncing, onOpen, onOpenPerson, onRename, initiallyRenaming = false }: PlacePageProps) {
+type PlaceForm = 'details' | 'rename'
+
+export function PlacePage(
+  { name, places, details, hiddenCount, syncing, onOpen, onOpenPerson, onRename, onChanged, initialForm }: PlacePageProps
+) {
   const editing = useEditing()
-  const [renaming, setRenaming] = useState(initiallyRenaming)
+  const [form, setForm] = useState(initialForm)
   const similar = useMemo(() => similarPlaces(places.map((place) => place.name)).get(name) ?? [], [places, name])
   const [pageNumber, setPageNumber] = useState(1)
-  const entries = places.find((place) => place.name === name)?.entries ?? []
+  const place = places.find((place) => place.name === name)
+  const entries = place?.entries ?? []
+  const parents = useMemo(() => parentsOf(details), [details])
   /** Der benutzte Knopf verschwindet; ohne das Weiterreichen stünde die Tastatur wieder am Anfang der Seite. */
-  const startButton = useRef<HTMLButtonElement>(null)
-  const cancelled = useRef(false)
+  const buttons = { details: useRef<HTMLButtonElement>(null), rename: useRef<HTMLButtonElement>(null) }
+  const closed = useRef<PlaceForm>(undefined)
   useEffect(() => {
-    if (!renaming && cancelled.current) startButton.current?.focus()
-    cancelled.current = false
-  }, [renaming])
-  if (entries.length === 0) {
+    if (!form && closed.current) buttons[closed.current].current?.focus()
+    closed.current = undefined
+  }, [form])
+  const close = (): void => {
+    closed.current = form
+    setForm(undefined)
+  }
+  if (!place) {
     return (
       <section aria-labelledby="place-title">
         <h2 id="place-title">{name}</h2>
@@ -108,16 +136,38 @@ export function PlacePage({ name, places, hiddenCount, syncing, onOpen, onOpenPe
     )
   }
   const page = paginate(entries, pageNumber, perPage)
+  const own = details.find((entry) => entry.name === name)
+  const chain = parentChain(name, parents)
+  const inside = places.filter((other) => other.name !== name && parents.get(other.name) === name)
+  const coordinates = own ? formatCoordinates(own) : ''
+  const link = (other: string) => <button type="button" className="link-button in-text" onClick={() => onOpen(other)}>{other}</button>
   return (
     <section className="places-page" aria-labelledby="place-title">
       <div className="page-heading">
-        <h2 id="place-title">{name} ({entries.length})</h2>
-        {editing && !renaming && (
+        <h2 id="place-title">{name}{entries.length > 0 && ` (${entries.length})`}</h2>
+        {editing && !form && (
           <div className="person-actions">
-            <button type="button" ref={startButton} onClick={() => setRenaming(true)}>Schreibweise ändern</button>
+            <button type="button" ref={buttons.details} onClick={() => setForm('details')}>Angaben bearbeiten</button>
+            {entries.length > 0 && (
+              <button type="button" ref={buttons.rename} onClick={() => setForm('rename')}>Schreibweise ändern</button>
+            )}
           </div>
         )}
       </div>
+      {form === 'details' ? <PlaceDetailsForm details={own ?? { name }} onChanged={onChanged} onClose={close} /> : (
+        <>
+          {chain.length > 0 && <p>Liegt in: {chain.map((other, index) => <Fragment key={other}>{index > 0 && ' › '}{link(other)}</Fragment>)}</p>}
+          {editing && isInsideItself(name, parents) && (
+            <p className="hint">Dieser Ort liegt über seinen übergeordneten Ort in sich selbst. Bitte einen anderen angeben.</p>
+          )}
+          {own?.otherNames && <p>Frühere Namen: {own.otherNames.map(formerName).join(', ')}</p>}
+          {coordinates && <p>Koordinaten: {coordinates}</p>}
+          {own?.notes && <p className="multiline">{own.notes}</p>}
+        </>
+      )}
+      {inside.length > 0 && (
+        <p>Darin liegen: {inside.map((other, index) => <Fragment key={other.name}>{index > 0 && ', '}{link(other.name)}</Fragment>)}</p>
+      )}
       {similar.length > 0 && (
         <p>Ähnliche Schreibweise:{' '}
           {similar.map((other) => (
@@ -126,13 +176,10 @@ export function PlacePage({ name, places, hiddenCount, syncing, onOpen, onOpenPe
         </p>
       )}
       {hiddenCount > 0 && <p className="hint">{hiddenEntries(hiddenCount)}</p>}
-      {renaming ? (
+      {form === 'rename' ? (
         <RenameForm key="form" name={name} entries={entries} places={places} syncing={syncing} onRename={onRename}
-          onClose={() => {
-            cancelled.current = true
-            setRenaming(false)
-          }} />
-      ) : (
+          onClose={close} />
+      ) : entries.length === 0 ? hiddenCount === 0 && <p>An diesem Ort selbst ist kein Ereignis eingetragen.</p> : (
         <Fragment key="list">
           <ul>
             {page.items.map((entry) => (

@@ -24,6 +24,11 @@ const requiredRoles: Record<string, Role> = {
   'citations:delete': 'editor',
   'media:list': 'viewer', 'media:preview': 'viewer', 'media:save': 'editor', 'media:delete': 'editor',
   'media:link': 'editor', 'media:unlink': 'editor',
+  'tasks:list': 'editor', 'tasks:save': 'editor', 'tasks:delete': 'editor',
+  'participants:list': 'viewer', 'participants:save': 'editor', 'participants:delete': 'editor',
+  'repositories:list': 'viewer', 'repositories:save': 'editor', 'repositories:delete': 'editor',
+  'places:list-details': 'viewer', 'places:save-details': 'editor',
+  'portraits:list': 'viewer', 'portraits:save': 'editor', 'portraits:delete': 'editor',
   // Den Zustand des Abgleichs sehen und Widersprüche entscheiden; der Server übernimmt Änderungen ohnehin von selbst.
   'sync:check': 'editor', 'sync:apply': 'editor', 'sync:list-open': 'editor', 'sync:decide': 'editor',
 

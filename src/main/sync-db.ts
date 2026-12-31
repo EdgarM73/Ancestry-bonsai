@@ -1,7 +1,7 @@
 import type Database from 'better-sqlite3'
 import { createHash, randomUUID } from 'node:crypto'
 import {
-  columnsOf, deletionGroup, emptyValue, readGroup, syncTableNames, syncTables,
+  columnsOf, contentColumns, deletionGroup, emptyValue, readGroup, syncTableNames, syncTables,
   type SyncRow, type SyncTableName, type SyncValue
 } from '../shared/sync-fields'
 import {
@@ -12,7 +12,9 @@ import {
   assertPackage, assertStand, isDeviceId, parseTag, type StandVersion, type SyncChange, type SyncPackage, type SyncRecord,
   type SyncStand
 } from '../shared/sync-package'
+import { readBytes } from './rows'
 import { prepared } from './prepared'
+import { backfillResearch, researchSchema } from './backfill-research'
 import { currentSchemaVersion } from './schema'
 
 /**
@@ -26,6 +28,13 @@ import { currentSchemaVersion } from './schema'
 interface PackageRow extends PackageInfo {
   digest: string
 }
+
+type StoredPackage = Omit<PackageRow, 'known' | 'backfill'> & { known: string; backfill: 0 | 1 }
+
+const readPackages = (database: Database.Database): PackageRow[] => (prepared(database, `
+  SELECT device_id AS device, seq, clock, known, digest, backfill FROM sync_packages ORDER BY device_id, seq
+`).all() as StoredPackage[]).map(({ known, backfill, ...row }) =>
+  ({ ...row, known: JSON.parse(known) as PackageInfo['known'], ...backfill ? { backfill: true as const } : {} }))
 
 interface Session {
   tree: string
@@ -78,12 +87,9 @@ function readSession(database: Database.Database): Session {
   if (!identity) throw new Error('Der Geräteabgleich ist nicht eingerichtet.')
   const packages = new Map<string, PackageRow[]>()
   const infos = new Map<string, PackageInfo>()
-  for (const row of prepared(database, `
-    SELECT device_id AS device, seq, clock, known, digest FROM sync_packages ORDER BY device_id, seq
-  `).all() as Array<Omit<PackageRow, 'known'> & { known: string }>) {
-    const info: PackageRow = { ...row, known: JSON.parse(row.known) as PackageInfo['known'] }
-    packages.set(row.device, [...packages.get(row.device) ?? [], info])
-    infos.set(`${row.device}:${row.seq}`, info)
+  for (const info of readPackages(database)) {
+    packages.set(info.device, [...packages.get(info.device) ?? [], info])
+    infos.set(`${info.device}:${info.seq}`, info)
   }
   const state = newState()
   for (const row of prepared(database, `
@@ -118,7 +124,7 @@ function versionsOf({ state }: Session, table: SyncTableName, id: string, group:
 class Draft {
   readonly records = new Map<string, SyncRecord>()
 
-  constructor(private readonly session: Session) {}
+  constructor(private readonly session: Session, readonly isBackfill = false) {}
 
   set(
     table: SyncTableName, id: string, group: string, value: SyncValue[], replaced: Version[], changedAt: string | null
@@ -140,6 +146,11 @@ class Draft {
    */
   edit(table: SyncTableName, id: string, group: string, before: SyncRow, after: SyncRow, changedAt: string | null): void {
     const value = readGroup(table, group, after)
+    if (this.isBackfill) {
+      // Ein Nachtrag ersetzt nie etwas. Was jemand eingegeben oder geleert hat, stellt writeTables wieder her.
+      if (versionsOf(this.session, table, id, group).length === 0) this.set(table, id, group, value, [], changedAt)
+      return
+    }
     const shown = JSON.stringify(readGroup(table, group, before))
     let replaced = false
     for (const member of this.members(table, id)) {
@@ -193,8 +204,8 @@ class Draft {
 }
 
 /** Findet alles, was seit dem letzten Schritt auf diesem Gerät geändert wurde. */
-function draftLocalChanges(session: Session, rows: TableRows): Draft {
-  const draft = new Draft(session)
+function draftLocalChanges(session: Session, rows: TableRows, isBackfill = false): Draft {
+  const draft = new Draft(session, isBackfill)
   for (const table of syncTableNames) {
     const before = session.projection.rows[table]
     const { groups, deletable } = syncTables[table]
@@ -224,7 +235,7 @@ function draftLocalChanges(session: Session, rows: TableRows): Draft {
       }
     }
   }
-  draft.keepPending(rows)
+  if (!isBackfill) draft.keepPending(rows)
   return draft
 }
 
@@ -236,9 +247,9 @@ function recordPackage(database: Database.Database, session: Session, entry: Syn
     .map(([name, last]) => session.packages.get(name)?.[last - 1]?.clock ?? 0)
   if (clock !== Math.max(0, ...clocks) + 1) throw new Error('Die Zählung eines Änderungspakets ist ungültig.')
   prepared(database, `
-    INSERT INTO sync_packages (device_id, seq, clock, known, digest, content) VALUES (?, ?, ?, ?, ?, ?)
-  `).run(device, seq, clock, JSON.stringify(known), digest, own ? withoutContent(entry) : null)
-  const info: PackageRow = { device, seq, clock, known, digest }
+    INSERT INTO sync_packages (device_id, seq, clock, known, digest, content, backfill) VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).run(device, seq, clock, JSON.stringify(known), digest, own ? withoutContent(entry) : null, entry.backfill ? 1 : 0)
+  const info: PackageRow = { device, seq, clock, known, digest, ...entry.backfill ? { backfill: true } : {} }
   session.packages.set(device, [...session.packages.get(device) ?? [], info])
 
   const insert = prepared(database, `
@@ -291,9 +302,11 @@ function insertRow(
     return
   }
   const columns = columnsOf(table)
+  const content = contentColumns[table]
   prepared(database, `
-    INSERT INTO ${table} (id, ${columns.join(', ')}) VALUES (?${', ?'.repeat(columns.length)})
-  `).run(id, ...columns.map((column) => row[column]))
+    INSERT INTO ${table} (id, ${[...columns, ...content ? [content] : []].join(', ')})
+    VALUES (?${', ?'.repeat(columns.length + (content ? 1 : 0))})
+  `).run(id, ...columns.map((column) => row[column]), ...content ? [contents.get(id)] : [])
 }
 
 /** Listen erscheinen in der Reihenfolge der Zeilen; sie soll auf allen Geräten gleich sein. */
@@ -345,6 +358,7 @@ function saveDraft(database: Database.Database, session: Session, draft: Draft, 
     const entry: SyncPackage = {
       format: 1, schema: currentSchemaVersion, tree: session.tree, device: session.device,
       seq: lastSeq(session, session.device) + 1, clock: lastClock(session) + 1, known,
+      ...draft.isBackfill ? { backfill: true } : {},
       records: [...draft.records.values()]
     }
     recordPackage(database, session, entry, digestOf(entry))
@@ -359,14 +373,41 @@ function captureChanges(database: Database.Database): Session {
   return session
 }
 
-function readContents({ records }: SyncPackage, contents: Map<string, Buffer>): void {
-  for (const { id, changes, content } of records) {
-    if (content === undefined) continue
-    const bytes = Buffer.from(content, 'base64')
-    const [, , , checksum] = changes.origin?.value ?? []
-    if (sha256(bytes) !== checksum) throw new Error('Die Originaldatei eines Imports ist beschädigt.')
-    contents.set(id, bytes)
+function captureBackfills(database: Database.Database, apply: () => void): Session {
+  const session = captureChanges(database)
+  apply()
+  const rows = readTables(database)
+  saveDraft(database, session, draftLocalChanges(session, rows, true), rows)
+  return session
+}
+
+/** Hält erst die eigenen Änderungen fest, dann das Ergebnis von „apply“ als Nachtrag. Ohne Abgleich nur „apply“. */
+export function captureBackfill(database: Database.Database, apply: () => void): void {
+  database.transaction(() => {
+    if (prepared(database, 'SELECT 1 FROM sync_state').get()) captureBackfills(database, apply)
+    else apply()
+  })()
+}
+
+/** Prüft eine getrennt übertragene Datei gegen die Prüfsumme in „origin“. */
+function checkedContent(table: SyncTableName, content: string, origin: SyncValue[]): Buffer {
+  const bytes = Buffer.from(content, 'base64')
+  if (sha256(bytes) !== origin[syncTables[table].groups.origin.indexOf('sha256')]) {
+    throw new Error(table === 'portraits' ? 'Das Bild eines Porträts ist beschädigt.' : 'Die Originaldatei eines Imports ist beschädigt.')
   }
+  return bytes
+}
+
+function readContents({ records }: SyncPackage, contents: Map<string, Buffer>): void {
+  for (const { table, id, changes, content } of records) {
+    if (content !== undefined) contents.set(id, checkedContent(table, content, changes.origin.value))
+  }
+}
+
+function storedContent(database: Database.Database, table: SyncTableName, id: string): string {
+  const row = prepared(database, `SELECT ${contentColumns[table]} AS content FROM ${table} WHERE id = ?`)
+    .get(id) as { content: Buffer | string }
+  return readBytes(row.content).toString('base64')
 }
 
 export const incompleteFolderMessage = 'Der Ordner ist noch nicht vollständig übertragen. '
@@ -424,17 +465,15 @@ export function isOwnPackage(database: Database.Database, entry: SyncPackage): b
   return row?.digest === digestOf(entry)
 }
 
-/** Liefert bereits festgehaltene Pakete dieses Geräts, einschließlich der Originaldateien. */
+/** Liefert bereits festgehaltene Pakete dieses Geräts, einschließlich der Originaldateien und Bilder. */
 export function readOwnPackage(database: Database.Database, device: string, seq: number): SyncPackage {
   const { content } = prepared(database, 'SELECT content FROM sync_packages WHERE device_id = ? AND seq = ?')
     .get(device, seq) as { content: string }
   const entry = JSON.parse(content) as SyncPackage
   for (const record of entry.records) {
-    if (record.table !== 'gedcom_import_sources') continue
-    const { content: original } = prepared(database, `
-      SELECT original_content AS content FROM gedcom_import_sources WHERE id = ?
-    `).get(record.id) as { content: Buffer | string }
-    record.content = Buffer.from(original as string).toString('base64')
+    if (contentColumns[record.table] && record.changes.origin) {
+      record.content = storedContent(database, record.table, record.id)
+    }
   }
   return entry
 }
@@ -481,19 +520,12 @@ export function createStand(database: Database.Database): SyncStand {
     const versions = database.prepare(`
       SELECT table_name, record_id, field_group, device_id, seq, position, value, changed_at FROM sync_versions
     `).raw().all() as StandVersion[]
-    const readContent = prepared(database, 'SELECT original_content AS content FROM gedcom_import_sources WHERE id = ?')
     return {
       format: 1 as const, schema: currentSchemaVersion, tree, known,
-      packages: (prepared(database, `
-        SELECT device_id AS device, seq, clock, known, digest FROM sync_packages ORDER BY device_id, seq
-      `).all() as Array<Omit<PackageRow, 'known'> & { known: string }>)
-        .map((row) => ({ ...row, known: JSON.parse(row.known) as PackageInfo['known'] })),
+      packages: readPackages(database),
       versions,
-      contents: Object.fromEntries(versions.filter(([table, , group]) => table === 'gedcom_import_sources' && group === 'origin')
-        .map(([, id]) => {
-          const { content } = readContent.get(id) as { content: Buffer | string }
-          return [id, Buffer.from(content as string).toString('base64')]
-        }))
+      contents: Object.fromEntries(versions.filter(([table, , group]) => contentColumns[table] && group === 'origin')
+        .map(([table, id]) => [id, storedContent(database, table, id)]))
     }
   })()
 }
@@ -501,10 +533,10 @@ export function createStand(database: Database.Database): SyncStand {
 /** Übernimmt einen Gesamtstand in eine leere, gerade begonnene Datenbank. */
 function loadStand(database: Database.Database, stand: SyncStand): void {
   const insertPackage = prepared(database, `
-    INSERT INTO sync_packages (device_id, seq, clock, known, digest, content) VALUES (?, ?, ?, ?, ?, NULL)
+    INSERT INTO sync_packages (device_id, seq, clock, known, digest, content, backfill) VALUES (?, ?, ?, ?, ?, NULL, ?)
   `)
-  for (const { device, seq, clock, known, digest } of stand.packages) {
-    insertPackage.run(device, seq, clock, JSON.stringify(known), digest)
+  for (const { device, seq, clock, known, digest, backfill } of stand.packages) {
+    insertPackage.run(device, seq, clock, JSON.stringify(known), digest, backfill ? 1 : 0)
   }
   const insertVersion = prepared(database, `
     INSERT INTO sync_versions
@@ -515,10 +547,8 @@ function loadStand(database: Database.Database, stand: SyncStand): void {
   for (const version of stand.versions) {
     insertVersion.run(...version)
     const [table, id, group, , , , value] = version
-    if (table !== 'gedcom_import_sources' || group !== 'origin') continue
-    const bytes = Buffer.from(stand.contents[id] ?? '', 'base64')
-    if (sha256(bytes) !== (JSON.parse(value) as SyncValue[])[3]) throw new Error('Die Originaldatei eines Imports ist beschädigt.')
-    contents.set(id, bytes)
+    if (!contentColumns[table] || group !== 'origin') continue
+    contents.set(id, checkedContent(table, stand.contents[id] ?? '', JSON.parse(value) as SyncValue[]))
   }
   writeTables(database, readSession(database), readTables(database), contents)
 }
@@ -541,7 +571,10 @@ export function replaceTree(
     for (const table of ['gedcom_person_mappings', ...syncTableNames.toReversed()]) database.exec(`DELETE FROM ${table}`)
     startSync(database, tree, device)
     if (stand !== undefined) loadStand(database, stand)
-    const result = mergePackages(database, packages)
+    let result = mergePackages(database, packages)
+    if (stand !== undefined && stand.schema < researchSchema) {
+      result = { ...result, conflicts: captureBackfills(database, () => backfillResearch(database)).projection.conflicts }
+    }
     const { known } = readSyncIdentity(database)!
     if (result.waiting > 0 || Object.entries(required).some(([name, seq]) => (known[name] ?? 0) < seq)) throw new Error(incompleteFolderMessage)
     return result
@@ -560,6 +593,8 @@ export function mergePackages(database: Database.Database, packages: unknown[]):
     })
     let waiting: typeof open
     let applied = false
+    /** Importe von Geräten, die Beteiligte, Archive und Koordinaten noch nicht kennen; undefined ohne solche Geräte. */
+    let olderImports: string[] | undefined
     for (;;) {
       waiting = []
       for (const { entry, digest } of open) {
@@ -580,12 +615,17 @@ export function mergePackages(database: Database.Database, packages: unknown[]):
         readContents(entry, contents)
         recordPackage(database, session, entry, digest)
         applied = true
+        if (entry.schema < researchSchema) {
+          olderImports = [...olderImports ?? [], ...entry.records.filter(({ table }) => table === 'gedcom_import_sources').map(({ id }) => id)]
+        }
       }
       if (waiting.length === open.length) break
       open = waiting
     }
     if (applied) writeTables(database, session, readTables(database), contents)
-    return { conflicts: session.projection.conflicts, waiting: waiting.length }
+    const { projection } = olderImports
+      ? captureBackfills(database, () => backfillResearch(database, olderImports)) : session
+    return { conflicts: projection.conflicts, waiting: waiting.length }
   })()
 }
 
@@ -644,12 +684,11 @@ export function resolveDeletion(database: Database.Database, table: SyncTableNam
       && (entry.kind === 'deleted' || (entry.kind === 'cycle' && !keep)))
     if (!conflict) throw new Error('Dieser Widerspruch besteht nicht mehr.')
     const now = new Date().toISOString()
-    const [dependentTable, column] = dependentTables[table] ?? []
-    const dependents = dependentTable
-      ? [...projection.rows[dependentTable]].filter(([dependentId, row]) => row[column!] === id && row.deleted_at === null
-        && (!keep || projection.pending.has(recordKey(dependentTable, dependentId)))) : []
-    const targets: Array<[SyncTableName, string]> =
-      [[table, id], ...dependents.map(([dependentId]): [SyncTableName, string] => [dependentTable!, dependentId])]
+    const dependents = (dependentTables[table] ?? []).flatMap(([dependentTable, column]) =>
+      [...projection.rows[dependentTable]].filter(([dependentId, row]) => row[column] === id && row.deleted_at === null
+        && (!keep || projection.pending.has(recordKey(dependentTable, dependentId))))
+        .map(([dependentId]): [SyncTableName, string] => [dependentTable, dependentId]))
+    const targets: Array<[SyncTableName, string]> = [[table, id], ...dependents]
     for (const [targetTable, targetId] of targets) {
       draft.setDeletion(targetTable, targetId, keep ? null : now, syncTables[targetTable].hasUpdatedAt ? now : null)
     }

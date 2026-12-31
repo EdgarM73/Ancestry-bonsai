@@ -1,16 +1,17 @@
 import { toGedcomDate } from './gedcom-date'
-import { hasValue, nameTypeLabels } from './details'
+import { eventLabel, hasValue, nameTypeLabels } from './details'
 import { placeAccuracyTag, voidPointer } from './gedcom'
 import { escapeText, textLines } from './gedcom-lines'
 import { parentsKey, PreservedContent } from './gedcom-preserve'
 import type { PreservedOriginals } from './gedcom-preserve'
 import { collectKin } from './kinship'
 import { toFileExtension } from './media'
+import { gedcomOccasions } from './participants'
 import { protectPeople } from './private-people'
+import { eventFactLabels } from './research'
 import type {
   Citation, CitedFact, FurtherEvent, GedcomExportCheck, GedcomExportOptions, GedcomExportVersion, LifeEvent, Media, MediaRecords, Person,
-  PersonName, Relationship, Source,
-  SourceRecords
+  MediaLink, PersonName, Relationship, ResearchRecords, Source, SourceRecords
 } from './types'
 
 type ParentType = Exclude<Relationship['type'], 'partner'>
@@ -31,10 +32,22 @@ export interface GedcomExportResult extends GedcomExportCheck {
 
 const noOriginals: PreservedOriginals = { files: [], sourceIds: new Map(), mediaIds: new Map() }
 
+const noResearch: ResearchRecords = { participants: [], repositories: [], places: [], tasks: [], portraits: [] }
+
 const pedigree: Record<ParentType, string> = {
   parent_child: 'birth',
   adoptive_parent_child: 'adopted',
   foster_parent_child: 'foster'
+}
+
+function groupBy<T>(entries: T[], key: (entry: T) => string): Map<string, T[]> {
+  const groups = new Map<string, T[]>()
+  for (const entry of entries) {
+    const group = groups.get(key(entry))
+    if (group) group.push(entry)
+    else groups.set(key(entry), [entry])
+  }
+  return groups
 }
 
 function pairKey(left: string, right: string): string {
@@ -241,7 +254,7 @@ export function buildGedcom(
   everyone: Person[], everyRelationship: Relationship[], options: GedcomExportOptions,
   { sources, citations }: SourceRecords = { sources: [], citations: [] },
   { media, links }: MediaRecords = { media: [], links: [] },
-  originals = noOriginals
+  originals = noOriginals, { participants, repositories, places, tasks, portraits } = noResearch
 ): GedcomExportResult {
   const { version, privatePeople } = options
   const branch = options.branch && selectBranch(everyRelationship, options.branch)
@@ -268,8 +281,22 @@ export function buildGedcom(
   const personRef = new Map(people.map((person, index) => [person.id, `@I${index + 1}@`]))
   const isPlaceholder = (id: string): boolean => privatePeople === 'replace' && Boolean(personById.get(id)?.private)
   const familyRef = new Map(families.map((family, index) => [parentsKey(family.parents), `@F${index + 1}@`]))
+  const repositoryRef = new Map(repositories.map(({ id }, index) => [id, `@R${index + 1}@`]))
+  const usedRepositories = new Set<string>()
+  const placeByName = new Map(places.map((place) => [place.name, place]))
+  const usedPlaces = new Set<string>()
   const preserved = new PreservedContent(originals, relationships, version, {
     person: (id) => isPlaceholder(id) ? undefined : personRef.get(id),
+    details: (id) => personById.get(id)!,
+    repository: (id) => {
+      if (repositoryRef.has(id)) usedRepositories.add(id)
+      return repositoryRef.get(id)
+    },
+    coordinates: (name) => {
+      usedPlaces.add(name)
+      const { latitude, longitude } = placeByName.get(name) ?? {}
+      return latitude === undefined || longitude === undefined ? undefined : { latitude, longitude }
+    },
     family: (parents) => parents.some(isPlaceholder) ? undefined : familyRef.get(parentsKey(parents)),
     source: (id) => {
       if (sourceRef.has(id)) usedSources.add(id)
@@ -283,35 +310,63 @@ export function buildGedcom(
   for (const { status, divorce } of relationships) {
     if (status === 'ended' && !divorce) preserved.lose(['_STATUS'], 'Beziehungsstatus „Beendet“ ohne Scheidung')
   }
+  const ownerOf = (entry: { personId?: string; relationshipId?: string }): string => entry.personId ?? entry.relationshipId ?? ''
+  const participantsOf = groupBy(participants, ownerOf)
+  const linksOf = groupBy(links.filter((link) => mediaRef.has(link.mediaId)), (link) => link.sourceId ?? ownerOf(link))
+  const mediaLinesOf = (level: number, selected: MediaLink[]): string[] =>
+    [...new Set(selected.map(({ mediaId }) => mediaId))].map((id) => {
+      usedMedia.add(id)
+      return `${level} OBJE ${mediaRef.get(id)}`
+    })
+
+  /** Eine Angabe mit ihren Zeilen; „path“ nennt sie im Bericht, „label“ in GEDCOM 5.5.1 bei Beteiligten. */
+  interface Fact { fact: CitedFact; lines: string[]; detailId?: string; path: string[]; label: string }
   /**
-   * Hängt Belege an die Zeilen der jeweiligen Angabe. Fehlt die Angabe selbst, stehen sie beim
-   * Datensatz, denn ein leeres Ereignis würde als eingetreten gelten.
+   * Hängt Belege, Medien und Beteiligte an die Zeilen der jeweiligen Angabe. Fehlt die Angabe selbst, stehen Belege und
+   * Medien beim Datensatz, denn ein leeres Ereignis würde als eingetreten gelten.
    */
-  const withCitations = (own: Citation[], facts: Array<[CitedFact, string[], string?]>, rest: string[]): string[] => {
-    const remaining = new Set(own.filter((citation) => sourceRef.has(citation.sourceId)))
+  const withRecords = (ownerIds: string[], facts: Fact[], rest: string[]): string[] => {
+    const remaining = new Set(ownerIds.flatMap((id) => citationsOf.get(id) ?? []).filter(({ sourceId }) => sourceRef.has(sourceId)))
+    const ownLinks = new Set(ownerIds.flatMap((id) => linksOf.get(id) ?? []))
+    const ownParticipants = ownerIds.flatMap((id) => participantsOf.get(id) ?? [])
+    const personLinesOf: string[] = []
+    const takeLinks = (level: number, isWanted: (link: MediaLink) => boolean): string[] => {
+      const selected = [...ownLinks].filter(isWanted)
+      for (const link of selected) ownLinks.delete(link)
+      return mediaLinesOf(level, selected)
+    }
     const write = (level: number, selected: Citation[]): string[] => selected.flatMap((citation) => {
       remaining.delete(citation)
       usedSources.add(citation.sourceId)
-      return preserved.citation(citation, level, citationLines(level, citation, sourceRef.get(citation.sourceId)!, version))
+      return [
+        ...preserved.citation(citation, level, citationLines(level, citation, sourceRef.get(citation.sourceId)!, version)),
+        ...takeLinks(level + 1, ({ citationId }) => citationId === citation.id)
+      ]
     })
-    const factLines = facts.flatMap(([fact, lines, detailId]) => lines.length === 0 ? [] : [
-      ...lines, ...write(2, [...remaining].filter((citation) =>
-        citation.fact === fact && citation.detailId === detailId))
-    ])
-    return [...factLines, ...rest, ...write(1, [...remaining])]
+    const factLines = facts.flatMap(({ fact, lines, detailId, path, label }) => {
+      const present = ownParticipants.filter((entry) => entry.fact === fact && entry.detailId === detailId)
+        .map((entry) => preserved.participant(entry, path, entry.personId ? { event: label } : undefined))
+      const presentLines = present.flatMap(({ event }) => event)
+      personLinesOf.push(...present.flatMap(({ person }) => person))
+      // Geboren ist jeder; der Tod oder eine Heirat stünde dagegen schon fest.
+      const own = lines.length === 0 && presentLines.length > 0 && fact === 'birth' ? ['1 BIRT'] : lines
+      return own.length === 0 ? [] : [
+        ...own, ...presentLines,
+        ...write(2, [...remaining].filter((citation) => citation.fact === fact && citation.detailId === detailId)),
+        ...takeLinks(2, (link) => link.fact === fact && link.detailId === detailId)
+      ]
+    })
+    const general = write(1, [...remaining])
+    return [...factLines, ...takeLinks(1, () => true), ...rest, ...general, ...personLinesOf]
   }
 
-  const mediaOf = (ownerIds: string[]): string[] => {
-    const ids = new Set(links.filter((link) => mediaRef.has(link.mediaId)
-      && ownerIds.includes(link.personId ?? link.relationshipId ?? '')).map((link) => link.mediaId))
-    return [...ids].map((id) => {
-      usedMedia.add(id)
-      return `1 OBJE ${mediaRef.get(id)}`
-    })
-  }
-
-  const eventFacts = (events: FurtherEvent[] | undefined): Array<[CitedFact, string[], string]> =>
-    (events ?? []).map((event) => ['event', preserved.furtherEvent(event.id, furtherEventLines(event, version), event), event.id])
+  const eventFacts = (events: FurtherEvent[] | undefined, owner: 'INDI' | 'FAM'): Fact[] => (events ?? []).map((event) => ({
+    fact: 'event', lines: preserved.furtherEvent(event.id, furtherEventLines(event, version), event), detailId: event.id,
+    path: [owner, event.type], label: gedcomOccasions[event.type] ?? `(${eventLabel(event)})`
+  }))
+  const nameFact = (lines: string[], detailId?: string): Fact => ({ fact: 'name', lines, detailId, path: ['INDI', 'NAME'], label: '' })
+  const fixedFact = (fact: 'birth' | 'death' | 'marriage' | 'divorce', path: string[], lines: string[]): Fact =>
+    ({ fact, lines, path, label: gedcomOccasions[fact] ?? `(${eventFactLabels[fact]})` })
 
   const asChild = new Map<string, string[]>(people.map((person) => [person.id, []]))
   const asParent = new Map<string, string[]>(people.map((person) => [person.id, []]))
@@ -340,14 +395,14 @@ export function buildGedcom(
         ? link : preserved.childLink(child.id, family.parents, link, type))
     }
     if (!hidesParent) {
-      lines.push(...withCitations(family.relationshipIds.flatMap((id) => citationsOf.get(id) ?? []), [
-        ['marriage', preserved.familyEvent(
-          family.parents, 'MARR', eventLines('MARR', family.marriage, version), family.marriage, husband)],
-        ['divorce', preserved.familyEvent(
-          family.parents, 'DIV', eventLines('DIV', family.divorce, version), family.divorce, husband)],
-        ...eventFacts(family.events)
+      lines.push(...withRecords(family.relationshipIds, [
+        fixedFact('marriage', ['FAM', 'MARR'], preserved.familyEvent(
+          family.parents, 'MARR', eventLines('MARR', family.marriage, version), family.marriage, husband)),
+        fixedFact('divorce', ['FAM', 'DIV'], preserved.familyEvent(
+          family.parents, 'DIV', eventLines('DIV', family.divorce, version), family.divorce, husband)),
+        ...eventFacts(family.events, 'FAM')
       ], [
-        ...mediaOf(family.relationshipIds), ...textLines(1, 'NOTE', family.notes, version),
+        ...textLines(1, 'NOTE', family.notes, version),
         ...preserved.family(family.parents)
       ]))
     }
@@ -363,7 +418,6 @@ export function buildGedcom(
       ]
   const personLines = people.flatMap((person) => {
     const hidden = isPlaceholder(person.id)
-    const own = hidden ? [] : citationsOf.get(person.id) ?? []
     const birth = birthOf(person)
     const { id, death } = person
     const mainName = nameLines({ ...person, type: person.nameType }, version)
@@ -371,18 +425,16 @@ export function buildGedcom(
     return [
       `0 ${personRef.get(person.id)} INDI`,
       ...(person.private ? [`1 RESN ${version === '7.0' ? 'CONFIDENTIAL' : 'confidential'}`] : []),
-      ...withCitations(own, [
-        ['name', hidden ? mainName : preserved.name(id, undefined, mainName, person)],
-        ...(person.names ?? []).map((name): [CitedFact, string[], string] =>
-          ['name', preserved.name(id, name.id, nameLines(name, version), name), name.id]),
-        ['birth', hidden ? birthLines : preserved.personEvent(id, 'BIRT', birthLines, birth)],
-        ['death', hidden ? deathLines : preserved.personEvent(id, 'DEAT', deathLines, death)],
-        ...eventFacts(person.events)
+      ...withRecords(hidden ? [] : [id], [
+        nameFact(hidden ? mainName : preserved.name(id, undefined, mainName, person)),
+        ...(person.names ?? []).map((name) => nameFact(preserved.name(id, name.id, nameLines(name, version), name), name.id)),
+        fixedFact('birth', ['INDI', 'BIRT'], hidden ? birthLines : preserved.personEvent(id, 'BIRT', birthLines, birth)),
+        fixedFact('death', ['INDI', 'DEAT'], hidden ? deathLines : preserved.personEvent(id, 'DEAT', deathLines, death)),
+        ...eventFacts(person.events, 'INDI')
       ], [
         ...sexLines(person),
         ...asChild.get(person.id)!,
         ...asParent.get(person.id)!,
-        ...(hidden ? [] : mediaOf([id])),
         ...textLines(1, 'NOTE', person.notes, version),
         ...(hidden ? [] : preserved.person(id, Boolean(person.private)))
       ])
@@ -393,6 +445,7 @@ export function buildGedcom(
   if (everyoneIncluded) {
     for (const { id } of sources) if (!citations.some((citation) => citation.sourceId === id)) usedSources.add(id)
     for (const { id } of media) if (!links.some((link) => link.mediaId === id)) usedMedia.add(id)
+    for (const { id } of repositories) if (!sources.some(({ repositoryId }) => repositoryId === id)) usedRepositories.add(id)
   }
   // Übernommene Angaben können weitere Quellen und Medien nennen, deshalb so lange, bis keine mehr dazukommen.
   const sourceTexts = new Map<string, string[]>()
@@ -402,7 +455,10 @@ export function buildGedcom(
     for (const source of sources) {
       if (!usedSources.has(source.id) || sourceTexts.has(source.id)) continue
       sourceTexts.set(source.id, [
-        ...sourceLines(source, sourceRef.get(source.id)!, version), ...preserved.source(source.id)
+        ...sourceLines(source, sourceRef.get(source.id)!, version), ...preserved.archive(source),
+        ...(linksOf.get(source.id) ?? []).flatMap((link) =>
+          preserved.mediaOfSource(source.id, link.mediaId, mediaLinesOf(1, [link]))),
+        ...preserved.source(source.id)
       ])
     }
     for (const entry of media) {
@@ -410,12 +466,27 @@ export function buildGedcom(
       mediaTexts.set(entry.id, preserved.mediaRecord(entry.id, mediaLines(entry, mediaRef.get(entry.id)!, version)))
     }
   }
+  const repositoryLines = repositories.filter(({ id }) => usedRepositories.has(id))
+    .flatMap((repository) => preserved.repository(repository, repositoryRef.get(repository.id)!))
+  // Was GEDCOM nicht kennt, steht nur als Zahl im Bericht, und zu ausgelassenen Personen nicht einmal so.
+  const isIncluded = (id: string): boolean => personRef.has(id) && !isPlaceholder(id)
+  const includedOwners = new Set([
+    ...people.map(({ id }) => id).filter(isIncluded),
+    ...relationships.filter(({ fromPersonId, toPersonId }) => isIncluded(fromPersonId) && isIncluded(toPersonId)).map(({ id }) => id)
+  ])
+  const loseEach = (entries: unknown[], path: string, label: string): void => entries.forEach(() => preserved.lose([path], label))
+  loseEach(tasks.filter((task) => ownerOf(task) ? includedOwners.has(ownerOf(task)) : everyoneIncluded), '_TASK', 'Aufgaben')
+  loseEach(links.filter((link) => link.region && includedOwners.has(ownerOf(link))), '_REGION', 'Ausschnitte auf Bildern')
+  loseEach(portraits.filter(({ personId }) => includedOwners.has(personId)), '_PORTRAIT', 'Porträts')
+  loseEach(places.filter(({ name, otherNames, parent, notes }) => (otherNames?.length || parent || notes)
+    && (usedPlaces.has(name) || everyoneIncluded)), '_PLACE', 'Frühere Namen, übergeordnete Orte und Notizen zu Orten')
   const lines = [
     ...header,
     ...personLines,
     ...familyLines,
     ...sources.flatMap(({ id }) => sourceTexts.get(id) ?? []),
     ...media.flatMap(({ id }) => mediaTexts.get(id) ?? []),
+    ...repositoryLines,
     ...preserved.extraRecords(everyoneIncluded),
     '0 TRLR'
   ]

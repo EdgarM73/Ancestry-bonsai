@@ -9,7 +9,9 @@ import { randomUUID } from 'node:crypto'
 import { normalizeEvents, normalizeNames, partnerEventLabels, personEventLabels } from '../shared/details'
 import type { ParsedMedia } from '../shared/gedcom-media'
 import { listEvents, listNames, saveCallNames, saveEventAccuracies, saveEvents, saveNames, savePrimaryName } from './details-db'
+import { backfillResearch } from './backfill-research'
 import { importMedia } from './media-db'
+import { deleteParticipantsOf } from './research-db'
 import { importSources } from './source-db'
 import { prepared } from './prepared'
 
@@ -80,7 +82,7 @@ function saveDetails(database: Database.Database, person: Person): void {
   saveNames(database, person.id, names)
   saveCallNames(database, person, names)
   const events = normalizeEvents(person.events, personEventLabels)
-  saveEvents(database, { personId: person.id }, events)
+  removeParticipantsWith(database, saveEvents(database, { personId: person.id }, events))
   saveEventAccuracies(database, events)
 }
 
@@ -358,7 +360,7 @@ export function createRelationship(database: Database.Database, input: Relations
 
 function savePartnerEvents(database: Database.Database, { id, events }: Relationship): void {
   const normalized = normalizeEvents(events, partnerEventLabels)
-  saveEvents(database, { relationshipId: id }, normalized)
+  removeParticipantsWith(database, saveEvents(database, { relationshipId: id }, normalized))
   saveEventAccuracies(database, normalized)
 }
 
@@ -385,12 +387,17 @@ export function addRelationship(
 }
 
 /** Ändert Art, Status, Heirat, Scheidung, Notizen und weitere Ereignisse; die beteiligten Personen bleiben. */
+function removeParticipantsWith(database: Database.Database, change: ReturnType<typeof saveEvents>): void {
+  if (change && change.removed.length > 0) deleteParticipantsOf(database, change.removed, change.now)
+}
+
 export function updateRelationship(database: Database.Database, input: Relationship): void {
   const existing = listRelationships(database).find((relationship) => relationship.id === input.id)
   if (!existing) throw new Error('Beziehung wurde nicht gefunden.')
   const hasRecords = database.prepare(`
     SELECT 1 FROM citations WHERE relationship_id = @id AND deleted_at IS NULL
     UNION ALL SELECT 1 FROM media_links WHERE relationship_id = @id AND deleted_at IS NULL
+    UNION ALL SELECT 1 FROM tasks WHERE relationship_id = @id AND deleted_at IS NULL
   `).get({ id: input.id }) !== undefined
   assertRelationshipChange(listLinks(database), existing, input, hasRecords)
   const isPartner = input.type === 'partner'
@@ -415,6 +422,12 @@ export function updateRelationship(database: Database.Database, input: Relations
       input.id
     )
     if (isPartner) savePartnerEvents(database, input)
+    else {
+      // Übrig sind höchstens Beteiligte an einer Heirat oder Scheidung, die es schon nicht mehr gibt; niemand sieht sie.
+      const now = new Date().toISOString()
+      database.prepare('UPDATE participants SET deleted_at = ?, updated_at = ? WHERE relationship_id = ? AND deleted_at IS NULL')
+        .run(now, now, input.id)
+    }
   })()
 }
 
@@ -505,8 +518,9 @@ export function importGedcomRecords(
     for (const entry of source.mapping) insertMapping.run(importId, entry.sourceId, entry.personId)
     if (source.sources || source.media) {
       const owners = newOwners(people, relationships, source.mapping)
-      if (source.sources) importSources(database, source.sources, owners)
-      if (source.media) importMedia(database, source.media, owners)
+      const citations = source.sources && importSources(database, source.sources, owners)
+      if (source.media) importMedia(database, source.media, owners, citations ?? new Map())
+      backfillResearch(database, [importId])
     }
     return result
   })()

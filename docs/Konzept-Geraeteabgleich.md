@@ -139,6 +139,15 @@ Der Bestand wird allein aus diesen Fassungen errechnet. **Was in der Datenbank d
 
 Die vorläufige Fassung bestimmt ein Zähler in den Paketen, bei Gleichstand die Gerätekennung. Eine gewöhnliche Bearbeitung ersetzt nur die angezeigte Fassung; der Widerspruch bleibt bis zur Entscheidung.
 
+### Nachtrag bei einer neuen Datenbankversion
+
+Seit Schema 12 (Version 2.10.0) füllt eine Aktualisierung neue Tabellen aus den Originaldateien früherer Importe. Das tut jedes Gerät für sich. Damit daraus weder doppelte Einträge noch Widersprüche entstehen, gilt:
+
+- Vor dem Nachtrag hält die App ihre eigenen Änderungen fest.
+- Kennungen ergeben sich aus Import und Fundstelle. Zwei Geräte erzeugen deshalb dieselben Datensätze.
+- Der Nachtrag steht in einem eigenen Paket mit dem Kennzeichen `backfill`. Er weicht jeder Bearbeitung und jeder Löschung, egal was zuerst ankommt, und hebt nie eine Löschung auf.
+- Trifft später ein Import von einem Gerät mit Schema 11 ein, wird er beim Übernehmen nachgetragen.
+
 ### Übernehmen
 
 1. Neue Pakete lesen. Fehlt eine Nummer oder ist eine Datei unvollständig, wartet die App; der Cloud-Dienst liefert nicht immer in Reihenfolge.
@@ -154,6 +163,7 @@ Alle Geräte müssen aus denselben Paketen denselben Bestand errechnen, egal in 
 | Bereich | Abgleich |
 |---|---|
 | Personen, Namen, Beziehungen, Ereignisse, Quellen, Belege, Medienangaben | ja, einschließlich gelöschter Datensätze |
+| Beteiligte, Archive, Ortsangaben, Porträts, Aufgaben (Schema 12) | ja, ebenso; das kleine Porträtbild reist im Paket mit |
 | GEDCOM-Import | als eine Einheit mit Originaldatei und Zuordnung; sonst verlöre ein Export auf dem anderen Gerät Inhalte |
 | Bilddateien | zuerst nicht; die App findet sie über den Medienordner jedes Geräts auch anhand des Dateinamens |
 | Einstellungen, Medien-, Sicherungs- und Datenordner, Protokoll | nein, gelten je Gerät |

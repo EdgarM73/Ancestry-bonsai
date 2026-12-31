@@ -1,5 +1,5 @@
-import { afterEach, expect, it, vi } from 'vitest'
-import { rebase } from '../renderer/src/server-drafts'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Drafts, rebase } from '../renderer/src/server-drafts'
 import { createServerApi } from '../renderer/src/server-api'
 import { Device, password, shared } from '../main/sync-test-computers'
 import { updatePerson } from '../main/people-db'
@@ -66,4 +66,61 @@ it('erhält eine Änderung vom Laptop, wenn im Browser dieselbe Person offen ist
   await api.listPeople()
   await api.updatePerson({ ...second, notes: 'noch einmal' })
   expect((await api.listPeople())[0]).toMatchObject({ nickname: 'Änne', notes: 'noch einmal' })
+})
+
+describe('Ortsangaben haben nur ihren Namen als Kennung', () => {
+  const form = { name: 'Ulm', parent: 'Württemberg', latitude: 48, longitude: 9, notes: 'alt' }
+  const retry = (before: object[], now: object[], draft: object): unknown => {
+    const drafts = new Drafts()
+    drafts.remember('places:list-details', before, false)
+    drafts.prepare('places:save-details', [draft])
+    drafts.rejected()
+    drafts.remember('places:list-details', now, true)
+    return drafts.prepare('places:save-details', [draft])[0]
+  }
+
+  it('ein zweiter Versuch behält fremde Änderungen', () => {
+    expect(retry([form], [{ ...form, parent: 'Bayern' }], { ...form, notes: 'neu' })).toEqual({ ...form, parent: 'Bayern', notes: 'neu' })
+  })
+
+  it('auch wenn es vorher noch keine Angaben gab', () => {
+    expect(retry([], [form], { name: 'Ulm', notes: 'neu' })).toEqual({ ...form, notes: 'neu' })
+    expect(retry([], [], { name: 'Ulm', notes: 'neu' })).toEqual({ name: 'Ulm', notes: 'neu' })
+  })
+
+  it('Breite und Länge bleiben ein Paar', () => {
+    expect(retry([form], [{ ...form, latitude: 50, longitude: 7 }], { ...form, longitude: 10 })).toEqual({ ...form, longitude: 10 })
+    expect(retry([form], [{ ...form, latitude: 50, longitude: 7 }], { ...form, notes: 'neu' })).toEqual({ ...form, latitude: 50, longitude: 7, notes: 'neu' })
+  })
+
+  it('eine andere abgelehnte Änderung hält entfernte Angaben nicht fest', () => {
+    const drafts = new Drafts()
+    drafts.remember('places:list-details', [], false)
+    drafts.prepare('people:update', [{ id: 'a' }])
+    drafts.rejected()
+    drafts.remember('places:list-details', [form], true)
+    expect(drafts.prepare('places:save-details', [{ ...form, parent: undefined }])).toEqual([{ ...form, parent: undefined }])
+  })
+
+  it('ohne Ablehnung und nach dem Speichern gilt das Formular', () => {
+    const drafts = new Drafts()
+    drafts.remember('places:list-details', [], false)
+    expect(drafts.prepare('places:save-details', [form])).toEqual([form])
+    drafts.rejected()
+    drafts.accepted('places:save-details', [form])
+    drafts.remember('places:list-details', [form], true)
+    expect(drafts.prepare('places:save-details', [{ name: 'Ulm' }])).toEqual([{ name: 'Ulm' }])
+  })
+})
+
+it.each([
+  ['repositories', { name: 'Stadtarchiv', address: 'Ulm', notes: 'alt' }, { address: 'Bonn' }],
+  ['participants', { personId: 'a', fact: 'birth', name: 'Eva', role: 'witness', notes: 'alt' }, { role: 'godparent' }]
+])('%s: ein zweiter Versuch behält, was inzwischen jemand anders geändert hat', (table, entry, changed) => {
+  const drafts = new Drafts()
+  const form = { id: '1', ...entry }
+  drafts.remember(`${table}:list`, [form], false)
+  drafts.rejected()
+  drafts.remember(`${table}:list`, [{ ...form, ...changed }], true)
+  expect(drafts.prepare(`${table}:save`, [{ ...form, notes: 'neu' }])).toEqual([{ ...form, ...changed, notes: 'neu' }])
 })

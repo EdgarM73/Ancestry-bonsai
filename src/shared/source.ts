@@ -26,7 +26,9 @@ export function normalizeSource(input: Source): Source {
     publication: trimmed(input.publication),
     abbreviation: trimmed(input.abbreviation),
     text: trimmed(input.text),
-    notes: trimmed(input.notes)
+    notes: trimmed(input.notes),
+    ...trimmed(input.repositoryId) ? { repositoryId: trimmed(input.repositoryId) } : {},
+    ...trimmed(input.callNumber) ? { callNumber: trimmed(input.callNumber) } : {}
   }
 }
 

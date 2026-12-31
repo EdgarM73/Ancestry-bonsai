@@ -3,13 +3,17 @@ import { inspectGedcom, inspectReferences } from '../shared/gedcom'
 import { buildGedcom, findDanglingPointers } from '../shared/gedcom-export'
 import type { GedcomExportResult } from '../shared/gedcom-export'
 import type { PreservedOriginals } from '../shared/gedcom-preserve'
+import { collectResearch, repositoryKey } from '../shared/gedcom-research'
 import { mediaKey } from '../shared/media'
 import { sourceKey } from '../shared/source'
-import type { GedcomExportCheck, GedcomExportOptions, Media, Source } from '../shared/types'
+import type { GedcomExportCheck, GedcomExportOptions, Media, Repository, ResearchRecords, Source } from '../shared/types'
+import { researchFiles } from './backfill-research'
 import { earlierImports } from './gedcom-dedup'
 import { listPeople, listRelationships } from './people-db'
 import { listMedia } from './media-db'
-import { listCopyOrigins } from './merge-people'
+import { listCopyOrigins } from './merged-records'
+import { listParticipants, listPlaceDetails, listRepositories, listTasks } from './research-db'
+import { importedParticipantId } from './research-ids'
 import { listSourceRecords } from './source-db'
 
 export function assertExportOptions({ version, privatePeople, branch }: GedcomExportOptions): void {
@@ -19,6 +23,33 @@ export function assertExportOptions({ version, privatePeople, branch }: GedcomEx
   }
 }
 
+/** Dieselbe Entscheidung wie beim Import und beim Nachtrag, damit nichts doppelt oder gar nicht in der Datei steht. */
+function readResearchOriginals(database: Database.Database): Pick<PreservedOriginals, 'research' | 'participantLines'> {
+  const research = collectResearch(researchFiles(database))
+  const partnerships = new Map<string, string[]>()
+  for (const { id, first, second } of database.prepare(`
+    SELECT id, min(from_person_id, to_person_id) AS first, max(from_person_id, to_person_id) AS second
+    FROM relationships WHERE relationship_type = 'partner'
+  `).all() as Array<{ id: string; first: string; second: string }>) {
+    const key = JSON.stringify([first, second])
+    partnerships.set(key, [...partnerships.get(key) ?? [], id])
+  }
+  return {
+    research, participantLines: new Map(research.flatMap(({ importId, participants }) =>
+      participants.flatMap(({ line, personId, partnerIds }) =>
+        (personId ? [personId] : partnerships.get(JSON.stringify([...partnerIds!].sort())) ?? [])
+          .map((ownerId) => [importedParticipantId(importId, ownerId, line), { importId, line }] as const))))
+  }
+}
+
+const readResearch = (database: Database.Database): ResearchRecords => ({
+  participants: listParticipants(database), repositories: listRepositories(database), places: listPlaceDetails(database),
+  tasks: listTasks(database), portraits: database.prepare(`
+    SELECT person_id AS personId FROM portraits JOIN media ON media.id = portraits.media_id
+    WHERE portraits.deleted_at IS NULL AND media.deleted_at IS NULL
+  `).all() as ResearchRecords['portraits']
+})
+
 function readOriginals(database: Database.Database): PreservedOriginals {
   // Der Name beim Import hat Vorrang, denn unter ihm steht der Eintrag in der Originaldatei.
   const byKey = <T extends { id: string; importKey: string | null }>(rows: T[], key: (row: T) => string) =>
@@ -27,6 +58,10 @@ function readOriginals(database: Database.Database): PreservedOriginals {
       ...rows.flatMap((row) => row.importKey ? [[row.importKey, row.id] as const] : [])
     ])
   return {
+    ...readResearchOriginals(database),
+    repositoryIds: byKey(database.prepare(`
+      SELECT id, name, address, import_key AS importKey FROM repositories ORDER BY deleted_at IS NULL
+    `).all() as Array<Repository & { importKey: string | null }>, repositoryKey),
     files: [...earlierImports(database)].reverse(),
     copiedFrom: listCopyOrigins(database),
     formerPartners: database.prepare(`
@@ -52,7 +87,7 @@ function build(database: Database.Database, options: GedcomExportOptions): Gedco
   }
   const result = buildGedcom(
     people, listRelationships(database), options, listSourceRecords(database), listMedia(database),
-    readOriginals(database)
+    readOriginals(database), readResearch(database)
   )
   if (result.people === 0) throw new Error('Mit diesen Einstellungen bleibt keine Person zum Exportieren übrig.')
   const summary = inspectGedcom(result.text)

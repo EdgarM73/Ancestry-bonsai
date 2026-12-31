@@ -6,6 +6,7 @@ import type { Person, Relationship } from '../../shared/types'
 import { DetailLines } from './DetailFields'
 import { Notes } from './Notes'
 import { matchesQuery, Pager, SearchField } from './Paging'
+import { PartnershipParticipants } from './Participants'
 import { describeEvents } from './RelationshipPanel'
 import { relationshipLabels } from '../../shared/relationship'
 import { useEditing } from './permissions'
@@ -76,7 +77,8 @@ export function RelationshipsPage(props: RelationshipsPageProps) {
                   {' – '}{relationshipLabels[relationship.type]}{' – '}
                   {personButton(relationship.toPersonId)}
                   {describeEvents(relationship) && `, ${describeEvents(relationship)}`}
-                  <DetailLines events={relationship.events} />
+                  {relationship.type === 'partner' && <PartnershipParticipants relationship={relationship} />}
+                  <DetailLines owner={{ relationshipId: relationship.id }} events={relationship.events} />
                   <Notes text={relationship.notes} />
                   {relationship.type === 'partner' && props.renderDetails(relationship)}
                 </div>

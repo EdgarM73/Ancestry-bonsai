@@ -1,6 +1,6 @@
 import AdmZip from 'adm-zip'
 import Database from 'better-sqlite3'
-import { copyFile, mkdir, rename, rm, unlink, writeFile } from 'node:fs/promises'
+import { copyFile, mkdtemp, rename, rm, unlink, writeFile } from 'node:fs/promises'
 import { constants, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -54,8 +54,8 @@ export async function createBackup(
   archivePath: string,
   pictures?: PictureList
 ): Promise<BackupReport> {
-  const tempDir = join(tmpdir(), `ancestry-bonsai-${randomUUID()}`)
-  await mkdir(tempDir, { recursive: true })
+  // „mkdtemp“ legt den Ordner so an, dass ihn unter Linux und macOS kein anderer Benutzer lesen kann.
+  const tempDir = await mkdtemp(join(tmpdir(), 'ancestry-bonsai-'))
   const databasePath = join(tempDir, 'ancestry-bonsai.sqlite')
 
   try {
@@ -103,8 +103,7 @@ export async function validateAndRestore(
   closeDatabase: () => void,
   reopenDatabase: () => Database.Database
 ): Promise<{ people: number; createdAt: string }> {
-  const tempDir = join(tmpdir(), `ancestry-bonsai-restore-${randomUUID()}`)
-  await mkdir(tempDir, { recursive: true })
+  const tempDir = await mkdtemp(join(tmpdir(), 'ancestry-bonsai-restore-'))
 
   try {
     const zip = openArchive(archivePath)

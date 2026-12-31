@@ -79,6 +79,16 @@ So vereinheitlichen Sie eine Schreibweise:
 - **Unverändert** bleiben Einträge ausgeblendeter privater Personen und entfernter Personen. Auf ausgeblendete weist die Seite hin.
 - **Mit Geräteabgleich:** Ändert ein anderes Gerät gleichzeitig dasselbe Ereignis, fragt der Abgleich später, welche Angabe gilt. Gleichen Sie deshalb vor dem Aufräumen alle Geräte ab.
 - **Gespeicherte Filter** mit der alten Schreibweise müssen Sie selbst anpassen.
+- **Angaben zum Ort** gelten auch für die neue Schreibweise, wenn dort noch keine stehen. Orte, die in dem umbenannten Ort liegen, nennen weiter den alten Namen. Ändern Sie dort den übergeordneten Ort.
+
+Mit **Angaben bearbeiten** auf der Seite eines Orts halten Sie mehr über ihn fest:
+
+- **Übergeordneter Ort:** etwa der Kreis zu einem Dorf. Öffnen Sie danach den Kreis und tragen Sie dort das Land ein. Die Seite zeigt dann **Liegt in: Kreis › Land** und beim Land, was darin liegt. Solche Orte stehen auch ohne eigenes Ereignis in der Liste.
+- **Frühere Namen:** auch Namen in anderen Sprachen, auf Wunsch mit Zeitraum. Die Suche in der Liste findet den Ort auch darunter.
+- **Koordinaten:** Fügen Sie ein kopiertes Paar wie `48.4011, 9.9876` ein, zuerst den Breitengrad. Aus importierten Dateien übernimmt die App sie selbst.
+- **Notizen:** Wer auf einem Server nur ansehen darf, sieht sie nicht.
+
+Die Angaben gelten für alle Ereignisse mit genau dieser Schreibweise. In eine exportierte GEDCOM-Datei kommen nur die Koordinaten; auf das Übrige weist die App vorher hin.
 
 Auch beim Eintragen von Personen und Beziehungen schlägt jedes Ortsfeld vorhandene Orte vor.
 
@@ -88,6 +98,20 @@ Auf der Seite einer Person ordnet der **Lebenslauf** ihre Ereignisse nach der Ze
 
 - **Alter** ist ungefähr, wenn nur Jahre bekannt sind. Bei Zeiträumen wie „zwischen 1880 und 1890“ und bei Jahren vor 1000 bleibt es leer.
 - **Ohne Datum** stehen Ereignisse am Ende, ebenso solche in einer anderen Zeitrechnung als die Geburt. Jahre mit ein oder zwei Ziffern, Jahre vor Christus und Jahre fremder Kalender ordnet die App nicht ein.
+
+### Paten, Zeugen und andere Beteiligte
+
+Bei jedem Ereignis steht **Beteiligte hinzufügen**, auch bei Geburt, Tod, Heirat und Scheidung. Bei Angaben wie Beruf oder Titel fehlt es.
+
+1. Eine **Beteiligte Person** aus dem Stammbaum suchen. Hat sie dort keinen Eintrag, genügt **Oder nur ein Name**.
+2. Die **Rolle** wählen: Pate oder Patin, Trauzeuge oder Trauzeugin, Zeuge oder Zeugin, Geistlicher oder Geistliche, meldende Person, Nachbar oder Nachbarin. Mit **Andere Rolle** schreiben Sie sie selbst, zum Beispiel „Hebamme“.
+3. **Speichern**.
+
+- Bei der beteiligten Person steht unter **Beteiligt an Ereignissen** der Rückverweis, zum Beispiel „1901 Pate bei der Taufe von Karl Beispiel“.
+- Heirat und Scheidung stehen auf der Seite beider Partner und unter **Beziehungen**, andere Ereignisse eines Paars nur unter **Beziehungen**.
+- **Entfernen** löst nur diese Verbindung, die Person bleibt. Löschen Sie das Ereignis selbst, verschwinden seine Beteiligten mit und [kehren gemeinsam zurück](#gelöschtes-zurückholen).
+- Für die Verwandtschaft zählen Beteiligte nicht.
+- Wer auf einem Server nur ansehen darf, sieht keine privaten Beteiligten und keine, die nur als Name eingetragen sind.
 
 ### Verwandtschaft berechnen
 
@@ -208,6 +232,7 @@ Auf der Seite einer Person unter **Familie** auf **Liste drucken** klicken und e
 
 - **Generationen** begrenzt die Listen. Ob noch weitere erfasst sind, steht über **Drucken**.
 - **Notizen** und **Belege** kommen nur mit Häkchen dazu. Lesen Sie die Vorschau dann vor dem Weitergeben durch: Der Text kann private Personen nennen.
+- **Beteiligte** kommen ebenfalls nur mit Häkchen dazu und stehen bei ihrem Ereignis. Private fehlen beim Weglassen und beim Ersetzen. Bei einem bloßen Namen kann die App nicht erkennen, ob er zu einer privaten Person gehört.
 - **„siehe 12“** heißt: Diese Person kommt mehrfach vor und steht bei Nummer 12 ausführlich.
 - Die Ahnenliste folgt den leiblichen Eltern. Sind nur Adoptiv- oder Pflegeeltern erfasst, folgt sie diesen und schreibt es dazu.
 - **Private Personen** werden weggelassen, durch „Privat“ ersetzt oder mit allen Angaben gedruckt. Beim Weglassen endet die Linie bei dieser Person, beim Ersetzen geht sie weiter.
@@ -217,6 +242,18 @@ Gedruckt wird auf A4 hoch. In der Desktop-App gibt es zusätzlich **Als PDF spei
 ## Quellen und Medien
 
 **Quellen** halten fest, woher eine Angabe stammt, etwa aus einem Kirchenbuch. Auf der Seite einer Person verbindet **Beleg hinzufügen** eine Quelle mit einer Angabe wie Geburt oder Name. Seite, Abschrift und Verlässlichkeit können Sie ergänzen.
+
+### Archive und Signaturen
+
+Im Formular einer Quelle halten **Archiv** und **Signatur** fest, wo das Original liegt. Wählen Sie ein vorhandenes Archiv oder **Neues Archiv anlegen …** und geben Sie dessen Namen ein.
+
+- **Archive** auf der Seite **Quellen** zeigt alle Archive. Auf der Seite eines Archivs stehen Anschrift, Webadresse, Notizen und alle seine Quellen mit Signatur. Das hilft vor einem Besuch.
+- Eine Webadresse lässt sich anklicken, wenn sie mit `https://` oder `http://` beginnt.
+- Löschen Sie ein Archiv, bleiben seine Quellen erhalten. Holen Sie es [zurück](#gelöschtes-zurückholen), nennen sie es wieder.
+- Die App führt je Quelle ein Archiv. Nennt eine importierte Datei weitere, zeigt die App sie nicht an, gibt sie beim Export aber weiter.
+- Wer auf einem Server nur ansehen darf, sieht die Notizen zu Archiven nicht und keine Archive, deren Quellen alle nur private Personen belegen.
+
+### Bilder und Dokumente
 
 **Medien** sind Bilder und Dokumente. Die App speichert nur den Verweis auf die Datei, nicht die Datei selbst. Verschieben oder löschen Sie die Bilder deshalb nicht. Liegen sie nach einem Import an einem anderen Ort, geben Sie den Ordner unter **Medien** mit **Medienordner auswählen** an.
 
@@ -283,9 +320,9 @@ Unter **Einstellungen → KI-Zugang (MCP)** können Sie zusätzlich **Direktes �
 
 **Sicherung erstellen** speichert den ganzen Stammbaum in einer `.abk`-Datei. Sichern Sie regelmäßig und bewahren Sie die Datei an einem anderen Ort auf, etwa auf einem USB-Stick. Die Sicherung ist nicht verschlüsselt.
 
-In der Desktop-App sichert **Bilder und Dokumente mitsichern** auch die Dateien Ihrer Medien. Sie kommen in den Ordner `Ancestry Bonsai Bilder` neben der Sicherung. Bewahren Sie beides zusammen auf. Bei der nächsten Sicherung in denselben Ordner kommen nur neue Dateien hinzu. Dateien, die die App nicht findet, nennt sie danach. Dazu gehören auch Bilder, die nur auf Ihrem Server liegen, und Dateien mit einer Adresse im Netzwerk oder Internet. Der Browser und die Android-App sichern keine Bilder mit.
+In der Desktop-App sichert **Bilder und Dokumente mitsichern** auch die Dateien Ihrer Medien. Sie kommen in den Ordner `Ancestry Bonsai Bilder` neben der Sicherung. Bewahren Sie beides zusammen auf. Bei der nächsten Sicherung in denselben Ordner kommen nur neue Dateien hinzu. Dateien, die die App nicht findet, nennt sie danach. Liegen Dateien außerhalb des Medienordners, fragt die App vorher: Ein Verweis aus einer fremden GEDCOM-Datei kann auf jede Datei Ihres Computers zeigen. Bestätigen Sie nur, was zu Ihrem Stammbaum gehört. Dazu gehören auch Bilder, die nur auf Ihrem Server liegen, und Dateien mit einer Adresse im Netzwerk oder Internet. Der Browser und die Android-App sichern keine Bilder mit.
 
-**Sicherung wiederherstellen** ersetzt den ganzen Stammbaum durch den Stand der Sicherung. Die App prüft die Datei vorher. Ist sie beschädigt oder stammt sie aus einer neueren Programmversion, bleibt alles, wie es ist.
+**Sicherung wiederherstellen** ersetzt den ganzen Stammbaum durch den Stand der Sicherung. Die App prüft die Datei vorher. Ist sie beschädigt oder stammt sie aus einer neueren Programmversion, bleibt alles, wie es ist. Bringt die Sicherung einen Medien- oder Sicherungsordner im Netzwerk mit, den Sie bisher nicht eingestellt haben, fragt die Desktop-App, ob sie ihn verwenden soll. Stimmen Sie nur zu, wenn Sie den Rechner kennen.
 
 Gehören Bilder zur Sicherung, holt die Desktop-App alle zurück, die auf dem Computer fehlen. Liegt der Ordner `Ancestry Bonsai Bilder` nicht neben der Sicherung, fragt sie danach; ohne ihn stellt sie nur den Stammbaum wieder her. Die Bilder liegen danach im Datenordner unter `Wiederhergestellte Bilder`. Lassen Sie diesen Ordner dort, sonst fehlen sie wieder.
 
@@ -493,7 +530,7 @@ Zurück geht es genauso. Danach sind es zwei getrennte Stammbäume. Möchten Sie
 
 ## Gelöschtes zurückholen
 
-Direkt nach dem Löschen genügt **Rückgängig**. Später finden Sie Personen, Quellen, Belege und Medien auf der jeweiligen Seite über **Entfernte Personen** oder **Gelöschte …**.
+Direkt nach dem Löschen genügt **Rückgängig**. Später finden Sie Personen, Quellen, Belege, Archive und Medien auf der jeweiligen Seite über **Entfernte Personen** oder **Gelöschte …**. Ereignisse und Beteiligte stehen über der Personenliste unter **Gelöschte Ereignisse**.
 
 Nicht zurückholen lassen sich einzeln entfernte Beziehungen und einzeln gelöste Zuordnungen von Medien.
 

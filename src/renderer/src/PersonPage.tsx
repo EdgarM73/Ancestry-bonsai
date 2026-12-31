@@ -1,12 +1,14 @@
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { citableDetails, sexLabels } from '../../shared/details'
 import { familyOf } from '../../shared/kinship'
 import type { Relative } from '../../shared/kinship'
 import { formatEvent, formatLifeDates } from '../../shared/life-event'
+import { eventKey } from '../../shared/participants'
 import { displayName } from '../../shared/person-name'
 import type { Person, Relationship } from '../../shared/types'
 import { DetailLines } from './DetailFields'
+import { EventLine, Involvements, ParticipantsContext, PartnershipParticipants } from './Participants'
 import { describeEvents } from './RelationshipPanel'
 import { relationshipLabels } from '../../shared/relationship'
 import { useEditing } from './permissions'
@@ -35,6 +37,8 @@ interface PersonPageProps {
 export function PersonPage(props: PersonPageProps) {
   const editing = useEditing()
   const { person, people, relationships, onOpen, onAddRelationship, onEditRelationship } = props
+  const participants = useContext(ParticipantsContext)
+  const born = { personId: person.id, fact: 'birth' } as const
   const family = useMemo(() => familyOf(person.id, people, relationships), [person.id, people, relationships])
   const birth = formatEvent({
     date: person.birthDate, place: person.birthPlace, placeAccuracy: person.birthPlaceAccuracy,
@@ -62,6 +66,7 @@ export function PersonPage(props: PersonPageProps) {
                     {relationship.type === 'partner' ? describeEvents(relationship)
                       : relationship.type === 'parent_child' ? '' : relationshipLabels[relationship.type]}
                   </div>
+                  {relationship.type === 'partner' && <PartnershipParticipants relationship={relationship} />}
                 </div>
                 {editing && <button type="button" className="link-button" aria-label={`Beziehung zu ${displayName(relative)} bearbeiten`}
                   onClick={() => onEditRelationship(relationship.id)}>Beziehung bearbeiten</button>}
@@ -94,10 +99,17 @@ export function PersonPage(props: PersonPageProps) {
       <div className="person-columns">
         <section className="card" aria-labelledby="facts-title">
           <h3 id="facts-title">Angaben</h3>
-          {birth && <p>Geburt: {birth}</p>}
-          {person.death && <p>{['Tod', formatEvent(person.death)].filter(Boolean).join(': ')}</p>}
+          {(birth || editing || participants?.byEvent.has(eventKey(born))) && (
+            <EventLine event={born} label="Geburt" className="fact">{['Geburt', birth].filter(Boolean).join(': ')}</EventLine>
+          )}
+          {person.death && (
+            <EventLine event={{ personId: person.id, fact: 'death' }} label="Tod" className="fact">
+              {['Tod', formatEvent(person.death)].filter(Boolean).join(': ')}
+            </EventLine>
+          )}
           {person.sex && <p>Geschlecht: {sexLabels[person.sex] ?? person.sex}</p>}
-          <DetailLines callName={person.callName} nickname={person.nickname} names={person.names} events={person.events} />
+          <DetailLines owner={{ personId: person.id }} callName={person.callName} nickname={person.nickname} names={person.names} events={person.events} />
+          <Involvements person={person} />
           <Timeline person={person} people={people} relationships={relationships} onOpen={onOpen} />
           {person.notes && <><h4>Notizen</h4><p className="multiline">{person.notes}</p></>}
           {props.children(citableDetails(person))}

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { columnsOf, syncTableNames } from '../shared/sync-fields'
+import { columnsOf, contentColumns, syncTableNames } from '../shared/sync-fields'
 import type { SyncConflict } from '../shared/sync-merge'
 import type { SyncPackage } from '../shared/sync-package'
 import { openDatabase } from './database'
@@ -268,7 +268,7 @@ describe('Vollständigkeit', () => {
     for (const table of syncTableNames) {
       const columns = first.prepare('SELECT name FROM pragma_table_info(?)').pluck().all(table) as string[]
       const known = table === 'gedcom_import_sources'
-        ? ['id', 'file_name', 'version', 'imported_at', 'original_content'] : ['id', ...columnsOf(table)]
+        ? ['id', 'file_name', 'version', 'imported_at', 'original_content'] : ['id', ...columnsOf(table), contentColumns[table] ?? []].flat()
       expect(columns.sort(), table).toEqual(known.sort())
     }
   })
@@ -283,16 +283,35 @@ describe('Vollständigkeit', () => {
     change(first, 'a', { names: [{ id: 'n', firstName: 'Weitere', lastName: 'Test' }] })
     sync()
     const fixed = ['created_at', 'updated_at', 'person_id', 'relationship_id', 'media_id', 'is_primary']
+    const time = '2026-01-01'
+    first.exec(`
+      INSERT INTO participants (id, person_id, fact, name, role, created_at, updated_at)
+        VALUES ('p', 'a', 'birth', 'Berta', 'witness', '${time}', '${time}');
+      INSERT INTO repositories (id, name, updated_at) VALUES ('r', 'Archiv', '${time}');
+      INSERT INTO place_details (id, name, latitude, longitude, updated_at) VALUES ('o', 'Ulm', 1, 2, '${time}');
+      INSERT INTO tasks (id, text, created_at, updated_at) VALUES ('t', 'Suchen', '${time}', '${time}');
+      UPDATE media_links SET region_x = 0.1, region_y = 0.1, region_width = 0.1, region_height = 0.1;
+    `)
+    // Diese Spalten gelten nur gemeinsam; ihre Gruppen prüft schema-12.test.ts.
+    const together = ['participants.detail_id', 'participants.participant_id', 'media_links.source_id', 'media_links.detail_id',
+      'media_links.citation_id', 'tasks.person_id', 'tasks.relationship_id', 'repositories.import_key', 'place_details.name']
+    const own: Record<string, unknown> = {
+      'participants.fact': 'death', 'participants.role': 'godparent', 'media_links.fact': 'birth', 'sources.repository_id': 'r',
+      'place_details.latitude': 48.5, 'place_details.longitude': 9.5, 'place_details.other_names': '[{"name":"Olm"}]'
+    }
     const special: Record<string, unknown> = {
+      region_x: 0.5, region_y: 0.5, region_width: 0.5, region_height: 0.5,
       private: 1, deceased: 1, married: 1, divorced: 1, quality: 2, status: 'ended', deleted_at: '2026-01-02',
       from_person_id: 'c', first_name: undefined, last_name: undefined
     }
-    for (const table of syncTableNames.filter((name) => name !== 'gedcom_import_sources')) {
-      for (const column of columnsOf(table).filter((name) => !fixed.includes(name))) {
+    for (const table of syncTableNames.filter((name) => !contentColumns[name])) {
+      for (const column of columnsOf(table).filter((name) => table === 'tasks' || !fixed.includes(name))) {
+        const path = `${table}.${column}`
+        if (together.includes(path) || column === 'created_at' || column === 'updated_at') continue
         const last = table === 'relationships' && column === 'relationship_type'
-        const value = last ? 'partner' : column === 'to_person_id' ? 'b' : column === 'source_id'
+        const value = last ? 'partner' : column === 'to_person_id' ? 'b' : path === 'citations.source_id'
           ? listSourceRecords(first).sources.find(({ id }) => id !== sourceId)!.id
-          : Object.hasOwn(special, column) ? special[column] : 'Neu'
+          : Object.hasOwn(own, path) ? own[path] : Object.hasOwn(special, column) ? special[column] : 'Neu'
         if (value === undefined) continue
         const id = first.prepare(`SELECT id FROM ${table} ORDER BY rowid DESC LIMIT 1`).pluck().get()
         const old = first.prepare(`SELECT ${column} FROM ${table} WHERE id = ?`).pluck().get(id)

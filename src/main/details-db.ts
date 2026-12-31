@@ -100,9 +100,14 @@ export function saveEventAccuracies(database: Database.Database, events: Further
   for (const event of events ?? []) update.run(event.placeAccuracy ?? null, event.id)
 }
 
-/** Ersetzt die weiteren Ereignisse einer Person oder Partnerschaft; undefined lässt sie unverändert. */
-export function saveEvents(database: Database.Database, owner: Owner, events: FurtherEvent[] | undefined): void {
-  if (!events) return
+/**
+ * Ersetzt die weiteren Ereignisse einer Person oder Partnerschaft; undefined lässt sie unverändert. Liefert, welche dabei
+ * entfallen sind; deren Beteiligte löscht der Aufrufer, weil der Nachtrag für Schema 7 noch keine kennt.
+ */
+export function saveEvents(
+  database: Database.Database, owner: Owner, events: FurtherEvent[] | undefined
+): { removed: string[]; now: string } | undefined {
+  if (!events) return undefined
   const [column, ownerId] = 'personId' in owner
     ? ['person_id', owner.personId] : ['relationship_id', owner.relationshipId]
   const now = new Date().toISOString()
@@ -121,8 +126,11 @@ export function saveEvents(database: Database.Database, owner: Owner, events: Fu
     ]
     if (update.run(...values).changes === 0) insert.run(...values, now)
   }
-  prepared(database, `
-    UPDATE events SET deleted_at = ?, updated_at = ?
-    WHERE ${column} = ? AND deleted_at IS NULL AND id NOT IN (SELECT value FROM json_each(?))
-  `).run(now, now, ownerId, JSON.stringify(events.map((event) => event.id)))
+  const kept = JSON.stringify(events.map((event) => event.id))
+  const isRemoved = `${column} = ? AND deleted_at IS NULL AND id NOT IN (SELECT value FROM json_each(?))`
+  const removed = prepared(database, `SELECT id FROM events WHERE ${isRemoved}`).all(ownerId, kept) as Array<{ id: string }>
+  if (removed.length > 0) {
+    prepared(database, `UPDATE events SET deleted_at = ?, updated_at = ? WHERE ${isRemoved}`).run(now, now, ownerId, kept)
+  }
+  return { removed: removed.map(({ id }) => id), now }
 }

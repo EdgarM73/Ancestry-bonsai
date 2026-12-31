@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { errorMessage } from '../../shared/error-message'
 import { factLabels, formatCitation, missingTitleMessage, partnerFacts, personFacts, qualityLabels } from '../../shared/source'
 import type { CitableDetail } from '../../shared/details'
-import type { Citation, CitedFact, Source, SourceRecords } from '../../shared/types'
+import type { Citation, CitedFact, Repository, Source, SourceRecords } from '../../shared/types'
 import { paginate } from '../../shared/paging'
 import { FormActions, TextField, useSave } from './forms'
 import type { OnChanged } from './forms'
 import { NotesField } from './Notes'
 import { matchesQuery, Pager, SearchField } from './Paging'
 import { useEditing } from './permissions'
+import { repositoryLabel } from './Repositories'
 
 interface CitationFormProps {
   citation: Citation
@@ -149,17 +150,30 @@ export function Citations({ owner, citations = [], sources, details, onChanged, 
 
 interface SourceFormProps {
   source: Source
+  repositories: Repository[]
   onChanged: OnChanged
   onClose: () => void
 }
 
-function SourceForm({ source, onChanged, onClose }: SourceFormProps) {
+const newRepository = 'new'
+
+function SourceForm({ source, repositories, onChanged, onClose }: SourceFormProps) {
   const [draft, setDraft] = useState(source)
+  const [repositoryName, setRepositoryName] = useState('')
   const { error, saving, run } = useSave()
   const change = (changes: Partial<Source>): void => setDraft({ ...draft, ...changes })
 
   const save = (): Promise<void> => run(async () => {
-    await window.api.saveSource(draft)
+    // Unberührt bleibt „repositoryId“ undefined, wenn das Archiv gelöscht ist; dann behält die Quelle den Verweis.
+    let { repositoryId } = draft
+    if (repositoryId === newRepository) {
+      if (!draft.title.trim()) throw new Error(missingTitleMessage)
+      repositoryId = (await window.api.saveRepository({ id: '', name: repositoryName })).id
+      // Schlägt die Quelle danach fehl, legt ein zweiter Versuch das Archiv nicht noch einmal an.
+      await onChanged('Archiv angelegt')
+      change({ repositoryId })
+    }
+    await window.api.saveSource({ ...draft, repositoryId })
     await onChanged(source.id ? 'Quelle geändert' : 'Quelle angelegt')
     onClose()
   })
@@ -172,6 +186,18 @@ function SourceForm({ source, onChanged, onClose }: SourceFormProps) {
         <TextField label="Kurztitel" value={draft.abbreviation} onChange={(abbreviation) => change({ abbreviation })} />
         <TextField wide label="Veröffentlichung" value={draft.publication}
           onChange={(publication) => change({ publication })} />
+        <label>
+          Archiv
+          <select value={draft.repositoryId ?? ''} onChange={(event) => change({ repositoryId: event.target.value })}>
+            <option value="">Kein Archiv</option>
+            <option value={newRepository}>Neues Archiv anlegen …</option>
+            {repositories.map((entry) => <option key={entry.id} value={entry.id}>{repositoryLabel(entry, repositories)}</option>)}
+          </select>
+        </label>
+        <TextField label="Signatur" value={draft.callNumber} onChange={(callNumber) => change({ callNumber })} />
+        {draft.repositoryId === newRepository && (
+          <TextField wide label="Name des neuen Archivs" value={repositoryName} onChange={setRepositoryName} />
+        )}
         <NotesField label="Text" value={draft.text ?? ''} onChange={(text) => change({ text })} />
         <NotesField value={draft.notes ?? ''} onChange={(notes) => change({ notes })} />
       </div>
@@ -181,6 +207,9 @@ function SourceForm({ source, onChanged, onClose }: SourceFormProps) {
 }
 
 interface SourceListProps extends SourceRecords {
+  repositories: Repository[]
+  onOpenRepository: (repositoryId: string) => void
+  onShowRepositories: () => void
   deletedCount: number
   onShowDeleted: () => void
   onChanged: OnChanged
@@ -188,7 +217,9 @@ interface SourceListProps extends SourceRecords {
 }
 
 export function SourceList(
-  { sources, citations, deletedCount, onShowDeleted, onChanged, onError }: SourceListProps
+  {
+    sources, citations, repositories, onOpenRepository, onShowRepositories, deletedCount, onShowDeleted, onChanged, onError
+  }: SourceListProps
 ) {
   const mayEdit = useEditing()
   /** Leere Kennung beim Anlegen. */
@@ -197,8 +228,9 @@ export function SourceList(
   for (const { sourceId } of citations) counts.set(sourceId, (counts.get(sourceId) ?? 0) + 1)
   const [query, setQuery] = useState('')
   const [pageNumber, setPageNumber] = useState(1)
-  const found = sources.filter(({ title, author, abbreviation, publication }) =>
-    matchesQuery(query, [title, author, abbreviation, publication]))
+  const repositoryOf = new Map(repositories.map((entry) => [entry.id, entry]))
+  const found = sources.filter(({ title, author, abbreviation, publication, repositoryId, callNumber }) =>
+    matchesQuery(query, [title, author, abbreviation, publication, repositoryOf.get(repositoryId ?? '')?.name, callNumber]))
   const page = paginate(found, pageNumber, 25)
   const close = (): void => setEditingId(null)
 
@@ -216,11 +248,14 @@ export function SourceList(
   }
 
   return (
-    <section aria-labelledby="sources-title">
+    <section className="sources-page" aria-labelledby="sources-title">
       <h2 id="sources-title">Quellen ({found.length === sources.length ? sources.length : `${found.length} von ${sources.length}`})</h2>
       {editingId === ''
-        ? <SourceForm source={{ id: '', title: '' }} onChanged={onChanged} onClose={close} />
+        ? <SourceForm source={{ id: '', title: '' }} repositories={repositories} onChanged={onChanged} onClose={close} />
         : mayEdit && <button type="button" className="link-button" onClick={() => setEditingId('')}>Quelle anlegen</button>}
+      {(mayEdit || repositories.length > 0) && (
+        <button type="button" className="link-button" onClick={onShowRepositories}>Archive ({repositories.length})</button>
+      )}
       {deletedCount > 0 && (
         <button type="button" className="link-button" onClick={onShowDeleted}>
           Gelöschte Quellen und Belege ({deletedCount})</button>
@@ -228,7 +263,7 @@ export function SourceList(
       {sources.length > 0 && (
         <>
           <div className="list-tools">
-            <SearchField label="Quellen suchen" placeholder="Titel, Autor oder Veröffentlichung" value={query}
+            <SearchField label="Quellen suchen" placeholder="Titel, Autor, Archiv oder Signatur" value={query}
               onChange={(value) => {
                 setQuery(value)
                 setPageNumber(1)
@@ -236,10 +271,11 @@ export function SourceList(
           </div>
           {found.length === 0 && <p>Keine Quelle passt zur Suche.</p>}
           <ul>
-            {page.items.map((source) => (
-              <li key={source.id}>
+            {page.items.map((source) => {
+              const repository = repositoryOf.get(source.repositoryId ?? '')
+              return <li key={source.id}>
                 {editingId === source.id ? (
-                  <SourceForm source={source} onChanged={onChanged} onClose={close} />
+                  <SourceForm source={source} repositories={repositories} onChanged={onChanged} onClose={close} />
                 ) : (
                   <>
                     <div className="entry">
@@ -248,6 +284,14 @@ export function SourceList(
                         {[source.author, source.publication, `Belege: ${counts.get(source.id) ?? 0}`]
                           .filter(Boolean).join(' · ')}
                       </div>
+                      {(repository || source.callNumber) && (
+                        <div className="hint">
+                          {repository && <>Archiv:{' '}
+                            <button type="button" className="name-button" onClick={() => onOpenRepository(repository.id)}>{repository.name}</button></>}
+                          {repository && source.callNumber && ' · '}
+                          {source.callNumber && `Signatur: ${source.callNumber}`}
+                        </div>
+                      )}
                       {(source.text || source.notes) && (
                         <details className="notes">
                           <summary>Text und Notizen</summary>
@@ -262,7 +306,7 @@ export function SourceList(
                   </>
                 )}
               </li>
-            ))}
+            })}
           </ul>
           <Pager page={page} label="Quellen" onPage={setPageNumber} />
         </>

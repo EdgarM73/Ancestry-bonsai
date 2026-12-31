@@ -1,5 +1,15 @@
+import { describeEvent, eventLabel } from './details'
+import { displayName } from './person-name'
+import { eventFactLabels, roleLabels } from './research'
 import { formatCitation } from './source'
-import type { Citation, DeletedRecord, Media, MediaLink, Person, Relationship, Source } from './types'
+import type {
+  Citation, DeletedRecord, FurtherEvent, Media, MediaLink, Participant, Person, Relationship, Repository, Source, Task
+} from './types'
+
+type Owned = { personId?: string; relationshipId?: string }
+export type OwnedEvent = FurtherEvent & Owned
+export type DeletedParticipant = Omit<Participant, 'notes'>
+export type DeletedTask = Omit<Task, 'createdAt'>
 
 type Deletable<T> = T & { deletedAt?: string }
 
@@ -70,4 +80,41 @@ export function listDeletedMedia(
   return deletedParents(media, groupBy(links, ({ mediaId }) => mediaId), owners, (entry) => ({
     kind: 'media', title: entry.title, detail: entry.file
   })).sort(newestFirst)
+}
+
+/** „events“ enthält auch die vorhandenen, denn ein Beteiligter lässt sich nur zu einem solchen zurückholen. */
+export function listDeletedResearch(
+  { events, participants, repositories, tasks }: {
+    events: Array<Deletable<OwnedEvent>>; participants: Array<Deletable<DeletedParticipant>>
+    repositories: Array<Deletable<Repository>>; tasks: Array<Deletable<DeletedTask>>
+  }, people: Person[], owners: Set<string>
+): DeletedRecord[] {
+  const active = new Map(events.filter(({ deletedAt }) => !deletedAt).map((event) => [event.id, event]))
+  const names = new Map(people.map((person) => [person.id, displayName(person)]))
+  return [
+    ...events.flatMap((event): DeletedRecord[] => event.deletedAt && owners.has(ownerOf(event)) ? [{
+      kind: 'event', id: event.id, title: describeEvent(event), owners: [ownerOf(event)], deletedAt: event.deletedAt
+    }] : []),
+    ...participants.flatMap((entry): DeletedRecord[] => {
+      const event = entry.detailId ? active.get(entry.detailId) : undefined
+      const name = entry.participantId ? names.get(entry.participantId) : entry.name
+      if (!entry.deletedAt || !name || !owners.has(ownerOf(entry)) || (entry.detailId && !event)) return []
+      return [{
+        kind: 'participant', id: entry.id, title: name,
+        detail: `${entry.roleText ?? roleLabels[entry.role]} · ${event ? eventLabel(event) : eventFactLabels[entry.fact]}`,
+        owners: [...new Set([ownerOf(entry), ...entry.participantId ? [entry.participantId] : []])], deletedAt: entry.deletedAt
+      }]
+    }),
+    ...repositories.flatMap((entry): DeletedRecord[] => entry.deletedAt ? [{
+      kind: 'repository', id: entry.id, title: entry.name, ...entry.address ? { detail: entry.address.split('\n').join(', ') } : {}, owners: [],
+      deletedAt: entry.deletedAt
+    }] : []),
+    ...tasks.flatMap((task): DeletedRecord[] => {
+      const owner = ownerOf(task)
+      return task.deletedAt && (!owner || owners.has(owner)) ? [{
+        kind: 'task', id: task.id, title: task.text, ...task.description ? { detail: task.description } : {},
+        owners: owner ? [owner] : [], deletedAt: task.deletedAt
+      }] : []
+    })
+  ].sort(newestFirst)
 }

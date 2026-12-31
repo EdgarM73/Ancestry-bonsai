@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react'
 import { citableDetails } from '../../shared/details'
 import { formatLifeDates } from '../../shared/life-event'
 import { familyUnits, listAncestors, listDescendants, parentIdsOf, partnersOf, type FamilyUnit } from '../../shared/person-list'
+import { eventKey, roleName } from '../../shared/participants'
 import { displayName } from '../../shared/person-name'
 import { px } from '../../shared/print-layout'
 import { protectPeople, type PrivatePeople } from '../../shared/private-people'
 import { formatCitation } from '../../shared/source'
-import type { AppSettings, Person, Relationship, SourceRecords } from '../../shared/types'
+import type { AppSettings, Participant, Person, Relationship, SourceRecords } from '../../shared/types'
 import { ListPaper, type ListContent, type ListData } from './ListPaper'
 import { PersonPicker } from './PersonPicker'
 import { PrivatePeopleField, PrivatePeopleWarnings, usePrinting, type DesktopPrinter } from './printing'
@@ -23,12 +24,14 @@ interface ListChoices {
   events: boolean
   notes: boolean
   citations: boolean
+  participants: boolean
 }
 
 interface ListPageProps {
   people: Person[]
   relationships: Relationship[]
   records: SourceRecords
+  participants: Participant[]
   personId: string | undefined
   onSelect: (personId: string | undefined) => void
   settings: AppSettings
@@ -60,14 +63,17 @@ function idsIn(content: ListContent): Set<string> {
 export function ListPage(props: ListPageProps) {
   const { people, relationships, records, settings, canPrint, desktop, onStatus, onSelect } = props
   const [choices, setChoices] = useState<ListChoices>(
-    { form: 'ancestors', generations: 5, family: 0, events: true, notes: false, citations: false, ...props.initial })
+    { form: 'ancestors', generations: 5, family: 0, events: true, notes: false, citations: false, participants: false, ...props.initial })
   const [ownTitle, setOwnTitle] = useState<string | null>(null)
   const [privatePeople, setPrivatePeople] = useState<PrivatePeople>(settings.exportPrivatePeople)
   const { busy, print, savePdf } = usePrinting(desktop, onStatus)
   const { form, generations, events, notes, citations } = choices
+  // Beteiligte an einem weiteren Ereignis stehen nur mit diesem auf dem Papier.
+  const participants = useMemo(() => !choices.participants ? []
+    : props.participants.filter(({ fact }) => fact !== 'event' || events), [props.participants, choices.participants, events])
   const root = people.find(({ id }) => id === props.personId)
 
-  const { content, units, privateIds } = useMemo(() => {
+  const { content, units, privateIds, hasPlainNames } = useMemo(() => {
     const build = (hidden: Set<string>): { content?: ListContent; units: FamilyUnit[] } => {
       if (!root || hidden.has(root.id)) return { units: [] }
       if (form !== 'family') {
@@ -91,15 +97,22 @@ export function ListPage(props: ListPageProps) {
     const { content } = everyone
     const ids = !content ? nobody : content.form !== 'family' ? idsIn(content)
       : new Set(everyone.units.flatMap((unit) => [...idsIn({ ...content, unit })]))
+    const pairs = new Map(relationships.map(({ id, fromPersonId, toPersonId }) => [id, [fromPersonId, toPersonId]]))
+    const guests = participants.filter(({ personId, relationshipId }) =>
+      (personId ? [personId] : pairs.get(relationshipId ?? '') ?? ['']).every((id) => ids.has(id)))
     return {
       ...(privatePeople === 'exclude' && allPrivate.size > 0 ? build(allPrivate) : everyone),
-      privateIds: new Set([...ids].filter((id) => allPrivate.has(id)))
+      privateIds: new Set([...ids, ...guests.flatMap(({ participantId }) => participantId ?? [])].filter((id) => allPrivate.has(id))),
+      hasPlainNames: guests.some(({ participantId }) => !participantId)
     }
-  }, [people, relationships, root, form, generations, choices.family, privatePeople])
+  }, [people, relationships, participants, root, form, generations, choices.family, privatePeople])
 
   const data = useMemo((): ListData => {
     const shown = new Map(protectPeople(people, privatePeople).map((person) => [person.id, person]))
-    const isShielded = (id: string): boolean => privatePeople !== 'include' && Boolean(shown.get(id)?.private ?? true)
+    const isShielded = (id: string): boolean => {
+      const person = shown.get(id)
+      return privatePeople !== 'include' && (!person || Boolean(person.private))
+    }
     const sources = new Map(records.sources.map((source) => [source.id, source]))
     const owners = new Map<string, Pick<Person, 'names' | 'events'>>([...people, ...relationships].map((owner) => [owner.id, owner]))
     const lines = new Map<string, string[]>()
@@ -110,13 +123,23 @@ export function ListPage(props: ListPageProps) {
         && citableDetails(owners.get(owner) ?? {}).find(({ id }) => id === citation.detailId)?.label
       lines.set(owner, [...lines.get(owner) ?? [], formatCitation(citation, sources.get(citation.sourceId), label || undefined)])
     }
+    const guests = new Map<string, string[]>()
+    for (const entry of participants) {
+      // Wie im Export: Private fehlen auch beim Ersetzen, und mit ihnen, wer an ihren Ereignissen beteiligt war.
+      if ([entry.personId, entry.participantId].some((id) => id && isShielded(id))) continue
+      const person = entry.participantId ? shown.get(entry.participantId) : undefined
+      const name = `${person ? displayName(person) : entry.name} (${roleName(entry, person?.sex)})`
+      const key = eventKey(entry)
+      guests.set(key, [...guests.get(key) ?? [], [name, notes && entry.notes].filter(Boolean).join(', ')])
+    }
     return {
+      participants: (event) => guests.get(eventKey(event)) ?? [],
       person: (id) => shown.get(id) ?? { id, firstName: '', lastName: '' },
       isOpen: ({ fromPersonId, toPersonId }) => !isShielded(fromPersonId) && !isShielded(toPersonId),
       citations: (owner) => lines.get(owner) ?? [],
       events, notes
     }
-  }, [people, relationships, records, privatePeople, events, notes, citations])
+  }, [people, relationships, records, participants, privatePeople, events, notes, citations])
 
   const nameOf = (id: string | undefined): string | undefined => {
     const person = people.find((entry) => entry.id === id)
@@ -151,7 +174,7 @@ export function ListPage(props: ListPageProps) {
   // In der Nachkommenliste stehen auch die Partner ausführlich.
   const count = new Set(list?.entries.flatMap(({ personId, partners }) =>
     [personId, ...form === 'descendants' ? partners.map((partner) => partner.personId) : []])).size
-  const checkbox = (key: 'events' | 'notes' | 'citations', label: string) => (
+  const checkbox = (key: 'events' | 'notes' | 'citations' | 'participants', label: string) => (
     <label className="checkbox-label">
       <input type="checkbox" checked={choices[key]} onChange={(event) => choose({ [key]: event.target.checked })} /> {label}
     </label>
@@ -203,10 +226,14 @@ export function ListPage(props: ListPageProps) {
           {checkbox('events', 'Weitere Ereignisse')}
           {checkbox('notes', 'Notizen')}
           {checkbox('citations', 'Belege')}
+          {checkbox('participants', 'Beteiligte')}
         </div>
         <PrivatePeopleWarnings count={privateIds.size} value={privatePeople} namesPrivate={namesPrivate} />
         {(notes || citations) && (
           <p className="field-warning">Notizen und Belege können private Personen im Text nennen. Bitte vor dem Weitergeben durchlesen.</p>
+        )}
+        {hasPlainNames && (
+          <p className="field-warning">Bei Beteiligten ohne eigenen Eintrag lässt sich nicht erkennen, ob sie privat sind. Bitte vor dem Weitergeben prüfen.</p>
         )}
         {list?.cut && (
           <p className="field-warning">

@@ -1,6 +1,6 @@
 # Konzept: Funktionen für den Alltag
 
-**Status: Entwurf vom 31.12.2026, am selben Tag mit den empfohlenen Entscheidungen und der vorgeschlagenen Reihenfolge freigegeben. Umgesetzt sind A1 bis A3 und A4, Etappe 1, seit 2.9.0 enthalten.**
+**Status: Entwurf vom 31.12.2026, am selben Tag mit den empfohlenen Entscheidungen und der vorgeschlagenen Reihenfolge freigegeben. Umgesetzt sind A1 bis A3 und A4, Etappe 1, seit 2.9.0 enthalten, und A4, Etappe 2, seit 2.10.0.**
 
 Ziel: Den Stammbaum nicht nur pflegen, sondern auch zeigen, weitergeben und überblicken können. Was Forscher vermissen, steht in [Konzept-Forschung.md](Konzept-Forschung.md).
 
@@ -41,7 +41,7 @@ Die Nummern sind die vorgeschlagene Reihenfolge. **Klein** heißt wenige Dateien
 
 ## A1. Listen und Familienblatt
 
-**Umgesetzt am 31.12.2026** nach [Plan-Listen.md](Plan-Listen.md); offen ist der echte Ausdruck. Der Plan ergänzt: Beim Weglassen endet die Linie an der privaten Person.
+**Umgesetzt am 31.12.2026** nach [Plan-Listen.md](Plan-Listen.md). Dass Drucken und PDF klappen, hat der Auftraggeber am selben Tag allgemein bestätigt. Der Plan ergänzt: Beim Weglassen endet die Linie an der privaten Person.
 
 **Vorher:** Gedruckt wurde nur der Baum. Er zeigt Namen und Lebensdaten, aber weder Orte noch Berufe oder Heiraten, und wird schnell breiter als ein Blatt.
 
@@ -138,7 +138,7 @@ Eine eigene Seite, aufgerufen neben **Bestand prüfen**:
 
 ## A3. Fächerdiagramm
 
-**Umgesetzt am 31.12.2026** nach [Plan-Faecher.md](Plan-Faecher.md); offen ist der echte Ausdruck. Abweichung: Zoom und Verschieben des Baums liegen jetzt in einem gemeinsamen Baustein, die Zeichnung des Baums selbst ist unverändert.
+**Umgesetzt am 31.12.2026** nach [Plan-Faecher.md](Plan-Faecher.md). Dass Drucken und PDF klappen, hat der Auftraggeber am selben Tag allgemein bestätigt; ob mit dem Fächer, ist offen. Abweichung: Zoom und Verschieben des Baums liegen jetzt in einem gemeinsamen Baustein, die Zeichnung des Baums selbst ist unverändert.
 
 **Heute:** Die Ansicht **Ahnen** stellt Karten nebeneinander. Mit jeder Generation wird sie bis zu doppelt so breit.
 
@@ -187,6 +187,8 @@ Name und Lebensdaten brauchen in 8 Punkt zwei Zeilen, also rund 7 mm. A4 reicht 
 - Beim Eintragen schlägt das Ortsfeld vorhandene Orte vor.
 
 ### Etappe 2: Angaben zum Ort
+
+**Umgesetzt am 31.12.2026,** seit 2.10.0 enthalten, siehe [Plan-Ortsangaben.md](Plan-Ortsangaben.md).
 
 Zu einem Ort lassen sich dann festhalten: übergeordneter Ort (Dorf → Kreis → Land), frühere und fremdsprachige Namen mit Zeitraum, Koordinaten und Notizen.
 

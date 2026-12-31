@@ -78,7 +78,8 @@ const expected = {
     { title: 'Lose', file: 'lose.pdf', format: 'application/pdf' },
     { title: 'Paar', file: 'paar.jpg', format: 'image/jpeg' }
   ],
-  links: ['Anna Maria: Direkt', 'Anna Maria: Hochzeit', 'Bert: GEHEIM', 'Carl: Hochzeit', 'Paar: Paar'],
+  // Das Hochzeitsbild steht in der Datei bei Anna selbst und noch einmal an einer ihrer Angaben.
+  links: ['Anna Maria: Direkt', 'Anna Maria: Hochzeit', 'Anna Maria: Hochzeit', 'Bert: GEHEIM', 'Carl: Hochzeit', 'Paar: Paar'],
   callNames: ['Maria', 'Annerl', undefined, undefined]
 }
 
@@ -142,7 +143,8 @@ describe('Medien und Rufnamen', () => {
     old.close()
     openDatabase(path, upTo(version)).close()
     const database = openDatabase(path)
-    expect(summarize(database)).toEqual(expected)
+    // Was früher importiert wurde, bleibt bei der Person; welche Angabe gemeint war, ist nicht nachgetragen.
+    expect(summarize(database)).toEqual({ ...expected, links: [...new Set(expected.links)] })
     database.close()
   })
 

@@ -108,3 +108,21 @@ describe('Personen in der Browser-Variante', () => {
     expect(await events() ?? []).toEqual([])
   })
 })
+
+it('Handy: Beteiligte, Archive, Ortsangaben und Aufgaben lassen sich speichern, löschen und zurückholen', async () => {
+  installTestApi()
+  const { api } = window
+  const { id } = await api.createPerson({ id: '', firstName: 'Ada', lastName: 'Muster', birthPlace: 'Ulm' })
+  const entry = await api.saveParticipant({ id: '', personId: id, fact: 'birth', role: 'witness', name: 'Eva' })
+  await api.saveRepository({ id: '', name: 'Kreisarchiv' })
+  await api.savePlaceDetails({ name: 'Ulm', latitude: 48.4, longitude: 9.99 })
+  await api.saveTask({ id: '', text: 'Suchen', personId: id })
+  expect(await api.listParticipants()).toMatchObject([{ name: 'Eva' }])
+  expect(await api.listRepositories()).toMatchObject([{ name: 'Kreisarchiv' }])
+  expect(await api.listPlaceDetails()).toMatchObject([{ name: 'Ulm', latitude: 48.4 }])
+  expect(await api.listTasks()).toMatchObject([{ text: 'Suchen' }])
+  await api.deleteParticipant(entry.id)
+  expect(await api.listParticipants()).toEqual([])
+  await api.restoreRecord('participant', entry.id)
+  expect(await api.listParticipants()).toHaveLength(1)
+})

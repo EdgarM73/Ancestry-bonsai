@@ -26,7 +26,9 @@ import { desktopSync } from '../main/sync-desktop'
 import { SyncService } from '../main/sync-service'
 import type { Accounts } from './accounts'
 import type { ServerConfig } from './config'
-import { readPublicRecords } from './public-view'
+import {
+  readPublicParticipants, readPublicPlaceDetails, readPublicPortraits, readPublicRecords, readPublicRepositories
+} from './public-view'
 import { listPeople, listRelationships } from '../main/people-db'
 import { answerReadTool } from '../main/ai-tools'
 import type { Role } from '../shared/roles'
@@ -339,6 +341,10 @@ export class Tree {
           case 'relationships:list': return read().relationships
           case 'sources:list': return read().sources
           case 'media:list': return read().media
+          case 'participants:list': return readPublicParticipants(this.database)
+          case 'repositories:list': return readPublicRepositories(this.database)
+          case 'places:list-details': return readPublicPlaceDetails(this.database)
+          case 'portraits:list': return readPublicPortraits(this.database, args[0] as string[])
           case 'media:preview': {
             // Ein verborgenes Medium ist von einem unbekannten nicht zu unterscheiden.
             if (!read().media.media.some(({ id }) => id === args[0])) throw new Error('Medium wurde nicht gefunden.')

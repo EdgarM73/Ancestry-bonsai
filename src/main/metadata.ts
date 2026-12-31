@@ -7,6 +7,10 @@ export function readMetadata(database: Database.Database, key: MetadataKey): str
   return (database.prepare('SELECT value FROM metadata WHERE key = ?').get(key) as { value: string } | undefined)?.value
 }
 
+export function deleteMetadata(database: Database.Database, key: MetadataKey): void {
+  database.prepare('DELETE FROM metadata WHERE key = ?').run(key)
+}
+
 export function saveMetadata(database: Database.Database, key: MetadataKey, value: string): void {
   database.prepare(`
     INSERT INTO metadata (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value

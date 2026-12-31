@@ -1,6 +1,8 @@
+import { Fragment } from 'react'
 import type { ReactNode } from 'react'
 import { describeEvent, describeName } from '../../shared/details'
 import { formatEvent, formatLifeDates } from '../../shared/life-event'
+import { occasionOf, type EventRef } from '../../shared/participants'
 import type { FamilyUnit, ListEntry, ListPartner, PersonList } from '../../shared/person-list'
 import { displayName } from '../../shared/person-name'
 import type { FurtherEvent, Person, Relationship } from '../../shared/types'
@@ -13,6 +15,8 @@ export interface ListData {
   isOpen: (relationship: Relationship) => boolean
   /** Fertige Zeilen je Person oder Beziehung; ohne Belege leer. */
   citations: (ownerId: string) => string[]
+  /** Namen mit Rolle; ohne Beteiligte leer. */
+  participants: (event: EventRef) => string[]
   events: boolean
   notes: boolean
 }
@@ -30,14 +34,30 @@ function generationTitle(generation: number): string {
   return generation === 0 ? names[0] : `Generation ${generation} – ${names[generation] ?? `${generation - 2}-fache Urgroßeltern`}`
 }
 
-function Extras({ events, notes, ownerId, data }: { events?: FurtherEvent[]; notes?: string; ownerId: string; data: ListData }) {
-  const citations = data.citations(ownerId)
+/** „occasion“ fehlt, wenn das Ereignis unmittelbar darüber steht. */
+function Guests({ event, occasion, data }: { event: EventRef; occasion?: string; data: ListData }) {
+  const names = data.participants(event)
+  return names.length > 0 && <div className="list-text">Beteiligte{occasion && ` ${occasion}`}: {names.join('; ')}</div>
+}
+
+const PartnershipGuests = ({ relationship, data }: { relationship: Relationship; data: ListData }): ReactNode =>
+  (['marriage', 'divorce'] as const).map((fact) => relationship[fact] && (
+    <Guests key={fact} event={{ relationshipId: relationship.id, fact }} occasion={occasionOf(fact)} data={data} />
+  ))
+
+type Owner = { personId: string } | { relationshipId: string }
+
+function Extras({ events, notes, owner, data }: { events?: FurtherEvent[]; notes?: string; owner: Owner; data: ListData }) {
+  const citations = data.citations('personId' in owner ? owner.personId : owner.relationshipId)
   return (
     <>
       {data.events && events?.map((event) => (
-        <div key={event.id} className="list-text">
-          {[describeEvent(event), data.notes && event.notes].filter(Boolean).join('\n')}
-        </div>
+        <Fragment key={event.id}>
+          <div className="list-text">
+            {[describeEvent(event), data.notes && event.notes].filter(Boolean).join('\n')}
+          </div>
+          <Guests event={{ ...owner, fact: 'event', detailId: event.id }} data={data} />
+        </Fragment>
       ))}
       {data.notes && notes && <div className="list-text">Notizen: {notes}</div>}
       {citations.length > 0 && <div className="list-text">Belege: {citations.join('; ')}</div>}
@@ -49,14 +69,18 @@ function Facts({ person, data }: { person: Person; data: ListData }) {
   const birth = formatEvent({
     date: person.birthDate, place: person.birthPlace, placeAccuracy: person.birthPlaceAccuracy, description: person.birthDescription
   })
+  const born = { personId: person.id, fact: 'birth' } as const
+  const died = { personId: person.id, fact: 'death' } as const
   return (
     <>
-      {birth && <div>* {birth}</div>}
+      {(birth || data.participants(born).length > 0) && <div>* {birth}</div>}
+      <Guests event={born} occasion={occasionOf('birth')} data={data} />
       {person.death && <div>{['†', formatEvent(person.death)].filter(Boolean).join(' ')}</div>}
+      <Guests event={died} occasion={occasionOf('death')} data={data} />
       {person.callName && <div>Rufname: {person.callName}</div>}
       {person.nickname && <div>Spitzname: {person.nickname}</div>}
       {person.names?.map((name) => <div key={name.id}>{describeName(name)}</div>)}
-      <Extras events={person.events} notes={person.notes} ownerId={person.id} data={data} />
+      <Extras events={person.events} notes={person.notes} owner={{ personId: person.id }} data={data} />
     </>
   )
 }
@@ -75,7 +99,8 @@ function Partner({ partner: { personId, relationship, see }, full, data }: { par
     <div className="list-partner">
       <div>oo <strong>{displayName(person)}</strong>{!full && formatLifeDates(person) && ` ${formatLifeDates(person)}`}
         {events && `, ${events}`}{see && `, siehe ${see}`}</div>
-      {open && <Extras events={relationship.events} notes={relationship.notes} ownerId={relationship.id} data={data} />}
+      {open && <PartnershipGuests relationship={relationship} data={data} />}
+      {open && <Extras events={relationship.events} notes={relationship.notes} owner={{ relationshipId: relationship.id }} data={data} />}
       {full && !see && <Facts person={person} data={data} />}
     </div>
   )
@@ -137,7 +162,8 @@ function Family({ content, data }: { content: Extract<ListContent, { form: 'fami
         <h4>{partnerId ? 'Eltern' : 'Elternteil'}</h4>
         <ul>{[personId, partnerId].filter((id) => id !== undefined).map(renderAdult)}</ul>
         {events && <p>oo {events}</p>}
-        {open && <Extras events={relationship.events} notes={relationship.notes} ownerId={relationship.id} data={data} />}
+        {open && <PartnershipGuests relationship={relationship} data={data} />}
+        {open && <Extras events={relationship.events} notes={relationship.notes} owner={{ relationshipId: relationship.id }} data={data} />}
       </section>
       <section>
         <h4>Kinder</h4>

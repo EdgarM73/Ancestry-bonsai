@@ -4,9 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { citableDetails, partnerEventLabels, personEventLabels } from '../../shared/details'
 import { emptyFilter, type PersonFilter } from '../../shared/person-filter'
 import { checkPeople } from '../../shared/people-check'
+import { withParents } from '../../shared/place-details'
 import { listPlaces } from '../../shared/places'
 import { defaultSettings } from '../../shared/settings'
-import type { Citation, Media, MediaRecords, MatchPartner, MatchStatus, OpenConflict, Person, ReadAccess, ReadAccessInput, Relationship, ServerAiStatus, Source, SyncStatus } from '../../shared/types'
+import type { Citation, Media, MediaRecords, MatchPartner, MatchStatus, OpenConflict, Participant, Person, PlaceDetails, ReadAccess, ReadAccessInput, Relationship, Repository, ServerAiStatus, Source, SyncStatus } from '../../shared/types'
 import { AiAccessPanel, ProposalContent, ProposalList, ProposalNotice, setupEntry } from './AiAccess'
 import { App } from './App'
 import { BackupPanel, BackupResult, describeRestored } from './BackupPanel'
@@ -30,11 +31,13 @@ import { PersonForm } from './PersonForm'
 import { PlaceNamesContext, PlaceSuggestions } from './PlaceInput'
 import { hiddenEntries, renamedMessage, renameQuestion } from './place-texts'
 import { initialPlaceList, PlacePage, PlacesPage } from './PlacesPage'
+import { groupByEvent, ParticipantForm, ParticipantsContext } from './Participants'
 import { PersonPage } from './PersonPage'
 import { PersonSearch } from './PersonSearch'
 import { SearchHits } from './SearchHits'
 import type { Selection } from './selection'
 import { PrintPage } from './PrintPage'
+import { RepositoriesPage, RepositoryPage, repositoryLabel } from './Repositories'
 import { RelationshipPanel } from './RelationshipPanel'
 import { initialRelationshipList, RelationshipsPage } from './RelationshipsPage'
 import { GuestAccessPanel } from './GuestAccessPanel'
@@ -76,8 +79,20 @@ const relationships: Relationship[] = [
   { id: attack, type: 'foster_parent_child', fromPersonId: 'c', toPersonId: attack, status: 'unknown' }
 ]
 const sources: Source[] = [
-  { id: 's', title: attack, author: attack, publication: attack, abbreviation: attack, text: attack, notes: attack }
+  { id: 's', title: attack, author: attack, publication: attack, abbreviation: attack, text: attack, notes: attack,
+    repositoryId: 'r', callNumber: attack }
 ]
+const repositories: Repository[] = [{ id: 'r', name: attack, address: attack, url: attack, notes: attack }]
+const sourceList = (shown = sources, archives = repositories, deletedCount = 0): ReactNode => (
+  <SourceList sources={shown} citations={citations} repositories={archives} onOpenRepository={none} onShowRepositories={none}
+    deletedCount={deletedCount} onShowDeleted={none} onChanged={later} onError={none} />
+)
+const repositoriesPage = (deletedCount = 0, archives = repositories): ReactNode => (
+  <RepositoriesPage repositories={archives} sources={sources} deletedCount={deletedCount} onOpen={none} onShowDeleted={none} onChanged={later} />
+)
+const repositoryPage = (repository = repositories[0], shown = sources): ReactNode => (
+  <RepositoryPage repository={repository} sources={shown} citations={citations} onDelete={none} onChanged={later} />
+)
 const citations: Citation[] = [
   { id: 'z', sourceId: 's', personId: 'a', fact: 'birth', page: attack, date: attack, text: attack, quality: 3, notes: attack }
 ]
@@ -120,12 +135,16 @@ const peoplePage = (state = initialPeopleList): ReactNode => (
   <PeoplePage people={people} relationships={relationships} state={state} onState={none} onOpen={none}
     onCreate={none} deletedCount={1} onShowDeleted={none} onStatistics={none} onPlaces={none} />
 )
-const placesPage = (people: Person[], state = initialPlaceList): ReactNode => (
-  <PlacesPage places={listPlaces(people, relationships)} state={state} onState={none} onOpen={none} />
+const attackDetails: PlaceDetails[] = [
+  { name: attack, parent: `${attack}!`, otherNames: [{ name: attack, period: attack }], latitude: 1, longitude: 2, notes: attack },
+  { name: `${attack}!`, parent: attack }
+]
+const placesPage = (people: Person[], state = initialPlaceList, details: PlaceDetails[] = []): ReactNode => (
+  <PlacesPage places={withParents(listPlaces(people, relationships), details)} details={details} state={state} onState={none} onOpen={none} />
 )
 const placePage = (people: Person[], name: string, more: Partial<ComponentProps<typeof PlacePage>> = {}): ReactNode => (
-  <PlacePage name={name} places={listPlaces(people, relationships)} hiddenCount={0} syncing={false} onOpen={none} onOpenPerson={none}
-    onRename={async () => true} {...more} />
+  <PlacePage name={name} places={withParents(listPlaces(people, relationships), more.details ?? [])} details={[]} hiddenCount={0}
+    syncing={false} onOpen={none} onOpenPerson={none} onRename={async () => true} onChanged={later} {...more} />
 )
 const treePage = (state = initialTree, selected: string | null = 'a'): ReactNode => (
   <TreePage people={people} relationships={relationships} selectedPersonId={selected} state={state} onState={none}
@@ -168,7 +187,7 @@ const kinshipPage = (firstId?: string, secondId?: string, more: Partial<Componen
 )
 
 const listPage = (more: Partial<ComponentProps<typeof ListPage>> = {}): ReactNode => (
-  <ListPage people={people} relationships={relationships} records={{ sources, citations }} personId="c" onSelect={none}
+  <ListPage people={people} relationships={relationships} records={{ sources, citations }} participants={[]} personId="c" onSelect={none}
     settings={{ ...defaultSettings, exportPrivatePeople: 'include' }} canPrint desktop={desktopPrinter} onStatus={none} {...more} />
 )
 const everything = { events: true, notes: true, citations: true }
@@ -242,9 +261,9 @@ const pages: Array<[string, ReactNode]> = [
   ['Neue Beziehung', (
     <RelationshipPanel people={people} relationships={relationships} initial={{ type: 'parent_child', fromPersonId: 'a' }} onSave={none} onClose={none} />
   )],
-  ['Quellen', (
-    <SourceList sources={sources} citations={citations} deletedCount={1} onShowDeleted={none} onChanged={later} onError={none} />
-  )],
+  ['Quellen', sourceList(sources, repositories, 1)],
+  ['Archive', repositoriesPage(1)],
+  ['Archiv', repositoryPage()],
   ['Medien', (
     <MediaList records={mediaRecords} people={people} deletedCount={1} onShowDeleted={none} onChanged={later}
       onError={none} onOpenPerson={none} />
@@ -269,9 +288,10 @@ const pages: Array<[string, ReactNode]> = [
     }} />
   )],
   ['Statistik', <StatisticsPage people={people} relationships={relationships} records={{ sources, citations }} onShowPeople={none} />],
-  ['Orte', placesPage(people)],
-  ['Ort', placePage(people, attack)],
-  ['Schreibweise ändern', placePage(people, attack, { initiallyRenaming: true })],
+  ['Orte', placesPage(people, initialPlaceList, attackDetails)],
+  ['Ort', placePage(people, attack, { details: attackDetails })],
+  ['Schreibweise ändern', placePage(people, attack, { details: attackDetails, initialForm: 'rename' })],
+  ['Angaben zum Ort', placePage(people, attack, { details: attackDetails, initialForm: 'details' })],
   ['Vorschläge für Orte', <PlaceNamesContext value={[attack]}><PlaceSuggestions /></PlaceNamesContext>],
   ['Gelöschte Einträge', (
     <DeletedPage title="Gelöscht" hint="Hinweis" items={[
@@ -780,8 +800,10 @@ describe('Seiten auf dem Server ohne die Rolle „Verwalten“', () => {
         onState={none} onOpen={none} onCreate={none} deletedCount={0} onShowDeleted={none} onStatistics={none} onPlaces={none} />],
       ['Beziehungen', <RelationshipsPage people={people} relationships={relationships} state={initialRelationshipList}
         onState={none} onOpenPerson={none} onCreate={none} onEdit={none} onRemove={none} renderDetails={() => null} />],
-      ['Quellen', <SourceList sources={sources} citations={citations} deletedCount={0} onShowDeleted={none}
-        onChanged={later} onError={none} />],
+      ['Quellen', sourceList()],
+      ['Archive', repositoriesPage()],
+      ['Archiv', repositoryPage()],
+      ['Ort', placePage(people, attack, { details: attackDetails })],
       ['Medien', <MediaList records={mediaRecords} people={people} deletedCount={0} onShowDeleted={none} onChanged={later}
         onError={none} onOpenPerson={none} />],
       ['Leerer Stammbaum', <TreePage people={[]} relationships={[]} selectedPersonId={null} state={initialTree} onState={none}
@@ -1126,8 +1148,60 @@ describe('Orte', () => {
     expect(hidden).not.toContain('nirgends')
   })
 
+  const details: PlaceDetails[] = [
+    {
+      name: 'Ulm', parent: 'Kreis Ulm', otherNames: [{ name: 'Hulma', period: 'um 850' }, { name: 'Ulma' }],
+      latitude: 48.4011, longitude: 9.9876, notes: 'Zwei\nZeilen'
+    },
+    { name: 'Kreis Ulm', parent: 'Württemberg' }, { name: 'Alt-Ulm', parent: 'Kreis Ulm' }
+  ]
+
+  it('zeigt die Angaben zu einem Ort, auch zu einem übergeordneten ohne Ereignis', () => {
+    const html = renderToStaticMarkup(placePage(known, 'Ulm', { details }))
+    expect(html).toMatch(/Liegt in: <button[^>]*>Kreis Ulm<\/button> › <button[^>]*>Württemberg<\/button>/)
+    expect(html).toContain('Frühere Namen: Hulma (um 850), Ulma')
+    expect(html).toContain('Koordinaten: 48.4011, 9.9876')
+    expect(html).toContain('Zwei\nZeilen')
+    expect(html).toContain('Angaben bearbeiten')
+    const parent = renderToStaticMarkup(placePage(known, 'Kreis Ulm', { details }))
+    // „Alt-Ulm“ ist eine frühere Schreibweise, bei der nichts mehr steht.
+    expect(parent).toMatch(/Darin liegen: <button[^>]*>Ulm<\/button><\/p>/)
+    expect(parent).toContain('kein Ereignis eingetragen')
+    expect(parent).toContain('Angaben bearbeiten')
+    expect(parent).not.toContain('Schreibweise ändern')
+    const viewer = renderToStaticMarkup(<EditingContext value={false}>{placePage(known, 'Kreis Ulm', { details })}</EditingContext>)
+    expect(viewer).toContain('Liegt in: ')
+    expect(viewer).not.toContain('Angaben bearbeiten')
+    expect(renderToStaticMarkup(placePage(known, 'Alt-Ulm', { details }))).toContain('nirgends mehr')
+  })
+
+  it('weist auf einen Ort hin, der in sich selbst liegt', () => {
+    const loop = [{ name: 'Ulm', parent: 'Köln' }, { name: 'Köln', parent: 'Ulm' }]
+    const html = renderToStaticMarkup(placePage(known, 'Ulm', { details: loop }))
+    expect(html).toMatch(/Liegt in: <button[^>]*>Köln<\/button><\/p>/)
+    expect(html).toContain('in sich selbst')
+    expect(renderToStaticMarkup(<EditingContext value={false}>{placePage(known, 'Ulm', { details: loop })}</EditingContext>)).not.toContain('in sich selbst')
+  })
+
+  it('findet Orte auch unter früheren Namen und über den übergeordneten', () => {
+    const search = (query: string): string => renderToStaticMarkup(placesPage(known, { ...initialPlaceList, query }, details))
+    expect(names(search(''))).toEqual(['Köln', 'Kreis Ulm', 'Ulm', 'Ulm a. d. Donau', 'Württemberg'])
+    expect(search('')).toContain('Kein Ereignis')
+    expect(search('')).toContain('Liegt in: Kreis Ulm › Württemberg')
+    expect(names(search('hulma'))).toEqual(['Ulm'])
+    expect(names(search('württemberg'))).toEqual(['Kreis Ulm', 'Ulm', 'Württemberg'])
+  })
+
+  it('füllt das Formular mit den vorhandenen Angaben', () => {
+    const html = renderToStaticMarkup(placePage(known, 'Ulm', { details, initialForm: 'details' }))
+    for (const value of ['Kreis Ulm', '48.4011, 9.9876', 'Hulma', 'um 850']) expect(html).toContain(`value="${value}"`)
+    expect(html).toContain('>Zwei\nZeilen</textarea>')
+    expect(html).not.toContain('Koordinaten: ')
+    expect(html).not.toContain('Schreibweise ändern')
+  })
+
   it('zeigt vor dem Ändern alle Einträge ausgewählt', () => {
-    const html = renderToStaticMarkup(placePage(known, 'Ulm', { initiallyRenaming: true }))
+    const html = renderToStaticMarkup(placePage(known, 'Ulm', { initialForm: 'rename' }))
     expect(html).toContain('1 von 1 ausgewählt')
     expect(html).toMatch(/type="checkbox"[^>]*aria-label="Geburt, Anna Beispiel auswählen"[^>]*checked=""/)
     expect(html).toContain('list="known-places"')
@@ -1220,6 +1294,159 @@ describe('Hinweis der Demo', () => {
     expect(hint({})).not.toContain('<select')
     const html = hint({ demoTrees: [{ id: 'a', name: 'Mittelerde' }, { id: 'b', name: 'Star Wars' }], demoTree: 'b' })
     expect(html).toContain('<option value="b" selected="">Star Wars</option>')
+  })
+})
+
+describe('Archive', () => {
+  const archive: Repository = {
+    id: 'ulm', name: 'Stadtarchiv', address: 'Weinhof 12\nUlm', url: 'https://archiv.example.org/a', notes: 'Nur nach Anmeldung'
+  }
+  const taufbuch: Source = { id: '1', title: 'Taufbuch', author: 'Pfarramt', repositoryId: 'ulm', callNumber: 'KB 12' }
+  const shown = (page: ReactNode, editing = true): string =>
+    renderToStaticMarkup(<EditingContext value={editing}>{page}</EditingContext>)
+
+  it('stehen mit Signatur bei der Quelle; gelöschte nicht', () => {
+    const html = shown(sourceList([taufbuch], [archive]))
+    expect(html).toMatch(/Archiv: <button[^>]*>Stadtarchiv<\/button> · Signatur: KB 12/)
+    expect(html).toContain('Archive (1)')
+    const gone = shown(sourceList([{ ...taufbuch, repositoryId: undefined }], []))
+    expect(gone).toContain('>Signatur: KB 12<')
+    expect(gone).not.toContain('Archiv:')
+    expect(gone).toContain('Archive (0)')
+    expect(shown(sourceList([taufbuch], []), false)).not.toContain('Archive (')
+  })
+
+  it('nennen in der Übersicht ihre Quellen und Gelöschte nur, wenn es sie gibt', () => {
+    const html = shown(repositoriesPage(2, [archive, { ...repositories[0], id: 'r' }]))
+    expect(html).toContain('Archive (2)')
+    expect(html).toContain('Weinhof 12, Ulm')
+    expect(html).toContain('0 Quellen')
+    expect(html).toContain('1 Quelle<')
+    expect(html).toContain('Gelöschte Archive (2)')
+    expect(shown(repositoriesPage(0, []))).toContain('Noch keine Archive eingetragen.')
+    expect(shown(repositoriesPage(0, []))).not.toContain('Gelöschte')
+  })
+
+  it('zeigen auf ihrer Seite alle Angaben und nur ihre eigenen Quellen', () => {
+    const html = shown(repositoryPage(archive, [taufbuch, { id: '2', title: 'Adressbuch' }]))
+    expect(html).toContain('Weinhof 12\nUlm')
+    expect(html).toContain('<a class="link-button in-text" href="https://archiv.example.org/a" target="_blank" rel="noopener noreferrer">https://archiv.example.org/a</a>')
+    expect(html).toContain('Nur nach Anmeldung')
+    expect(html).toContain('Quellen (1)')
+    expect(html).toContain('Signatur: KB 12 · Pfarramt · Belege: 0')
+    expect(html).not.toContain('Adressbuch')
+    expect(shown(repositoryPage(archive, []))).toContain('Keine Quelle nennt dieses Archiv.')
+  })
+
+  it.each(['www.example.org', 'javascript:alert(1)', 'data:text/html,x'])('machen %s nicht anklickbar', (url) => {
+    const html = shown(repositoryPage({ ...archive, url }, []))
+    expect(html).toContain(url)
+    expect(html).not.toContain('<a ')
+  })
+
+  it('unterscheiden sich in der Auswahl bei gleichem Namen durch die Anschrift', () => {
+    const other = { ...archive, id: 'bonn', address: 'Markt 1\nBonn' }
+    expect(repositoryLabel(archive, [archive])).toBe('Stadtarchiv')
+    expect([archive, other].map((entry) => repositoryLabel(entry, [archive, other]))).toEqual(['Stadtarchiv, Weinhof 12', 'Stadtarchiv, Markt 1'])
+  })
+})
+
+describe('Beteiligte', () => {
+  const karl = named('Karl', 'Beispiel', {
+    birthDate: '1901', death: { date: '1970' },
+    events: [{ id: 'taufe', type: 'BAPM', date: '1901' }, { id: 'beruf', type: 'OCCU', value: 'Tischler' }]
+  })
+  const anna = named('Anna', 'Muster', { sex: 'F', birthDate: '1880' })
+  const rosa = named('Rosa', 'Beispiel')
+  const family = [karl, anna, rosa]
+  const marriage: Relationship = {
+    id: 'ehe', type: 'partner', fromPersonId: karl.id, toPersonId: rosa.id, status: 'active',
+    marriage: { date: '1925' }, events: [{ id: 'aufgebot', type: 'MARB' }]
+  }
+  const participants: Participant[] = [
+    { id: '1', personId: karl.id, fact: 'event', detailId: 'taufe', participantId: anna.id, role: 'godparent', notes: 'Tante' },
+    { id: '2', personId: karl.id, fact: 'birth', name: 'Berta Hebamme', role: 'other', roleText: 'Hebamme' },
+    { id: '3', personId: karl.id, fact: 'death', name: 'Dr. Muster', role: 'informant' },
+    { id: '4', relationshipId: 'ehe', fact: 'marriage', participantId: anna.id, role: 'best_man' },
+    { id: '5', relationshipId: 'ehe', fact: 'event', detailId: 'aufgebot', name: 'Otto', role: 'witness' }
+  ]
+  const around = (page: ReactNode, editing = true, entries = participants): string => renderToStaticMarkup(
+    <EditingContext value={editing}>
+      <ParticipantsContext value={{
+        participants: entries, byEvent: groupByEvent(entries), people: family, relationships: [marriage],
+        onOpen: none, onChanged: later, onError: none
+      }}>{page}</ParticipantsContext>
+    </EditingContext>
+  )
+  const pageOf = (person: Person): ReactNode => (
+    <PersonPage {...(personPage(person) as { props: ComponentProps<typeof PersonPage> }).props} people={family} relationships={[marriage]}>
+      {() => null}
+    </PersonPage>
+  )
+  const list = (
+    <RelationshipsPage people={family} relationships={[marriage]} state={initialRelationshipList} onState={none} onOpenPerson={none}
+      onCreate={none} onEdit={none} onRemove={none} renderDetails={() => null} />
+  )
+  const plain = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+
+  it('stehen bei Geburt, Taufe, Tod und Heirat', () => {
+    const text = plain(around(pageOf(karl)))
+    expect(text).toMatch(/Geburt: 1901 Beteiligte hinzufügen Hebamme: Berta Hebamme /)
+    expect(text).toMatch(/Tod: 1970 Beteiligte hinzufügen Meldende Person: Dr\. Muster /)
+    expect(text).toMatch(/Taufe: 1901 Beteiligte hinzufügen Patin: Anna Muster \* 1880 Bearbeiten Entfernen Tante /)
+    expect(text).toMatch(/verheiratet \(1925\) Heirat Beteiligte hinzufügen Trauzeugin: Anna Muster /)
+    expect(plain(around(list))).toMatch(/Heirat .*Trauzeugin: Anna Muster .*Aufgebot .*Zeuge oder Zeugin: Otto /)
+  })
+
+  it('verlinken nur Personen mit eigenem Eintrag', () => {
+    const html = around(pageOf(karl))
+    expect(html).toMatch(/<button[^>]*name-button[^>]*>Anna Muster<\/button>/)
+    expect(html).not.toMatch(/<button[^>]*>Berta Hebamme<\/button>/)
+  })
+
+  it('haben Knöpfe nur beim Bearbeiten und nicht bei Merkmalen', () => {
+    const html = around(pageOf(karl))
+    expect(html).toContain('aria-label="Taufe: Beteiligte hinzufügen"')
+    expect(html).not.toContain('aria-label="Beruf: Beteiligte hinzufügen"')
+    expect(html).toContain('aria-label="Taufe, Anna Muster: Entfernen"')
+    expect(around(pageOf(karl), false) + around(list, false)).not.toMatch(/Beteiligte hinzufügen|: Entfernen|: Bearbeiten/)
+  })
+
+  it('erscheinen auch an einer Geburt ohne Angaben', () => {
+    const entry: Participant = { id: '9', personId: rosa.id, fact: 'birth', participantId: anna.id, role: 'witness' }
+    expect(plain(around(pageOf(rosa), false, [entry]))).toMatch(/Angaben Geburt Zeugin: Anna Muster/)
+    expect(plain(around(pageOf(rosa), false, []))).not.toContain('Geburt')
+    expect(plain(around(pageOf(rosa), true, []))).toContain('Geburt Beteiligte hinzufügen')
+  })
+
+  it('lassen Heirat ohne Beteiligte beim Ansehen weg', () => {
+    expect(plain(around(list, false, []))).not.toContain('Heirat ')
+  })
+
+  it('stehen als Rückverweis bei der beteiligten Person', () => {
+    expect(plain(around(pageOf(anna), false))).toMatch(
+      /Beteiligt an Ereignissen 1901 Patin bei der Taufe von Karl Beispiel Tante 1925 Trauzeugin bei der Heirat von Karl Beispiel und Rosa Beispiel/)
+    expect(plain(around(pageOf(karl), false))).not.toContain('Beteiligt an Ereignissen')
+  })
+
+  it('lassen sich als Person oder nur mit Namen eintragen', () => {
+    const form = (participant: Participant): string => renderToStaticMarkup(
+      <ParticipantForm participant={participant} label="Taufe" onClose={none} data={{
+        participants, byEvent: new Map(), people: family, relationships: [marriage], onOpen: none, onChanged: later, onError: none
+      }} />)
+    const empty = form({ id: '', personId: karl.id, fact: 'birth', role: 'godparent' })
+    expect(empty).toMatch(/aria-label="Beteiligte Person suchen".*Oder nur ein Name/)
+    expect(empty).toMatch(/<option value="godparent" selected="">/)
+    expect(empty).not.toContain('Bezeichnung der Rolle')
+    expect(form(participants[0])).not.toContain('Oder nur ein Name')
+    expect(form(participants[1])).toMatch(/Bezeichnung der Rolle<input value="Hebamme"/)
+    expect(form({ ...participants[0], roleText: 'Taufpatin' })).toMatch(/Bezeichnung der Rolle<input value="Taufpatin"/)
+  })
+
+  it('Gelöschtes ist über der Personenliste nur erreichbar, wenn es etwas gibt', () => {
+    const { props } = peoplePage() as { props: ComponentProps<typeof PeoplePage> }
+    expect(renderToStaticMarkup(<PeoplePage {...props} deletedEventCount={2} />)).toContain('Gelöschte Ereignisse (2)')
+    expect(renderToStaticMarkup(<PeoplePage {...props} deletedEventCount={0} />)).not.toContain('Gelöschte Ereignisse')
   })
 })
 
@@ -1325,6 +1552,81 @@ describe('Liste drucken', () => {
     expect(shown('exclude', { initial: { citations: true } })).toContain(warning)
   })
 
+  describe('mit Beteiligten', () => {
+    const baptism = { id: 'taufe', type: 'BAPM', date: '1900' }
+    const guests = family.map((person) => person.id === 'Vater' ? { ...person, death: { date: '1960' }, events: [baptism] }
+      : person.id === 'Geheim' ? { ...person, events: [{ ...baptism, id: 'geheimtaufe' }] } : person)
+    const more = {
+      people: [...guests, plain('Pate', { sex: 'M' }), plain('Tante', { sex: 'F', private: true })],
+      participants: ([
+        { personId: 'Vater', fact: 'event', detailId: 'taufe', participantId: 'Pate', role: 'godparent', notes: 'Onkel' },
+        { personId: 'Vater', fact: 'event', detailId: 'taufe', participantId: 'Tante', role: 'godparent' },
+        { personId: 'Vater', fact: 'birth', name: 'Berta', role: 'other', roleText: 'Hebamme' },
+        { personId: 'Vater', fact: 'death', participantId: 'Oma', role: 'informant' },
+        { personId: 'Oma', fact: 'birth', name: 'Frieda', role: 'witness' },
+        { personId: 'Geheim', fact: 'birth', name: 'Verrat1', role: 'witness' },
+        { personId: 'Geheim', fact: 'event', detailId: 'geheimtaufe', participantId: 'Pate', role: 'neighbor' },
+        { relationshipId: 'ehe', fact: 'marriage', name: 'Verrat2', role: 'best_man' },
+        { relationshipId: 'ehe', fact: 'event', detailId: 'v', name: 'Verrat3', role: 'clergy' }
+      ] as Array<Omit<Participant, 'id'>>).map((entry, index): Participant => ({ ...entry, id: String(index) }))
+    }
+    const ticked = { ...everything, participants: true }
+
+    it('fehlen ohne Häkchen', () => {
+      const html = shown('include', { ...more, initial: everything })
+      expect(html).toContain('Beteiligte</label>')
+      expect(paper(html)).not.toMatch(/Beteiligte|Hebamme|Verrat/)
+    })
+
+    it.each(['ancestors', 'descendants', 'family'] as const)('stehen in der Form „%s“ bei ihren Ereignissen', (form) => {
+      const text = paper(shown('include', { ...more, personId: 'Vater', initial: { ...ticked, form } }))
+      expect(text).toMatch(/\* 1900 Beteiligte bei der Geburt: Berta \(Hebamme\)/)
+      expect(text).toMatch(/† 1960 Beteiligte beim Tod: Oma Muster \(Meldende Person\)/)
+      expect(text).toMatch(/Taufe: 1900 Beteiligte: Pate Muster \(Pate\), Onkel; Tante Muster \(Patin\)/)
+      if (form === 'ancestors') return
+      expect(text).toMatch(/verheiratet \(1925, Trauort\) Beteiligte bei der Heirat: Verrat2 \(Trauzeuge oder Trauzeugin\)/)
+      expect(text).toMatch(/Verlobung: Verlobungsort Beteiligte: Verrat3 /)
+      expect(text).toMatch(/Beteiligte bei der Geburt: Verrat1 /)
+    })
+
+    it('nennen Notizen nur mit deren Häkchen und Ereignisse nur, wenn sie gezeigt werden', () => {
+      expect(paper(shown('include', { ...more, initial: { ...ticked, notes: false } }))).not.toContain('Onkel')
+      const text = paper(shown('include', { ...more, initial: { ...ticked, events: false } }))
+      expect(text).toContain('Hebamme')
+      expect(text).not.toMatch(/Tante|Verrat3/)
+    })
+
+    it('zeigen eine Geburt ohne Angaben', () => {
+      expect(paper(shown('include', { ...more, personId: 'Oma', initial: ticked }))).toMatch(/Oma Muster \* Beteiligte bei der Geburt: Frieda/)
+    })
+
+    it.each(['ancestors', 'descendants', 'family'] as const)('verraten in der Form „%s“ nichts über Private', (form) => {
+      for (const personId of ['Kind', 'Vater', 'Oma']) {
+        for (const mode of ['exclude', 'replace'] as const) {
+          const text = paper(shown(mode, { ...more, personId, initial: { ...ticked, form } }))
+          expect(text).not.toMatch(/Tante|Verrat|Nachbar/)
+          expect(text).not.toMatch(secrets)
+        }
+      }
+      expect(paper(shown('replace', { ...more, personId: 'Vater', initial: { ...ticked, form } }))).toContain('Pate Muster (Pate)')
+    })
+
+    it('zählen als private Personen, sobald sie auf das Papier kämen', () => {
+      const alone = { ...more, people: more.people.map((person) => person.id === 'Geheim' ? { ...person, private: false } : person) }
+      const count = 'Private Personen (1)'
+      expect(shown('include', { ...alone, initial: ticked })).toContain(count)
+      expect(shown('include', { ...alone, initial: everything })).not.toContain('Private Personen (')
+      expect(shown('include', { ...alone, initial: { ...ticked, events: false } })).not.toContain('Private Personen (')
+    })
+
+    it('weisen auf Namen ohne eigenen Eintrag hin', () => {
+      const hint = 'ohne eigenen Eintrag'
+      expect(shown('exclude', { ...more, initial: ticked })).toContain(hint)
+      expect(shown('exclude', { ...more, initial: everything })).not.toContain(hint)
+      expect(shown('exclude', { ...more, participants: more.participants.slice(0, 2), initial: ticked })).not.toContain(hint)
+    })
+  })
+
   it('bietet Drucken und PDF nur an, wo es möglich ist', () => {
     expect(shown('include')).toMatch(/Drucken<\/button>.*Als PDF speichern/)
     const browser = shown('include', { desktop: undefined })
@@ -1338,4 +1640,13 @@ describe('Liste drucken', () => {
   it('ist von der Seite einer Person aus erreichbar', () => {
     expect(renderToStaticMarkup(personPage(people[0]))).toMatch(/Nachkommen auflisten<\/button><button[^>]*>\s*Liste drucken/)
   })
+})
+
+it('Ein Bild, das bei der Person und zugleich an einem Ereignis hängt, erscheint einmal', () => {
+  const media: Media = { id: 'm', title: 'Hochzeitsbild', file: 'bild.png' }
+  const links = [{ id: 'l1', mediaId: 'm', personId: 'p' }, { id: 'l2', mediaId: 'm', personId: 'p', fact: 'birth' as const }]
+  const markup = renderToStaticMarkup(<MediaOfOwner owner={{ personId: 'p' }} links={links} records={{ media: [media], links }}
+    initiallyOpen onChanged={async () => {}} onError={() => {}} />)
+  expect(markup).toContain('Medien (1)')
+  expect(markup.match(/<p>Hochzeitsbild/g)).toHaveLength(1)
 })

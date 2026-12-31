@@ -1,4 +1,7 @@
 import { expect, it } from 'vitest'
+import { openDatabase } from '../main/database'
+import { deleteMedia, linkMedia, saveMedia } from '../main/media-db'
+import { saveSource } from '../main/source-db'
 import { openPicture, sealPicture, type Picture } from '../main/sync-pictures'
 import { createPictures, shrinkPicture, type PictureStore } from './pictures'
 
@@ -54,4 +57,28 @@ it('öffnet ein Bild nur mit dem richtigen Schlüssel und am richtigen Platz', a
   expect(await openPicture(other, 'm', sealed)).toEqual(broken)
   expect(await openPicture(key, 'anderes', sealed)).toEqual(broken)
   expect(await openPicture(key, 'm', sealed.subarray(0, -1))).toEqual(broken)
+})
+
+it('nimmt auch ein Bild mit, das nur an einer Quelle hängt', async () => {
+  const database = openDatabase(':memory:')
+  try {
+    const { id } = saveMedia(database, { id: '', title: 'Scan', file: 'scan.png' })
+    linkMedia(database, { mediaId: id, sourceId: saveSource(database, { id: '', title: 'Kirchenbuch' }).id })
+    const files = new Map<string, Uint8Array>()
+    const pictures = createPictures({
+      database: () => database, load: async () => picture,
+      store: {
+        names: async () => [...files.keys()], read: async (name) => files.get(name),
+        write: async (name, content) => void files.set(name, content), remove: async (name) => void files.delete(name)
+      }
+    })
+    expect(await pictures.overview()).toMatchObject({ stored: 0, missing: [id] })
+    expect(await pictures.keep(id)).toEqual({})
+    expect(await pictures.overview()).toMatchObject({ stored: 1, missing: [] })
+    deleteMedia(database, id)
+    await pictures.tidy()
+    expect(files.size).toBe(0)
+  } finally {
+    database.close()
+  }
 })

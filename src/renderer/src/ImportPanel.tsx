@@ -125,8 +125,8 @@ export function ImportPanel({
           {preview.proposal ? <ProposalContent proposal={preview.proposal} /> : <>
           <p>
             Achtung: Der Import übernimmt Namen, Geschlecht, Lebensereignisse, Merkmale und
-            Familienbeziehungen mit Notizen und Quellen, von Medien nur Titel, Notiz und Dateipfad. Archive,
-            Zeugen, Namenszusätze und Notizen zu Orten zeigt die App nicht an. Sie bleiben in der gespeicherten
+            Familienbeziehungen mit Notizen, Quellen, Zeugen, Archiven und Koordinaten, von Medien nur Titel, Notiz und Dateipfad.
+            Namenszusätze und Notizen zu Orten zeigt die App nicht an. Sie bleiben in der gespeicherten
             Originaldatei erhalten und werden beim Export nach Möglichkeit weitergegeben.
             Bitte die Originaldatei zusätzlich aufbewahren.
             Gleiche Namen müssen vor dem Import geprüft werden.

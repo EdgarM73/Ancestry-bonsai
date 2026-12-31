@@ -24,9 +24,11 @@ import { openDatabase } from './database'
 import { EventLog } from './event-log'
 import { checkImport, databaseRequests, runImport, type PendingImport } from './requests'
 import { createKeyStore } from './key-store'
+import { describeFolders, readFolders, saveFolders, withholdNetworkFolders, type Folders } from './foreign-folders'
 import { MatchService } from './match-service'
 import createMatchWorker from './match-worker?nodeWorker'
 import { protectInWorker } from './match-worker-host'
+import { confirmFiles, describeOutsideFiles, findOutsideFiles, readConfirmedFiles } from './outside-files'
 import { desktopSync } from './sync-desktop'
 import { SyncService } from './sync-service'
 import { claimInstance, instanceChannel } from './single-instance'
@@ -180,14 +182,57 @@ function assertNotActiveDatabase(filePath: string): void {
 const mediaPlaces = (): MediaPlaces => (
   { folder: readMediaFolder(database), restored: join(dirname(databasePath), restoredFolderName) })
 
+const confirmedFilesPath = (): string => besideData('bestaetigte-medien.json')
+
+async function ask(sender: Electron.WebContents, options: Electron.MessageBoxOptions): Promise<number> {
+  const window = BrowserWindow.fromWebContents(sender)
+  const settings = { title: 'Ancestry Bonsai', noLink: true, ...options }
+  return (window ? await dialog.showMessageBox(window, settings) : await dialog.showMessageBox(settings)).response
+}
+
+/** Fragt nach Dateien außerhalb des Medienordners; liefert die Medien, die nicht mit sollen, „null“ heißt: nicht sichern. */
+async function askForOutsideFiles(sender: Electron.WebContents): Promise<Set<string> | null> {
+  const files = await findOutsideFiles(listStoredMedia(database), mediaPlaces(), readConfirmedFiles(confirmedFilesPath()))
+  if (files.length === 0) return new Set()
+  const answer = await ask(sender, {
+    type: 'question',
+    message: 'Auch diese Dateien außerhalb des Medienordners mitsichern?',
+    detail: `${describeOutsideFiles(files)}\n\nEin Verweis aus einer fremden GEDCOM-Datei kann auf jede Datei dieses Computers `
+      + 'zeigen. Sichern Sie nur mit, was zu Ihrem Stammbaum gehört. Nach bestätigten Dateien fragt die App nicht noch einmal.',
+    buttons: ['Mitsichern', 'Ohne diese Dateien sichern', 'Abbrechen'],
+    defaultId: 2,
+    cancelId: 2
+  })
+  if (answer === 1) return new Set(files.map(({ mediaId }) => mediaId))
+  if (answer !== 0) return null
+  confirmFiles(confirmedFilesPath(), files.map(({ path }) => path))
+  return new Set()
+}
+
+/** Übernimmt Netzwerkordner aus einem anderen Bestand nur, wenn der Benutzer den Rechner kennt. */
+async function askForNetworkFolders(sender: Electron.WebContents, withheld: Folders): Promise<void> {
+  if (Object.keys(withheld).length === 0) return
+  const answer = await ask(sender, {
+    type: 'warning',
+    message: 'Dieser Stammbaum bringt Ordner auf einem anderen Rechner im Netzwerk mit.',
+    detail: `${describeFolders(withheld)}\n\nGreift die App darauf zu, kann Ihr Computer diesem Rechner Ihre Anmeldedaten anbieten. `
+      + 'Verwenden Sie die Ordner nur, wenn Sie den Rechner kennen. Sonst bleibt es bei Ihren bisherigen Einstellungen.',
+    buttons: ['Nicht verwenden', 'Verwenden'],
+    defaultId: 0,
+    cancelId: 0
+  })
+  if (answer === 1) saveFolders(database, withheld)
+}
+
 /** Legt die Bilder zuerst ab, damit die Sicherung nur nennt, was wirklich daneben liegt. */
-async function backUp(archivePath: string, withPictures: boolean): Promise<BackupReport> {
+async function backUp(archivePath: string, withPictures: boolean, leaveOut: Set<string>): Promise<BackupReport> {
   if (!withPictures) return createBackup(database, archivePath)
   const places = mediaPlaces()
+  const media = listStoredMedia(database)
   const { list, missing, problem } = await storePictures(
-    listStoredMedia(database), (medium) => findMediaFile(medium, places), join(dirname(archivePath), pictureFolderName))
+    media.filter(({ id }) => !leaveOut.has(id)), (medium) => findMediaFile(medium, places), join(dirname(archivePath), pictureFolderName))
   const report = await createBackup(database, archivePath, list)
-  return { ...report, pictures: { saved: list.pictures.length, missing, problem } }
+  return { ...report, pictures: { saved: list.pictures.length, missing, problem, leftOut: leaveOut.size } }
 }
 
 /** Fragt nach dem Ordner mit den Bildern, wenn er nicht neben der Sicherung liegt; „null“ heißt: nichts wiederherstellen. */
@@ -246,6 +291,8 @@ async function changeDataFolder(sender: Electron.WebContents, folder: string): P
     if (response !== 0) return null
   }
   if (!useExisting) await copyRestoredPictures(dirname(databasePath), folder)
+  const previousFolders = readFolders(database)
+  let withheld: Folders = {}
   const keptPath = await sync.serial(() => switchDatabase({
     currentPath: databasePath,
     targetPath,
@@ -255,6 +302,7 @@ async function changeDataFolder(sender: Electron.WebContents, folder: string): P
       databasePath = path
       openLog()
       database = openAppDatabase()
+      withheld = withholdNetworkFolders(database, previousFolders)
     },
     remember: (path) => saveDataFolder(
       userData, path === resolveDatabasePath(userData, undefined) ? undefined : dirname(path))
@@ -262,6 +310,7 @@ async function changeDataFolder(sender: Electron.WebContents, folder: string): P
   pendingImports.clear()
   ai.discardAll()
   log.success('storage', useExisting ? 'open-folder' : 'move-folder')
+  await askForNetworkFolders(sender, withheld)
   return { databasePath, people: listPeople(database).length, keptPath }
 }
 
@@ -288,9 +337,11 @@ function createWindow(): void {
   const senderId = window.webContents.id
   window.webContents.once('destroyed', () => pendingImports.delete(senderId))
 
-  const appUrl = process.env['ELECTRON_RENDERER_URL']
+  // Nur beim Entwickeln: Die fertige App zeigt nie eine Adresse aus der Umgebung.
+  const appUrl = (app.isPackaged ? undefined : process.env['ELECTRON_RENDERER_URL'])
     ?? pathToFileURL(join(__dirname, '../renderer/index.html')).href
-  protectWindow(window.webContents, appUrl)
+  protectWindow(window.webContents, appUrl, (url) =>
+    void shell.openExternal(url).catch(() => log.failure('window', 'open-link', undefined)))
   window.webContents.on('render-process-gone', (_event, { reason, exitCode }) =>
     log.failure('window', `gone-${reason}-${exitCode}`, undefined))
   // Der Text einer Meldung kann Stammdaten enthalten, die Stelle im Programm nicht.
@@ -439,14 +490,19 @@ app.whenReady().then(async () => {
   // Die Oberfläche nennt nur das Medium; welche Datei gelesen wird, bestimmt der Hauptprozess.
   handle('media:preview', (_event, mediaId: string) =>
     previewMedia(findMedia(database, mediaId), mediaPlaces()))
-  handle('media:select-file', (event) => selectPath(event.sender, {
-    title: 'Mediendatei auswählen',
-    properties: ['openFile'],
-    filters: [
-      { name: 'Bilder', extensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'tif', 'tiff'] },
-      { name: 'Alle Dateien', extensions: ['*'] }
-    ]
-  }))
+  handle('media:select-file', async (event) => {
+    const file = await selectPath(event.sender, {
+      title: 'Mediendatei auswählen',
+      properties: ['openFile'],
+      filters: [
+        { name: 'Bilder', extensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'tif', 'tiff'] },
+        { name: 'Alle Dateien', extensions: ['*'] }
+      ]
+    })
+    // Selbst ausgewählt: Beim Sichern braucht es dafür keine Rückfrage.
+    if (file) confirmFiles(confirmedFilesPath(), [file])
+    return file
+  })
   handle('media:select-folder', async (event) => {
     const folder = await selectPath(event.sender, { title: 'Medienordner auswählen', properties: ['openDirectory'] })
     if (folder) saveMediaFolder(database, folder)
@@ -470,7 +526,9 @@ app.whenReady().then(async () => {
         })
     if (result.canceled || !result.filePath) return null
     assertNotActiveDatabase(result.filePath)
-    return log.run('backup', 'create', () => backUp(result.filePath, withPictures === true), ({ people, pictures }) => (
+    const leaveOut = withPictures === true ? await askForOutsideFiles(event.sender) : new Set<string>()
+    if (!leaveOut) return null
+    return log.run('backup', 'create', () => backUp(result.filePath, withPictures === true, leaveOut), ({ people, pictures }) => (
       { people, ...(pictures && { pictures: pictures.saved, missing: pictures.missing.length, complete: !pictures.problem }) }))
   })
   handle('backup:restore', async (event) => {
@@ -491,16 +549,20 @@ app.whenReady().then(async () => {
     const list = readPictureList(result.filePaths[0])
     const pictureFolder = list?.pictures.length ? await askForPictures(event.sender, result.filePaths[0]) : undefined
     if (pictureFolder === null) return null
+    const previousFolders = readFolders(database)
+    let withheld: Folders = {}
     const restored: RestoreReport = await log.run('backup', 'restore', () => sync.serial(() => validateAndRestore(
       result.filePaths[0],
       databasePath,
       () => database.close(),
       () => {
         database = openAppDatabase()
+        withheld = withholdNetworkFolders(database, previousFolders)
         ai.discardAll()
         return database
       }
     )), ({ people }) => ({ people }))
+    await askForNetworkFolders(event.sender, withheld)
     if (!list || !pictureFolder) return restored
     if (pictureFolder === 'skipped') return { ...restored, pictures: 'skipped' }
     const places = mediaPlaces()

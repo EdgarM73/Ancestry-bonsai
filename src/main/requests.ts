@@ -6,7 +6,8 @@ import { parseSources } from '../shared/gedcom-sources'
 import type { PlaceChange } from '../shared/places'
 import { normalizeSettings, parseSettings } from '../shared/settings'
 import type {
-  AppSettings, Citation, DeletedRecord, GedcomExportOptions, GedcomImportPreview, GedcomImportReport, Media, MediaLink,
+  AppSettings, Citation, DeletedRecord, GedcomExportOptions, GedcomImportPreview, GedcomImportReport, Media, MediaLink, NewPortrait,
+  Participant, PlaceDetails, Repository, Task,
   MergeChoices, Person, Relationship, Source
 } from '../shared/types'
 import { deleteCitation, deleteSource, listSourceRecords, saveCitation, saveSource } from './source-db'
@@ -18,6 +19,11 @@ import { deleteMedia, linkMedia, listMedia, saveMedia, unlinkMedia } from './med
 import { findMergeProblem, mergePeople, undoMerge } from './merge-people'
 import { readMetadata, saveMetadata } from './metadata'
 import { renamePlaces } from './places-db'
+import { deletePortrait, listPortraits, savePortrait } from './portraits-db'
+import {
+  deleteParticipant, deleteRepository, deleteTask, listParticipants, listPlaceDetails, listRepositories, listTasks,
+  saveParticipant, savePlaceDetails, saveRepository, saveTask
+} from './research-db'
 import {
   addRelationship, createPerson, importGedcomRecords, listDeletedPeople, listPeople, listRelationships, markPrivate,
   removeRelationship, restorePerson, searchPeople, softDeletePerson, updatePerson, updateRelationship
@@ -67,6 +73,20 @@ export function databaseRequests(
     'media:delete': (mediaId: string) => deleteMedia(database(), mediaId),
     'media:link': (link: Omit<MediaLink, 'id'>) => linkMedia(database(), link),
     'media:unlink': (linkId: string) => unlinkMedia(database(), linkId),
+    'tasks:list': () => listTasks(database()),
+    'tasks:save': (task: Task) => saveTask(database(), task),
+    'tasks:delete': (taskId: string) => deleteTask(database(), taskId),
+    'participants:list': () => listParticipants(database()),
+    'participants:save': (participant: Participant) => saveParticipant(database(), participant),
+    'participants:delete': (participantId: string) => deleteParticipant(database(), participantId),
+    'repositories:list': () => listRepositories(database()),
+    'repositories:save': (repository: Repository) => saveRepository(database(), repository),
+    'repositories:delete': (repositoryId: string) => deleteRepository(database(), repositoryId),
+    'places:list-details': () => listPlaceDetails(database()),
+    'places:save-details': (details: PlaceDetails) => savePlaceDetails(database(), details),
+    'portraits:list': (personIds: string[]) => listPortraits(database(), personIds),
+    'portraits:save': (portrait: NewPortrait) => savePortrait(database(), portrait),
+    'portraits:delete': (portraitId: string) => deletePortrait(database(), portraitId),
     'gedcom:check-export': (options: GedcomExportOptions) => {
       assertExportOptions(options)
       return checkGedcomExport(database(), options)
@@ -122,7 +142,7 @@ export async function runImport(
   })
   await log.run('gedcom', 'import', () => importGedcomRecords(database, people, relationships, {
     fileName: report.fileName, version: report.version, bytes, mapping,
-    sources: parseSources(text), media: parseMedia(text)
+    sources: parseSources(text, true), media: parseMedia(text)
   }), () => ({ version: report.version, people: people.length, relationships: relationships.length }))
   return report
 }

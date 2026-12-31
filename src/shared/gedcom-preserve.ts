@@ -4,12 +4,18 @@ import {
 } from './gedcom'
 import type { GedcomRecord } from './gedcom'
 import type { EarlierImport } from './gedcom-dedup'
+import { gedcomRole } from './gedcom-research'
+import { roleName } from './participants'
 import { textLines } from './gedcom-lines'
 import { parseMedia } from './gedcom-media'
+import {
+  coordinatesKey, coordinatesOf, participantOf, repositoryKey, repositoryOf, type Coordinates, type FileResearch
+} from './gedcom-research'
 import { parseSources, resolveCitations } from './gedcom-sources'
 import { mediaKey } from './media'
+import { displayName } from './person-name'
 import { sourceKey } from './source'
-import type { Citation, ExportLoss, GedcomExportVersion, Relationship } from './types'
+import type { Citation, ExportLoss, GedcomExportVersion, Participant, Person, Relationship, Repository, Source } from './types'
 
 /** Früher importierte Dateien, die älteste zuerst, und woran deren Quellen und Medien erkannt werden. */
 export interface PreservedOriginals {
@@ -20,14 +26,25 @@ export interface PreservedOriginals {
   copiedFrom?: Map<string, string>
   /** Partnerschaften zusammengeführter Personen mit ihren damaligen Kennungen. */
   formerPartners?: Array<Pick<Relationship, 'id' | 'fromPersonId' | 'toPersonId'>>
+  /** Was seit Schema 12 in der Datenbank steht und deshalb nicht noch einmal aus den Dateien kommt. */
+  research?: FileResearch[]
+  /** Aus welcher Zeile ein Beteiligter stammt. */
+  participantLines?: Map<string, { importId: string; line: number }>
+  /** Archive nach „repositoryKey“, auch gelöschte. */
+  repositoryIds?: Map<string, string>
 }
 
 /** Verweise auf Datensätze der neuen Datei; undefined, wenn der Datensatz dort nicht vorkommen soll. */
 export interface ExportReferences {
   person: (personId: string) => string | undefined
+  /** Nur für Personen, die „person“ nennt. */
+  details: (personId: string) => Pick<Person, 'firstName' | 'lastName' | 'sex'>
   family: (parentIds: string[]) => string | undefined
   source: (sourceId: string) => string | undefined
   media: (mediaId: string) => string | undefined
+  repository: (repositoryId: string) => string | undefined
+  /** Koordinaten, die in der App bei diesem Ort stehen. */
+  coordinates: (place: string) => Coordinates | undefined
 }
 
 interface OriginalFile {
@@ -39,6 +56,9 @@ interface OriginalFile {
   originalIds: Map<string, string>
   sourceIds: Map<string, string>
   mediaIds: Map<string, string>
+  byLine: Map<number, GedcomRecord>
+  /** Zeilen, die die App übernommen hat; alles Weitere dazu kommt aus der Datenbank. */
+  taken: ReadonlySet<number>
 }
 
 interface Original {
@@ -66,12 +86,14 @@ const nameSpec: Spec = {
 const citationSpec: Spec = {
   PAGE: {}, DATA: { DATE: { PHRASE: {} }, TEXT: {} }, TEXT: {}, QUAY: {}, OBJE: media, ...note
 }
+const participantSpec: Spec = { ROLE: { PHRASE: {} }, PHRASE: {}, RELA: {}, TYPE: {}, ...note }
+const repositorySpec: Spec = { NAME: {}, ADDR: 'done', WWW: {}, ...note }
 const sourceSpec: Spec = { TITL: {}, AUTH: {}, PUBL: {}, ABBR: {}, TEXT: {}, ...note }
 
 /** Fortsetzungszeilen stecken schon im Text; Zeitpunkte der letzten Änderung stammen vom anderen Programm. */
 const ignored = new Set(['CONT', 'CONC', 'CHAN', 'CREA'])
 /** Hiervon liest der Import nur die erste Angabe. */
-const readOnce = new Set(['DATE', 'PLAC', 'TYPE', 'GIVN', 'SURN', 'NICK', 'PEDI', 'DATA'])
+const readOnce = new Set(['DATE', 'PLAC', 'TYPE', 'GIVN', 'SURN', 'NICK', 'PEDI', 'DATA', 'CALN', 'WWW'])
 
 /** Bedeutet in GEDCOM 5.5.1 und 7.0 dasselbe und steht dort an derselben Stelle. */
 const portable = new Set([
@@ -97,11 +119,11 @@ function fingerprint({ tag, value, children: parts }: GedcomRecord): string | un
   return isPointer(value) || inner.includes(undefined) ? undefined : JSON.stringify([tag, value, inner])
 }
 
-function leftovers(record: GedcomRecord, spec: Spec, within: string[] = []): Leftover[] {
+function leftovers(record: GedcomRecord, spec: Spec, taken: ReadonlySet<number>, within: string[] = []): Leftover[] {
   const seen = new Set<string>()
   return record.children.flatMap((child): Leftover[] => {
     const { tag } = child
-    if (ignored.has(tag)) return []
+    if (ignored.has(tag) || taken.has(child.lineNumber)) return []
     const known = Object.hasOwn(spec, tag) ? spec[tag] : undefined
     const repeated = readOnce.has(tag) && seen.has(tag)
     seen.add(tag)
@@ -109,7 +131,7 @@ function leftovers(record: GedcomRecord, spec: Spec, within: string[] = []): Lef
     if (!known || repeated) return [{ record: child, within }]
     // Der Wortlaut eines Datums wird nur gelesen, wenn das Datum selbst fehlt; bei Verweisen zählt nur das Ziel.
     const inner = (tag === 'DATE' && child.value.trim()) || isPointer(child.value) ? {} : known
-    return leftovers(child, inner, [...within, tag])
+    return leftovers(child, inner, taken, [...within, tag])
   })
 }
 
@@ -156,29 +178,87 @@ export class PreservedContent {
   private extraLines: string[] = []
   /** Notizen ohne Bezug, nach ihrem Text, damit ein wiederholter Import sie nicht verdoppelt. */
   private looseNotes = new Map<string, Original>()
+  private participants = new Map<string, Original>()
+  /** Verweis einer Quelle auf ihr übernommenes Archiv. */
+  private archives = new Map<string, Original>()
+  private repositories = new Map<string, Original[]>()
+  private sourceMedia = new Map<string, Original>()
+  private repositoryIds: Map<string, string>
+  /** Alle Koordinaten, die Dateien zu einem Ortstext nennen. */
+  private fileCoordinates = new Map<string, Set<string>>()
 
   constructor(
-    { files, sourceIds, mediaIds, copiedFrom, formerPartners }: PreservedOriginals, relationships: Relationship[],
+    {
+      files, sourceIds, mediaIds, copiedFrom, formerPartners, research = [], participantLines, repositoryIds
+    }: PreservedOriginals, relationships: Relationship[],
     private version: GedcomExportVersion, private references: ExportReferences
   ) {
     this.copiedFrom = copiedFrom ?? new Map()
     const partners = new Map([...formerPartners ?? [], ...relationships.filter(({ type }) => type === 'partner')]
       .map(({ id, fromPersonId, toPersonId }) => [parentsKey([fromPersonId, toPersonId]), id]))
-    for (const { text, mapping } of files) this.addFile(text, mapping, sourceIds, mediaIds, partners)
+    this.repositoryIds = repositoryIds ?? new Map()
+    const found = new Map(research.map((entry) => [entry.importId, entry]))
+    const byImport = new Map<string, OriginalFile>()
+    for (const { importId, text, mapping } of files) {
+      const own = importId === undefined ? undefined : found.get(importId)
+      const file = this.addFile(text, mapping, sourceIds, mediaIds, partners, own?.taken ?? new Set())
+      if (!own) continue
+      byImport.set(own.importId, file)
+      this.addResearch(file, own, sourceIds, mediaIds)
+    }
+    for (const [id, { importId, line }] of participantLines ?? []) {
+      const file = byImport.get(importId)
+      const record = file?.byLine.get(line)
+      if (file && record) this.participants.set(id, { file, record })
+    }
+  }
+
+  private addResearch(
+    file: OriginalFile, { archives, sourceMedia, foundCoordinates }: FileResearch, sourceIds: Map<string, string>,
+    mediaIds: Map<string, string>
+  ): void {
+    for (const { line, sourceKey: key } of archives) {
+      const [sourceId, record] = [sourceIds.get(key), file.byLine.get(line)]
+      if (sourceId && record) this.archives.set(sourceId, { file, record })
+    }
+    for (const { line, sourceKey: key, mediaKey: medium } of sourceMedia) {
+      const [target, record] = [parentsKey([sourceIds.get(key) ?? '', mediaIds.get(medium) ?? '']), file.byLine.get(line)]
+      if (record && !this.sourceMedia.has(target)) this.sourceMedia.set(target, { file, record })
+    }
+    for (const { name, key } of foundCoordinates) {
+      this.fileCoordinates.set(name, (this.fileCoordinates.get(name) ?? new Set()).add(key))
+    }
+    const used = collectPointers([...file.roots.values()])
+    for (const [xref, record] of file.roots) {
+      const id = record.tag === 'REPO' && used.has(xref) ? this.repositoryIdOf(file, record) : undefined
+      if (id) this.repositories.set(id, [...this.repositories.get(id) ?? [], { file, record }])
+    }
+  }
+
+  private repositoryIdOf(file: OriginalFile, record: GedcomRecord): string | undefined {
+    const repository = repositoryOf(record, file.notes)
+    return repository && this.repositoryIds.get(repositoryKey(repository))
   }
 
   /** Wie beim Import gelten die Angaben der ersten Datei, in der eine Person oder Familie vorkam. */
   private addFile(
     text: string, mapping: EarlierImport['mapping'], knownSources: Map<string, string>,
-    knownMedia: Map<string, string>, partners: Map<string, string>
-  ): void {
+    knownMedia: Map<string, string>, partners: Map<string, string>, taken: ReadonlySet<number>
+  ): OriginalFile {
     const roots = parseGedcom(text)
     const head = roots.find((record) => record.tag === 'HEAD')
     const gedcom = head && children(head, 'GEDC')[0]
     const parsedSources = parseSources(text, true)
     const idsByKey = <T extends { id: string }>(entries: T[], key: (entry: T) => string, ids: Map<string, string>) =>
       new Map(entries.flatMap((entry) => ids.has(key(entry)) ? [[entry.id, ids.get(key(entry))!] as const] : []))
+    const byLine = new Map<number, GedcomRecord>()
+    const collect = (record: GedcomRecord): void => {
+      byLine.set(record.lineNumber, record)
+      record.children.forEach(collect)
+    }
+    roots.forEach(collect)
     const file: OriginalFile = {
+      byLine, taken,
       version: gedcom && children(gedcom, 'VERS')[0]?.value.startsWith('7') ? '7.0' : '5.5.1',
       roots: new Map(roots.flatMap((record) => record.xref ? [[record.xref, record] as const] : [])),
       notes: collectSharedNotes(roots),
@@ -227,12 +307,6 @@ export class PreservedContent {
       const ownerId = parents.length === 1 ? originals[0] : partners.get(originalKey) ?? partners.get(key)
       if (ownerId && (parents.length > 1 || newPeople.has(ownerId))) addDetails(record, ownerId, parents.length === 1)
     }
-    const byLine = new Map<number, GedcomRecord>()
-    const collect = (record: GedcomRecord): void => {
-      byLine.set(record.lineNumber, record)
-      record.children.forEach(collect)
-    }
-    roots.forEach(collect)
     const currentIds = new Map([...file.originalIds].map(([xref, id]) => [id, file.personIds.get(xref)!]))
     const currentPartners = new Map<string, string>()
     for (const citation of parsedSources.citations) {
@@ -251,7 +325,7 @@ export class PreservedContent {
           }
         }) : []
       const record = byLine.get(citation.lineNumber!)
-      if (!resolved || !record || leftovers(record, citationSpec).length === 0) continue
+      if (!resolved || !record || leftovers(record, citationSpec, taken).length === 0) continue
       // Ein Beleg einer zusammengeführten Person steht jetzt bei der verbleibenden.
       const current = {
         ...resolved, personId: resolved.personId && currentIds.get(resolved.personId),
@@ -262,6 +336,7 @@ export class PreservedContent {
       }
     }
     this.countUnattached(file, roots)
+    return file
   }
 
   /** Maßgeblich ist der Eintrag der verbleibenden Person; stammt sie nicht aus einer Datei, der erste andere. */
@@ -312,7 +387,7 @@ export class PreservedContent {
       } else if (!xref || !used.has(xref)) {
         this.lose([tag])
       } else if (tag === 'NOTE' || tag === 'SNOTE') {
-        for (const { record: child } of leftovers(record, {})) this.lose([tag, child.tag])
+        for (const { record: child } of leftovers(record, {}, file.taken)) this.lose([tag, child.tag])
       }
     }
   }
@@ -347,8 +422,10 @@ export class PreservedContent {
         return this.references.source(file.sourceIds.get(pointer) ?? '') ?? 'hidden'
       case 'OBJE':
         return this.references.media(file.mediaIds.get(`${pointer}#0`) ?? '') ?? 'hidden'
-      default:
-        return this.extraRecord(file, target)
+      default: {
+        const repositoryId = target.tag === 'REPO' ? this.repositoryIdOf(file, target) : undefined
+        return repositoryId ? this.references.repository(repositoryId) ?? 'hidden' : this.extraRecord(file, target)
+      }
     }
   }
 
@@ -384,8 +461,8 @@ export class PreservedContent {
       const target = this.resolve(file, value)
       if (target === undefined) return lost()
       if (target === 'hidden') {
-        // Quellen und Medien fehlen einzeln; bei Personen könnte auch der übrige Text sie verraten.
-        return ['SOUR', 'OBJE'].includes(file.roots.get(value)?.tag ?? '') ? [] : undefined
+        // Quellen, Medien und Archive fehlen einzeln; bei Personen könnte auch der übrige Text sie verraten.
+        return ['SOUR', 'OBJE', 'REPO'].includes(file.roots.get(value)?.tag ?? '') ? [] : undefined
       }
       text = target
     }
@@ -457,7 +534,7 @@ export class PreservedContent {
     const place = children(record, 'PLAC')[0]
     const sameDate = (current.date?.trim() || undefined) === parseDate(children(record, 'DATE')[0])
     const samePlace = (current.place?.trim() || undefined) === ((place && fullText(place).trim()) || undefined)
-    const found = leftovers(record, spec)
+    const found = leftovers(record, spec, original.file.taken)
       // Das Alter ergibt sich aus dem Datum und wäre nach dessen Änderung falsch.
       .filter((entry) => sameDate || entry.record.tag !== 'AGE')
       .map((entry) => swapSpouses && ['HUSB', 'WIFE'].includes(entry.record.tag)
@@ -468,7 +545,72 @@ export class PreservedContent {
       for (const entry of found) this.lose([...path, ...entry.within, entry.record.tag])
       return lines
     }
-    return this.complete(original, lines, 1, path, found, { DATE: sameDate, PLAC: samePlace })
+    return this.withCoordinates(
+      this.complete(original, lines, 1, path, found, { DATE: sameDate, PLAC: samePlace }), current.place, samePlace ? original : undefined)
+  }
+
+  /**
+   * Ein Ortstext hat in der App nur einmal Koordinaten. Nennt eine Datei für zwei gleichnamige Orte verschiedene, behält
+   * jedes Ereignis seine eigenen; nur selbst eingetragene gelten überall.
+   */
+  private withCoordinates(lines: string[], placeText: string | undefined, original?: Original): string[] {
+    const name = placeText?.trim()
+    if (!name || lines.length === 0) return lines
+    const place = original && children(original.record, 'PLAC')[0]
+    const [map] = place ? children(place, 'MAP') : []
+    if (map && !original!.file.taken.has(map.lineNumber)) return lines
+    const current = this.references.coordinates(name)
+    if (!current) return lines
+    const known = this.fileCoordinates.get(name)
+    const isFromFile = known?.has(coordinatesKey(current)) ?? false
+    if (place && !map && isFromFile && known!.size > 1) return lines
+    const { latitude, longitude } = (map && isFromFile && coordinatesOf(place!)) || current
+    return insertUnder(lines, 2, 'PLAC', [
+      '3 MAP', `4 LATI ${latitude < 0 ? 'S' : 'N'}${Math.abs(latitude)}`, `4 LONG ${longitude < 0 ? 'W' : 'E'}${Math.abs(longitude)}`
+    ])
+  }
+
+  /**
+   * Beteiligte an einem Ereignis: in 7.0 dort, in 5.5.1 bei der Person oder, wo das nicht geht, als Notiz am Ereignis.
+   * „path“ nennt Person oder Familie und das Ereignis. Wer in der neuen Datei fehlt, wird auch nicht gezählt.
+   */
+  participant(entry: Participant, path: string[], owner?: { event: string }): { event: string[]; person: string[] } {
+    const none = { event: [], person: [] }
+    const ref = entry.participantId ? this.references.person(entry.participantId) : undefined
+    if (entry.participantId && !ref) return none
+    const original = this.participants.get(this.originalId(entry.id))
+    const ownPath = [...path, 'ASSO']
+    if (this.version === '7.0') {
+      if (original?.file.version === '7.0' && this.isUnchanged(entry, original)) {
+        return { event: this.write(original, original.record, 2, path), person: [] }
+      }
+      const { tag, phrase } = gedcomRole(entry)
+      const lines = [
+        `2 ASSO ${ref ?? voidPointer}`, ...ref ? [] : textLines(3, 'PHRASE', entry.name, this.version),
+        `3 ROLE ${tag}`, ...textLines(4, 'PHRASE', phrase, this.version), ...textLines(3, 'NOTE', entry.notes, this.version)
+      ]
+      return { event: original ? this.complete(
+        original, lines, 2, ownPath, leftovers(original.record, participantSpec, original.file.taken), {}) : lines, person: [] }
+    }
+    for (const { record, within } of original ? leftovers(original.record, participantSpec, original.file.taken) : []) {
+      this.lose([...ownPath, ...within, record.tag])
+    }
+    const person = entry.participantId ? this.references.details(entry.participantId) : undefined
+    const role = roleName(entry, person?.sex)
+    if (ref && owner) {
+      return { event: [], person: [
+        `1 ASSO ${ref}`, ...textLines(2, 'RELA', `${role} ${owner.event}`, this.version), ...textLines(2, 'NOTE', entry.notes, this.version)
+      ] }
+    }
+    this.lose(ownPath)
+    const name = person ? displayName(person) : entry.name
+    return { event: textLines(2, 'NOTE', [`${role}: ${name}`, entry.notes].filter(Boolean).join('\n'), this.version), person: [] }
+  }
+
+  private isUnchanged(entry: Participant, { file, record }: Original): boolean {
+    const parsed = participantOf(record, file.notes)
+    return parsed !== undefined && (parsed.pointer && file.personIds.get(parsed.pointer)) === entry.participantId
+      && (['name', 'role', 'roleText', 'notes'] as const).every((key) => (key === 'name' && entry.participantId) || parsed[key] === entry[key])
   }
 
   name(personId: string, detailId: string | undefined, lines: string[], current: { firstName: string; lastName: string }): string[] {
@@ -480,7 +622,7 @@ export class PreservedContent {
     const text = (tag: string): string | undefined => children(record, tag)[0]?.value.replace(/@@/g, '@')
     const first = text('GIVN') ?? record.value.replace(/\/[^/]*\//, '').trim().replace(/@@/g, '@')
     const last = text('SURN') ?? record.value.match(/\/([^/]*)\//)?.[1].replace(/@@/g, '@') ?? ''
-    const found = leftovers(record, nameSpec)
+    const found = leftovers(record, nameSpec, original.file.taken)
     if (first.trim() !== current.firstName.trim() || last.trim() !== current.lastName.trim()) {
       for (const { record: { tag }, within } of found) this.lose(['INDI', 'NAME', ...within, tag])
       return lines
@@ -497,7 +639,7 @@ export class PreservedContent {
   ): string[] {
     const person = this.people.get(personId)
     const record = person && children(person.record, tag)[0]
-    if (!record) return lines
+    if (!record) return this.withCoordinates(lines, current.place)
     const spec = tag === 'DEAT' ? { ...eventSpec, CAUS: {} } : eventSpec
     return this.completeEvent({ file: person.file, record }, lines, current, ['INDI', tag], spec)
   }
@@ -505,7 +647,7 @@ export class PreservedContent {
   furtherEvent(detailId: string, lines: string[], current: { type: string; date?: string; place?: string }): string[] {
     const original = this.detailOf(detailId)
     return original ? this.completeEvent(
-      original, lines, current, [original.owner!, original.record.tag], { ...eventSpec, ADDR: {} }) : lines
+      original, lines, current, [original.owner!, original.record.tag], { ...eventSpec, ADDR: {} }) : this.withCoordinates(lines, current.place)
   }
 
   /** Alles, was unmittelbar bei der Person steht. */
@@ -519,15 +661,15 @@ export class PreservedContent {
       if (text === undefined || !seen.has(text)) return Boolean(seen.add(text ?? ''))
       return false
     }
-    const extras = (record: GedcomRecord, tag: string, spec: Spec): Leftover[] =>
-      children(record, tag).slice(0, 1).flatMap((entry) => leftovers(entry, spec))
+    const extras = ({ file, record }: Original, tag: string, spec: Spec): Leftover[] =>
+      children(record, tag).slice(0, 1).flatMap((entry) => leftovers(entry, spec, file.taken))
     const facts = [['NAME', nameSpec], ['BIRT', eventSpec], ['DEAT', { ...eventSpec, CAUS: {} }]] as const
-    for (const [tag, spec] of facts) extras(main.record, tag, spec).forEach(isNew)
+    for (const [tag, spec] of facts) extras(main, tag, spec).forEach(isNew)
     const lines = this.personRecord(main, isPrivate, isNew)
     for (const other of others) {
       // Zusätze zu Name, Geburt und Tod gehören zu Angaben, die beim Zusammenführen vielleicht nicht galten.
       for (const [tag, spec] of facts) {
-        for (const { record, within } of extras(other.record, tag, spec).filter(isNew)) {
+        for (const { record, within } of extras(other, tag, spec).filter(isNew)) {
           this.lose(['INDI', tag, ...within, record.tag])
         }
       }
@@ -540,7 +682,7 @@ export class PreservedContent {
     const { record } = original
     const spec: Spec = { NAME: 'done', BIRT: 'done', DEAT: 'done', SOUR: 'done', FAMC: 'done', FAMS: {}, SEX: {}, OBJE: media, ...note }
     for (const { record: detail } of furtherDetails(record)) spec[detail.tag] = 'done'
-    const found = leftovers(record, spec).filter(({ record: { tag, value }, within }) =>
+    const found = leftovers(record, spec, original.file.taken).filter(({ record: { tag, value }, within }) =>
       within.length > 0 || tag !== 'RESN' || (!isPrivate && !/confidential|privacy/i.test(value)))
     return this.complete(original, [], 0, ['INDI'], found.filter(isNew), {})
   }
@@ -564,7 +706,7 @@ export class PreservedContent {
       if (file.version === this.version) own = lines.map((line) => line.startsWith('2 PEDI') ? `2 PEDI ${kind}` : line)
       else this.lose(['INDI', 'FAMC', 'PEDI'])
     }
-    return this.complete({ file, record: link }, own, 1, ['INDI', 'FAMC'], leftovers(link, { PEDI: {} }), { PEDI: true })
+    return this.complete({ file, record: link }, own, 1, ['INDI', 'FAMC'], leftovers(link, { PEDI: {} }, file.taken), { PEDI: true })
   }
 
   familyEvent(
@@ -573,9 +715,9 @@ export class PreservedContent {
   ): string[] {
     const [original, ...others] = (this.families.get(parentsKey(parentIds)) ?? []).flatMap(({ file, record }) =>
       children(record, tag).slice(0, 1).map((event) => ({ file, record: event, family: record })))
-    if (!original || lines.length === 0) return lines
-    for (const { record } of others) {
-      for (const entry of leftovers(record, eventSpec)) this.lose(['FAM', tag, ...entry.within, entry.record.tag])
+    if (!original || lines.length === 0) return this.withCoordinates(lines, current.place)
+    for (const { file, record } of others) {
+      for (const entry of leftovers(record, eventSpec, file.taken)) this.lose(['FAM', tag, ...entry.within, entry.record.tag])
     }
     const husband = children(original.family, 'HUSB')[0]
     const swap = husband !== undefined && original.file.personIds.get(husband.value) !== husbandId
@@ -588,7 +730,7 @@ export class PreservedContent {
         HUSB: {}, WIFE: {}, CHIL: {}, MARR: 'done', DIV: 'done', SOUR: 'done', OBJE: media, ...note
       }
       for (const { record } of furtherDetails(original.record, parentIds.length === 1)) spec[record.tag] = 'done'
-      return this.complete(original, [], 0, ['FAM'], leftovers(original.record, spec), {})
+      return this.complete(original, [], 0, ['FAM'], leftovers(original.record, spec, original.file.taken), {})
     })
   }
 
@@ -599,12 +741,63 @@ export class PreservedContent {
     const loose = this.citations.get(citationKey(own, false)) ?? []
     const original = this.citations.get(citationKey(own, true))?.[0] ?? (loose.length === 1 ? loose[0] : undefined)
     return original
-      ? this.complete(original, lines, level, ['SOUR'], leftovers(original.record, citationSpec), {}) : lines
+      ? this.complete(original, lines, level, ['SOUR'], leftovers(original.record, citationSpec, original.file.taken), {}) : lines
   }
 
   source(sourceId: string): string[] {
     const original = this.sources.get(sourceId)
-    return original ? this.complete(original, [], 0, ['SOUR'], leftovers(original.record, sourceSpec), {}) : []
+    return original ? this.complete(original, [], 0, ['SOUR'], leftovers(original.record, sourceSpec, original.file.taken), {}) : []
+  }
+
+  /** Verweis einer Quelle auf ihr Archiv, mit Signatur. */
+  archive({ id, repositoryId, callNumber }: Source): string[] {
+    const ref = repositoryId && this.references.repository(repositoryId)
+    if (!ref && !callNumber) return []
+    const lines = [
+      ref ? `1 REPO ${ref}` : this.version === '7.0' ? `1 REPO ${voidPointer}` : '1 REPO', ...textLines(2, 'CALN', callNumber, this.version)
+    ]
+    const original = this.archives.get(id)
+    const target = original?.file.roots.get(original.record.value)
+    const originalId = original && target && this.repositoryIdOf(original.file, target)
+    if (!original || originalId !== (ref ? repositoryId : undefined)) return lines
+    const [call] = children(original.record, 'CALN')
+    return this.complete(original, lines, 1, ['SOUR', 'REPO'], leftovers(original.record, { CALN: {} }, original.file.taken), {
+      CALN: call !== undefined && fullText(call).trim() === callNumber
+    })
+  }
+
+  /** Dasselbe Archiv kann in mehreren Dateien stehen; was die App davon nicht zeigt, kommt aus jeder mit. */
+  repository(repository: Repository, ref: string): string[] {
+    const [original, ...others] = this.repositories.get(repository.id) ?? []
+    const known = original && repositoryOf(original.record, original.file.notes)
+    const address = original && children(original.record, 'ADDR')[0]
+    const lines = [
+      `0 ${ref} REPO`, ...textLines(1, 'NAME', repository.name, this.version),
+      ...address && known?.address === repository.address ? this.write(original, address, 1, ['REPO'])
+        : textLines(1, 'ADDR', repository.address, this.version),
+      ...textLines(1, 'WWW', repository.url, this.version), ...textLines(1, 'NOTE', repository.notes, this.version)
+    ]
+    if (!original) return lines
+    const contentOf = ({ file }: Original, record: GedcomRecord): string =>
+      JSON.stringify([record.tag === 'SNOTE' ? 'NOTE' : record.tag, file.notes.get(record.value) ?? fingerprint(record) ?? record.value])
+    const seen = new Set(original.record.children.map((record) => contentOf(original, record)))
+    const further = others.flatMap((other) => other.record.children.flatMap((record) => {
+      const content = contentOf(other, record)
+      if (ignored.has(record.tag) || record.tag === 'NAME' || seen.has(content)) return []
+      seen.add(content)
+      if (record.tag !== 'ADDR') return this.write(other, record, 1, ['REPO'])
+      for (const { record: part } of leftovers(record, {}, other.file.taken)) this.lose(['REPO', 'ADDR', part.tag])
+      return []
+    }))
+    return [...this.complete(
+      original, lines, 0, ['REPO'], leftovers(original.record, repositorySpec, original.file.taken), {}), ...further]
+  }
+
+  /** Ein Medium an der Quelle selbst. */
+  mediaOfSource(sourceId: string, mediaId: string, lines: string[]): string[] {
+    const original = this.sourceMedia.get(parentsKey([sourceId, mediaId]))
+    return original
+      ? this.complete(original, lines, 1, ['SOUR', 'OBJE'], leftovers(original.record, {}, original.file.taken), {}) : lines
   }
 
   mediaRecord(mediaId: string, lines: string[]): string[] {
@@ -615,7 +808,7 @@ export class PreservedContent {
     const spec: Spec = { ...media, FILE: { FORM: {}, TITL: {} } }
     const [firstFile] = children(original.record, 'FILE')
     const own = { ...original.record, children: original.record.children.filter((child) => child.tag !== 'FILE' || child === firstFile) }
-    for (const { record, within } of leftovers(own, spec)) {
+    for (const { record, within } of leftovers(own, spec, original.file.taken)) {
       const path = ['OBJE', ...within]
       if (within.length === 0) direct.push(...this.write(original, record, 1, path))
       else if (within.join() === 'FILE') result = insertUnder(result, 1, 'FILE', this.write(original, record, 2, path))
