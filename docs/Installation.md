@@ -2,7 +2,7 @@
 
 Diese Anleitung gilt für Windows, macOS, Linux und Android. Den Betrieb mit Docker gibt es ab Version 2.1; er steht in einer [eigenen Anleitung](Docker.md).
 
-Die fertigen Pakete stehen auf der [Download-Seite](https://github.com/EdgarM73/Ancestry-bonsai/releases/latest). Selbst gebaute Pakete haben im Dateinamen Leerzeichen, wo dort Punkte stehen, zum Beispiel `Ancestry Bonsai 2.10.0.exe`. **Für den Mac gibt es nur [Version 2.1.0](https://github.com/EdgarM73/Ancestry-bonsai/releases/tag/v2.1.0) fertig.**
+Die fertigen Pakete stehen auf der [Download-Seite](https://github.com/EdgarM73/Ancestry-bonsai/releases/latest). Selbst gebaute Pakete haben im Dateinamen Leerzeichen, wo dort Punkte stehen, zum Beispiel `Ancestry Bonsai 2.10.0.exe`. Für den Mac gibt es ein fertiges Paket nur für Apple-Chips.
 
 - [Windows](#windows)
 - [macOS](#macos)
@@ -50,13 +50,13 @@ Die Daten liegen im Ordner `Ancestry Bonsai Daten` neben der Programmdatei. Kopi
 
 ## macOS
 
-**Ein fertiges Mac-Paket gibt es nur für [Version 2.1.0](https://github.com/EdgarM73/Ancestry-bonsai/releases/tag/v2.1.0).** Neuere Versionen lassen sich auf dem Mac [selbst bauen](#app-selbst-bauen); geprüft ist das für 2.10.0 nicht.
+Ein fertiges Paket gibt es für Macs mit Apple-Chip, vom Auftraggeber auf dem Mac gebaut. Prüfungen mit 2.10.0 auf dem Mac sind bisher nicht festgehalten.
 
 Voraussetzung ist macOS 13 (Ventura) oder neuer. Das Paket muss zum Chip des Macs passen. Welcher Chip eingebaut ist, steht im Apple-Menü unter **Über diesen Mac**.
 
 | Mac | Datei |
 |---|---|
-| Apple-Chip (M1 oder neuer) | `Ancestry.Bonsai-2.1.0-arm64.dmg` |
+| Apple-Chip (M1 oder neuer) | `Ancestry.Bonsai-2.10.0-arm64.dmg` |
 | Intel-Prozessor | kein fertiges Paket; die App lässt sich auf dem Mac [selbst bauen](#app-selbst-bauen), geprüft ist das nicht |
 
 ### Installieren
@@ -162,7 +162,7 @@ Version 2.10.0 übernimmt den vorhandenen Stammbaum mit allen Angaben und Einste
 
 1. In Version 1.0.0 unter **Sicherung** eine Sicherung erstellen und die Datei an einem anderen Ort aufbewahren.
 2. Die App schließen.
-3. Version 2.10.0, auf dem Mac 2.1.0, wie oben unter „Aktualisieren und entfernen“ für Ihr System einsetzen. Die portable Datei gehört in denselben Ordner wie die alte, neben `Ancestry Bonsai Daten`.
+3. Version 2.10.0 wie oben unter „Aktualisieren und entfernen“ für Ihr System einsetzen. Die portable Datei gehört in denselben Ordner wie die alte, neben `Ancestry Bonsai Daten`.
 4. Starten und unter **Personen** prüfen, ob alle da sind.
 
 Vor der Umstellung legt die App zusätzlich selbst eine Sicherung neben den Stammbaum. Sie heißt `vor-migration-schema-9-….abk`.

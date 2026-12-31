@@ -649,15 +649,26 @@ li {
   flex-wrap: wrap;
 }
 
+/* Passen die Knöpfe nicht daneben, rücken sie unter den Text. */
 .undo-notice {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem 1rem;
   max-width: 960px;
   margin-top: 1rem;
   padding: 0.75rem 1rem;
   border-radius: 6px;
   background: #dff0e5;
+  /* Namen von Servern und Titel haben oft keine Leerzeichen. */
+  overflow-wrap: anywhere;
+}
+
+.undo-notice .person-actions {
+  flex-wrap: wrap;
+  max-width: 100%;
+  overflow-wrap: normal;
 }
 
 .import-panel,
@@ -1834,16 +1845,9 @@ button:disabled {
     padding-top: env(safe-area-inset-top);
   }
 
-  .people-tools {
-    flex-wrap: nowrap;
-  }
-
-  .people-tools.open {
-    flex-wrap: wrap;
-  }
-
+  /* Neben dem Suchfeld steht nur, was ihm genug Platz lässt. */
   .people-tools .search-label {
-    flex: 1;
+    flex: 1 1 10rem;
     width: auto;
     min-width: 0;
   }

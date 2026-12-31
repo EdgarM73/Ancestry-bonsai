@@ -1,69 +1,109 @@
 # Ancestry Bonsai
 
-Ancestry Bonsai ist eine lokale Desktop-Anwendung für übersichtliche Stammbäume. Das Projekt basiert auf Electron, React, TypeScript und SQLite.
+Ancestry Bonsai ist eine App für übersichtliche Stammbäume. Sie läuft auf Windows, Mac und Linux, die Daten bleiben auf dem eigenen Computer. Dazu gibt es eine Android-App und auf Wunsch einen eigenen Server, auf dem mehrere am selben Stammbaum arbeiten.
 
-## Aktueller Stand
+**[Herunterladen](https://github.com/EdgarM73/Ancestry-bonsai/releases/latest)** · [Demo ohne Anmeldung ausprobieren](https://ancestry-demo.akkaya.info) · [Bedienungsanleitung](docs/Bedienungsanleitung.md) · [Installationsanleitung](docs/Installation.md)
 
-Aktuell ist Version 2.10.0. Neu sind Paten, Zeugen und andere Beteiligte, Archive mit Signaturen und Angaben zu Orten. Sie stellt die Datenbank um; ältere Versionen können den Stammbaum danach nicht mehr öffnen. Ein fertiges Mac-Paket gibt es nur für 2.1.0 ([Versionshinweise](docs/Versionshinweise-2.10.0.md)). Version 2.9.0 brachte Listen und Familienblatt zum Drucken, einen Fächer der Ahnen, Lebenslauf, Statistik, speicherbare Filter und ein Ortsverzeichnis ([Versionshinweise](docs/Versionshinweise-2.9.0.md)). Version 2.8.0 brachte die Berechnung, wie zwei Personen verwandt sind ([Versionshinweise](docs/Versionshinweise-2.8.0.md)). Version 2.7.0 brachte das Kennzeichnen mehrerer Personen als privat in einem Schritt ([Versionshinweise](docs/Versionshinweise-2.7.0.md)). Version 2.6.0 brachte Bilder in der Sicherung, die Suche nach ähnlich geschriebenen Namen, eine Prüfung des ganzen Bestands und auf dem Server Jahrestage für Home Assistant und Kalender ([Versionshinweise](docs/Versionshinweise-2.6.0.md)). Version 2.5.0 brachte das Drucken des Stammbaums, auch als PDF, und Hilfen beim Eintragen von Personen ([Versionshinweise](docs/Versionshinweise-2.5.0.md)). Version 2.3.0 brachte eine App für Android, Einladungen per QR-Code, einen KI-Zugang auf dem Server und eine Übersicht in den Einstellungen ([Versionshinweise](docs/Versionshinweise-2.3.0.md)). Version 2.2.0 brachte Rollen auf dem Server und einen Lesezugang mit Passwort für Verwandte ohne Konto ([Versionshinweise](docs/Versionshinweise-2.2.0.md)). Version 2.1.0 brachte den Betrieb auf einem eigenen Server mit Docker und den KI-Zugang ([Versionshinweise](docs/Versionshinweise-2.1.0.md)). Version 2.0.0 brachte den Geräteabgleich und das Zusammenführen doppelter Personen ([Versionshinweise](docs/Versionshinweise-2.0.0.md)). Version 1.0.0 wurde am 23.12.2026 abgenommen; bekannte Abweichungen stehen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md). Der aktuelle Stand enthält:
+Aktuell ist Version 2.10.0. **Sie stellt die Datenbank um; ältere Versionen können den Stammbaum danach nicht mehr öffnen.** Was vor dem Update zu tun ist, steht in den [Versionshinweisen](docs/Versionshinweise-2.10.0.md#umsteigen).
 
-- lokale SQLite-Persistenz
-- eigene Seiten für Stammbaum, Personen, Beziehungen, Quellen, Medien, Import und Export, Sicherung, Einstellungen und Hilfe
-- Abgleich desselben Stammbaums zwischen mehreren eigenen Computern über einen gemeinsamen Ordner, verschlüsselt und mit Rückfrage
-- Zusammenführen doppelter Personen, das sich zurücknehmen lässt
-- KI-Zugang (MCP) in der Desktop-App: KI-Programme auf demselben Computer schlagen Personen aus Dokumenten vor, gespeichert wird erst nach einer Prüfung; direktes Ändern nur mit eigener Erlaubnis
-- eine [Android-App](docs/Installation.md#android), die offline bearbeitet und sich mit dem eigenen Server abgleicht
-- KI-Zugang auf dem Server: Claude im Web, auf dem Handy und andere Programme suchen und lesen nach einer Bestätigung im Browser ([Einrichtung](docs/Docker.md#ki-zugang))
-- Lesezugänge auf dem Server: Home Assistant, Skripte und Kalender zeigen die nächsten Geburtstage, Todestage und Hochzeitstage ([Einrichtung](docs/Docker.md#lesezugänge-für-programme))
-- eine Personenliste mit Sortierung, seitenweiser Anzeige und speicherbaren Filtern, auch nach Lücken und Belegen, sowie eine Detailseite je Person
-- Paten, Zeugen und andere Beteiligte an jedem Ereignis, mit Rückverweis bei der beteiligten Person
-- Archive und Signaturen zu jeder Quelle, mit einer Seite je Archiv
-- ein Ortsverzeichnis, das ähnliche Schreibweisen zeigt und auf einmal vereinheitlicht, mit übergeordnetem Ort, früheren Namen, Koordinaten und Notizen
-- Anlegen, Bearbeiten, Löschen und Wiederherstellen von Personen, Quellen, Belegen und Medien, auch später über eigene Listen
-- Genauigkeit von Ortsangaben („ungefähr“ oder „unsicher“) bei allen Ereignissen
-- frei wählbaren Datenordner in den Einstellungen (nicht bei der portablen Version)
-- örtliches Protokoll für die Fehlersuche ohne Namen, Notizen und Dateipfade
-- Suche nach Namen, Geburtsort und Geburtsdatum, auch bei ähnlicher Schreibweise
-- Verwandtschaft zweier Personen berechnen, mit allen Wegen über gemeinsame Vorfahren
-- Prüfung des ganzen Bestands auf unmögliche, unwahrscheinliche und fehlende Angaben
+## Installieren
+
+| System | Fertiges Paket | Anleitung |
+|---|---|---|
+| Windows 10 oder neuer, 64 Bit | Setup oder portable Datei | [Windows](docs/Installation.md#windows) |
+| Mac mit Apple-Chip, macOS 13 oder neuer | `.dmg` | [macOS](docs/Installation.md#macos) |
+| Mac mit Intel-Prozessor | keines | [selbst bauen](docs/Installation.md#app-selbst-bauen), nicht geprüft |
+| Linux, 64 Bit | `.deb` oder AppImage | [Linux](docs/Installation.md#linux) |
+| Android 10 oder neuer | `.apk` | [Android](docs/Installation.md#android) |
+| Eigener Server | Docker | [Docker](docs/Docker.md) |
+
+Die Pakete für Windows, Mac und Linux tragen kein Zertifikat eines Herstellers. Windows und macOS können deshalb beim ersten Start warnen.
+
+## Funktionen
+
+**Personen und Beziehungen**
+
+- Personen, Quellen, Belege und Medien anlegen, bearbeiten, löschen und wiederherstellen
 - Eltern-Kind-, Partner-, Adoptiv- und Pflegebeziehungen
-- Stammbaumansicht für alle, die nahe Familie, Ahnen oder Nachkommen, begrenzbar auf wenige Generationen, und als Fächer der Ahnen
-- Auswahl, Zoom und temporäres Ausblenden von Zweigen
-- Drucken des gezeigten Ausschnitts auf ein oder mehrere Blätter, in der Desktop-App auch als PDF, noch nicht in der Android-App
-- Lebenslauf auf der Seite einer Person und eine Statistik über den ganzen Stammbaum
-- Ahnenliste, Nachkommenliste und Familienblatt zum Drucken, in der Desktop-App auch als PDF, in der Android-App zum Lesen
-- Importprüfung und bestätigten Import von GEDCOM-Dateien
-- Unterstützung der Versionserkennung für GEDCOM 7.0 (einschließlich 7.0.x), 5.5.1 und 5.5, jeweils in UTF-8
-- GEDCOM-Export (7.0 und 5.5.1) des ganzen Stammbaums oder eines Familienzweigs mit Verlustbericht
-- einen Importbericht mit Personen-, Familien- und Warnungsangaben
-- SQLite-Sicherungen, in der Desktop-App und täglich auf dem Server samt Bildern, und Wiederherstellung mit ersten Fehlerfalltests
-- Bedienung aller Kernaufgaben mit der Tastatur
-- Testskripte für GEDCOM-Parsing und SQLite-Neuladevorgänge
-- Paket-Skripte für Windows, Linux und macOS sowie eine [Installationsanleitung](docs/Installation.md) für alle drei Systeme
+- Paten, Zeugen und andere Beteiligte an jedem Ereignis, mit Rückverweis bei der beteiligten Person
+- Personenliste mit Sortierung und speicherbaren Filtern, auch nach Lücken und Belegen
+- Suche nach Namen, Geburtsort und Geburtsdatum, auch bei ähnlicher Schreibweise
+- doppelte Personen zusammenführen, auch wieder rückgängig
 
-Noch nicht vollständig implementiert oder nachgewiesen sind unter anderem
-die produktive Signierung der Pakete.
-Die vorbereitete Web-/Mobilvariante ist nicht funktionsgleich mit der
-Desktopversion und noch nicht für die Veröffentlichung geeignet: Geräteabgleich und die Anzeige von
-Bildern fehlen dort, und die Angaben liegen nur im Speicher des Browsers. Import, Export und Sicherung
-laufen ganz im Browser; nichts wird hochgeladen.
+**Ansehen und drucken**
 
-Mit [Docker](docs/Docker.md) läuft Ancestry Bonsai auf einem eigenen Server mit Anmeldung über Pocket ID. Mehrere
-arbeiten dort am selben Stammbaum, und der Server gleicht sich mit Desktop-Apps ab. Eine
-[Demo](https://ancestry-demo.akkaya.info) mit Mittelerde, Star Wars und Game of Thrones lässt sich ohne Anmeldung ausprobieren.
+- Stammbaum für alle, die nahe Familie, Ahnen oder Nachkommen, begrenzbar auf wenige Generationen, und als Fächer der Ahnen
+- Personen hervorheben, zoomen und Zweige vorübergehend ausblenden
+- Lebenslauf je Person und Statistik über den ganzen Stammbaum
+- Verwandtschaft zweier Personen berechnen, mit allen Wegen über gemeinsame Vorfahren
+- Stammbaum, Ahnenliste, Nachkommenliste und Familienblatt drucken, in der Desktop-App auch als PDF; die Android-App druckt noch nicht und zeigt die Listen zum Lesen
+
+**Forschen**
+
+- Archive und Signaturen zu jeder Quelle, mit einer Seite je Archiv
+- Ortsverzeichnis, das ähnliche Schreibweisen zeigt und auf einmal vereinheitlicht, mit übergeordnetem Ort, früheren Namen, Koordinaten und Notizen
+- Ortsangaben bei allen Ereignissen als „ungefähr“ oder „unsicher“ kennzeichnen
+- den ganzen Bestand auf unmögliche, unwahrscheinliche und fehlende Angaben prüfen
+
+**Import, Export und Sicherung**
+
+- GEDCOM 7.0, 5.5.1 und 5.5 (UTF-8) importieren, mit Prüfung vorher und Bericht danach
+- GEDCOM 7.0 und 5.5.1 exportieren, ganz oder als Familienzweig, mit Hinweis auf alles, was dabei verloren geht
+- Sicherungen erstellen und wiederherstellen, in der Desktop-App und täglich auf dem Server, auch mit Bildern
+
+**Mehrere Geräte und Server**
+
+- Abgleich zwischen eigenen Computern über einen gemeinsamen Ordner, verschlüsselt und mit Rückfrage
+- [Android-App](docs/Installation.md#android), die offline bearbeitet und sich mit dem eigenen Server abgleicht
+- [eigener Server mit Docker](docs/Docker.md) und Anmeldung über Pocket ID, der sich auch mit Desktop-Apps abgleicht
+- Geburtstage, Todestage und Hochzeitstage vom Server für Home Assistant, Skripte und Kalender ([Einrichtung](docs/Docker.md#lesezugänge-für-programme))
+
+**KI-Zugang (MCP), ab Werk aus**
+
+- Desktop-App: KI-Programme auf demselben Computer schlagen Personen aus Dokumenten vor. Gespeichert wird erst nach einer Prüfung, direktes Ändern braucht eine eigene Erlaubnis.
+- Server: Claude im Web, auf dem Handy und andere Programme suchen und lesen nach einer Bestätigung im Browser ([Einrichtung](docs/Docker.md#ki-zugang)).
+
+**Bedienung**
+
+- alle Kernaufgaben mit der Tastatur
+- frei wählbarer Datenordner (nicht bei der portablen Version)
+- örtliches Protokoll für die Fehlersuche, ohne Namen, Notizen und Dateipfade
+
+### Noch offen
+
+- Die Pakete für Windows, Mac und Linux sind noch nicht mit einem Zertifikat signiert.
+- Die Variante, die ganz im Browser läuft, ist noch nicht für die Veröffentlichung geeignet. Geräteabgleich und die Anzeige von Bildern fehlen dort, und die Angaben liegen nur im Speicher des Browsers. Hochgeladen wird nichts.
+
+## Versionen
+
+| Version | Neu |
+|---|---|
+| [2.10.0](docs/Versionshinweise-2.10.0.md) | Paten, Zeugen und andere Beteiligte, Archive mit Signaturen, Angaben zu Orten |
+| [2.9.0](docs/Versionshinweise-2.9.0.md) | Listen und Familienblatt zum Drucken, Fächer der Ahnen, Lebenslauf, Statistik, speicherbare Filter, Ortsverzeichnis |
+| [2.8.0](docs/Versionshinweise-2.8.0.md) | Verwandtschaft zweier Personen berechnen |
+| [2.7.0](docs/Versionshinweise-2.7.0.md) | mehrere Personen in einem Schritt als privat kennzeichnen |
+| [2.6.0](docs/Versionshinweise-2.6.0.md) | Bilder in der Sicherung, Suche nach ähnlich geschriebenen Namen, Prüfung des ganzen Bestands, Jahrestage für Home Assistant und Kalender |
+| [2.5.0](docs/Versionshinweise-2.5.0.md) | Stammbaum drucken, auch als PDF, Hilfen beim Eintragen |
+| [2.3.0](docs/Versionshinweise-2.3.0.md) | Android-App, Einladungen per QR-Code, KI-Zugang auf dem Server, Übersicht in den Einstellungen |
+| [2.2.0](docs/Versionshinweise-2.2.0.md) | Rollen auf dem Server, Lesezugang mit Passwort für Verwandte ohne Konto |
+| [2.1.0](docs/Versionshinweise-2.1.0.md) | eigener Server mit Docker, KI-Zugang |
+| [2.0.0](docs/Versionshinweise-2.0.0.md) | Geräteabgleich, doppelte Personen zusammenführen |
+| 1.0.0 | erste Version, abgenommen am 23.12.2026; bekannte Abweichungen im [Abnahmeprotokoll](docs/Abnahmeprotokoll.md) |
 
 ## Dokumentation
 
-- [Bedienungsanleitung](docs/Bedienungsanleitung.md)
-- [Installationsanleitung](docs/Installation.md)
-- [Docker](docs/Docker.md)
-- [Datenmodell](docs/Datenmodell.md)
-- [Testdokumentation](docs/Testdokumentation.md)
-- [Abnahmeprotokoll](docs/Abnahmeprotokoll.md)
-- [Anforderungen](Requirement.md)
-- [Konzept Geräteabgleich](docs/Konzept-Geraeteabgleich.md) (technischer Aufbau; zwischen Windows und Mac über OneDrive erprobt)
-- [Konzept Personenabgleich](docs/Konzept-Personenabgleich.md) (Vergleich mit fremden Stammbäumen; [Dienste](docs/Personenabgleich-Betrieb.md) im Probebetrieb, Bedienung in der Desktop-App)
-- [Konzept Android-App](docs/Konzept-Android.md) (offline bearbeiten und abgleichen; seit Version 2.3.0 veröffentlicht; [Bauen](docs/Android-App.md))
-- [Konzept Rollen und Rechte](docs/Konzept-Rollen.md) (umgesetzt bis auf die Kontenliste; mit Einladungen für Verwandte)
+**Benutzen:** [Bedienungsanleitung](docs/Bedienungsanleitung.md) · [Installationsanleitung](docs/Installation.md) · [Docker](docs/Docker.md)
+
+**Entwickeln:** [Anforderungen](Requirement.md) · [Datenmodell](docs/Datenmodell.md) · [Testdokumentation](docs/Testdokumentation.md) · [Abnahmeprotokoll](docs/Abnahmeprotokoll.md) · [Android-App bauen](docs/Android-App.md)
+
+**Konzepte:**
+
+- [Geräteabgleich](docs/Konzept-Geraeteabgleich.md): technischer Aufbau; zwischen Windows und Mac über OneDrive erprobt
+- [Personenabgleich](docs/Konzept-Personenabgleich.md): Vergleich mit fremden Stammbäumen; [Dienste](docs/Personenabgleich-Betrieb.md) im Probebetrieb, Bedienung in der Desktop-App
+- [Android-App](docs/Konzept-Android.md): offline bearbeiten und abgleichen
+- [Rollen und Rechte](docs/Konzept-Rollen.md): umgesetzt bis auf die Kontenliste; mit Einladungen für Verwandte
+
+Das Projekt basiert auf Electron, React, TypeScript und SQLite. Alles ab hier richtet sich vor allem an Entwickler und beschreibt Einzelheiten.
 
 ## Voraussetzungen
 

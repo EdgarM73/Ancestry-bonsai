@@ -24,7 +24,7 @@ Version 2.10.0 hält fest, wer bei einem Ereignis dabei war, in welchem Archiv e
 
 - Vor der Umstellung legt die App selbst eine Sicherung an. Zurück geht es nur mit einer Sicherung von vorher ([Anleitung](Installation.md#zurück-zu-290)).
 - **Server:** Vor dem Update den Datenordner sichern, dann den neuen Stand holen und den Container neu bauen ([Anleitung](Docker.md#daten-und-updates)).
-- **Für den Mac gibt es kein fertiges Paket.** Dort bleibt [Version 2.1.0](https://github.com/EdgarM73/Ancestry-bonsai/releases/tag/v2.1.0), oder Sie [bauen die App selbst](Installation.md#app-selbst-bauen). Ein Mac mit 2.1.0 kann an einem Abgleich mit 2.10.0 nicht mehr teilnehmen.
+- **Mac:** Für Macs mit Apple-Chip (M1 oder neuer) gibt es wieder ein fertiges Paket, vom Auftraggeber auf dem Mac gebaut. Für Macs mit Intel-Prozessor gibt es keines; dort können Sie [die App selbst bauen](Installation.md#app-selbst-bauen). Ein Mac mit 2.1.0 kann an einem Abgleich mit 2.10.0 nicht mehr teilnehmen.
 
 ## Hinweise
 

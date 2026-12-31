@@ -556,12 +556,23 @@ Diese Version stellt die Datenbank auf Schema 12 um. Der erfundene Bestand dafü
 | `ancestry-bonsai_2.10.0_amd64.deb` | `ed263c089e6e0d4a23964395842f07ed15253bfac9d0a4c5beb828b3a781ae62` |
 | `Ancestry Bonsai-2.10.0.AppImage` | `63e04f152d0fe0227a5098e649f5d31fdb4be0742c5afdf7ade9d2b42b7e9aff` |
 | `Ancestry Bonsai-2.10.0.apk` | `de01ba786b8a8ee10668ff2c2191c4c4d798df3a173256c62082fc66f5bb5ecf` |
+| `Ancestry Bonsai-2.10.0-arm64.dmg`, vom Auftraggeber auf dem Mac gebaut | `f10706bd97cc7798b40925213fcec3cec99a244ab9def5226c6705ecbe86e12d` |
 
 **Server des Auftraggebers auf 2.10.0,** 31.12.2026, 19:38 Uhr: Vorher gesichert (Datenbanken, Abgleichordner, Bilder, Image `vor-2.10.0`) und die Sicherung zur Probe geöffnet. Danach steht die Datenbank auf Schema 12 und ist unbeschädigt. In allen Tabellen beider Datenbanken sind die bisherigen Spalten gleich, bis auf die Schemanummer und die Aufzeichnungen des Abgleichs. Aus dem früheren Import kamen zwei Beteiligte hinzu. Die Sicherung `vor-migration-schema-11-….abk` liegt im Datenordner, alle 32 Bilddateien sind vorhanden, der Container ist gesund und meldet keine Fehler. `/lesen/v1/jahrestage` antwortet im Heimnetz ohne Schlüssel mit 401 und öffentlich mit 404. Angemeldet wurde dort nicht.
 
 **Android-App 2.10.0 auf dem Pixel 7a,** 31.12.2026, 19:43 Uhr: Die signierte Ausgabe ließ sich über 2.9.0 installieren und startet. Alle Personen sind da, und sie zeigt an, dass sie mit dem umgestellten Server abgleicht. Der bot zwei geänderte Einträge an; nach dem Übernehmen stehen die beiden ergänzten Beteiligten bei ihren Ereignissen, auf dem Server ist nichts doppelt. Neues eingetragen wurde dort nicht.
 
 Dabei aufgefallen, mit Schriftgröße 130 %: Im Hinweis auf neue Änderungen ragt **Übernehmen** etwas über den Rand des Kastens, wenn der Name des Servers lang ist. Ist auf der Seite **Personen** ein Filter gesetzt, wird das Suchfeld sehr schmal. Beides lässt sich bedienen.
+
+**Nachtrag dazu, 31.12.2026,** nach 2.10.0 und noch in keiner Version: In allen Hinweisen dieser Art rücken die Knöpfe unter den Text, wenn sie nicht daneben passen, auch am PC; lange Namen brechen um. Neben dem Suchfeld steht nur noch, was ihm genug Platz lässt. Vorher an der Demo mit 2.10.0 nachgestellt: Bei 411 Pixeln Breite und 130 % war das Suchfeld mit gesetztem Filter 36 Pixel breit, danach 265.
+
+- Geprüft im eingebauten Browser an einer Demo auf diesem PC, mit nachgebauten Hinweisen: Breiten 360, 411, 800 und 1100 Pixel, Schrift 100, 130 und 200 %. Kein Hinweis ist breiter als sein Kasten. Bei 360 Pixeln und 200 % reicht der Knopf **Übernehmen** noch in den Innenabstand.
+- Tests: 1871 unter Windows (einer entfällt) und 913 für die Android-App (vier entfallen).
+- **Nicht geprüft:** auf dem Pixel und mit einem echten Hinweis des Abgleichs.
+
+**Veröffentlicht am 31.12.2026:** Die fünf Dateien für Windows, Linux und Android lassen sich ohne Anmeldung abrufen und haben dieselben Prüfsummen.
+
+**Mac-Paket nachgereicht am 31.12.2026,** 21:59 Uhr: Die Prüfsumme, die der Auftraggeber genannt hat, stimmt mit der bei GitHub überein. Ob die App auf dem Mac startet und läuft, wurde hier nicht geprüft.
 
 ### Pakete 2.9.0
 
