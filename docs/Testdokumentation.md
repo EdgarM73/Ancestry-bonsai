@@ -531,6 +531,34 @@ Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
 
 **Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
 
+### Pakete 2.14.0
+
+Gebaut am 01.01.2027 aus `15efc75` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten und Wegwerf-Ordnern. Die Tests bestanden: 1973 unter Windows (einer entfällt), 1958 unter Linux (vier entfallen) und 940 für die Android-App (vier entfallen). Unter Linux fehlen zusätzlich zwölf Tests, die Beispieldateien außerhalb des Projekts lesen. Die Datenbank bleibt bei Schema 12.
+
+| Prüfung | Windows | Linux |
+|---|---|---|
+| Porträt wählen (Quadrat mit simulierter Maus aufziehen), beim Namen und im Stammbaum sehen, nach Neustart noch da, entfernen; Anlegen und Entfernen kommen bei einem Server auf demselben Rechner an | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Im Porträtdialog sind Abbrechen und Speichern im Fenster in Startgröße ohne Scrollen ganz zu sehen | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Danach 2.13.0 mit denselben Daten: öffnet den Bestand, behält das Porträt, zeigt es nicht; nach **Zuordnung entfernen** dort bleibt das Porträt und steht in 2.14.0 weiter | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Bestand aus 2.13.0 öffnen, KI-Zugang, Abgleich in beide Richtungen | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt, `.deb` und AppImage |
+| Bilder vom Server unter Medien, an Person und Beleg, auch nach dem Beenden des Servers | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Lebenslauf, Statistik, Filter, Orte, Fächer, Aufgaben; danach 2.13.0 und wieder 2.14.0 | bestanden, entpackt | bestanden, `.deb` |
+
+Unter Linux muss man nach dem Neustart wieder das Kennwort des Abgleichs eingeben (wie bei 2.13.0). Im ersten Durchlauf tat die Prüfung das nicht, deshalb kam das Entfernen des Porträts nicht beim Server an; mit Kennwort bestanden beide Pakete.
+
+**Android:** Die Testausgabe 2.14.0 auf dem Pixel 7a (**Bonsai Test**, Daten der früheren Prüfung, ohne erreichbaren Server). Ein vorhandenes Bild wurde dafür über die Schnittstelle der App einer Person zugeordnet. Der Porträtdialog passt auf den Bildschirm, **Abbrechen** und **Speichern** ohne Scrollen. Der Auftraggeber hat mit dem Finger ein Quadrat um ein Wort im Bild aufgezogen und gespeichert; der Ausschnitt traf das Wort, beim Namen und auf der Karte im Stammbaum. Der Schalter **Porträts** blendet das Bild aus und wieder ein, nach einem Neustart der App ist es noch da, **Porträt entfernen** nahm es nach der Rückfrage weg, das Bild selbst blieb. Danach wurde die Zuordnung wieder entfernt. Die installierte App blieb unverändert auf 2.13.0.
+
+**Nicht geprüft:** Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt es Datei für Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert. Die signierte Android-App wurde nur untersucht, nicht gestartet: Version 2.14.0 (21400), dasselbe Zertifikat wie 2.13.0, **Als Porträt verwenden** ist enthalten. Der Abgleich eines Porträts vom Handy aus wurde nicht versucht. Druck und Bildersicherung mit Porträts wurden mit den Paketen nicht wiederholt.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.14.0.exe` | `87b8a55210e6ab0865c8909b6e8eb9e35ada7cee9c84fa8e3263dfa119a7c968` |
+| `Ancestry Bonsai Setup 2.14.0.exe` | `6a060bfb9e0992113f75a1f74e89c9513151ab5c5df9074f8c0cc806655d8dc2` |
+| `ancestry-bonsai_2.14.0_amd64.deb` | `c97fbc2a281a4039eaad7f879e1e6b5c5fdf187409ecced222c596b7ae715a66` |
+| `Ancestry Bonsai-2.14.0.AppImage` | `d125f429a9059190f390a1dea960f5ca6f23cdb159fcaa36acb85628b67f4538` |
+| `Ancestry Bonsai-2.14.0.apk` | `30e6b22f65cbd27dfe8940504ed42a523d78b11cdfff0531896ec7387334b178` |
+
 ### Pakete 2.13.0
 
 Gebaut am 01.01.2027 aus `110316d` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten und Wegwerf-Ordnern. Die Tests bestanden: 1943 unter Windows (einer entfällt), 1928 unter Linux (vier entfallen) und 940 für die Android-App (vier entfallen). Die Datenbank bleibt bei Schema 12.
@@ -556,6 +584,18 @@ Die Bilder wurden für die Prüfung an die Schnittstelle des Servers geschickt, 
 | `ancestry-bonsai_2.13.0_amd64.deb` | `6281a85e18288cf7e4ee8c9a78e04a7b5568c0ac7a4a3c00854ce054806e0fed` |
 | `Ancestry Bonsai-2.13.0.AppImage` | `d999ef50fbbf804791d5ff775b0ea1c2ca41125235095e2bef90d0707b832c5c` |
 | `Ancestry Bonsai-2.13.0.apk` | `2c5afd1bcaf135770aa73d832cb7bed5893fea80aea7da6c7c962705e72dc08e` |
+
+**Veröffentlicht am 01.01.2027:** Die fünf Dateien lassen sich bei GitHub ohne Anmeldung abrufen und haben dieselben Prüfsummen. Vor dem Veröffentlichen ergab die Suche im neuen Quelltext keine vollen Namen aus dem echten Stammbaum und keine Zugangsdaten.
+
+**Server des Auftraggebers auf 2.13.0,** 01.01.2027, 21:13 Uhr, Stand `fdfc60d`: Vorher gesichert (Datenbanken, übrige Dateien, Bilder, bisheriges Image). Danach sind alle Tabellen beider Datenbanken gleich wie vorher, sie sind unbeschädigt und die Datenbank steht weiter auf Schema 12. Die 31 Bilder und die zwei Fotos sind gleich, der Container ist gesund und meldet keine Fehler. Die Oberfläche enthält **Bild auswählen**. Im Heimnetz antwortet die Lese-API ohne Schlüssel mit 401, öffentlich mit 404. Dort wurde nicht angemeldet.
+
+**Demos auf 2.13.0:** Die Demo auf dem NAS ist gesund, ohne Fehler im Protokoll. Die Demo bei Render wurde über das Dashboard neu ausgerollt: 2.13.0, 257 Personen, **Medium anlegen** öffnet sich ohne **Bild auswählen**, keine Fehler in der Konsole. Geräte wurden nicht angefasst.
+
+**Android-App 2.13.0 auf dem Pixel 7a,** 01.01.2027, 21:20 Uhr: Die signierte Ausgabe ließ sich über 2.12.0 installieren und startet. Vorher nachgesehen: Das Handy hatte seinen Stand um 21:19 Uhr beim Server abgelegt, ohne wartende Dateien, und der Server wurde danach frisch gesichert. Danach nur gelesen: Version 2.13.0 (21300), 233 Personen, der Abgleich erreicht den Server und bietet Änderungen eines anderen Geräts an. Diese wurden nicht übernommen. Unter **Medien** stehen 32 Einträge, alle drei Seiten zeigten zu jedem eine Vorschau (12, 12 und 8), keine Meldung über ein fehlendes Bild. Auf dem Handy gespeichert waren dabei 16 Bilder, 16 nicht.
+
+- **Nicht geprüft:** das Übernehmen, **Fehlende Bilder herunterladen**, die Bilder ohne Verbindung und ein Kamerafoto in der signierten Ausgabe.
+
+**Windows-PC und Übernehmen auf dem Pixel, vom Auftraggeber gemeldet am 01.01.2027:** Der Windows-PC ist auf 2.13.0 umgestellt, die angebotenen Änderungen sind auf dem Pixel übernommen, Abgleich und Bilder sehen auf beiden gut aus, auch die Bilder, die nur auf dem Server liegen. Nicht selbst nachgesehen. Damit ist die Verteilung von 2.13.0 abgeschlossen: Server, beide Demos, Pixel und Windows-PC.
 
 ### Pakete 2.12.0
 
@@ -682,7 +722,7 @@ Diese Version stellt die Datenbank auf Schema 12 um. Der erfundene Bestand dafü
 
 Dabei aufgefallen, mit Schriftgröße 130 %: Im Hinweis auf neue Änderungen ragt **Übernehmen** etwas über den Rand des Kastens, wenn der Name des Servers lang ist. Ist auf der Seite **Personen** ein Filter gesetzt, wird das Suchfeld sehr schmal. Beides lässt sich bedienen.
 
-**Nachtrag dazu, 31.12.2026,** nach 2.10.0 und noch in keiner Version: In allen Hinweisen dieser Art rücken die Knöpfe unter den Text, wenn sie nicht daneben passen, auch am PC; lange Namen brechen um. Neben dem Suchfeld steht nur noch, was ihm genug Platz lässt. Vorher an der Demo mit 2.10.0 nachgestellt: Bei 411 Pixeln Breite und 130 % war das Suchfeld mit gesetztem Filter 36 Pixel breit, danach 265.
+**Nachtrag dazu, 31.12.2026,** nach 2.10.0, seit 2.11.0 enthalten: In allen Hinweisen dieser Art rücken die Knöpfe unter den Text, wenn sie nicht daneben passen, auch am PC; lange Namen brechen um. Neben dem Suchfeld steht nur noch, was ihm genug Platz lässt. Vorher an der Demo mit 2.10.0 nachgestellt: Bei 411 Pixeln Breite und 130 % war das Suchfeld mit gesetztem Filter 36 Pixel breit, danach 265.
 
 - Geprüft im eingebauten Browser an einer Demo auf diesem PC, mit nachgebauten Hinweisen: Breiten 360, 411, 800 und 1100 Pixel, Schrift 100, 130 und 200 %. Kein Hinweis ist breiter als sein Kasten. Bei 360 Pixeln und 200 % reicht der Knopf **Übernehmen** noch in den Innenabstand.
 - Tests: 1871 unter Windows (einer entfällt) und 913 für die Android-App (vier entfallen).
@@ -1830,7 +1870,7 @@ Die Korrekturen sind seit 2.10.0 enthalten.
 
 Beide Rückfragen liefen auch in der gebauten, nicht gepackten Desktop-App unter Windows, mit eigenem Datenordner und vorgegebenen Antworten. Nicht geprüft: das Aussehen der Rückfragen, die Rückfrage beim Wechsel des Datenordners, die Rechte der temporären Ordner unter Linux, `ELECTRON_RENDERER_URL` in der gepackten App und `/einladung/` hinter SWAG.
 
-**Nachtrag, 31.12.2026, noch in keiner Version:** Der Code einer Einladung stand auch als Herkunft (`Referer`) in den Protokollen eines Reverse Proxys, weil der Browser die Adresse der Einladung beim Laden der nächsten Seiten mitschickt. Die Einladungsseite antwortet jetzt mit `Referrer-Policy: strict-origin`.
+**Nachtrag, 31.12.2026, seit 2.11.0 enthalten:** Der Code einer Einladung stand auch als Herkunft (`Referer`) in den Protokollen eines Reverse Proxys, weil der Browser die Adresse der Einladung beim Laden der nächsten Seiten mitschickt. Die Einladungsseite antwortet jetzt mit `Referrer-Policy: strict-origin`.
 
 - Geprüft im eingebauten Browser mit dem echten Server und erfundenen Daten, hinter einem Proxy, der Aufruf und Herkunft mitschreibt: Annehmen klappt über beide Adressen. Mit der alten Kopfzeile stand der Code in drei Zeilen als Herkunft, mit der neuen in keiner.
 - Test: `server-invitations.test.ts`.
@@ -1840,7 +1880,7 @@ Beide Rückfragen liefen auch in der gebauten, nicht gepackten Desktop-App unter
 
 ## Aufgaben
 
-Stand 01.01.2027, auf `main`, in keiner Version. Grundlage: [Plan-Aufgaben.md](Plan-Aufgaben.md). Entwickelt und geprüft unter Windows mit erfundenen Daten; der eigene Server ist unten beschrieben.
+Stand 01.01.2027, seit 2.11.0 enthalten. Grundlage: [Plan-Aufgaben.md](Plan-Aufgaben.md). Entwickelt und geprüft unter Windows mit erfundenen Daten; der eigene Server ist unten beschrieben.
 
 **Automatische Tests:** 1874 bestanden, einer entfällt; Fassung für die Android-App 904 bestanden, vier entfallen. Beide Typprüfungen sowie der Bau von Desktop und Server gelingen.
 
@@ -1908,6 +1948,7 @@ Beim ersten Einrichten blieb die App bei **Bitte warten …**, während Android 
 - Beteiligte: nur mit der Tastatur, Vorleseprogramm, Ausdruck, Firefox, Safari
 - Medien an Belegen: Finger, Vorleseprogramm, Abgleich zwischen echten Geräten, Firefox, Safari
 - Archive: Vorleseprogramm, Firefox, Safari
+- Porträts: Pixel 7a mit dem Finger, Ausdruck auf Papier, Safari, Abgleich zwischen echten Geräten, flüssiges Schieben bei 500 Personen
 - Schema 12: Installationsdatei für Windows ausführen, auch über einer vorhandenen Version
 - Ortsangaben: Abgleich zwischen echten Geräten, Vorleseprogramm, Firefox, Safari
 - Listen und Familienblatt: Ausdruck mit bekannten Einstellungen, Pixel 7a
@@ -1917,7 +1958,6 @@ Beim ersten Einrichten blieb die App bei **Bitte warten …**, während Android 
 - Fächerdiagramm: Ausdruck auf A4 mit fünf Generationen, Vorleseprogramm, Zoom mit zwei Fingern auf dem Pixel 7a, Firefox, Safari
 - Drucken: Firefox, Safari, macOS; unter Linux der Druckdialog und das Aussehen
 - Einstellungen als Übersicht: auf dem echten Server mit einem Konto und mit einem Vorleseprogramm; Desktop-App und Pixel 7a sind geprüft
-- Einladungen: auf einem echten Handy, über den Reverse Proxy
 - Personenabgleich in der App: Pakete für macOS und Linux, echte Daten
 - Verwaltungsseiten des Personenabgleichs: vollständige Anmeldung über Pocket ID mit einem echten Konto
 - KI-Zugang des Servers: Claude Code mit der fertigen Fassung, Verbinden in der Handy-App mit und ohne Heimnetz
@@ -1940,7 +1980,7 @@ Der Auftraggeber hat am 23.12.2026 mitgeteilt, dass alles getestet ist, und die 
 
 ## Medien an Belegen und Ereignissen
 
-Stand 01.01.2027, auf `main`, in keiner Version. Grundlage: [Plan-Medienbelege.md](Plan-Medienbelege.md). Entwickelt und geprüft unter Windows mit erfundenen Daten.
+Stand 01.01.2027, seit 2.12.0 enthalten. Grundlage: [Plan-Medienbelege.md](Plan-Medienbelege.md). Entwickelt und geprüft unter Windows mit erfundenen Daten.
 
 **Automatische Tests:** 1892 bestanden, einer entfällt; Fassung für die Android-App 909 bestanden, vier entfallen. Beide Typprüfungen sowie der Bau von Desktop und Server gelingen.
 
@@ -2055,3 +2095,59 @@ Damit nimmt der neue Server Fotos der App an. Erlaubnis zur Kamera, Auslösen un
 **Server des Auftraggebers mit der Behebung für Safari,** 01.01.2027, 19:56 Uhr, Stand `75a4d8e`: Vorher gesichert. Der gescheiterte Versuch hatte nichts hinterlassen (weiter 32 Medieneinträge und nur das eine Foto aus der Android-App). Danach sind alle Tabellen beider Datenbanken, die 31 Bilder und das Foto gleich wie vorher, der Container ist gesund und meldet keine Fehler. Die neue Oberfläche wird ausgeliefert, ohne Anmeldung gelesen. **Noch offen:** die Wiederholung auf dem iPhone.
 
 **Safari auf dem iPhone, Wiederholung am 01.01.2027 um 20:20 Uhr:** Der Auftraggeber hat ein Bild hochgeladen und wieder gelöscht. Auf dem Server nur lesend geprüft: Die neueste Datei im Ordner der Fotos gehört zu diesem Eintrag (angelegt 20:20:02, gelöscht 20:20:15). Sie ist im Hochformat (3024 × 4032) und enthält weder Exif noch XMP noch eine Angabe zum Gerät. Damit funktioniert das Hochladen in Safari. Den Bildinhalt habe ich nicht angesehen. Die Datei bleibt nach Entscheidung des Auftraggebers mit Absicht auf dem Server.
+
+## Porträts im Stammbaum
+
+Stand 01.01.2027. Auf dem Branch `portraets` gebaut und geprüft, seit demselben Tag in `main`. Nach dem Zusammenführen dort: 1973 Tests bestanden, einer übersprungen, mit dem lokalen Testbestand; Handy-Fassung 940, vier übersprungen; beide Typprüfungen und die Builds der App und des Servers ohne Fehler.
+
+Gebaute Server-Fassung unter Windows mit eigenem Datenordner und erfundenem Anmeldedienst, erfundene Personen und gezeichnete Testbilder.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Porträt wählen bei rund 1040 Pixeln mit dem Zeiger (Querformat) und bei 375 Pixeln mit der Tastatur (Hochformat) | Vorschau und gespeicherter Ausschnitt stimmen überein |
+| Baum bei 375, 900 und 1280 Pixeln | Karten mit Porträt 206 Punkte breit, alle gleich; der Schalter saß schmal ohne Rand und wurde berichtigt |
+| **Porträts** aus | Karten 150 Punkte, keine Bilder |
+| Druckvorschau, private Person mit **Weglassen** und **Ersetzen** | weder ihr Porträt noch das aus dem Gruppenbild, auf dem sie ist |
+| Druckvorschau mit allen Angaben | alle Porträts |
+| **Porträt entfernen**, **Zuordnung entfernen**, **Person vom Bild entfernen** | mit Rückfrage, das Porträt ist danach weg |
+| Rolle **Ansehen** | keine Knöpfe, private Person fehlt, kein Porträt aus dem Gruppenbild |
+| 500 Personen, davon 497 mit Porträt | Schalter reagiert in rund 0,1 s, Druckvorschau mit 117 Blättern nach rund 0,4 s |
+| Fokus nach **Abbrechen** und **Speichern** | zurück auf **Als Porträt verwenden** |
+| Druckseite bei 375, 900 und 1280 Pixeln; Karte auf einer Blattgrenze in der Vorschau | nichts ragt hinaus; die Karte steht anteilig auf dem einen und ganz auf dem nächsten Blatt |
+| Porträt aus einem Gruppenbild mit privater Person | die Druckseite nennt das fehlende Porträt |
+| JPEG mit Exif-Drehung (Chromium) | Anzeige und Ausschnitt rechnen mit denselben gedrehten Maßen |
+| Abgleich eines Porträts zwischen zwei Ständen | durch automatische Tests abgedeckt |
+| Bildersicherung | ihr Code ist nicht geändert |
+
+### Desktop-App unter Windows
+
+Stand 01.01.2027, gebaute Desktop-Fassung des Branches (`npm run build`, kein Installationspaket) mit Wegwerf-Ordner, 31 erfundenen Personen und vier gezeichneten Bildern. Ein Prüfskript hat das Fenster bedient; die Dateidialoge und die Rückfragen hat es selbst beantwortet.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Porträt wählen (Querformat, Hochformat, Gruppenbild, Foto mit Exif-Drehung), Quadrat mit der Maus aufgezogen | gespeichert, Ausschnitt trifft die gezeichnete Figur, beim gedrehten Foto so gedreht wie in der Anzeige; Fokus zurück auf **Als Porträt verwenden** |
+| Porträt ersetzen | ein Porträt je Person, das neue |
+| **Porträt entfernen** und **Zuordnung entfernen** | Rückfrage gestellt, bei der Zuordnung mit dem Hinweis auf das Porträt; das Porträt ist weg |
+| Baum mit 29 Porträts, Schalter an und aus | Karten 206 und 150 Punkte, 29 und keine Bilder; der Schalter ist nach einem Seitenwechsel noch aus |
+| **Als PDF speichern**, private Person **Weglassen** und **Ersetzen** | je 6 Blätter; ohne ihr Porträt und ohne das aus dem Gruppenbild, auf dem sie ist; die Druckseite nennt ein fehlendes Porträt |
+| **Als PDF speichern** mit allen Angaben | 6 Blätter mit allen Porträts |
+| PDF mit **Porträts** aus | 5 Blätter, keine Bilder |
+| Karten auf einer Blattgrenze im PDF | Bild und Name verteilen sich auf zwei Blätter und passen aneinander |
+| Sicherung mit **Bilder und Dokumente mitsichern**, Wiederherstellen in einem zweiten, leeren Datenordner ohne die Ursprungsbilder | 31 Personen und 4 Bilder zurück, die Bilder Byte für Byte gleich im Ordner **Wiederhergestellte Bilder**, alle 29 Porträts Zeichen für Zeichen gleich |
+
+Beobachtet und danach behoben: Im Fenster in seiner Startgröße ragten **Abbrechen** und **Speichern** des Porträtdialogs unten halb heraus. Das Bild ist jetzt niedriger und die Vorschau steht neben den Knöpfen. Nachgemessen mit Hoch-, Quer- und Gruppenbild im Desktop-Fenster (1184 × 735) und im Browser (375 × 667, 375 × 812, 900 × 700, 1280 × 720): beide Knöpfe ohne Scrollen ganz zu sehen, Rahmen so groß wie das Bild, Ausschnitt quadratisch. Bei 375 Pixeln stehen die Knöpfe untereinander. In sehr niedrigen Fenstern, etwa einem Handy im Querformat, wird weiter gescrollt; das ist nicht gemessen.
+
+Nicht geprüft: Safari (auch die Exif-Drehung), Schieben und Zoomen bei 500 Personen auf Flüssigkeit, die Android-App auf dem Pixel (auch das Aufziehen mit dem Finger), ein Ausdruck auf Papier, die Windows-eigenen Datei- und Druckdialoge, das Installationspaket, der Server des Betreibers und echte Geräte.
+
+### Echter Server
+
+Stand 01.01.2027 abends, `main` (`5759bad`), ohne Version.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Sicherung vor dem Einspielen | Datenbanken, übrige Dateien, Bilder und Image |
+| Bestand vorher und nachher | alle Tabellen beider Datenbanken gleich (233 Personen, 365 Beziehungen, 33 Medien, noch kein Porträt), Schema 12, Integrität in Ordnung, Bilder gleich |
+| Container | gesund, keine Fehlermeldung im Protokoll |
+| Auslieferung | nur lesend: die ausgelieferten Dateien im Container enthalten **Als Porträt verwenden** und den Porträtdialog |
+
+Der Auftraggeber hat danach am 01.01.2027 auf diesem Server mit angemeldetem Konto ein Porträt gewählt, im Stammbaum gesehen und wieder entfernt; das hat geklappt.

@@ -1,7 +1,8 @@
 import { memo, useMemo, type ReactNode } from 'react'
 import { frame, overlaps, pathBoxes, px, type Box, type PrintPlan } from '../../shared/print-layout'
+import type { Portrait } from '../../shared/types'
 import { PersonCardText } from './FamilyTree'
-import { cardHeight, cardWidth, type TreeLayout } from './tree-layout'
+import { cardHeight, type TreeLayout } from './tree-layout'
 import { toMillimetres } from './usePageSize'
 
 const markLength = px(4)
@@ -12,7 +13,7 @@ const captionBox = (layout: TreeLayout): Box[] => layout.unconnectedY
 /** Alles, was auf dem Papier zu sehen ist; danach richtet sich, welche Blätter entfallen. */
 export function treeContent(layout: TreeLayout): Box[] {
   return [
-    ...layout.nodes.map(({ x, y }) => ({ x, y, width: cardWidth, height: cardHeight })),
+    ...layout.nodes.map(({ x, y }) => ({ x, y, width: layout.cardWidth, height: cardHeight })),
     ...layout.lines.flatMap(({ path }) => pathBoxes(path)),
     ...captionBox(layout)
   ]
@@ -29,7 +30,9 @@ export function treeSize(layout: TreeLayout, content: Box[]): { width: number; h
 }
 
 /** Nur was den Ausschnitt berührt: Sonst enthielte jedes Blatt den ganzen Baum. */
-export const SheetTree = memo(function SheetTree({ layout, part }: { layout: TreeLayout; part: Box }) {
+export const SheetTree = memo(function SheetTree(
+  { layout, part, portraits }: { layout: TreeLayout; part: Box; portraits?: ReadonlyMap<string, Portrait> }
+) {
   return (
     <>
       {layout.lines.filter(({ path }) => pathBoxes(path).some((box) => overlaps(box, part))).map((line) => (
@@ -38,12 +41,17 @@ export const SheetTree = memo(function SheetTree({ layout, part }: { layout: Tre
       {captionBox(layout).some((box) => overlaps(box, part)) && (
         <text x={0} y={layout.unconnectedY! - 16} className="tree-caption print-caption">Ohne Verbindung in dieser Ansicht</text>
       )}
-      {layout.nodes.filter(({ x, y }) => overlaps({ x, y, width: cardWidth, height: cardHeight }, part))
-        .map(({ person, x, y }) => (
-          <foreignObject key={person.id} x={x} y={y} width={cardWidth} height={cardHeight}>
-            <div className="print-card"><PersonCardText person={person} /></div>
-          </foreignObject>
-        ))}
+      {layout.nodes.filter(({ x, y }) => overlaps({ x, y, width: layout.cardWidth, height: cardHeight }, part))
+        .map(({ person, x, y }) => {
+          const portrait = portraits?.get(person.id)
+          return (
+            <foreignObject key={person.id} x={x} y={y} width={layout.cardWidth} height={cardHeight}>
+              <div className={portrait ? 'print-card with-portrait' : 'print-card'}>
+                <PersonCardText person={person} portrait={portrait} />
+              </div>
+            </foreignObject>
+          )
+        })}
     </>
   )
 })

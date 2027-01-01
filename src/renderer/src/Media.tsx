@@ -1,6 +1,6 @@
 import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { errorMessage } from '../../shared/error-message'
-import { isPhotoFile } from '../../shared/media'
+import { isPhotoFile, isPicture } from '../../shared/media'
 import { paginate } from '../../shared/paging'
 import { displayName } from '../../shared/person-name'
 import type { Media, MediaLink, MediaPreview, MediaRecords, Person } from '../../shared/types'
@@ -8,7 +8,10 @@ import { FormActions, FormHeading, TextField, useSave } from './forms'
 import type { OnChanged } from './forms'
 import { NotesField } from './Notes'
 import { matchesQuery, Pager, SearchField } from './Paging'
+import { PortraitDialog } from './PortraitDialog'
+import { unlinkWithPortrait } from './usePortraits'
 import { OfflinePicturesPanel } from './OfflinePicturesPanel'
+import { MediaContext } from './media-context'
 import { inAndroidApp, place } from './runtime'
 import { UploadContext, useEditing } from './permissions'
 import { chooseFile as pickFile } from './choose-file'
@@ -236,11 +239,16 @@ export function MediaOfOwner(
     return media ? [{ link, media }] : []
   })
   const linkedIds = new Set(linked.map(({ media }) => media.id))
+  const data = useContext(MediaContext)
+  /** Ein Porträt gehört zu einer Person, nicht zu einer Partnerschaft. */
+  const personId = 'personId' in owner ? owner.personId : undefined
+  const [portraitOf, setPortraitOf] = useState<Media>()
 
   async function unlink(link: MediaLink) {
-    if (!window.confirm('Dieses Medium hier entfernen? Der Eintrag und die Datei bleiben erhalten.')) return
     try {
-      for (const { id } of links.filter(({ mediaId }) => mediaId === link.mediaId)) await window.api.unlinkMedia(id)
+      const ids = links.filter(({ mediaId }) => mediaId === link.mediaId).map(({ id }) => id)
+      if (!await unlinkWithPortrait(personId, link.mediaId, ids,
+        'Dieses Medium hier entfernen? Der Eintrag und die Datei bleiben erhalten.')) return
       await onChanged('Zuordnung entfernt')
     } catch (error) {
       onError(`Zuordnung konnte nicht entfernt werden: ${errorMessage(error)}`)
@@ -264,12 +272,19 @@ export function MediaOfOwner(
                     <button type="button" className="link-button"
                       onClick={() => setEditingId(media.id)}>Medium bearbeiten</button>
                     <button type="button" className="link-button" onClick={() => unlink(link)}>Zuordnung entfernen</button>
+                    {data && personId && isPicture(media) && (
+                      <button type="button" className="link-button" aria-label={`${media.title} als Porträt verwenden`}
+                        onClick={() => setPortraitOf(media)}>Als Porträt verwenden</button>
+                    )}
                   </>}
                 </>
               )}
             </div>
           ))}
         </details>
+      )}
+      {data && personId && portraitOf && (
+        <PortraitDialog media={portraitOf} personId={personId} data={data} onClose={() => setPortraitOf(undefined)} />
       )}
       {adding ? (
         <MediaForm media={{ id: '', title: '', file: '' }} target={owner}

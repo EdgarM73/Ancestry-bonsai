@@ -10,7 +10,8 @@ import {
   addRelationship, createPerson, listPeople, listRelationships, softDeletePerson, updatePerson, updateRelationship
 } from './people-db'
 import { renamePlaces } from './places-db'
-import { deletePortrait, listPortraits, maxPortraitBytes, savePortrait } from './portraits-db'
+import { maxPortraitBytes } from '../shared/media'
+import { deletePortrait, listPortraits, savePortrait } from './portraits-db'
 import {
   deleteParticipant, deleteRepository, deleteTask, listParticipants, listPlaceDetails, listRepositories, listTasks,
   saveParticipant, savePlaceDetails, saveRepository, saveTask

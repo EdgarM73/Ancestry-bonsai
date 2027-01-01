@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Person, Relationship } from '../../shared/types'
 import {
-  cardHeight, cardWidth, collectHiddenBranch, layoutFamilyTree, limitPeople, peopleByProximity, selectVisible, type TreeLayout
+  cardHeight, cardWidth, collectHiddenBranch, layoutFamilyTree, portraitCardWidth, limitPeople, peopleByProximity, selectVisible, type TreeLayout
 } from './tree-layout'
 
 function people(...ids: string[]): Person[] {
@@ -161,5 +161,35 @@ describe('Ausschnitt des Stammbaums', () => {
     const limited = limitPeople(many, [], 'p500')
     expect(limited).toHaveLength(500)
     expect(limited[0].id).toBe('p500')
+  })
+})
+
+describe('Breitere Karten für Porträts', () => {
+  const persons = people('opa', 'oma', 'vater', 'mutter', 'kind', 'tante', 'allein')
+  const relations = [
+    ...family(['opa', 'oma'], ['vater', 'tante']), ...family(['vater', 'mutter'], ['kind'])
+  ]
+
+  it('ändern ohne Angabe nichts', () => {
+    const usual = layoutFamilyTree(persons, relations)
+    expect(usual.cardWidth).toBe(cardWidth)
+    expect(layoutFamilyTree(persons, relations, cardWidth)).toEqual(usual)
+  })
+
+  it('überlappen nicht, und die Linien treffen die Kartenmitten', () => {
+    const wide = layoutFamilyTree(persons, relations, portraitCardWidth)
+    expect(wide.cardWidth).toBe(206)
+    for (const [index, left] of wide.nodes.entries()) {
+      for (const right of wide.nodes.slice(index + 1)) {
+        expect(left.y !== right.y || Math.abs(left.x - right.x) >= portraitCardWidth).toBe(true)
+      }
+    }
+    expect(Math.max(...wide.nodes.map((entry) => entry.x + portraitCardWidth))).toBeLessThanOrEqual(wide.width + 0.01)
+    const child = node(wide, 'kind')
+    const parents = wide.lines.find((line) => line.type === 'parent_child' && line.personIds.includes('kind'))!
+    expect(parents.path).toContain(`M${child.x + portraitCardWidth / 2} `)
+    const couple = wide.lines.find((line) => line.type === 'partner' && line.personIds.includes('vater'))!
+    const [left, right] = [node(wide, 'vater'), node(wide, 'mutter')].sort((a, b) => a.x - b.x)
+    expect(couple.path).toBe(`M${left.x + portraitCardWidth} ${left.y + cardHeight / 2}H${right.x}`)
   })
 })

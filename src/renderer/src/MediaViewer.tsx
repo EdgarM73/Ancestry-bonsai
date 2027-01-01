@@ -10,6 +10,7 @@ import { MediaContext } from './media-context'
 import type { MediaData } from './media-context'
 import { useEditing } from './permissions'
 import { PersonPicker } from './PersonPicker'
+import { portraitFrom } from './usePortraits'
 import { nudge, regionFrom, startRegion } from './region'
 import type { Point } from './region'
 
@@ -123,7 +124,10 @@ export function MediaViewer({ media, url, problem, onClose }: MediaViewerProps) 
     change('Markierung entfernt', `Markierung von ${name} entfernen? Die Person bleibt dem Bild zugeordnet.`,
       () => window.api.linkMedia({ mediaId, personId: marked, fact, detailId, citationId, region: null }))
   const unassign = (marked: string, name: string): Promise<void> =>
-    change('Zuordnung entfernt', `${name} von diesem Bild entfernen? Person, Bild und Belege bleiben erhalten.`, async () => {
+    change('Zuordnung entfernt',
+      `${name} von diesem Bild entfernen? Person, Bild und Belege bleiben erhalten. Ein Porträt aus diesem Bild wird entfernt.`, async () => {
+      const portrait = await portraitFrom(marked, media.id)
+      if (portrait) await window.api.deletePortrait(portrait.id)
       for (const link of data!.records.links) {
         if (link.mediaId === media.id && link.personId === marked && !link.fact && !link.citationId) {
           await window.api.unlinkMedia(link.id)

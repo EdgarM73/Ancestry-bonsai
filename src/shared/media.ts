@@ -18,6 +18,9 @@ export function toMimeType(format: string | undefined, file: string): string | u
   return formats[fileNameOf(file).match(/\.([^.]+)$/)?.[1].toLowerCase() ?? '']
 }
 
+export const isPicture = ({ format, file }: Pick<Media, 'format' | 'file'>): boolean =>
+  toMimeType(format, file)?.startsWith('image/') ?? false
+
 export function toFileExtension(mimeType: string): string {
   return Object.keys(formats).find((extension) => formats[extension] === mimeType) ?? mimeType.replace(/^.*\//, '')
 }
@@ -53,3 +56,6 @@ export const maxPictureBytes = 20 * 1024 * 1024
 
 /** So heißen Fotos aus der Android-App und aus dem Browser. Der Name steht wie jeder andere beim Medium; daran findet der Server die Datei. */
 export const isPhotoFile = (file: string): boolean => /^foto-[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}\.jpg$/.test(file)
+
+/** Ein Porträt ist im Stammbaum nur daumengroß; mehr würde jede Sicherung und jeden Abgleich aufblähen. */
+export const maxPortraitBytes = 15 * 1024

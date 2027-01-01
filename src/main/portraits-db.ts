@@ -1,11 +1,9 @@
 import type Database from 'better-sqlite3'
 import { createHash, randomUUID } from 'node:crypto'
+import { maxPortraitBytes } from '../shared/media'
 import type { NewPortrait, Portrait } from '../shared/types'
 import { prepared } from './prepared'
 import { readBytes } from './rows'
-
-/** Ein Porträt ist im Stammbaum nur daumengroß; mehr würde jede Sicherung und jeden Abgleich aufblähen. */
-export const maxPortraitBytes = 15 * 1024
 
 /** Nur zu vorhandenen Personen und Medien. */
 export function listPortraits(database: Database.Database, personIds: string[]): Portrait[] {

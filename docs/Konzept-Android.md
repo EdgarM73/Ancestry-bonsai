@@ -1,6 +1,6 @@
 # Konzept: Android-App
 
-**Status: Konzept vom 29.12.2026, [Etappe 0](#ergebnis-von-etappe-0) ist auf einem Pixel 7a bestanden, [Etappe 1](#ergebnis-von-etappe-1) ist umgesetzt: Datenbank, Sicherung, Import und Export laufen im Browser mit demselben Code wie auf dem Desktop. [Etappe 2](#ergebnis-von-etappe-2), die App ohne Abgleich, ist auf dem Pixel 7a bestanden. [Etappe 3](#ergebnis-von-etappe-3), der Abgleich, ist am 29.12.2026 abgenommen. [Etappe 4](#ergebnis-von-etappe-4), die erste Ausgabe samt Einrichten per QR-Code, ist gebaut und auf dem Pixel 7a geprüft, auch die signierte Ausgabe samt Einrichten per QR-Code.**
+**Status: Konzept vom 29.12.2026, [Etappe 0](#ergebnis-von-etappe-0) ist auf einem Pixel 7a bestanden, [Etappe 1](#ergebnis-von-etappe-1) ist umgesetzt: Datenbank, Sicherung, Import und Export laufen im Browser mit demselben Code wie auf dem Desktop. [Etappe 2](#ergebnis-von-etappe-2), die App ohne Abgleich, ist auf dem Pixel 7a bestanden. [Etappe 3](#ergebnis-von-etappe-3), der Abgleich, ist am 29.12.2026 abgenommen. [Etappe 4](#ergebnis-von-etappe-4), die erste Ausgabe samt Einrichten per QR-Code, ist gebaut und auf dem Pixel 7a geprüft, auch die signierte Ausgabe samt Einrichten per QR-Code. [Etappe 5](#stand-von-etappe-5), Bilder anzeigen und Fotos aufnehmen, ist seit 2.3.0 enthalten.**
 
 Ziel: Den Stammbaum auf dem Handy ansehen und bearbeiten, auch ohne Verbindung. Der Abgleich mit dem eigenen Server und den Computern geschieht später von selbst, ohne dass Änderungen verloren gehen.
 

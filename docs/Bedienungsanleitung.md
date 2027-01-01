@@ -213,6 +213,16 @@ Es gibt vier Arten: leibliche Eltern und Kinder, Ehe oder Partnerschaft, Adoptio
 
 Durchgezogene Linien verbinden Eltern und Kinder, gestrichelte Partner, gepunktete Adoptiv- und Pflegefamilien. Bei mehr als 500 Personen zeigt der Baum die 500, die der ausgewählten Person am nächsten stehen. Wählen Sie eine andere Person, wandert der Ausschnitt mit.
 
+### Porträts
+
+Aus einem Bild einer Person wird ihr Porträt: auf ihrer Seite unter **Medien** beim Bild **Als Porträt verwenden** wählen. Im Fenster ein Quadrat aufziehen, mit Maus oder Finger; mit der Tastatur verschieben die Pfeiltasten den Ausschnitt, mit Umschalt ändern sie seine Größe. War die Person auf dem Bild markiert, liegt das Quadrat schon um sie. Dann **Speichern**.
+
+- Das Porträt steht beim Namen der Person, auf ihrer Karte im Stammbaum und im Ausdruck des Baums. Im Fächer, in Listen, im Familienblatt und im Lebenslauf erscheint es nicht.
+- Neu wählen ersetzt es. **Porträt entfernen** nimmt es weg, das Bild bleibt. **Zuordnung entfernen** und **Person vom Bild entfernen** nehmen ein Porträt aus diesem Bild mit.
+- **Porträts** über dem Baum und auf der Druckseite schaltet die Bilder ein und aus. Die Wahl gilt nur für dieses Gerät.
+- Wählen dürfen **Verwalten** und **Bearbeiten**. Die Rolle **Ansehen** sieht Porträts, aber keines einer privaten Person und keines aus einem Bild, das eine private Person zeigt.
+- Geräte mit Version 2.10.0 bis 2.13.0 gleichen Porträts ab, zeigen sie aber nicht.
+
 ## Stammbaum drucken
 
 Ab Version 2.5.0, noch nicht in der Android-App.
@@ -225,7 +235,7 @@ Ab Version 2.5.0, noch nicht in der Android-App.
    - **Ein großes Blatt (PDF)** fasst alles auf einer Seite zusammen, höchstens 5,08 m lang, etwa für den Copyshop. Das gibt es nur in der Desktop-App.
 4. Auf **Drucken** oder **Als PDF speichern** klicken. Im Druckdialog bei der Größe 100 % lassen, sonst passen die Blätter nicht aneinander.
 
-**Private Personen** werden weggelassen, durch „Privat“ ersetzt oder mit allen Angaben gedruckt. Vorbelegt ist die Einstellung für den Export. Zerfällt der Baum durch das Weglassen in Teile, weist die Seite darauf hin. **Das PDF ist nicht verschlüsselt.**
+**Private Personen** werden weggelassen, durch „Privat“ ersetzt oder mit allen Angaben gedruckt. Ihr Porträt erscheint nur mit allen Angaben; sonst fehlt auch das Porträt anderer aus einem Bild, das mit einer privaten Person verbunden ist. Vorbelegt ist die Einstellung für den Export. Zerfällt der Baum durch das Weglassen in Teile, weist die Seite darauf hin. **Das PDF ist nicht verschlüsselt.**
 
 Die farbige Hervorhebung der gewählten Person, der Zoom und die eingestellte Schriftgröße erscheinen nicht auf dem Papier. Bei mehr als 500 Personen druckt die App dieselben 500, die der Baum zeigt.
 

@@ -156,7 +156,7 @@ const treePage = (state = initialTree, selected: string | null = 'a'): ReactNode
 
 const desktopPrinter = { print: async () => true, savePdf: async () => null }
 const printPage = (more: Partial<ComponentProps<typeof PrintPage>> = {}): ReactNode => (
-  <PrintPage people={people} relationships={relationships} tree={initialTree} selectedPersonId="a" settings={defaultSettings}
+  <PrintPage people={people} relationships={relationships} tree={initialTree} selectedPersonId="a" settings={defaultSettings} privateMedia={new Set()}
     onStatus={none} {...more} />
 )
 

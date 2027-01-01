@@ -16,6 +16,11 @@ import { inAndroidApp } from './runtime'
 import { Timeline } from './Timeline'
 import { useHasMedia } from './MediaAt'
 
+import { MediaContext } from './media-context'
+import { errorMessage } from '../../shared/error-message'
+import { PersonPortrait } from './PortraitDialog'
+import { usePortraits } from './usePortraits'
+
 interface PersonPageProps {
   person: Person
   people: Person[]
@@ -86,12 +91,25 @@ export function PersonPage(props: PersonPageProps) {
     )
   }
 
+  const media = useContext(MediaContext)
+  const portrait = usePortraits([person.id], media?.records).portraits.get(person.id)
+  async function removePortrait() {
+    if (!media || !portrait || !window.confirm('Porträt entfernen? Das Bild selbst bleibt erhalten.')) return
+    try {
+      await window.api.deletePortrait(portrait.id)
+      await media.onChanged('Porträt entfernt')
+    } catch (error) {
+      media.onError(`Das Porträt konnte nicht entfernt werden: ${errorMessage(error)}`)
+    }
+  }
+
   return (
     <article className="person-page" aria-labelledby="person-title">
       <div className="page-heading">
         <div>
           <h2 id="person-title">{displayName(person)}{person.private && <span className="badge">privat</span>}</h2>
           <p className="hint">{formatLifeDates(person)}</p>
+          {portrait && <PersonPortrait portrait={portrait} name={displayName(person)} onRemove={() => void removePortrait()} />}
         </div>
         <div className="person-actions">
           {editing && <button type="button" className="primary" onClick={props.onEdit}>Bearbeiten</button>}

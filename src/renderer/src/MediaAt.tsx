@@ -8,6 +8,7 @@ import type { MediaLink } from '../../shared/types'
 import { MediaForm, Preview } from './Media'
 import { MediaContext } from './media-context'
 import { useEditing } from './permissions'
+import { unlinkWithPortrait } from './usePortraits'
 
 const placeOf = (target: LinkTarget): Parameters<typeof linksAt>[1] => {
   if ('sourceId' in target) return { sourceId: target.sourceId }
@@ -46,9 +47,12 @@ export function useMediaAt(target: LinkTarget | undefined, label: string): { but
   const here = new Set(shown.map(({ media }) => media.id))
 
   async function unlink(link: MediaLink) {
-    if (!window.confirm('Dieses Medium hier entfernen? Der Eintrag und die Datei bleiben erhalten.')) return
     try {
-      await window.api.unlinkMedia(link.id)
+      // Bleibt die Person anders mit dem Bild verbunden, bleibt auch ihr Porträt.
+      const last = link.personId && !records.links.some((entry) => entry.id !== link.id
+        && entry.mediaId === link.mediaId && entry.personId === link.personId)
+      if (!await unlinkWithPortrait(last ? link.personId : undefined, link.mediaId, [link.id],
+        'Dieses Medium hier entfernen? Der Eintrag und die Datei bleiben erhalten.')) return
       returnFocus.current = true
       await onChanged('Zuordnung entfernt')
     } catch (error) {

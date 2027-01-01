@@ -5,6 +5,8 @@ import type { Person, Relationship } from '../../shared/types'
 
 export const cardWidth = 150
 export const cardHeight = 72
+/** Mit Porträts neben dem Namen. */
+export const portraitCardWidth = 206
 const partnerGap = 28
 const unitGap = 32
 const componentGap = 96
@@ -31,6 +33,7 @@ export interface TreeLayout {
   height: number
   nodes: TreeNode[]
   lines: TreeLine[]
+  cardWidth: number
   /** Oberkante des Bereichs mit Personen ohne sichtbare Beziehung. */
   unconnectedY?: number
 }
@@ -40,6 +43,7 @@ interface Unit {
   members: string[]
   generation: number
   x: number
+  cardWidth: number
 }
 
 /** Gemeinsame Kinder derselben Eltern in derselben Generation. */
@@ -57,11 +61,11 @@ interface Link {
 }
 
 function unitWidth(unit: Unit): number {
-  return unit.members.length * (cardWidth + partnerGap) - partnerGap
+  return unit.members.length * (unit.cardWidth + partnerGap) - partnerGap
 }
 
 function memberCenter(unit: Unit, id: string): number {
-  return unit.x + unit.members.indexOf(id) * (cardWidth + partnerGap) + cardWidth / 2
+  return unit.x + unit.members.indexOf(id) * (unit.cardWidth + partnerGap) + unit.cardWidth / 2
 }
 
 function familyCenter(family: Family): number {
@@ -101,7 +105,7 @@ function buildUnits(ids: string[], relationships: Relationship[]): Map<string, U
   const byDegree = [...ids].sort((left, right) => neighbours.get(left)!.size - neighbours.get(right)!.size)
   for (const start of byDegree) {
     if (unitOf.has(start)) continue
-    const unit: Unit = { members: [], generation: 0, x: 0 }
+    const unit: Unit = { members: [], generation: 0, x: 0, cardWidth }
     const stack = [start]
     while (stack.length > 0) {
       const id = stack.pop()!
@@ -314,12 +318,13 @@ function assignLanes(families: Family[], unitOf: Map<string, Unit>): Map<Family,
   return lanes
 }
 
-export function layoutFamilyTree(people: Person[], allRelationships: Relationship[]): TreeLayout {
+export function layoutFamilyTree(people: Person[], allRelationships: Relationship[], nodeWidth = cardWidth): TreeLayout {
   const personById = new Map(people.map((person) => [person.id, person]))
   const relationships = allRelationships.filter((relationship) =>
     relationship.fromPersonId !== relationship.toPersonId
     && personById.has(relationship.fromPersonId) && personById.has(relationship.toPersonId))
   const unitOf = buildUnits([...personById.keys()], relationships)
+  for (const unit of unitOf.values()) unit.cardWidth = nodeWidth
 
   const parentsOf = new Map<string, { child: string; type: Relationship['type']; unit: Unit; parents: string[] }>()
   for (const { type, fromPersonId, toPersonId } of relationships) {
@@ -404,7 +409,7 @@ export function layoutFamilyTree(people: Person[], allRelationships: Relationshi
       for (const id of unit.members) {
         nodes.push({
           person: personById.get(id)!,
-          x: memberCenter(unit, id) - cardWidth / 2,
+          x: memberCenter(unit, id) - nodeWidth / 2,
           y: rowY[unit.generation]
         })
       }
@@ -436,13 +441,13 @@ export function layoutFamilyTree(people: Person[], allRelationships: Relationshi
       const centers = [relationship.fromPersonId, relationship.toPersonId]
         .map((id) => memberCenter(unit, id)).sort((a, b) => a - b)
       const top = rowY[unit.generation]
-      const adjacent = centers[1] - centers[0] <= cardWidth + partnerGap
+      const adjacent = centers[1] - centers[0] <= nodeWidth + partnerGap
       lines.push({
         id: relationship.id,
         type: relationship.type,
         personIds: [relationship.fromPersonId, relationship.toPersonId],
         path: adjacent
-          ? `M${centers[0] + cardWidth / 2} ${top + cardHeight / 2}H${centers[1] - cardWidth / 2}`
+          ? `M${centers[0] + nodeWidth / 2} ${top + cardHeight / 2}H${centers[1] - nodeWidth / 2}`
           : `M${centers[0]} ${top + cardHeight}v${partnerDip}H${centers[1]}v${-partnerDip}`
       })
     }
@@ -450,10 +455,10 @@ export function layoutFamilyTree(people: Person[], allRelationships: Relationshi
     height = Math.max(height, y)
   }
 
-  if (single.length === 0) return { width, height, nodes, lines }
+  if (single.length === 0) return { width, height, nodes, lines, cardWidth: nodeWidth }
 
   const unconnectedY = height > 0 ? height + componentGap : 0
-  const columnWidth = cardWidth + unitGap
+  const columnWidth = nodeWidth + unitGap
   const columns = Math.min(single.length, Math.max(5, Math.floor((width + unitGap) / columnWidth)))
   single.forEach(([unit], index) => {
     nodes.push({
@@ -467,6 +472,7 @@ export function layoutFamilyTree(people: Person[], allRelationships: Relationshi
     height: unconnectedY + Math.ceil(single.length / columns) * (cardHeight + unitGap) - unitGap,
     nodes,
     lines,
+    cardWidth: nodeWidth,
     unconnectedY
   }
 }

@@ -1,6 +1,6 @@
 # Konzept: KI-Zugang (MCP) auf dem Server
 
-**Status: Entwurf vom 29.12.2026, am selben Tag freigegeben. Der Versuch (Etappe 0) ist abgeschlossen: Claude im Web nimmt die Bestätigungsseite im Heimnetz an. Die Erneuerung mit Claude im Web wird in Etappe 1 geprüft. Etappe 1 (Verbinden und Lesen) ist nach ihrem [Plan](Plan-KI-Zugang-Etappe-1.md) gebaut und [geprüft](Testdokumentation.md#ki-zugang-des-servers-etappe-1), aber noch nicht auf dem echten Server und nicht mit Claude abgenommen.**
+**Status: Entwurf vom 29.12.2026, am selben Tag freigegeben. Der Versuch (Etappe 0) ist abgeschlossen: Claude im Web nimmt die Bestätigungsseite im Heimnetz an. Etappe 1 (Verbinden und Lesen) ist nach ihrem [Plan](Plan-KI-Zugang-Etappe-1.md) gebaut, seit 2.3.0 enthalten und [geprüft](Testdokumentation.md#ki-zugang-des-servers-etappe-1), am 30.12.2026 auch auf dem echten Server mit Claude im Web. Noch nicht geprüft ist, ob eine Verbindung mit Claude im Web nach mehr als einer Stunde ohne neues Anmelden weiterläuft. Die weiteren Etappen fehlen.**
 
 Ziel: KI-Programme arbeiten direkt mit dem Stammbaum auf dem Server, ohne laufende Desktop-App. Das gilt für Programme auf dem eigenen Computer und für Claude im Web und auf dem Handy. Was eine KI darf, richtet sich nach der Rolle des Kontos und nach dem, was dessen Besitzer erlaubt hat.
 

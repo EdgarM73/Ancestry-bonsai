@@ -1,13 +1,16 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useContext, useMemo, useState } from 'react'
 import { buildFan } from '../../shared/fan-chart'
 import { displayName } from '../../shared/person-name'
 import { fitOnePage, manySheets, planPrint, readableScale, suggestSize, type Box, type Paper, type PrintPlan, type PrintSize } from '../../shared/print-layout'
-import { countGroups, protectPeople, type PrivatePeople } from '../../shared/private-people'
+import { countGroups, printablePortraits, protectPeople, type PrivatePeople } from '../../shared/private-people'
 import type { AppSettings, Person, Relationship } from '../../shared/types'
 import { FanDrawing } from './FanChart'
+import { MediaContext } from './media-context'
+import { PortraitSwitch } from './PortraitSwitch'
 import { PrivatePeopleField, PrivatePeopleWarnings, usePrinting, type DesktopPrinter } from './printing'
 import { PrintSheets, SheetTree, treeContent, treeSize } from './PrintSheets'
-import { findCenter, layoutFamilyTree, limitPeople, selectVisible, type TreeState } from './tree-layout'
+import { cardWidth, findCenter, layoutFamilyTree, limitPeople, portraitCardWidth, selectVisible, type TreeState } from './tree-layout'
+import { usePortraits, usePortraitSwitch } from './usePortraits'
 import { toMillimetres, usePageSize } from './usePageSize'
 
 interface PrintPageProps {
@@ -17,6 +20,8 @@ interface PrintPageProps {
   tree: TreeState
   selectedPersonId: string | null
   settings: AppSettings
+  /** Bilder, die eine private Person zeigen können; aus dem ungefilterten Bestand. */
+  privateMedia: ReadonlySet<string>
   /** Nur Desktop; sonst druckt der Browser. */
   desktop?: DesktopPrinter
   onStatus: (status: string) => void
@@ -53,7 +58,13 @@ function describeSheets({ page, landscape, scale, sheets }: PrintPlan, paper: Pa
   return sheets.length === 1 ? `1 Blatt ${format}${reduced}` : `${sheets.length} Blätter ${format}, zum Zusammenkleben`
 }
 
-export function PrintPage({ people, relationships, tree, selectedPersonId, settings, desktop, onStatus }: PrintPageProps) {
+export function WithheldPortraits({ count }: { count: number }) {
+  if (count === 0) return null
+  const missing = count === 1 ? '1 Porträt fehlt' : `${count} Porträts fehlen`
+  return <p className="hint">{missing} im Ausdruck, weil das Bild eine private Person zeigen kann.</p>
+}
+
+export function PrintPage({ people, relationships, tree, selectedPersonId, settings, privateMedia, desktop, onStatus }: PrintPageProps) {
   const [paper, setPaper] = useState<Paper>('A4')
   /** Ohne eigene Wahl der Vorschlag der App. */
   const [chosenSize, setChosenSize] = useState<PrintSize | null>(null)
@@ -69,7 +80,7 @@ export function PrintPage({ people, relationships, tree, selectedPersonId, setti
   }, [people, relationships, tree, selectedPersonId, center])
   const shown = useMemo(() => limitPeople(visible, relationships, selectedPersonId), [visible, relationships, selectedPersonId])
   const privateCount = shown.filter((person) => person.private).length
-  const { printed, fan, layout, content, measured, splits } = useMemo(() => {
+  const { printed, fan, linked, splits } = useMemo(() => {
     const kept = protectPeople(shown, privatePeople)
     // Der Fächer zählt mit allen Personen, damit niemand in ein falsches Feld rückt.
     const fan = center && buildFan(center.id, people, relationships, tree.steps,
@@ -77,20 +88,34 @@ export function PrintPage({ people, relationships, tree, selectedPersonId, setti
     const drawn = new Set(fan?.cells.map(({ personId }) => personId))
     const printed = fan ? kept.filter(({ id }) => drawn.has(id)) : kept
     const ids = new Set(printed.map(({ id }) => id))
-    const layout = layoutFamilyTree(fan ? [] : printed, relationships.filter(({ fromPersonId, toPersonId }) =>
-      ids.has(fromPersonId) && ids.has(toPersonId)))
-    const content = treeContent(layout)
     return {
-      printed, fan, layout, content, measured: fan ?? treeSize(layout, content),
+      printed, fan,
+      linked: relationships.filter(({ fromPersonId, toPersonId }) => ids.has(fromPersonId) && ids.has(toPersonId)),
       splits: !fan && countGroups(printed, relationships) > countGroups(shown, relationships, (person) => !person.private)
     }
   }, [shown, relationships, privatePeople, center, people, tree.steps])
+
+  const [showPortraits, setShowPortraits] = usePortraitSwitch()
+  const loaded = usePortraits(fan ? [] : printed.map(({ id }) => id), useContext(MediaContext)?.records)
+  const allowed = useMemo(() => printablePortraits(loaded.portraits,
+    shown.filter(({ id }) => printed.some((person) => person.id === id)), privatePeople, privateMedia),
+    [loaded.portraits, shown, printed, privatePeople, privateMedia])
+  const portraits = showPortraits && allowed.size > 0 ? allowed : undefined
+  // Auch ohne private Person im Ausschnitt kann ein Bild eine zeigen; das soll nicht stumm fehlen.
+  const withheld = showPortraits
+    ? printed.filter(({ id, private: hidden }) => !hidden && loaded.portraits.has(id) && !allowed.has(id)).length : 0
+  const width = portraits ? portraitCardWidth : cardWidth
+  const { layout, content, measured } = useMemo(() => {
+    const layout = layoutFamilyTree(fan ? [] : printed, linked, width)
+    const content = treeContent(layout)
+    return { layout, content, measured: fan ?? treeSize(layout, content) }
+  }, [fan, printed, linked, width])
   const size = fan ? 'fit' : chosenSize ?? suggestSize(measured, paper)
   const plan = useMemo(() => fan ? fitOnePage({ width: fan.width, height: fan.height }, paper, largestFan)
     : planPrint(measured, content, paper, size), [fan, measured, content, paper, size])
   const draw = useCallback((part: Box) => fan
     ? <FanDrawing fan={fan} people={new Map(printed.map((person) => [person.id, person]))} />
-    : <SheetTree layout={layout} part={part} />, [fan, layout, printed])
+    : <SheetTree layout={layout} part={part} portraits={portraits} />, [fan, layout, printed, portraits])
 
   const selected = tree.mode === 'all' ? undefined : center ?? people.find(({ id }) => id === selectedPersonId)
   // Der Name stünde sonst trotz Weglassen auf jedem Blatt und in den Eigenschaften des PDFs.
@@ -163,11 +188,15 @@ export function PrintPage({ people, relationships, tree, selectedPersonId, setti
             Das sind viele Blätter. Verkleinern Sie den Ausschnitt im Stammbaum{desktop && ' oder wählen Sie ein großes Blatt'}.
           </p>
         )}
+        {!fan && allowed.size > 0 && <PortraitSwitch checked={showPortraits} onChange={setShowPortraits} />}
+        <WithheldPortraits count={withheld} />
+        {!loaded.ready && <p className="hint" role="status">Porträts werden geladen …</p>}
+        {loaded.problem && <p className="field-warning">Porträts konnten nicht geladen werden: {loaded.problem}</p>}
         <div className="actions">
-          <button type="button" className="primary" disabled={busy || empty || size === 'large'}
+          <button type="button" className="primary" disabled={busy || empty || size === 'large' || !loaded.ready}
             onClick={() => print(paper, plan.landscape)}>Drucken</button>
           {desktop && (
-            <button type="button" disabled={busy || empty} onClick={() => savePdf('tree')}>Als PDF speichern</button>
+            <button type="button" disabled={busy || empty || !loaded.ready} onClick={() => savePdf('tree')}>Als PDF speichern</button>
           )}
         </div>
         <p className="hint">

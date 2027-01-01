@@ -24,6 +24,7 @@ import { PersonSearch } from './PersonSearch'
 import { PlaceNamesContext, PlaceSuggestions } from './PlaceInput'
 import { initialPlaceList, PlacePage, PlacesPage } from './PlacesPage'
 import { renamedMessage } from './place-texts'
+import { mediaShowingPrivate } from '../../shared/private-people'
 import { PrintPage } from './PrintPage'
 import { RelationshipPanel } from './RelationshipPanel'
 import { initialRelationshipList, RelationshipsPage } from './RelationshipsPage'
@@ -257,6 +258,8 @@ export function App({ session }: { session?: Session }) {
   } = useMemo(
     () => settings.hidePrivate ? withoutPrivate(records) : records, [records, settings.hidePrivate])
   const hiddenCount = records.people.length - people.length
+  // Aus dem ganzen Bestand: Ausgeblendete Personen stehen auf demselben Bild wie vorher.
+  const privateMedia = useMemo(() => mediaShowingPrivate(records), [records])
   const [loading, setLoading] = useState(true)
   /** Allein im Browser: Die Datenbank ist nicht erreichbar, etwa weil sie ein anderes Fenster benutzt. */
   const [unavailable, setUnavailable] = useState('')
@@ -913,7 +916,7 @@ export function App({ session }: { session?: Session }) {
       case 'print':
         return (
           <PrintPage people={people} relationships={relationships} tree={tree} selectedPersonId={selectedPersonId}
-            settings={settings} onStatus={setStatus}
+            settings={settings} onStatus={setStatus} privateMedia={privateMedia}
             desktop={desktopPrinter} />
         )
       case 'people':

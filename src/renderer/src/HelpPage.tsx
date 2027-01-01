@@ -132,6 +132,8 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
           verschieben die Pfeiltasten das Rechteck, mit Umschalt ändern sie seine Größe.</p>
         {mayUpload && <p>Mit „Bild auswählen“ laden Sie ein Bild hoch. Standort und Kameradaten werden vorher
           entfernt; übertragen wird erst beim „Speichern“.</p>}
+        <p>„Als Porträt verwenden“ bei einem Bild auf der Seite einer Person wählt einen quadratischen Ausschnitt. Er steht
+          beim Namen, auf der Karte im Stammbaum und im Ausdruck; „Porträts“ schaltet die Bilder dort ein und aus.</p>
         {place === 'desktop' && <p>Ist die App direkt mit Ihrem Server verbunden, holt sie dort Bilder, die auf diesem
           Computer fehlen. In die Sicherung der App kommen diese nicht; sie werden auf dem Server gesichert.</p>}
       </Topic>}
@@ -166,7 +168,8 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
           ? <p>„Als PDF speichern“ legt die Blätter als Datei ab. „Ein großes Blatt (PDF)“ fasst alles auf einer Seite
             zusammen, etwa für den Copyshop.</p>
           : <p>Im Druckdialog des Browsers wählen Sie dasselbe Papier und 100 %. Dort lässt sich auch ein PDF speichern.</p>}
-        <p>Private Personen werden weggelassen, durch „Privat“ ersetzt oder mitgedruckt, je nach Auswahl auf der Seite. Das PDF ist nicht verschlüsselt.</p>
+        <p>Private Personen werden weggelassen, durch „Privat“ ersetzt oder mitgedruckt, je nach Auswahl auf der Seite. Ihre Porträts erscheinen nur, wenn sie mitgedruckt werden. Das PDF ist
+          nicht verschlüsselt.</p>
         <p>Der Fächer kommt immer auf ein Blatt. Für sieben Generationen nehmen Sie besser A3. Weggelassene private Personen
           und ihre Ahnen bleiben als leere Felder stehen.</p>
       </Topic>}
