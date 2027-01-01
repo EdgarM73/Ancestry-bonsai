@@ -17,6 +17,7 @@ import { MatchDataPage } from './MatchDataPage'
 import { MatchesPage } from './MatchesPage'
 import { MergePage } from './MergePage'
 import { groupByEvent, ParticipantsContext } from './Participants'
+import { MediaContext } from './media-context'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
 import { PersonSearch } from './PersonSearch'
@@ -63,7 +64,7 @@ import { countHiddenAt, listPlaces, type PlaceChange } from '../../shared/places
 import { relationshipLabels, samePair } from '../../shared/relationship'
 import { applyChanges, defaultSettings } from '../../shared/settings'
 import type {
-  AppSettings, Citation, DeletedPerson, DeletedRecord, MediaLink, MediaRecords, MergeChoices, Participant, Person, PlaceDetails, Relationship,
+  AppSettings, Citation, DeletedPerson, DeletedRecord, MediaLink, MediaPreview, MediaRecords, MergeChoices, Participant, Person, PlaceDetails, Relationship,
   Repository, SavedFilter, SourceRecords, SyncStatus, Task
 } from '../../shared/types'
 
@@ -360,6 +361,16 @@ export function App({ session }: { session?: Session }) {
   const citationsByOwner = useMemo(() => groupByOwner<Citation>(sourceRecords.citations), [sourceRecords])
   const mediaByOwner = useMemo(() => groupByOwner<MediaLink>(mediaRecords.links), [mediaRecords])
   const participantsByEvent = useMemo(() => groupByEvent(participants), [participants])
+  // Neu nach jeder Änderung und auf jeder anderen Seite, damit die Bilder nicht im Speicher bleiben.
+  const readPreview = useMemo(() => {
+    const read = new Map<string, Promise<MediaPreview>>()
+    return (mediaId: string): Promise<MediaPreview> => {
+      const known = read.get(mediaId) ?? window.api.previewMedia(mediaId)
+      read.set(mediaId, known)
+      known.catch(() => read.delete(mediaId))
+      return known
+    }
+  }, [mediaRecords, view])
 
   const filterRecords = useMemo(() => ({
     citations: sourceRecords.citations, links: mediaRecords.links, media: mediaRecords.media, allRelationships: records.relationships
@@ -1147,7 +1158,12 @@ export function App({ session }: { session?: Session }) {
           <ParticipantsContext value={{
             participants, byEvent: participantsByEvent, people, relationships, onOpen: openPerson,
             onChanged: participantsChanged, onError: setStatus
-          }}>{renderPage()}</ParticipantsContext>
+          }}>
+            <MediaContext value={{
+              records: mediaRecords, people, relationships, onOpenPerson: openPerson, onChanged: mediaChanged, onError: setStatus,
+              preview: readPreview
+            }}>{renderPage()}</MediaContext>
+          </ParticipantsContext>
         </PlaceNamesContext>
         {/* Bleibt bestehen, damit eine begonnene Importprüfung beim Seitenwechsel erhalten bleibt. */}
         {isManager && <div hidden={view.page !== 'transfer'}>

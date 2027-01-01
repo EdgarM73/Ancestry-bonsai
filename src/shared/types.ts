@@ -643,6 +643,9 @@ export interface MediaLink {
   region?: MediaRegion
 }
 
+/** Zum Zuordnen; „region: null“ entfernt den Ausschnitt einer vorhandenen Zuordnung. */
+export type LinkInput = Omit<MediaLink, 'id' | 'region'> & { region?: MediaRegion | null }
+
 /** Kleines quadratisches Bild einer Person aus einem Medium; der Ausschnitt in Anteilen, „size“ von der kürzeren Seite. */
 export interface Portrait {
   id: string

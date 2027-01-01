@@ -7,7 +7,7 @@ import { checkPeople } from '../../shared/people-check'
 import { withParents } from '../../shared/place-details'
 import { listPlaces } from '../../shared/places'
 import { defaultSettings } from '../../shared/settings'
-import type { Citation, Task, Media, MediaRecords, MatchPartner, MatchStatus, OpenConflict, Participant, Person, PlaceDetails, ReadAccess, ReadAccessInput, Relationship, Repository, ServerAiStatus, Source, SyncStatus } from '../../shared/types'
+import type { Citation, Task, Media, MediaLink, MediaRecords, MatchPartner, MatchStatus, OpenConflict, Participant, Person, PlaceDetails, ReadAccess, ReadAccessInput, Relationship, Repository, ServerAiStatus, Source, SyncStatus } from '../../shared/types'
 import { AiAccessPanel, ProposalContent, ProposalList, ProposalNotice, setupEntry } from './AiAccess'
 import { App } from './App'
 import { BackupPanel, BackupResult, describeRestored } from './BackupPanel'
@@ -24,6 +24,8 @@ import { DemoHint } from './DemoHint'
 import { MatchDataSummary, MatchEntryView } from './MatchDataPage'
 import { PartnerCard } from './MatchesPage'
 import { MediaList, MediaOfOwner } from './Media'
+import { MediaContext } from './media-context'
+import { MediaViewer } from './MediaViewer'
 import { initialPeopleList, PeoplePage } from './PeoplePage'
 import { SavedFilters } from './SavedFilters'
 import { MergeHits, MergePage } from './MergePage'
@@ -1741,5 +1743,121 @@ describe('Als Aufgabe merken', () => {
 
   it('fehlt beim Ansehen', () => {
     expect(renderToStaticMarkup(<EditingContext value={false}>{shown([])}</EditingContext>)).not.toContain('Als Aufgabe')
+  })
+})
+
+describe('Medien an Belegen und Quellen', () => {
+  const deed: Media = { id: 'u', title: 'Taufurkunde', file: 'urkunde.png' }
+  const links = [
+    { id: 'l1', mediaId: 'u', personId: 'a', citationId: 'z' },
+    { id: 'l2', mediaId: 'u', sourceId: 's' }
+  ]
+  const around = (page: ReactNode, editing = true): string => renderToStaticMarkup(
+    <EditingContext value={editing}>
+      <MediaContext value={{
+        records: { media: [deed], links }, people: [], relationships: [], onOpenPerson: none, onChanged: later, onError: none
+      }}>{page}</MediaContext>
+    </EditingContext>
+  )
+  const cited = <Citations owner={{ personId: 'a' }} citations={citations} sources={[{ id: 's', title: 'Kirchenbuch' }]} details={[]}
+    onChanged={later} onError={none} />
+  const listed = sourceList([{ id: 's', title: 'Kirchenbuch' }], [])
+
+  it('zeigen das Bild an seiner Stelle, mit Hinzufügen und Entfernen', () => {
+    for (const page of [cited, listed]) {
+      const markup = around(page)
+      expect(markup).toContain('aria-label="Taufurkunde vergrößern"')
+      expect(markup).toContain('aria-label="Kirchenbuch: Medium hinzufügen"')
+      expect(markup).toContain('aria-label="Taufurkunde bei Kirchenbuch entfernen"')
+    }
+  })
+
+  it('zeigen beim Ansehen nur das Bild', () => {
+    for (const page of [cited, listed]) {
+      const markup = around(page, false)
+      expect(markup).toContain('aria-label="Taufurkunde vergrößern"')
+      expect(markup).not.toMatch(/Medium hinzufügen|entfernen/)
+    }
+  })
+})
+
+describe('Medien an Ereignissen', () => {
+  const deed: Media = { id: 'u', title: 'Urkunde', file: 'urkunde.png' }
+  const eva = named('Eva', 'Muster', { events: [{ id: 'wohnt', type: 'RESI', place: 'Ulm' }] })
+  const rosa = named('Rosa', 'Muster')
+  const marriage: Relationship = { id: 'ehe', type: 'partner', fromPersonId: eva.id, toPersonId: rosa.id, status: 'active' }
+  const at = (id: string, more: Partial<MediaLink>): MediaLink => ({ id, mediaId: 'u', ...more })
+  const page = (links: MediaLink[], editing = true): string => renderToStaticMarkup(
+    <EditingContext value={editing}>
+      <ParticipantsContext value={{
+        participants: [], byEvent: groupByEvent([]), people: [eva, rosa], relationships: [marriage],
+        onOpen: none, onChanged: later, onError: none
+      }}>
+        <MediaContext value={{ records: { media: [deed], links }, people: [], relationships: [], onOpenPerson: none, onChanged: later, onError: none }}>
+          <PersonPage {...(personPage(eva) as { props: ComponentProps<typeof PersonPage> }).props}
+            people={[eva, rosa]} relationships={[marriage]}>{() => null}</PersonPage>
+        </MediaContext>
+      </ParticipantsContext>
+    </EditingContext>
+  )
+
+  it('stehen an Geburt, Tod, weiterem Ereignis und Heirat, auch wenn es sonst keine Angabe gibt', () => {
+    const markup = page([
+      at('1', { personId: eva.id, fact: 'birth' }), at('2', { personId: eva.id, fact: 'death' }),
+      at('3', { personId: eva.id, fact: 'event', detailId: 'wohnt' }), at('4', { relationshipId: 'ehe', fact: 'marriage' })
+    ])
+    expect(markup.match(/aria-label="Urkunde vergrößern"/g)).toHaveLength(4)
+    for (const label of ['Geburt', 'Tod', 'Wohnort', 'Heirat']) {
+      expect(markup).toContain(`aria-label="Urkunde bei ${label} entfernen"`)
+    }
+  })
+
+  it('lassen sich auch an einem Ereignis ohne Beteiligte hinzufügen', () => {
+    expect(page([])).toContain('aria-label="Wohnort: Medium hinzufügen"')
+  })
+
+  it('erscheinen beim Ansehen ohne Knöpfe und ohne leere Zeilen', () => {
+    const markup = page([at('4', { relationshipId: 'ehe', fact: 'marriage' })], false)
+    expect(markup).toContain('aria-label="Urkunde vergrößern"')
+    expect(markup).toContain('Heirat')
+    expect(markup).not.toMatch(/Medium hinzufügen|entfernen|Tod|Scheidung/)
+  })
+})
+
+describe('Großes Bild', () => {
+  const photo: Media = { id: 'f', title: 'Gruppenfoto', file: 'foto.png', notes: attack }
+  const eva = named('Eva', 'Muster')
+  const odd = named(attack, 'Muster', { id: 'x' })
+  const region = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 }
+  const links: MediaLink[] = [
+    { id: '1', mediaId: 'f', personId: eva.id, region },
+    { id: '2', mediaId: 'f', personId: odd.id, region },
+    { id: '3', mediaId: 'f', personId: 'verborgen', region }
+  ]
+  const view = (more: Partial<ComponentProps<typeof MediaViewer>> = {}, editing = true): string => renderToStaticMarkup(
+    <EditingContext value={editing}>
+      <MediaContext value={{
+        records: { media: [photo], links }, people: [eva, odd], relationships: [], onOpenPerson: none,
+        onChanged: later, onError: none
+      }}><MediaViewer media={photo} url="data:image/png;base64,x" onClose={none} {...more} /></MediaContext>
+    </EditingContext>
+  )
+
+  it('zeigt die Markierten am Bild und als Liste; Ausgeblendete fehlen', () => {
+    const markup = view()
+    expect(markup).toContain('left:10%;top:20%;width:30%;height:40%')
+    expect(markup.match(/>Eva Muster<\/button>/g)).toHaveLength(2)
+    expect(markup.match(/class="mark-box"/g)).toHaveLength(2)
+    expect(markup).toContain('Person markieren')
+    expect(markup).toContain('aria-label="Markierung von Eva Muster entfernen"')
+    expect(markup).toContain('aria-label="Eva Muster vom Bild entfernen"')
+    expect(markup).not.toContain('<img src=x')
+  })
+
+  it('bietet beim Ansehen und ohne Bild nichts zum Ändern an', () => {
+    expect(view({}, false)).not.toMatch(/Person markieren|entfernen/)
+    const missing = view({ url: undefined, problem: 'Für diese Datei gibt es keine Vorschau.' })
+    expect(missing).toContain('keine Vorschau')
+    expect(missing).not.toMatch(/Person markieren|<img/)
   })
 })

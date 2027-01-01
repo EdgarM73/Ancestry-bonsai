@@ -6,7 +6,7 @@ import { parseSources } from '../shared/gedcom-sources'
 import type { PlaceChange } from '../shared/places'
 import { normalizeSettings, parseSettings } from '../shared/settings'
 import type {
-  AppSettings, Citation, DeletedRecord, GedcomExportOptions, GedcomImportPreview, GedcomImportReport, Media, MediaLink, NewPortrait,
+  AppSettings, Citation, DeletedRecord, GedcomExportOptions, GedcomImportPreview, GedcomImportReport, LinkInput, Media, NewPortrait,
   Participant, PlaceDetails, Repository, Task,
   MergeChoices, Person, Relationship, Source
 } from '../shared/types'
@@ -71,7 +71,7 @@ export function databaseRequests(
     'media:list': () => listMedia(database()),
     'media:save': (media: Media) => saveMedia(database(), media),
     'media:delete': (mediaId: string) => deleteMedia(database(), mediaId),
-    'media:link': (link: Omit<MediaLink, 'id'>) => linkMedia(database(), link),
+    'media:link': (link: LinkInput) => linkMedia(database(), link),
     'media:unlink': (linkId: string) => unlinkMedia(database(), linkId),
     'tasks:list': () => listTasks(database()),
     'tasks:save': (task: Task) => saveTask(database(), task),

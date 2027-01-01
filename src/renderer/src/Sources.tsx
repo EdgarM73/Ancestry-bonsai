@@ -8,6 +8,7 @@ import { FormActions, TextField, useSave } from './forms'
 import type { OnChanged } from './forms'
 import { NotesField } from './Notes'
 import { matchesQuery, Pager, SearchField } from './Paging'
+import { MediaAt } from './MediaAt'
 import { useEditing } from './permissions'
 import { repositoryLabel } from './Repositories'
 
@@ -124,6 +125,8 @@ export function Citations({ owner, citations = [], sources, details, onChanged, 
                   citation.text, citation.notes
                 ].filter(Boolean).join('\n')}
               </p>
+              <MediaAt target={{ ...owner, citationId: citation.id }}
+                label={sources.find((source) => source.id === citation.sourceId)?.title ?? 'Beleg'} />
               {mayEdit && <>
                 <button type="button" className="link-button" onClick={() => setEditing(citation)}>Beleg bearbeiten</button>
                 <button type="button" className="link-button" onClick={() => remove(citation)}>Beleg entfernen</button>
@@ -298,6 +301,7 @@ export function SourceList(
                           <p>{[source.text, source.notes].filter(Boolean).join('\n\n')}</p>
                         </details>
                       )}
+                      <MediaAt target={{ sourceId: source.id }} label={source.title} />
                     </div>
                     {mayEdit && <div className="person-actions">
                       <button type="button" onClick={() => setEditingId(source.id)}>Bearbeiten</button>

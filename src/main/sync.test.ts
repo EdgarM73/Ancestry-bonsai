@@ -12,6 +12,7 @@ import {
 import { currentSchemaVersion } from './schema'
 import { deleteSource, listSourceRecords, saveCitation, saveSource } from './source-db'
 import { exportPackages, listConflicts, mergePackages, resolveDeletion, resolveValue, startSync } from './sync-db'
+import { describeConflicts } from './sync-conflicts'
 import { allPackages, exchange, expectValid, openDevices, openNewcomer, snapshot, type Device } from './sync-test-devices'
 
 let devices: Device[]
@@ -431,5 +432,35 @@ describe('Einrichten', () => {
     createPerson(device, { id: 'x', firstName: 'X', lastName: 'Test' })
     expect(() => startSync(device, 'baum')).toThrow('bereits ein Stammbaum')
     device.close()
+  })
+})
+
+describe('Ausschnitte auf Bildern', () => {
+  const region = { x: 0.1, y: 0.1, width: 0.2, height: 0.2 }
+  const marked = () => {
+    const { id: mediaId } = saveMedia(first, { id: '', title: 'Bild', file: 'a.jpg' })
+    linkMedia(first, { mediaId, personId: 'a' })
+    sync()
+    return mediaId
+  }
+
+  it('überträgt Setzen und Entfernen an einer schon abgeglichenen Zuordnung', () => {
+    const mediaId = marked()
+    linkMedia(first, { mediaId, personId: 'a', region })
+    expect(sync()).toEqual([])
+    expect(listMedia(second).links).toMatchObject([{ region }])
+    linkMedia(second, { mediaId, personId: 'a', region: null })
+    expect(sync()).toEqual([])
+    expect(listMedia(first).links[0]).not.toHaveProperty('region')
+  })
+
+  it('fragt nach, wenn zwei Geräte verschieden markieren, und behält ein Rechteck', () => {
+    const mediaId = marked()
+    linkMedia(first, { mediaId, personId: 'a', region })
+    linkMedia(second, { mediaId, personId: 'a', region: { ...region, x: 0.5 } })
+    const conflicts = sync()
+    expect(describeConflicts(first, conflicts, String)).toMatchObject([{ group: 'region', title: 'Bildausschnitt: Bild' }])
+    expect(listMedia(first).links).toHaveLength(1)
+    expect(listMedia(first).links[0].region).toBeDefined()
   })
 })

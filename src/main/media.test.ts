@@ -171,7 +171,9 @@ describe('Medien und Rufnamen', () => {
     unlinkMedia(database, link.id)
     expect(() => unlinkMedia(database, link.id)).toThrow('nicht gefunden')
     expect(listMedia(database)).toMatchObject({ media: [{ title: 'Neu' }], links: [] })
-    linkMedia(database, { mediaId: media.id, personId: person.id })
+    const region = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 }
+    const again = linkMedia(database, { mediaId: media.id, personId: person.id, region })
+    expect(listMedia(database).links).toEqual([{ id: again.id, mediaId: media.id, personId: person.id, region }])
     deleteMedia(database, media.id)
     expect(listMedia(database)).toEqual({ media: [], links: [] })
 
@@ -211,5 +213,35 @@ describe('Medien und Rufnamen', () => {
     }
     expect(mediaCandidates('../geheim.jpg', folder)).toEqual([join(folder, 'geheim.jpg')])
     expect(mediaCandidates('..', folder)).toEqual([])
+  })
+})
+
+describe('Ausschnitt einer Zuordnung', () => {
+  it('lässt sich an der vorhandenen Zuordnung setzen, ändern und entfernen', () => {
+    const database = openDatabase(':memory:')
+    const { id: personId } = createPerson(database, { id: '', firstName: 'Eva', lastName: '' })
+    const { id: mediaId } = saveMedia(database, { id: '', title: 'Foto', file: 'a.jpg' })
+    const { id } = linkMedia(database, { mediaId, personId })
+    const region = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 }
+
+    expect(linkMedia(database, { mediaId, personId, region })).toMatchObject({ id, region })
+    expect(listMedia(database).links).toMatchObject([{ id, region }])
+    linkMedia(database, { mediaId, personId, region: { ...region, x: 0.5 } })
+    expect(listMedia(database).links).toMatchObject([{ id, region: { x: 0.5 } }])
+    expect(() => linkMedia(database, { mediaId, personId, region: { ...region, width: 0 } })).toThrow('Ausschnitt')
+    expect(() => linkMedia(database, { mediaId, personId })).toThrow('bereits')
+    linkMedia(database, { mediaId, personId, region: null })
+    expect(listMedia(database).links).toEqual([{ id, mediaId, personId }])
+    database.close()
+  })
+
+  it('legt ohne vorhandene Zuordnung auch mit leerem Ausschnitt eine an', () => {
+    const database = openDatabase(':memory:')
+    const { id: personId } = createPerson(database, { id: '', firstName: 'Eva', lastName: '' })
+    const { id: mediaId } = saveMedia(database, { id: '', title: 'Foto', file: 'a.jpg' })
+    const link = linkMedia(database, { mediaId, personId, region: null })
+    expect(link).not.toHaveProperty('region')
+    expect(listMedia(database).links).toEqual([{ id: link.id, mediaId, personId }])
+    database.close()
   })
 })

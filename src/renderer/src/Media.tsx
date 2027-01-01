@@ -11,6 +11,8 @@ import { matchesQuery, Pager, SearchField } from './Paging'
 import { OfflinePicturesPanel } from './OfflinePicturesPanel'
 import { inAndroidApp, place } from './runtime'
 import { useEditing } from './permissions'
+import { MediaViewer } from './MediaViewer'
+import type { LinkTarget } from '../../shared/media-links'
 
 /** Auf dem Server legt dessen Betreiber den Medienordner fest; allein im Browser gibt es keinen. */
 const canChooseFiles = place === 'desktop'
@@ -20,13 +22,13 @@ type Owner = { personId: string } | { relationshipId: string }
 interface MediaFormProps {
   media: Media
   /** Ordnet das Medium beim Speichern zu; dann lässt sich auch ein vorhandenes auswählen. */
-  owner?: Owner
+  target?: LinkTarget
   available?: Media[]
   onChanged: OnChanged
   onClose: () => void
 }
 
-function MediaForm({ media, owner, available = [], onChanged, onClose }: MediaFormProps) {
+export function MediaForm({ media, target, available = [], onChanged, onClose }: MediaFormProps) {
   const [draft, setDraft] = useState(media)
   const [existingId, setExistingId] = useState('')
   const [photo, setPhoto] = useState<Uint8Array | null>(null)
@@ -39,7 +41,7 @@ function MediaForm({ media, owner, available = [], onChanged, onClose }: MediaFo
     if (photo) form.current?.scrollIntoView({ block: 'start' })
   }, [photo])
   const change = (changes: Partial<Media>): void => setDraft({ ...draft, ...changes })
-  const title = owner ? 'Medium hinzufügen' : media.id ? 'Medium bearbeiten' : 'Medium anlegen'
+  const title = target ? 'Medium hinzufügen' : media.id ? 'Medium bearbeiten' : 'Medium anlegen'
 
   const chooseFile = (): Promise<void> => run(async () => {
     const file = await window.api.selectMediaFile()
@@ -58,14 +60,14 @@ function MediaForm({ media, owner, available = [], onChanged, onClose }: MediaFo
     if (!mediaId) {
       const saved = await (photo ? window.api.addPhoto(draft, photo) : window.api.saveMedia(draft))
       mediaId = saved.id
-      if (owner || photo) {
+      if (target || photo) {
         // Schlägt ein weiterer Schritt fehl, legt ein zweiter Versuch das Medium nicht noch einmal an.
         setDraft(saved)
         setPhoto(null)
       }
     }
-    if (owner) await window.api.linkMedia({ mediaId, ...owner })
-    await onChanged(owner ? 'Medium hinzugefügt' : media.id ? 'Medium geändert' : 'Medium angelegt')
+    if (target) await window.api.linkMedia({ mediaId, ...target })
+    await onChanged(target ? 'Medium hinzugefügt' : media.id ? 'Medium geändert' : 'Medium angelegt')
     onClose()
   })
 
@@ -126,16 +128,31 @@ function PhotoPreview({ photo }: { photo: Uint8Array }) {
 interface PreviewProps {
   media: Media
   folder: string | undefined
+  /** Kleines Bild neben einer Angabe; gelesen wird es erst, wenn es sichtbar ist. */
+  small?: boolean
+  load?: (mediaId: string) => Promise<MediaPreview>
 }
 
-function Preview({ media, folder }: PreviewProps) {
+export function Preview({ media, folder, small, load }: PreviewProps) {
   const [preview, setPreview] = useState<MediaPreview | null>(null)
-  const [large, setLarge] = useState(false)
+  const [open, setOpen] = useState(false)
+  const thumb = useRef<HTMLButtonElement>(null)
+  const [visible, setVisible] = useState(!small || typeof IntersectionObserver === 'undefined')
 
   useEffect(() => {
+    if (visible || !thumb.current) return
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) setVisible(true)
+    })
+    observer.observe(thumb.current)
+    return () => observer.disconnect()
+  }, [visible])
+
+  useEffect(() => {
+    if (!visible) return
     let current = true
     setPreview(null)
-    window.api.previewMedia(media.id)
+    ;(load ?? window.api.previewMedia)(media.id)
       .catch((error): MediaPreview => ({ problem: errorMessage(error) }))
       .then((result) => {
         if (current) setPreview(result)
@@ -143,16 +160,37 @@ function Preview({ media, folder }: PreviewProps) {
     return () => {
       current = false
     }
-  }, [media.id, media.file, folder])
+  }, [media.id, media.file, folder, visible])
 
+  const url = preview && 'url' in preview ? preview.url : undefined
+  const problem = preview && 'problem' in preview ? preview.problem : undefined
+  const viewer = open && (
+    <MediaViewer media={media} url={url} problem={problem} onClose={() => setOpen(false)} />
+  )
+  if (small) {
+    return (
+      <>
+        <button ref={thumb} type="button" className="media-thumb" aria-label={`${media.title} vergrößern`}
+          onClick={() => {
+            setVisible(true)
+            setOpen(true)
+          }}>
+          {url ? <img src={url} alt="" /> : media.title}
+        </button>
+        {viewer}
+      </>
+    )
+  }
   if (!preview) return <p className="hint">Vorschau wird geladen …</p>
-  if ('problem' in preview) return <p className="hint">{preview.problem} ({media.file})</p>
+  if (problem) return <p className="hint">{problem} ({media.file})</p>
   return (
-    <button type="button" className="media-preview" aria-expanded={large}
-      aria-label={`${media.title} ${large ? 'verkleinern' : 'vergrößern'}`} onClick={() => setLarge(!large)}>
-      <img className={large ? 'large' : undefined} src={preview.url} alt={media.title}
-        onError={() => setPreview({ problem: 'Die Datei lässt sich nicht darstellen.' })} />
-    </button>
+    <>
+      <button type="button" className="media-preview" aria-label={`${media.title} vergrößern`} onClick={() => setOpen(true)}>
+        <img src={url} alt={media.title}
+          onError={() => setPreview({ problem: 'Die Datei lässt sich nicht darstellen.' })} />
+      </button>
+      {viewer}
+    </>
   )
 }
 
@@ -196,7 +234,7 @@ export function MediaOfOwner(
         <details className="notes" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
           <summary>Medien ({linked.length})</summary>
           {open && linked.map(({ link, media }) => (
-            <div key={link.id} className="media-entry">
+            <div key={media.id} className="media-entry">
               {editingId === media.id ? (
                 <MediaForm media={media} onChanged={onChanged} onClose={() => setEditingId(null)} />
               ) : (
@@ -215,7 +253,7 @@ export function MediaOfOwner(
         </details>
       )}
       {adding ? (
-        <MediaForm media={{ id: '', title: '', file: '' }} owner={owner}
+        <MediaForm media={{ id: '', title: '', file: '' }} target={owner}
           available={records.media.filter((entry) => !linkedIds.has(entry.id))}
           onChanged={onChanged} onClose={() => setAdding(false)} />
       ) : mayEdit && (

@@ -529,6 +529,41 @@ Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
 
 **Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
 
+### Pakete 2.12.0
+
+Gebaut am 01.01.2027 aus `892c48a` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten in Wegwerf-Ordnern. Die Tests bestanden: 1904 unter Windows (einer entfällt), 1889 unter Linux (vier entfallen) und 921 für die Android-App (vier entfallen). Unter Linux fehlen zusätzlich zwölf Tests, die Beispieldateien außerhalb des Projekts lesen. Die Datenbank bleibt bei Schema 12.
+
+| Prüfung | Windows | Linux |
+|---|---|---|
+| Bestand aus 2.11.0 öffnen | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Medium an Taufe, Beleg und Quelle anlegen | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Am Bild der Quelle eine Person mit der Maus markieren, neu starten | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Danach 2.11.0 mit denselben Daten starten: öffnet den Bestand, Markierung und Bild an der Quelle bleiben | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Dort das Bild der Taufe bei der Person entfernen: es fehlt auch an der Taufe, wie in den Versionshinweisen beschrieben | bestätigt | bestätigt |
+| KI-Zugang mit und ohne Erlaubnis zum direkten Ändern, neu starten | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Abgleich mit einem Server auf demselben Rechner über die Webadresse, Änderungen in beide Richtungen; Bilder an Quelle und Beleg sind beim Server zugeordnet (ohne Bilddateien) | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Lebenslauf, Ahnenliste, Statistik, Filter, Ort umbenennen und rückgängig machen, Fächer | bestanden, entpackt | bestanden, `.deb` |
+| Aufgaben anlegen, abhaken, löschen, **Rückgängig**, **Als Aufgabe merken**, neu starten; danach 2.11.0 und wieder 2.12.0 | bestanden, entpackt | bestanden, `.deb` |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt, `.deb` und AppImage |
+
+Unter Windows liefen die Testfenster mit erzwungenem Zeichnen. Liegt ein Fenster im Hintergrund, zeichnet Windows es sonst nicht, und die kleinen Bilder, die erst beim Erscheinen geladen werden, bleiben bis dahin leer.
+
+**Nicht geprüft:** Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt es Datei für Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert. Die signierte Android-App wurde nur untersucht, nicht gestartet: Version 2.12.0 (21200), dasselbe Zertifikat wie 2.11.0, **Person markieren** ist enthalten. Bildersicherung und GEDCOM-Export wurden mit den Paketen nicht wiederholt. Das Entfernen in 2.11.0 wurde nur mit dem Bild am Ereignis versucht, nicht am Beleg.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.12.0.exe` | `205440a03522e2006fc2997203732d1fcfb19a124760f19b4a036779668d3f61` |
+| `Ancestry Bonsai Setup 2.12.0.exe` | `cb8e28b5e62707275c3cd397c1bad23ae3b9bcd26df57e608c4c23074a72642f` |
+| `ancestry-bonsai_2.12.0_amd64.deb` | `1cac472882bc8bd95659902886e0b37b12f0218a741fc975b8d55257e859a622` |
+| `Ancestry Bonsai-2.12.0.AppImage` | `015731c106043073823377f32f6706fa579950391aff7ec1cd0c270508cb4d5b` |
+| `Ancestry Bonsai-2.12.0.apk` | `f181ae81d4b60a8b9cc92a298d34e7c744321c4e618415a7a747ac67a766652c` |
+
+**Medien und Markieren auf dem Pixel 7a,** 01.01.2027, Testausgabe 2.12.0 neben der installierten App, erfundene Daten, Abgleich ohne erreichbaren Server:
+
+- Über die Knöpfe an Taufe, Beleg und Quelle ließ sich je ein Bild anlegen. Nach einem Neustart der App waren alle da.
+- Beim Bild der Quelle ließ sich ein Rechteck aufziehen und durch erneutes Ziehen ersetzen, ohne dass die Seite dabei rollte oder zoomte. Die App empfing Berührungen, keine Mausereignisse. Nach dem Speichern und einem Neustart stand dasselbe Rechteck mit dem Namen da.
+- **Grenzen:** Gezogen hat die Eingabe des Rechners über `adb`, nicht ein Finger. Statt Kamera und Galerie lieferte ein Ersatz in der Testausgabe das erfundene Bild; die Auswahl selbst wurde nicht geprüft. Markiert wurde nur am Bild der Quelle.
+
 ### Pakete 2.11.0
 
 Gebaut am 01.01.2027 aus `4273477` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten in Wegwerf-Ordnern. Die Tests bestanden: 1886 unter Windows (einer entfällt), 1871 unter Linux (vier entfallen) und 916 für die Android-App (vier entfallen). Unter Linux fehlen zusätzlich zwölf Tests, die Beispieldateien außerhalb des Projekts lesen. Die Datenbank bleibt bei Schema 12.
@@ -558,6 +593,18 @@ Gebaut am 01.01.2027 aus `4273477` unter Windows und Ubuntu (WSL), geprüft nur 
 - Im Hinweis auf neue Änderungen stehen **Übernehmen** und **Später** unter dem Text und ganz im Kasten, auch mit einem langen, erfundenen Servernamen, der dafür nur in der Anzeige eingesetzt wurde. Nach dem Tippen auf **Übernehmen** war die neue Person da.
 - Das Suchfeld der Seite **Personen** ist ohne Filter etwa 287 und mit einem gesetzten Filter 207 Pixel breit, auch bei zugeklapptem Filter. Nichts lässt sich seitlich verschieben.
 - **Nicht geprüft:** andere Hinweise mit Knöpfen, andere Schriftgrößen.
+
+**Veröffentlicht am 01.01.2027:** Die fünf Dateien lassen sich ohne Anmeldung abrufen und haben dieselben Prüfsummen. Vor dem Veröffentlichen ergab die Suche im neuen Quelltext keine Namen aus dem echten Stammbaum und keine Zugangsdaten.
+
+**Server des Auftraggebers auf 2.11.0,** 01.01.2027, 13:24 Uhr: Vorher gesichert (Datenbanken, übrige Dateien, Bilder, bisheriges Image). Danach sind alle Tabellen beider Datenbanken gleich wie vorher, sie sind unbeschädigt und die Datenbank steht weiter auf Schema 12. Die 31 Bilddateien sind gleich, der Container ist gesund und meldet keine Fehler. Die Lese-API antwortet im Heimnetz ohne Schlüssel mit 401 und öffentlich mit 404. Angemeldet wurde dort nicht.
+
+**Demos auf 2.11.0,** 01.01.2027: Die Demo beim Auftraggeber und die bei Render, dort vom Auftraggeber neu ausgerollt, zeigen 257 Personen und die Seite **Aufgaben**; eine Aufgabe ließ sich anlegen, bei Render auch abhaken. Löschen wurde nicht geprüft, weil der eingebaute Browser die Rückfrage verneint.
+
+**Android-App 2.11.0 auf dem Pixel 7a,** 01.01.2027, 15:19 Uhr: Die signierte Ausgabe ließ sich über 2.10.0 installieren und startet. Vorher nachgesehen: Das Handy hatte nichts Unübertragenes, und die Sicherung des Servers von 13:22 Uhr entsprach dessen Stand. Danach nur gelesen: Version 2.11.0 (21100), 233 Personen im Stammbaum, der Abgleich erreicht den Server und bietet einen geänderten Eintrag an, die Seite **Aufgaben** ist da. Sie ist noch leer, weil die auf dem Server angelegte Aufgabe nicht übernommen wurde.
+
+- **Nicht geprüft:** das Übernehmen, Eintragen, die Aufgaben mit echtem Inhalt.
+
+**Windows-PC und Übernehmen auf dem Pixel, vom Auftraggeber gemeldet am 01.01.2027:** Der Windows-PC ist auf 2.11.0 umgestellt, die offene Änderung ist auf dem Pixel übernommen, Abgleich und Aufgaben sehen auf beiden gut aus. Nicht selbst nachgesehen. Damit ist die Verteilung von 2.11.0 abgeschlossen: Server, beide Demos, Pixel und Windows-PC.
 
 ### Pakete 2.10.0
 
@@ -1817,6 +1864,7 @@ Beim ersten Einrichten blieb die App bei **Bitte warten …**, während Android 
 - Bilder sichern: unter macOS; vom USB-Stick auf einem anderen Computer zurückholen
 - „Bestand prüfen“ und ähnliche Namen: mit einem Vorleseprogramm
 - Beteiligte: nur mit der Tastatur, Vorleseprogramm, Ausdruck, Firefox, Safari
+- Medien an Belegen: Finger, fertiges Desktop-Paket, Pixel 7a, Vorleseprogramm, Abgleich zwischen echten Geräten, Firefox, Safari
 - Archive: Vorleseprogramm, Firefox, Safari
 - Schema 12: Installationsdatei für Windows ausführen, auch über einer vorhandenen Version
 - Ortsangaben: Abgleich zwischen echten Geräten, Vorleseprogramm, Firefox, Safari
@@ -1847,3 +1895,56 @@ Der Auftraggeber hat am 23.12.2026 mitgeteilt, dass alles getestet ist, und die 
 | Aufgaben mit mindestens fünf technisch wenig versierten Personen (Requirement.md, Abschnitt 11) | Auftraggeber |
 | Bedienung mit einem Vorleseprogramm | offen |
 | Setup der Version 1.0.0 unter Windows ausführen und mit 2.0.0 aktualisieren | Auftraggeber |
+
+## Medien an Belegen und Ereignissen
+
+Stand 01.01.2027, auf `main`, in keiner Version. Grundlage: [Plan-Medienbelege.md](Plan-Medienbelege.md). Entwickelt und geprüft unter Windows mit erfundenen Daten.
+
+**Automatische Tests:** 1892 bestanden, einer entfällt; Fassung für die Android-App 909 bestanden, vier entfallen. Beide Typprüfungen sowie der Bau von Desktop und Server gelingen.
+
+**Im Browser** gegen einen lokalen Wegwerf-Server mit selbst erzeugten Bildern. Personenseite, Quellen und Rechteck bei 375, 900 und 1280 Pixeln, **Ansehen** bei 375 und in der Breite des Fensters:
+
+| Geprüft | Ergebnis |
+|---|---|
+| Kleine Bilder an Beleg, Quelle, Taufe und Heirat; PDF als Knopf mit Titel | bestanden |
+| Markieren mit der Maus und mit der Tastatur | gespeichert, Fokus zurück auf **Person markieren** |
+| Rechteck mit simuliertem Finger (künstliche Zeigerereignisse) | gezogen und gespeichert |
+| **Abbrechen** beim Markieren | Fokus auf **Person markieren**, die große Ansicht bleibt |
+| **Person vom Bild entfernen** | Rechteck und Name weg; die Rückfrage war im Skript bestätigt |
+| Schließen mit Escape | Fokus zurück auf dem kleinen Bild |
+| Rechteck auf einem Hochformat bei 375, 900 und 1280 Pixeln | dieselben Anteile, kein seitliches Rollen |
+| Vorhandenes Bild an die Taufe hängen, am Beleg entfernen | Zuordnung an der Taufe und bei der Person bleibt |
+| **Markierung entfernen** | Rechteck weg; die Rückfrage war dafür im Skript bestätigt |
+| **Ansehen** | Namen und Bilder, keine Knöpfe; das Bild der privaten Person und das nur an der Quelle fehlen |
+| Neues Medium an einer Quelle anlegen (Datei im Medienordner) | steht an der Quelle, Fokus zurück auf **Medium hinzufügen**; **Ansehen** sieht es nicht |
+| Darauf eine Person markieren | Hinweis auf **Ansehen** steht vor dem Speichern; danach sieht **Ansehen** das Bild |
+
+Private Personen über Quelle und Ereignis prüft ein automatischer Test gegen den Server.
+
+**Export, Sicherung, unterwegs** (automatische Tests): ein Bild, das nur an Quelle oder Beleg hängt, steht in der Liste für Handy und Bildersicherung und in beiden GEDCOM-Fassungen.
+
+**Nicht geprüft:** ein echter Finger, Vorleseprogramm, Firefox, Safari, Android-App, Abgleich zwischen echten Geräten. Die Desktop-App steht darunter.
+
+**In der Desktop-App** unter Windows mit dem Stand `e4fdfe9`: das gebaute Programm in Electron 45.8.2 mit eigenem Wegwerf-Ordner, nicht als fertiges Paket, mit erfundenen Personen und selbst erzeugten Bildern. Dateidialoge bekamen feste Antworten, gesteuert wurde über die Fernsteuerung.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Neues Medium an Taufe, Beleg und Quelle, Datei über **Datei auswählen** | steht an der Stelle, Fokus zurück auf **Medium hinzufügen** |
+| Person auf dem Bild an der Quelle mit der Maus markieren | Rechteck und Name stehen; Hinweis auf **Ansehen** vor dem Speichern |
+| Sicherung mit **Bilder und Dokumente mitsichern** | alle drei Dateien im Bilderordner, Prüfsummen gleich |
+| Alle Zuordnungen lösen, Sicherung wiederherstellen | alle vier Zuordnungen samt Ausschnitt wie vorher |
+| GEDCOM-Export 7.0 und 5.5.1 | alle drei Dateien an Taufe, Beleg und Quelle; der Ausschnitt wird vorher als Verlust genannt und fehlt in der Datei |
+
+**Nicht geprüft in der Desktop-App:** das fertige Paket, die echten Dateidialoge, Markieren mit Tastatur oder Finger.
+
+**Auf dem eigenen Server** am 01.01.2027 mit dem Stand `c19848d` eingespielt, ohne neue Version.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Vorher gesichert: beide Datenbanken, übrige Dateien, Bilder und das bisherige Programm | Kopien stimmen mit den Prüfsummen überein |
+| Bestand und Konten vorher und nachher | alle Tabellen gleich, Schema 12, Datenbankprüfung ohne Befund |
+| Bilder vorher und nachher | gleich |
+| Start nach dem Einspielen | gesund, keine Fehler im Protokoll |
+| Ausgelieferte Oberfläche, ohne Anmeldung gelesen | enthält **Medium hinzufügen**, **Person markieren** und **vom Bild entfernen** |
+
+**Nach der Anmeldung** hat der Auftraggeber am 01.01.2027 angesehen: **Medium hinzufügen** erscheint bei Quellen und Ereignissen. Nicht geprüft auf dem Server: ein Bild dort zuordnen und eine Person markieren.

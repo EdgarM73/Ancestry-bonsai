@@ -125,6 +125,11 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
           <p>Unter „Entfernte Personen“ lassen sich beide auch später „Wieder trennen“.</p>
         </Topic>
       )}
+      {editing && <Topic title="Bilder und Urkunden">
+        <p>„Medium hinzufügen“ steht bei Personen und Partnerschaften, bei Belegen, Quellen und an jedem Ereignis. Ein Klick
+          auf ein Bild öffnet es groß. Mit „Person markieren“ ziehen Sie dort ein Rechteck um eine Person; mit der Tastatur
+          verschieben die Pfeiltasten das Rechteck, mit Umschalt ändern sie seine Größe.</p>
+      </Topic>}
       {editing && <Topic title="Den Bestand prüfen">
         <p>„Bestand prüfen“ über der Personenliste sucht im ganzen Stammbaum nach Angaben, die nicht stimmen können oder fehlen,
           und nach Personen, die noch leben könnten und nicht als privat gekennzeichnet sind. Das Prüfen selbst ändert

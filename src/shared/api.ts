@@ -3,7 +3,7 @@ import type { Paper } from './print-layout'
 import type {
   AiAccessChange, AiAccessStatus, AppSettings, BackupReport, Citation, ConflictDecision, DataFolderChange, DeletedPerson, DeletedRecord,
   GedcomExportCheck, GedcomExportOptions, GedcomExportReport, PrintKind, GedcomImportPreview, GedcomImportReport, MatchData, MatchDataEntry, MatchPartner, MatchPreview,
-  MatchStatus, Media, MediaLink, MediaPreview, MediaRecords, MergeChoices, MergeResult, OfflinePictures, OpenConflicts, Person, Relationship, RestoreReport, Source, NewPortrait,
+  MatchStatus, Media, LinkInput, MediaLink, MediaPreview, MediaRecords, MergeChoices, MergeResult, OfflinePictures, OpenConflicts, Person, Relationship, RestoreReport, Source, NewPortrait,
   Participant, PlaceDetails, Portrait, Repository, Task, SourceRecords,
   StorageInfo, StoredPicture, SyncSelection, SyncSetupResult, SyncStatus
 } from './types'
@@ -48,7 +48,7 @@ export function createApi(invoke: Invoke) {
     listMedia: (): Promise<MediaRecords> => invoke('media:list'),
     saveMedia: (media: Media): Promise<Media> => invoke('media:save', media),
     deleteMedia: (mediaId: string): Promise<void> => invoke('media:delete', mediaId),
-    linkMedia: (link: Omit<MediaLink, 'id'>): Promise<MediaLink> => invoke('media:link', link),
+    linkMedia: (link: LinkInput): Promise<MediaLink> => invoke('media:link', link),
     unlinkMedia: (linkId: string): Promise<void> => invoke('media:unlink', linkId),
     previewMedia: (mediaId: string): Promise<MediaPreview> => invoke('media:preview', mediaId),
     /** Nur in der Android-App: Bilder vom Server für unterwegs. */

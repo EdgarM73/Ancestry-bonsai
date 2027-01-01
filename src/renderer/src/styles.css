@@ -709,19 +709,11 @@ dd {
   cursor: zoom-in;
 }
 
-.media-preview[aria-expanded='true'] {
-  cursor: zoom-out;
-}
-
 .media-preview img {
   display: block;
   max-width: 100%;
   max-height: 180px;
   border-radius: 4px;
-}
-
-.media-preview img.large {
-  max-height: none;
 }
 
 h2,
@@ -1179,7 +1171,7 @@ button:disabled {
     display: block;
   }
 
-  button:not(.link-button, .name-button, .person-card, .fan-name, .media-preview) {
+  button:not(.link-button, .name-button, .person-card, .fan-name, .media-preview, .mark-draft, .mark-box button) {
     min-height: 44px;
   }
 
@@ -2320,4 +2312,101 @@ button:disabled {
   .print-sheet:last-child {
     break-after: auto;
   }
+}
+
+.media-at {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media-thumb {
+  display: block;
+  min-height: 64px;
+  min-width: 64px;
+  max-width: 100%;
+  padding: 2px;
+}
+
+.media-thumb img {
+  display: block;
+  height: 64px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.media-viewer {
+  box-sizing: border-box;
+  width: min(60rem, calc(100vw - 1rem));
+  max-height: calc(100vh - 1rem);
+  padding: 0.75rem;
+}
+
+.media-viewer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Der Rahmen ist genau so groß wie das Bild, damit die Anteile der Rechtecke stimmen. */
+.media-frame {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.5rem auto;
+}
+
+.media-frame img {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+}
+
+.media-frame.marking {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.mark-box,
+.mark-draft {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  outline: 2px solid #000;
+}
+
+.mark-box button {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-height: 0;
+  padding: 0 0.25rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.mark-draft {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.mark-draft:hover:not(:disabled) {
+  background: transparent;
+}
+
+.mark-draft:focus-visible {
+  outline: 3px dashed #000;
+}
+
+.media-at > li {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }

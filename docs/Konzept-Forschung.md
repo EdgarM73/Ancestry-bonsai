@@ -1,6 +1,6 @@
 # Konzept: Funktionen für die Forschung
 
-**Status: Entwurf vom 31.12.2026, am selben Tag mit den empfohlenen Entscheidungen und der vorgeschlagenen Reihenfolge freigegeben. Umgesetzt sind F1, Etappe 1, und F2, seit 2.9.0 enthalten, sowie F4 und F5, seit 2.10.0. F3 ist gebaut, noch in keiner Version.**
+**Status: Entwurf vom 31.12.2026, am selben Tag mit den empfohlenen Entscheidungen und der vorgeschlagenen Reihenfolge freigegeben. Umgesetzt sind F1, Etappe 1, und F2, seit 2.9.0 enthalten, sowie F4 und F5, seit 2.10.0. F3 ist seit 2.11.0 enthalten. F6 ist gebaut, noch in keiner Version.**
 
 Ziel: Festhalten, was noch zu klären ist, woher eine Angabe stammt und wer bei einem Ereignis dabei war. Was im Alltag fehlt, steht in [Konzept-Alltag.md](Konzept-Alltag.md).
 

@@ -14,6 +14,7 @@ import { relationshipLabels } from '../../shared/relationship'
 import { useEditing } from './permissions'
 import { inAndroidApp } from './runtime'
 import { Timeline } from './Timeline'
+import { useHasMedia } from './MediaAt'
 
 interface PersonPageProps {
   person: Person
@@ -41,6 +42,8 @@ export function PersonPage(props: PersonPageProps) {
   const { person, people, relationships, onOpen, onAddRelationship, onEditRelationship } = props
   const participants = useContext(ParticipantsContext)
   const born = { personId: person.id, fact: 'birth' } as const
+  const died = { personId: person.id, fact: 'death' } as const
+  const hasMedia = useHasMedia()
   const family = useMemo(() => familyOf(person.id, people, relationships), [person.id, people, relationships])
   const birth = formatEvent({
     date: person.birthDate, place: person.birthPlace, placeAccuracy: person.birthPlaceAccuracy,
@@ -102,12 +105,12 @@ export function PersonPage(props: PersonPageProps) {
       <div className="person-columns">
         <section className="card" aria-labelledby="facts-title">
           <h3 id="facts-title">Angaben</h3>
-          {(birth || editing || participants?.byEvent.has(eventKey(born))) && (
+          {(birth || editing || participants?.byEvent.has(eventKey(born)) || hasMedia(born)) && (
             <EventLine event={born} label="Geburt" className="fact">{['Geburt', birth].filter(Boolean).join(': ')}</EventLine>
           )}
-          {person.death && (
-            <EventLine event={{ personId: person.id, fact: 'death' }} label="Tod" className="fact">
-              {['Tod', formatEvent(person.death)].filter(Boolean).join(': ')}
+          {(person.death || hasMedia(died)) && (
+            <EventLine event={died} label="Tod" className="fact">
+              {['Tod', person.death && formatEvent(person.death)].filter(Boolean).join(': ')}
             </EventLine>
           )}
           {person.sex && <p>Geschlecht: {sexLabels[person.sex] ?? person.sex}</p>}

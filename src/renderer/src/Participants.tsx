@@ -11,6 +11,8 @@ import type { Participant, ParticipantRole, Person, Relationship } from '../../s
 import { FormActions, TextField, useSave, type OnChanged } from './forms'
 import { NotesField } from './Notes'
 import { useEditing } from './permissions'
+import { useHasMedia, useMediaAt } from './MediaAt'
+import type { LinkTarget } from '../../shared/media-links'
 import { PersonPicker } from './PersonPicker'
 
 export interface ParticipantsData {
@@ -112,6 +114,7 @@ export function EventLine({ event, type, label, className, children }: EventLine
   }, [editing])
   const entries = data?.byEvent.get(eventKey(event)) ?? []
   const mayAdd = data && mayEdit && !editing && (!type || takesParticipants(type))
+  const media = useMediaAt(event as LinkTarget, label)
 
   async function remove(entry: Participant, name: string) {
     if (!window.confirm(`${name} hier nicht mehr als beteiligt führen?${
@@ -130,6 +133,7 @@ export function EventLine({ event, type, label, className, children }: EventLine
         {children}
         {mayAdd && <>{' '}<button type="button" className="link-button" aria-label={`${label}: Beteiligte hinzufügen`} data-participant=""
           onClick={() => setEditing({ id: '', role: suggestedRole(event.fact, type), ...event })}>Beteiligte hinzufügen</button></>}
+        {media.button && <>{' '}{media.button}</>}
       </div>
       {data && entries.length > 0 && (
         <ul className="participants" aria-label={`Beteiligte: ${label}`}>
@@ -161,6 +165,7 @@ export function EventLine({ event, type, label, className, children }: EventLine
           setEditing(null)
         }} />
       )}
+      {media.content}
     </div>
   )
 }
@@ -169,10 +174,11 @@ export function EventLine({ event, type, label, className, children }: EventLine
 export function PartnershipParticipants({ relationship }: { relationship: Relationship }) {
   const data = useContext(ParticipantsContext)
   const mayEdit = useEditing()
+  const hasMedia = useHasMedia()
   const labels = { marriage: 'Heirat', divorce: 'Scheidung' }
   return (['marriage', 'divorce'] as const).map((fact) => {
     const event = { relationshipId: relationship.id, fact }
-    if (!relationship[fact] || !data || (!mayEdit && !data.byEvent.has(eventKey(event)))) return null
+    if (!data || (!relationship[fact] || (!mayEdit && !data.byEvent.has(eventKey(event)))) && !hasMedia(event)) return null
     return <EventLine key={fact} event={event} label={labels[fact]} className="hint">{labels[fact]}</EventLine>
   })
 }

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status: am 31.12.2026 freigegeben. Das Fundament (Aufgaben 1 bis 6) ist gebaut und seit 2.10.0 enthalten, siehe [Testdokumentation](Testdokumentation.md#gemeinsame-datenbankversion-fundament). Etappe 3 (Beteiligte) ebenfalls, siehe [Plan-Beteiligte.md](Plan-Beteiligte.md). Ebenso Etappe 4 (Archive), siehe [Plan-Archive.md](Plan-Archive.md), und Etappe 6 (Ortsangaben), siehe [Plan-Ortsangaben.md](Plan-Ortsangaben.md). Etappe 2 (Aufgaben) ist gebaut, noch in keiner Version, siehe [Plan-Aufgaben.md](Plan-Aufgaben.md). Die Etappen 5 und 7 fehlen noch.**
+**Status: am 31.12.2026 freigegeben. Das Fundament (Aufgaben 1 bis 6) ist gebaut und seit 2.10.0 enthalten, siehe [Testdokumentation](Testdokumentation.md#gemeinsame-datenbankversion-fundament). Etappe 3 (Beteiligte) ebenfalls, siehe [Plan-Beteiligte.md](Plan-Beteiligte.md). Ebenso Etappe 4 (Archive), siehe [Plan-Archive.md](Plan-Archive.md), und Etappe 6 (Ortsangaben), siehe [Plan-Ortsangaben.md](Plan-Ortsangaben.md). Etappe 2 (Aufgaben) ist gebaut, noch in keiner Version, siehe [Plan-Aufgaben.md](Plan-Aufgaben.md). Etappe 5 (Medien an Belegen) ist gebaut, noch in keiner Version, siehe [Plan-Medienbelege.md](Plan-Medienbelege.md). Etappe 7 fehlt noch.**
 
 **Ziel:** Ein einziger Umbau der Datenbank (Schema 12) trägt Aufgaben, Beteiligte, Archive, Medien an Belegen, Ortsangaben und Porträts.
 
@@ -221,7 +221,7 @@ Jede Etappe beginnt mit einem kurzen Plan und einem Blick darauf, wie vergleichb
 | 2. Aufgaben | Seite **Aufgaben**, Aufgaben bei Person und Partnerschaft, **Als Aufgabe merken** | Ein Hinweis darf nicht zweimal zur selben offenen Aufgabe werden. |
 | 3. Beteiligte (gebaut) | **Beteiligte hinzufügen** an jedem Ereignis, Rückverweis bei der Person, Ausgabe in Listen und Familienblatt | Beim Drucken gilt die gewählte Behandlung privater Personen. |
 | 4. Archive (gebaut) | Archiv und Signatur im Formular der Quelle, eigene Seite je Archiv | Anklickbar sind nur Adressen mit `https://` oder `http://`. |
-| 5. Medien an Belegen | **Medium hinzufügen** an Beleg, Quelle und Ereignis, **Person markieren** | Aufziehen des Rechtecks mit Maus, Finger und Tastatur |
+| 5. Medien an Belegen (gebaut) | **Medium hinzufügen** an Beleg, Quelle und Ereignis, **Person markieren** | Aufziehen des Rechtecks mit Maus, Finger und Tastatur |
 | 6. Ortsangaben (gebaut) | übergeordneter Ort, frühere Namen, Koordinaten und Notizen auf der Seite eines Orts | Ein Ort darf sich nicht über Umwege selbst übergeordnet sein. |
 | 7. Porträts | **Als Porträt verwenden**, Bilder im Baum und im Druck, Schalter **Porträts** | Die Kartenbreite 150 steht fest in Baum, Druck und Seitenaufteilung und muss aus einer Einstellung kommen. |
 

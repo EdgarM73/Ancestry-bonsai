@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { FurtherEvent, Participant, Person } from '../shared/types'
 import { openDatabase } from './database'
 import { listDeletedRecords, restoreRecord } from './deleted-records'
+import { createGedcomExport } from './gedcom-export'
 import { deleteMedia, linkMedia, listMedia, listStoredMedia, saveMedia } from './media-db'
 import { mergePeople, undoMerge } from './merge-people'
 import {
@@ -245,7 +246,7 @@ describe('Porträts und Ziele der Medien', () => {
     for (const target of targets) {
       const link = linkMedia(database, { mediaId, ...target })
       expect(listMedia(database).links).toContainEqual({ mediaId, id: link.id, ...target })
-      expect(() => linkMedia(database, { mediaId, ...target })).toThrow('bereits zugeordnet')
+      expect(() => linkMedia(database, { mediaId, ...target, region: undefined })).toThrow('bereits zugeordnet')
     }
     for (const wrong of [
       {}, { personId: 'a', sourceId: source.id }, { sourceId: 'fehlt' }, { sourceId: source.id, fact: 'birth' as const },
@@ -269,6 +270,23 @@ describe('Ein Medium nur an einer Quelle', () => {
     expect(listStoredMedia(database).map(({ id }) => id)).toEqual([mediaId])
     restoreRecord(database, 'source', source.id)
     expect(listMedia(database).media).toHaveLength(1)
+  })
+})
+
+describe('Export eines Mediums an Quelle und Beleg', () => {
+  it('nennt die Datei, auch wenn keine Person sie direkt hat', () => {
+    add(database, 'a')
+    const source = saveSource(database, { id: '', title: 'Kirchenbuch' })
+    const citation = saveCitation(database, { id: '', sourceId: source.id, personId: 'a', fact: 'birth' })
+    const atSource = saveMedia(database, { id: '', title: 'Registerseite', file: 'register.png' })
+    const atCitation = saveMedia(database, { id: '', title: 'Urkunde', file: 'urkunde.png' })
+    linkMedia(database, { mediaId: atSource.id, sourceId: source.id })
+    linkMedia(database, { mediaId: atCitation.id, personId: 'a', citationId: citation.id })
+    for (const version of ['5.5.1', '7.0'] as const) {
+      const { text } = createGedcomExport(database, { version, privatePeople: 'exclude' }, true)
+      expect(text, version).toContain('FILE register.png')
+      expect(text, version).toContain('FILE urkunde.png')
+    }
   })
 })
 

@@ -2,7 +2,7 @@ import type Database from 'better-sqlite3'
 import { randomUUID } from 'node:crypto'
 import type { ParsedMedia } from '../shared/gedcom-media'
 import { mediaKey, normalizeMedia } from '../shared/media'
-import type { Media, MediaLink, MediaRecords, MediaRegion } from '../shared/types'
+import type { LinkInput, Media, MediaLink, MediaRecords, MediaRegion } from '../shared/types'
 import { readMetadata, saveMetadata } from './metadata'
 import { withoutNulls } from './rows'
 import type { CitationOwners } from '../shared/gedcom-sources'
@@ -184,8 +184,11 @@ function normalizeRegion(region: MediaRegion): MediaRegion {
   return { x, y, width, height }
 }
 
-/** Ordnet ein Medium einer Person, einer Partnerschaft oder einer Quelle zu, auf Wunsch genau einem Ereignis oder Beleg. */
-export function linkMedia(database: Database.Database, input: Omit<MediaLink, 'id'>): MediaLink {
+/**
+ * Ordnet ein Medium einer Person, einer Partnerschaft oder einer Quelle zu, auf Wunsch genau einem Ereignis oder Beleg.
+ * Gibt es die Zuordnung schon, ändert „region“ nur deren Ausschnitt; „null“ entfernt ihn.
+ */
+export function linkMedia(database: Database.Database, input: LinkInput): MediaLink {
   const { mediaId, personId, relationshipId, sourceId, fact, detailId, citationId } = input
   findMedia(database, mediaId)
   if ([personId, relationshipId, sourceId].filter(Boolean).length !== 1) {
@@ -205,11 +208,19 @@ export function linkMedia(database: Database.Database, input: Omit<MediaLink, 'i
     'SELECT 1 FROM citations WHERE id = ? AND person_id IS ? AND relationship_id IS ? AND deleted_at IS NULL',
     citationId, personId ?? null, relationshipId ?? null)) throw new Error('Der Beleg wurde nicht gefunden.')
   const target = [personId, relationshipId, sourceId, fact, detailId, citationId].map((value) => value ?? null)
-  if (exists(`
-    SELECT 1 FROM media_links WHERE media_id = ? AND person_id IS ? AND relationship_id IS ? AND source_id IS ?
+  const existing = database.prepare(`
+    SELECT id FROM media_links WHERE media_id = ? AND person_id IS ? AND relationship_id IS ? AND source_id IS ?
       AND fact IS ? AND detail_id IS ? AND citation_id IS ? AND deleted_at IS NULL
-  `, mediaId, ...target)) throw new Error('Dieses Medium ist hier bereits zugeordnet.')
-  const link = { ...input, ...input.region ? { region: normalizeRegion(input.region) } : {} }
+  `).pluck().get(mediaId, ...target) as string | undefined
+  const { region: wanted, ...plain } = input
+  const region = wanted ? normalizeRegion(wanted) : undefined
+  const link = { ...plain, ...region ? { region } : {} }
+  if (existing) {
+    if (wanted === undefined) throw new Error('Dieses Medium ist hier bereits zugeordnet.')
+    database.prepare('UPDATE media_links SET region_x = ?, region_y = ?, region_width = ?, region_height = ? WHERE id = ?')
+      .run(region?.x ?? null, region?.y ?? null, region?.width ?? null, region?.height ?? null, existing)
+    return { ...link, id: existing }
+  }
   if (!sourceId) return { ...link, id: insertLink(database, link) }
   const id = randomUUID()
   prepared(database, 'INSERT INTO media_links (id, media_id, source_id, created_at) VALUES (?, ?, ?, ?)')

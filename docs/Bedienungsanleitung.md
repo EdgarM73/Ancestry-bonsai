@@ -268,6 +268,21 @@ Im Formular einer Quelle halten **Archiv** und **Signatur** fest, wo das Origina
 
 **Medien** sind Bilder und Dokumente. Die App speichert nur den Verweis auf die Datei, nicht die Datei selbst. Verschieben oder löschen Sie die Bilder deshalb nicht. Liegen sie nach einem Import an einem anderen Ort, geben Sie den Ordner unter **Medien** mit **Medienordner auswählen** an.
 
+### Bilder an Belegen, Quellen und Ereignissen
+
+**Medium hinzufügen** steht auch bei jedem Beleg, bei jeder Quelle und an jedem Ereignis. So steht die Taufurkunde bei der Taufe, die sie belegt. Ein kleines Bild zeigt sie dort; ein Klick öffnet sie groß.
+
+- **Zuordnung entfernen** neben einem kleinen Bild löst nur diese Stelle. Bei der Person bleibt ein Bild stehen, wenn es ihr auch sonst zugeordnet ist.
+- Ein Bild, das nur an einer Quelle hängt, sieht auf einem Server die Rolle **Ansehen** nicht.
+
+### Personen auf einem Bild markieren
+
+1. Das Bild groß öffnen und **Person markieren** wählen.
+2. Ein Rechteck um die Person ziehen, mit Maus oder Finger. Mit der Tastatur verschieben die Pfeiltasten das Rechteck, mit Umschalt ändern sie seine Größe.
+3. Die Person suchen und **Speichern**.
+
+Beim Ansehen stehen die Namen am Bild und darunter; ein Klick öffnet die Person. Wer markiert wird, ist dem Bild damit zugeordnet. **Markierung entfernen** nimmt nur das Rechteck weg, **Person vom Bild entfernen** auch die Zuordnung. Je Person und Bild gibt es ein Rechteck. Wurden Personen ausgeblendet oder darf jemand private Personen nicht sehen, fehlen ihre Namen; ein Bild mit einer privaten Person sieht die Rolle **Ansehen** gar nicht.
+
 ## Import
 
 1. Unter **Import und Export** auf **GEDCOM-Datei importieren** klicken und die Datei auswählen.
