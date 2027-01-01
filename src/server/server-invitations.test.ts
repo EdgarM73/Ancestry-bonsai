@@ -83,6 +83,17 @@ describe('Einladungen', () => {
     expect((await fetch(`${admin.origin}${invitationPath}`)).status).toBe(404)
   })
 
+  it('geben den Code nicht als Herkunft an die nächste Seite weiter', async () => {
+    const { admin } = await start()
+    const { url } = await invite(admin, 'Rosie', 'viewer')
+    // „strict-origin“ nennt nur die Adresse der Website. „no-referrer“ ginge nicht: Dann käme „Origin: null“, und das Annehmen scheiterte.
+    const policy = (response: Response): string | null => response.headers.get('referrer-policy')
+    expect(policy(await fetch(url))).toBe('strict-origin')
+    expect(policy((await accept(url, admin)).response)).toBe('strict-origin')
+    expect(policy((await accept(url)).response)).toBe('strict-origin')
+    expect(policy(await fetch(url))).toBe('strict-origin')
+  })
+
   it('nimmt keine fremde Seite an', async () => {
     const { admin } = await start()
     const { url } = await invite(admin, 'Rosie', 'viewer')

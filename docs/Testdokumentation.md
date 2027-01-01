@@ -1701,11 +1701,18 @@ Die Korrekturen sind seit 2.10.0 enthalten.
 
 Beide Rückfragen liefen auch in der gebauten, nicht gepackten Desktop-App unter Windows, mit eigenem Datenordner und vorgegebenen Antworten. Nicht geprüft: das Aussehen der Rückfragen, die Rückfrage beim Wechsel des Datenordners, die Rechte der temporären Ordner unter Linux, `ELECTRON_RENDERER_URL` in der gepackten App und `/einladung/` hinter SWAG.
 
+**Nachtrag, 31.12.2026, noch in keiner Version:** Der Code einer Einladung stand auch als Herkunft (`Referer`) in den Protokollen eines Reverse Proxys, weil der Browser die Adresse der Einladung beim Laden der nächsten Seiten mitschickt. Die Einladungsseite antwortet jetzt mit `Referrer-Policy: strict-origin`.
+
+- Geprüft im eingebauten Browser mit dem echten Server und erfundenen Daten, hinter einem Proxy, der Aufruf und Herkunft mitschreibt: Annehmen klappt über beide Adressen. Mit der alten Kopfzeile stand der Code in drei Zeilen als Herkunft, mit der neuen in keiner.
+- Test: `server-invitations.test.ts`.
+- Geprüft auf dem Server des Auftraggebers hinter SWAG, 31.12.2026, 22:32 Uhr, mit erfundenen Einladungen: Weder beim Aufruf über beide Adressen noch im Browser über die öffentliche Adresse kam der Code in ein Protokoll von nginx, auch nicht als Herkunft. Eine andere Adresse zur Gegenprobe stand darin. Der Eintrag für die öffentliche Adresse brauchte dafür `access_log off;` und `error_log /dev/null crit;` wie in [Docker.md](Docker.md#einladungen).
+- Eine echte Einladung zum Ansehen hat der Auftraggeber dort am selben Tag um 22:42 Uhr am Handy ohne WLAN angenommen: bestanden. Der Server verzeichnet das Annehmen, der Code steht in keinem Protokoll. Als Herkunft erscheint nur die Adresse der Website.
+- **Nicht geprüft:** Firefox und Safari gezielt; der Browser auf dem Handy wurde nicht festgehalten.
+
 ## Offene Prüfungen
 
 - Lesezugänge: mit einem Kalender unter Android
 - Bilder sichern: Sicherung direkt auf einen USB-Stick, unter macOS
-- Einladungen hinter SWAG: annehmen und nachsehen, dass der Link in keinem Protokoll steht
 - „Bestand prüfen“ und ähnliche Namen: mit einem Vorleseprogramm
 - Beteiligte: nur mit der Tastatur, Vorleseprogramm, Ausdruck, Firefox, Safari
 - Archive: Vorleseprogramm, Firefox, Safari

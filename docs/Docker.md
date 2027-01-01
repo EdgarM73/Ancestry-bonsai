@@ -157,7 +157,7 @@ Für Verwandte und Bekannte, die ein eigenes Konto bekommen sollen, aber keines 
 - Diese Konten hängen nicht an Gruppen und Anmeldedienst. Wer dort gesperrt wird, bleibt hier angemeldet, bis Sie den Zugang entfernen.
 - **Bearbeiten** zeigt auch private Personen.
 - Mit `GUEST_ORIGIN` führen Einladungen zum Ansehen über diese Adresse, zum Bearbeiten immer über `ORIGIN`. Lässt der Reverse Proxy außen nur bestimmte Pfade zu, muss `/einladung/` dazukommen.
-- **Wer den Link einer offenen Einladung kennt, kann sie annehmen.** Der Reverse Proxy soll `/einladung/` deshalb in kein Protokoll schreiben, bei nginx mit `access_log off;` und `error_log /dev/null crit;`. `compose.swag.yaml` bringt das für `ORIGIN` mit; einen eigenen Eintrag für `GUEST_ORIGIN` ergänzen Sie selbst.
+- **Wer den Link einer offenen Einladung kennt, kann sie annehmen.** Der Reverse Proxy soll `/einladung/` deshalb in kein Protokoll schreiben, bei nginx mit `access_log off;` und `error_log /dev/null crit;`. `compose.swag.yaml` bringt das für `ORIGIN` mit; einen eigenen Eintrag für `GUEST_ORIGIN` ergänzen Sie selbst. Bis einschließlich Version 2.10.0 steht der Code außerdem als Herkunft (`Referer`) bei den nächsten Aufrufen im Protokoll.
 
 ### KI-Zugang
 

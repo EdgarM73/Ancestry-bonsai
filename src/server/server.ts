@@ -489,7 +489,9 @@ export async function startServer(
   async function answerInvitation(accounts: Accounts, request: IncomingMessage, response: ServerResponse, token: string): Promise<void> {
     const html = contentTypes['.html']
     response.setHeader('Content-Security-Policy', formPagePolicy)
-    response.setHeader('Referrer-Policy', 'same-origin')
+    // Der Code steht in der Adresse. Mit „same-origin“ schickte der Browser sie beim Laden der nächsten Seiten mit, und
+    // ein Reverse Proxy schriebe sie in sein Protokoll. Mit „no-referrer“ käme beim Absenden „Origin: null“.
+    response.setHeader('Referrer-Policy', 'strict-origin')
     const role = accounts.findInvitation(token)
     if (!role || (isVisiting(request) && role !== 'viewer')) {
       send(response, 404, html, simplePage('Einladung', '<p>Diese Einladung gilt nicht mehr. Bitte lassen Sie sich eine neue schicken.</p>'))
