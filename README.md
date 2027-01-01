@@ -4,14 +4,14 @@ Ancestry Bonsai ist eine App für übersichtliche Stammbäume. Sie läuft auf Wi
 
 **[Herunterladen](https://github.com/EdgarM73/Ancestry-bonsai/releases/latest)** · [Demo ohne Anmeldung ausprobieren](https://ancestry-demo.akkaya.info) · [Bedienungsanleitung](docs/Bedienungsanleitung.md) · [Installationsanleitung](docs/Installation.md)
 
-Aktuell ist Version 2.10.0. **Sie stellt die Datenbank um; ältere Versionen können den Stammbaum danach nicht mehr öffnen.** Was vor dem Update zu tun ist, steht in den [Versionshinweisen](docs/Versionshinweise-2.10.0.md#umsteigen).
+Aktuell ist Version 2.11.0. **Wer eine ältere Version als 2.10.0 benutzt:** Das Update stellt die Datenbank um, ältere Versionen können den Stammbaum danach nicht mehr öffnen. Was vorher zu tun ist, steht in den [Versionshinweisen](docs/Versionshinweise-2.11.0.md#umsteigen).
 
 ## Installieren
 
 | System | Fertiges Paket | Anleitung |
 |---|---|---|
 | Windows 10 oder neuer, 64 Bit | Setup oder portable Datei | [Windows](docs/Installation.md#windows) |
-| Mac mit Apple-Chip, macOS 13 oder neuer | `.dmg` | [macOS](docs/Installation.md#macos) |
+| Mac mit Apple-Chip, macOS 13 oder neuer | `.dmg`, nur bis [2.10.0](https://github.com/EdgarM73/Ancestry-bonsai/releases/tag/v2.10.0) | [macOS](docs/Installation.md#macos) |
 | Mac mit Intel-Prozessor | keines | [selbst bauen](docs/Installation.md#app-selbst-bauen), nicht geprüft |
 | Linux, 64 Bit | `.deb` oder AppImage | [Linux](docs/Installation.md#linux) |
 | Android 10 oder neuer | `.apk` | [Android](docs/Installation.md#android) |
@@ -41,6 +41,7 @@ Die Pakete für Windows, Mac und Linux tragen kein Zertifikat eines Herstellers.
 **Forschen**
 
 - Archive und Signaturen zu jeder Quelle, mit einer Seite je Archiv
+- Aufgaben zu offenen Fragen, bei Person und Partnerschaft und gesammelt auf einer Seite
 - Ortsverzeichnis, das ähnliche Schreibweisen zeigt und auf einmal vereinheitlicht, mit übergeordnetem Ort, früheren Namen, Koordinaten und Notizen
 - Ortsangaben bei allen Ereignissen als „ungefähr“ oder „unsicher“ kennzeichnen
 - den ganzen Bestand auf unmögliche, unwahrscheinliche und fehlende Angaben prüfen
@@ -78,6 +79,7 @@ Die Pakete für Windows, Mac und Linux tragen kein Zertifikat eines Herstellers.
 
 | Version | Neu |
 |---|---|
+| [2.11.0](docs/Versionshinweise-2.11.0.md) | Aufgaben zu offenen Fragen |
 | [2.10.0](docs/Versionshinweise-2.10.0.md) | Paten, Zeugen und andere Beteiligte, Archive mit Signaturen, Angaben zu Orten |
 | [2.9.0](docs/Versionshinweise-2.9.0.md) | Listen und Familienblatt zum Drucken, Fächer der Ahnen, Lebenslauf, Statistik, speicherbare Filter, Ortsverzeichnis |
 | [2.8.0](docs/Versionshinweise-2.8.0.md) | Verwandtschaft zweier Personen berechnen |

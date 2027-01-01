@@ -30,6 +30,8 @@ interface PersonPageProps {
   onShowList: () => void
   onAddRelationship: (initial: Partial<Relationship>) => void
   onEditRelationship: (relationshipId: string) => void
+  /** Die Aufgaben der Person, über den Angaben. */
+  tasks?: ReactNode
   /** Belege und Medien der Person. */
   children: (details: ReturnType<typeof citableDetails>) => ReactNode
 }
@@ -96,6 +98,7 @@ export function PersonPage(props: PersonPageProps) {
           {editing && <button type="button" className="danger" onClick={props.onDelete}>Löschen</button>}
         </div>
       </div>
+      {props.tasks}
       <div className="person-columns">
         <section className="card" aria-labelledby="facts-title">
           <h3 id="facts-title">Angaben</h3>

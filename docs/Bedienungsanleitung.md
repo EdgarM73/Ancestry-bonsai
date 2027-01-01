@@ -167,7 +167,7 @@ Direkt danach hilft **Rückgängig**. Später trennen Sie die Einträge unter **
 
 „Unklar, ob noch lebend“ und „Lücken“ sind zugeklappt und zählen nicht in der Überschrift.
 
-Ein Klick auf den Namen öffnet die Person. Stimmt eine Angabe, blenden Sie den Hinweis mit **Ist in Ordnung** aus; ändern sich die Angaben später, erscheint er wieder. **Wieder zeigen** holt alle ausgeblendeten zurück. Ausgeblendet wird nur auf diesem Gerät, auf einem Server nur für Ihr Konto.
+Ein Klick auf den Namen öffnet die Person. **Als Aufgabe merken** legt aus dem Hinweis eine [Aufgabe](#aufgaben) für die Person an; solange eine Aufgabe mit diesem Wortlaut offen ist, steht dort **Als Aufgabe gemerkt**. Merken zwei Geräte denselben Hinweis vor dem Abgleich, entstehen zwei Aufgaben. Stimmt eine Angabe, blenden Sie den Hinweis mit **Ist in Ordnung** aus; ändern sich die Angaben später, erscheint er wieder. **Wieder zeigen** holt alle ausgeblendeten zurück. Ausgeblendet wird nur auf diesem Gerät, auf einem Server nur für Ihr Konto.
 
 **Mehrere als privat kennzeichnen** steht über den beiden Gruppen „Vielleicht noch lebend“ und „Unklar, ob noch lebend“:
 
@@ -178,6 +178,17 @@ Ein Klick auf den Namen öffnet die Person. Stimmt eine Angabe, blenden Sie den 
 Unter „Unklar, ob noch lebend“ stehen oft Vorfahren, die sichtbar bleiben können. Was private Personen für andere bedeuten, steht unter [Private Personen](#private-personen).
 
 Angaben wie „vor 1900“ vergleicht die App nicht, Jahre aus eigenen Zeitrechnungen nur untereinander. Zählt eine eigene Zeitrechnung rückwärts, können bei vierstelligen Jahren falsche Hinweise erscheinen; vor Christus rechnet die App richtig. Sind private Personen [ausgeblendet](#private-personen), prüft sie diese nicht mit.
+
+### Aufgaben
+
+Offene Fragen halten Sie als Aufgabe fest, ohne Frist und ohne Rangfolge.
+
+- **Aufgabe hinzufügen** steht auf der Seite einer Person und auf der Seite **Beziehungen** bei jeder Ehe oder Partnerschaft. Auf der Seite der Person erscheinen ihre Aufgaben und die ihrer Partnerschaften über den Angaben.
+- **Aufgaben** über der Personenliste sammelt alle und zählt die offenen. Dort legen Sie auch Aufgaben ohne Person an, etwa „Kirchenbuch Musterdorf bestellen“, suchen und ordnen eine Person zu oder entfernen sie. Eine Aufgabe einer Partnerschaft bleibt bei ihr.
+- Das Kästchen erledigt eine Aufgabe. Erledigte stehen zugeklappt darunter und lassen sich wieder öffnen.
+- Gelöschte Aufgaben holt **Rückgängig** oder **Gelöschte Aufgaben** zurück.
+- Aufgaben sehen nur Personen, die bearbeiten dürfen. Sie fehlen beim Nur-Ansehen, im Druck, im GEDCOM-Export und in der Lese-API; der Export nennt ihre Zahl. Aufgaben ausgeblendeter privater Personen werden nicht angezeigt; nennt eine Aufgabe ohne Person jemanden im Text, bleibt sie sichtbar.
+- Geräte mit Version 2.10.0 gleichen Aufgaben ab, zeigen sie aber nicht an.
 
 ## Beziehungen
 
@@ -530,7 +541,7 @@ Zurück geht es genauso. Danach sind es zwei getrennte Stammbäume. Möchten Sie
 
 ## Gelöschtes zurückholen
 
-Direkt nach dem Löschen genügt **Rückgängig**. Später finden Sie Personen, Quellen, Belege, Archive und Medien auf der jeweiligen Seite über **Entfernte Personen** oder **Gelöschte …**. Ereignisse und Beteiligte stehen über der Personenliste unter **Gelöschte Ereignisse**.
+Direkt nach dem Löschen genügt **Rückgängig**. Später finden Sie Personen, Quellen, Belege, Archive, Aufgaben und Medien auf der jeweiligen Seite über **Entfernte Personen** oder **Gelöschte …**. Ereignisse und Beteiligte stehen über der Personenliste unter **Gelöschte Ereignisse**.
 
 Nicht zurückholen lassen sich einzeln entfernte Beziehungen und einzeln gelöste Zuordnungen von Medien.
 

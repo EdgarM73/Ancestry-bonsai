@@ -99,6 +99,12 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
           Beispiel“. Für die Verwandtschaft zählt das nicht.</p>
         {place === 'server' && editing && <p>Wer nur ansehen darf, sieht Beteiligte nur, wenn sie einen eigenen Eintrag haben und nicht privat sind.</p>}
       </Topic>
+      {editing && <Topic title="Aufgaben">
+        <p>Offene Fragen halten Sie mit „Aufgabe hinzufügen“ bei einer Person oder Partnerschaft fest. „Aufgaben“ über der
+          Personenliste sammelt alle, auch solche ohne Person. Das Kästchen erledigt eine Aufgabe. Unter „Bestand prüfen“ macht
+          „Als Aufgabe merken“ aus einem Hinweis eine Aufgabe.</p>
+        <p>Wer nur ansehen darf, sieht keine Aufgaben; im Druck und im Export kommen sie nicht vor.</p>
+      </Topic>}
       <Topic title="Quellen und Archive">
         <p>Bei jeder Quelle steht, in welchem Archiv sie liegt und unter welcher Signatur. „Archive“ auf der Seite „Quellen“ zeigt
           alle Archive; auf der Seite eines Archivs stehen Anschrift, Webadresse und alles, was Sie dort nachsehen können.</p>
@@ -162,7 +168,7 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
           Beteiligte fehlen beim Weglassen und beim Ersetzen.</p>
       </Topic>
       {editing && <Topic title="Gelöschtes zurückholen">
-        <p>Direkt nach dem Löschen hilft „Rückgängig“. Später finden Sie Personen, Quellen, Belege, Archive und
+        <p>Direkt nach dem Löschen hilft „Rückgängig“. Später finden Sie Personen, Quellen, Belege, Archive, Aufgaben und
           Medien auf der jeweiligen Seite über „Entfernte Personen“ oder „Gelöschte …“. Ereignisse und Beteiligte stehen über
           der Personenliste unter „Gelöschte Ereignisse“. Gelöschte
           Beziehungen lassen sich nicht zurückholen.</p>

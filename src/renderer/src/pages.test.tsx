@@ -7,7 +7,7 @@ import { checkPeople } from '../../shared/people-check'
 import { withParents } from '../../shared/place-details'
 import { listPlaces } from '../../shared/places'
 import { defaultSettings } from '../../shared/settings'
-import type { Citation, Media, MediaRecords, MatchPartner, MatchStatus, OpenConflict, Participant, Person, PlaceDetails, ReadAccess, ReadAccessInput, Relationship, Repository, ServerAiStatus, Source, SyncStatus } from '../../shared/types'
+import type { Citation, Task, Media, MediaRecords, MatchPartner, MatchStatus, OpenConflict, Participant, Person, PlaceDetails, ReadAccess, ReadAccessInput, Relationship, Repository, ServerAiStatus, Source, SyncStatus } from '../../shared/types'
 import { AiAccessPanel, ProposalContent, ProposalList, ProposalNotice, setupEntry } from './AiAccess'
 import { App } from './App'
 import { BackupPanel, BackupResult, describeRestored } from './BackupPanel'
@@ -54,6 +54,7 @@ import { InvitationPanel } from './InvitationPanel'
 import { SyncPanel, SyncQuestion } from './SyncPanel'
 import { StatisticsPage } from './StatisticsPage'
 import { initialTree, TreePage } from './TreePage'
+import { matchTasks, OwnerTasks, partnerOf, TasksPage } from './Tasks'
 
 /** Bricht aus Text, Attributen und Skripten aus, falls etwas davon ungeschützt in die Seite gelangt. */
 const attack = `"'><img src=x onerror=alert(1)><script>alert(2)</script>`
@@ -110,17 +111,17 @@ const named = (firstName: string, lastName: string, more: Partial<Person> = {}):
   { id: firstName + lastName, firstName, lastName, birthDate: '', birthPlace: '', private: false, ...more } as Person)
 const checkPage = (people: Person[], checked: string[] = [], relationships: Relationship[] = [], selection?: Selection) => (
   <CheckPage people={people} relationships={relationships} allRelationships={relationships} checked={checked} onChecked={later}
-    onMarkPrivate={async () => true} onOpen={none} initialSelection={selection} />
+    onMarkPrivate={async () => true} onOpen={none} initialSelection={selection} tasks={[]} onRemember={async () => true} />
 )
 const backupPanel = (place: Place, mediaCount: number, waitingPhotos?: number) => (
   <BackupPanel place={place} mediaCount={mediaCount} waitingPhotos={waitingPhotos} onStatus={none} onRestored={later} />
 )
 const backupReport = { fileName: 'x.abk', people: 2, createdAt: '2026-12-30T10:00:00.000Z', sha256: 'a' }
 
-const personPage = (shown: Person): ReactNode => (
+const personPage = (shown: Person, more: Partial<ComponentProps<typeof PersonPage>> = {}): ReactNode => (
   <PersonPage person={shown} people={people} relationships={relationships} onOpen={none} onEdit={none} onDelete={none}
     onShowInTree={none} onShowKinship={none} onShowBranch={none} onShowList={none}
-    onAddRelationship={none} onEditRelationship={none}>
+    onAddRelationship={none} onEditRelationship={none} {...more}>
     {(details) => (
       <>
         <Citations owner={{ personId: 'a' }} citations={citations} sources={sources} details={details}
@@ -351,7 +352,7 @@ describe('Übrige Seiten', () => {
     const fine = named('Anna', 'Gut', { birthDate: '1800', death: {} })
     const hidden: Relationship = { id: 'k', type: 'parent_child', fromPersonId: fine.id, toPersonId: 'privat', status: 'active' }
     expect(renderToStaticMarkup(
-      <CheckPage people={[fine]} relationships={[]} allRelationships={[hidden]} checked={[]} onChecked={later}
+      <CheckPage people={[fine]} relationships={[]} allRelationships={[hidden]} checked={[]} onChecked={later} tasks={[]} onRemember={async () => true}
         onMarkPrivate={async () => true} onOpen={none} />
     )).not.toContain('Lücken')
   })
@@ -1649,4 +1650,96 @@ it('Ein Bild, das bei der Person und zugleich an einem Ereignis hängt, erschein
     initiallyOpen onChanged={async () => {}} onError={() => {}} />)
   expect(markup).toContain('Medien (1)')
   expect(markup.match(/<p>Hochzeitsbild/g)).toHaveLength(1)
+})
+
+describe('Aufgaben', () => {
+  const created = '2026-01-01T00:00:00.000Z'
+  const pair: Relationship = { id: 'r', type: 'partner', fromPersonId: 'a', toPersonId: 'b', status: 'active' }
+  const tasks: Task[] = [
+    { id: '1', personId: 'a', text: attack, description: attack, createdAt: created },
+    { id: '2', relationshipId: 'r', text: 'Trauzeugen suchen', createdAt: created },
+    { id: '3', text: 'Kirchenbuch bestellen', doneAt: created, createdAt: created }
+  ]
+  const owners = [named('Anna', 'Muster', { id: 'a' }), named('Bert', 'Muster', { id: 'b' })]
+  const page = (more: Partial<ComponentProps<typeof TasksPage>> = {}): string => renderToStaticMarkup(
+    <TasksPage tasks={tasks} people={owners} relationships={[pair]} deletedCount={2} onOpenPerson={() => {}} onShowDeleted={() => {}}
+      onChanged={later} onError={() => {}} {...more} />)
+
+  it('zählt die offenen, nennt Person oder beide Partner und klappt Erledigte ein', () => {
+    const html = page()
+    expect(html).toContain('Aufgaben (2)')
+    expect(html).toContain('Gelöschte Aufgaben (2)')
+    expect(html).toContain('>Anna Muster</button>')
+    expect(html).toContain('>Bert Muster</button>')
+    expect(html).toMatch(/<details[^>]*><summary>Erledigt \(1\)<\/summary>.*Kirchenbuch bestellen/)
+    expect(html).not.toMatch(/<details[^>]* open/)
+    const withoutAttack = html.replaceAll(renderToStaticMarkup(<>{attack}</>), '')
+    expect(withoutAttack).not.toContain('<img src=x')
+    expect(page({ tasks: [] })).toContain('Noch keine Aufgaben.')
+  })
+
+  it('sucht in Text, Beschreibung und Namen', () => {
+    const nameOf = (task: Task): string => task.relationshipId ? 'Anna und Bert' : ''
+    expect(matchTasks(tasks, 'trauzeugen', nameOf).map(({ id }) => id)).toEqual(['2'])
+    expect(matchTasks(tasks, 'bert', nameOf).map(({ id }) => id)).toEqual(['2'])
+    expect(matchTasks(tasks, '', nameOf)).toHaveLength(3)
+  })
+
+  it('ist von Personen aus erreichbar, auch ohne Personen, aber nicht beim Ansehen', () => {
+    const list = (shown: Person[]): ReactNode => (
+      <PeoplePage people={shown} relationships={[]} records={{ citations: [], links: [], media: [], allRelationships: [] }} state={initialPeopleList} onState={() => {}} onOpen={() => {}}
+        onCreate={() => {}} deletedCount={0} onShowDeleted={() => {}} onStatistics={() => {}} onPlaces={() => {}}
+        openTaskCount={2} onTasks={() => {}} />
+    )
+    expect(renderToStaticMarkup(list(people))).toContain('>Aufgaben (2)</button>')
+    expect(renderToStaticMarkup(list([]))).toContain('>Aufgaben (2)</button>')
+    expect(renderToStaticMarkup(<EditingContext value={false}>{list(people)}</EditingContext>)).not.toContain('Aufgaben (')
+  })
+
+  it('zeigt bei der Person die Aufgaben mit „mit …“ für die Partnerschaft und beim Ansehen nichts', () => {
+    const section = (
+      <OwnerTasks tasks={tasks.slice(0, 2)} owner={{ personId: 'a' }} ownerOf={(task) => partnerOf(task, 'a', owners, [pair])}
+        onChanged={later} onError={() => {}} />
+    )
+    const html = renderToStaticMarkup(section)
+    expect(html).toContain('<h3>Aufgaben</h3>')
+    expect(html).toContain('mit Bert Muster')
+    expect(html).toContain('Aufgabe hinzufügen')
+    const empty = renderToStaticMarkup(<OwnerTasks tasks={[]} owner={{ personId: 'a' }} onChanged={later} onError={() => {}} />)
+    expect(empty).toContain('Aufgabe hinzufügen')
+    expect(empty).not.toContain('<h3>')
+    expect(renderToStaticMarkup(<EditingContext value={false}>{section}</EditingContext>)).toBe('')
+  })
+
+  it('stehen auf der Seite der Person über den Angaben', () => {
+    const html = renderToStaticMarkup(personPage(people[0], { tasks: <p>HIER</p> }))
+    expect(html.indexOf('HIER')).toBeGreaterThan(0)
+    expect(html.indexOf('HIER')).toBeLessThan(html.indexOf('>Angaben<'))
+  })
+})
+
+describe('Als Aufgabe merken', () => {
+  const lone = [named('Anna', 'Muster', { id: 'a' })]
+  const task = (more: Partial<Task> = {}): Task => ({ id: 't', personId: 'a', text: 'Ohne Geburtsjahr.', createdAt: '', ...more })
+  const shown = (tasks: Task[]): ReactNode => (
+    <CheckPage people={lone} relationships={[]} allRelationships={[]} checked={[]} tasks={tasks} onRemember={async () => true}
+      onChecked={later} onMarkPrivate={async () => true} onOpen={none} />
+  )
+
+  it('steht an jedem Hinweis und nennt die Person', () => {
+    const html = renderToStaticMarkup(shown([]))
+    expect(html).toContain('aria-label="Anna Muster: Als Aufgabe merken"')
+    expect(html.match(/>Als Aufgabe merken<\/button>/g)).toHaveLength(html.match(/>Ist in Ordnung<\/button>/g)!.length)
+  })
+
+  it('ersetzt den Knopf, solange eine gleiche Aufgabe offen ist', () => {
+    const html = renderToStaticMarkup(shown([task()]))
+    expect(html.match(/Als Aufgabe gemerkt/g)).toHaveLength(1)
+    const done = renderToStaticMarkup(shown([task({ doneAt: '2026-01-01T00:00:00.000Z' })]))
+    expect(done).not.toContain('Als Aufgabe gemerkt')
+  })
+
+  it('fehlt beim Ansehen', () => {
+    expect(renderToStaticMarkup(<EditingContext value={false}>{shown([])}</EditingContext>)).not.toContain('Als Aufgabe')
+  })
 })

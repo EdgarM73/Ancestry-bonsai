@@ -44,6 +44,9 @@ interface PeoplePageProps {
   onCheck?: () => void
   onStatistics: () => void
   onPlaces: () => void
+  /** Offene Aufgaben; der Knopf fehlt beim Ansehen. */
+  openTaskCount?: number
+  onTasks?: () => void
   savedFilters?: SavedFilter[]
   /** Fehlt, wenn es niemanden gibt, für den sich Filter speichern lassen. */
   onSaveFilters?: (saved: SavedFilter[], message: string) => Promise<boolean>
@@ -96,6 +99,9 @@ export function PeoplePage({ people, relationships, records, state, onState, onO
           )}
           {people.length > 0 && <button type="button" onClick={props.onPlaces}>Orte</button>}
           {people.length > 0 && <button type="button" onClick={props.onStatistics}>Statistik</button>}
+          {editing && props.onTasks && (
+            <button type="button" onClick={props.onTasks}>Aufgaben ({props.openTaskCount ?? 0})</button>
+          )}
           {editing && props.onCheck && people.length > 0 && (
             <button type="button" onClick={props.onCheck}>Bestand prüfen</button>
           )}

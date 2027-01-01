@@ -3,10 +3,12 @@ type Entry = Record<string, unknown>
 /** Formulare speichern ganze Einträge; bei diesen Anfragen steht der Eintrag an erster Stelle. */
 const saving = new Set([
   'people:update', 'relationships:update', 'sources:save', 'citations:save', 'media:save', 'participants:save', 'repositories:save',
+  'tasks:save',
   'places:save-details'
 ])
 const listing = new Set([
-  'people:list', 'relationships:list', 'sources:list', 'media:list', 'participants:list', 'repositories:list', 'places:list-details'
+  'people:list', 'relationships:list', 'sources:list', 'media:list', 'participants:list', 'repositories:list', 'places:list-details',
+  'tasks:list'
 ])
 
 /** Angaben zu einem Ort haben keine Kennung; ihr Name steht im Formular fest. */

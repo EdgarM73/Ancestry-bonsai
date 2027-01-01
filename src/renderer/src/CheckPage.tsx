@@ -3,11 +3,15 @@ import { formatLifeDates } from '../../shared/life-event'
 import { paginate } from '../../shared/paging'
 import { checkPeople, type Hint, type HintGroup } from '../../shared/people-check'
 import { displayName } from '../../shared/person-name'
-import type { Person, Relationship } from '../../shared/types'
+import { hasOpenTask } from '../../shared/tasks'
+import type { Person, Relationship, Task } from '../../shared/types'
 import { Pager } from './Paging'
+import { useEditing } from './permissions'
 import { confirmText, stillListed, toggled, type Selection } from './selection'
 
 interface CheckPageProps {
+  tasks: Task[]
+  onRemember: (personId: string, text: string) => Promise<boolean>
   people: Person[]
   relationships: Relationship[]
   /** Auch die zu ausgeblendeten Personen. */
@@ -47,7 +51,8 @@ const shownOf = (group: HintGroup) => shown.get(group) ?? { open: !minor.include
 /** Übersteht ebenso „Zurück“ und das Neuladen, wenn jemand anderes den Stammbaum geändert hat. */
 let remembered: Selection | undefined
 
-export function CheckPage({ people, relationships, allRelationships, checked, onChecked, onMarkPrivate, onOpen, initialSelection }: CheckPageProps) {
+export function CheckPage({ people, relationships, allRelationships, checked, onChecked, onMarkPrivate, onOpen, initialSelection, ...props }: CheckPageProps) {
+  const editing = useEditing()
   const [busy, setBusy] = useState(false)
   const [selection, setSelection] = useState(initialSelection ?? remembered)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -109,7 +114,9 @@ export function CheckPage({ people, relationships, allRelationships, checked, on
           <HintList key={group} group={group} title={title} hint={hint} hints={entries} people={names} busy={busy}
             onAccept={(key) => save([...checked, key])} onOpen={onOpen}
             selected={selection?.group === group ? selection.ids : undefined}
-            onSelect={markable.includes(group) ? (ids) => select(ids && { group, ids }) : undefined} onMark={mark} />
+            onSelect={markable.includes(group) ? (ids) => select(ids && { group, ids }) : undefined} onMark={mark}
+            isRemembered={(personId, text) => hasOpenTask(props.tasks, personId, text)}
+            onRemember={editing ? (personId, text) => whileBusy(async () => void await props.onRemember(personId, text)) : undefined} />
         )
       })}
       {hidden > 0 && (
@@ -134,14 +141,29 @@ interface HintListProps {
   /** Beginnt, ändert oder beendet die Auswahl; fehlt bei Gruppen ohne Auswahl. */
   onSelect?: (ids: ReadonlySet<string> | undefined) => void
   onMark: (personIds: string[]) => Promise<void>
+  isRemembered: (personId: string, text: string) => boolean
+  /** Fehlt beim Ansehen. */
+  onRemember?: (personId: string, text: string) => Promise<void>
 }
 
-function HintList({ group, title, hint, hints, people, busy, onAccept, onOpen, selected, onSelect, onMark }: HintListProps) {
+function HintList({
+  group, title, hint, hints, people, busy, onAccept, onOpen, selected, onSelect, onMark, isRemembered, onRemember
+}: HintListProps) {
   const [pageNumber, setPageNumber] = useState(shownOf(group).page)
   const list = useRef<HTMLUListElement>(null)
   /** Der benutzte Knopf verschwindet; ohne das Weiterreichen stünde die Tastatur wieder am Anfang der Seite. */
   const nextFocus = useRef<number>(undefined)
   const page = paginate(hints, pageNumber, 25)
+  /** Die Zeile, deren Hinweis gerade gemerkt wurde; ihr Knopf weicht einem Text. */
+  const remembering = useRef<number>(undefined)
+  useEffect(() => {
+    if (busy || remembering.current === undefined) return
+    const rows = [...list.current?.children ?? []]
+    const from = remembering.current
+    const next = rows.slice(from + 1).map((row) => row.querySelector<HTMLButtonElement>('.remember-hint')).find(Boolean)
+    ;(next ?? rows[from]?.querySelector<HTMLButtonElement>('.accept-hint'))?.focus()
+    remembering.current = undefined
+  }, [busy])
   const chosen = selected && stillListed(selected, hints)
   const isSelecting = selected !== undefined
   /** Nur nach Beginnen und Abbrechen; nach dem Speichern kommt die Tastatur auf die Überschrift. */
@@ -197,6 +219,13 @@ function HintList({ group, title, hint, hints, people, busy, onAccept, onOpen, s
                 <span className="hint">{formatLifeDates(person)}</span>
                 <div>{text}</div>
               </div>
+              {!isSelecting && onRemember && (isRemembered(personId, text)
+                ? <span className="hint remembered-hint">Als Aufgabe gemerkt</span>
+                : <button type="button" className="remember-hint" disabled={busy} aria-label={`${displayName(person)}: Als Aufgabe merken`}
+                    onClick={() => {
+                      remembering.current = index
+                      void onRemember(personId, text)
+                    }}>Als Aufgabe merken</button>)}
               {!isSelecting && <button type="button" className="accept-hint" disabled={busy} aria-label={`${displayName(person)}: Ist in Ordnung`}
                 onClick={() => {
                   nextFocus.current = index

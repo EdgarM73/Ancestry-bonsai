@@ -115,7 +115,8 @@ describe('Ortsangaben haben nur ihren Namen als Kennung', () => {
 
 it.each([
   ['repositories', { name: 'Stadtarchiv', address: 'Ulm', notes: 'alt' }, { address: 'Bonn' }],
-  ['participants', { personId: 'a', fact: 'birth', name: 'Eva', role: 'witness', notes: 'alt' }, { role: 'godparent' }]
+  ['participants', { personId: 'a', fact: 'birth', name: 'Eva', role: 'witness', notes: 'alt' }, { role: 'godparent' }],
+  ['tasks', { personId: 'a', text: 'Taufbuch suchen', notes: 'alt' }, { text: 'Taufbuch bestellen', doneAt: '2026-05-01T00:00:00.000Z' }]
 ])('%s: ein zweiter Versuch behält, was inzwischen jemand anders geändert hat', (table, entry, changed) => {
   const drafts = new Drafts()
   const form = { id: '1', ...entry }
@@ -123,4 +124,37 @@ it.each([
   drafts.rejected()
   drafts.remember(`${table}:list`, [{ ...form, ...changed }], true)
   expect(drafts.prepare(`${table}:save`, [{ ...form, notes: 'neu' }])).toEqual([{ ...form, ...changed, notes: 'neu' }])
+})
+
+it('ein veraltetes Abhaken überschreibt den neuen Text eines anderen nicht', async () => {
+  const server = await startTestServer(oidcEnv(await startIssuer(), tempFolder()))
+  const [client, other] = [new Client(server.origin), new Client(server.origin)]
+  await client.open('/login')
+  await other.open('/login')
+  const realFetch = fetch
+  vi.stubGlobal('fetch', (url: string, init: { body: string; headers: Record<string, string> }) =>
+    url.startsWith('/api/') ? client.post(url.slice(5), init.body, { 'X-Revision': '', ...init.headers }) : realFetch(url, init))
+  vi.stubGlobal('window', { dispatchEvent: () => true })
+  // Abhaken geschieht ohne offenes Formular.
+  vi.stubGlobal('document', { querySelector: () => null })
+  const api = createServerApi()
+
+  // Wie die App: erst mit den Personen kennt die Oberfläche den Stand des Servers.
+  await api.listPeople()
+  await api.saveTask({ id: '', text: 'Taufbuch suchen' })
+  await api.listPeople()
+  const [shown] = await api.listTasks()
+  await other.call('tasks:list')
+  await other.call('tasks:save', { ...shown, text: 'Taufbuch bestellen' })
+
+  const ticked = { ...shown, doneAt: '2027-01-01T10:00:00.000Z' }
+  await expect(api.saveTask(ticked)).rejects.toThrow('inzwischen an anderer Stelle geändert')
+  // Die App lädt danach alles zusammen; erst die Personen sagen, dass der gezeigte Stand aktuell ist.
+  await api.listPeople()
+  const [fresh] = await api.listTasks()
+  expect(fresh).toMatchObject({ text: 'Taufbuch bestellen' })
+  expect(fresh.doneAt).toBeUndefined()
+  // Nach dem Neuladen hakt derselbe Knopf den neuen Stand ab.
+  await api.saveTask({ ...fresh, doneAt: ticked.doneAt })
+  expect((await api.listTasks())[0]).toMatchObject({ text: 'Taufbuch bestellen', doneAt: ticked.doneAt })
 })

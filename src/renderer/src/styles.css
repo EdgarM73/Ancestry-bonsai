@@ -1347,8 +1347,28 @@ button:disabled {
   max-width: 960px;
 }
 
-.check-page .accept-hint {
+.check-page .accept-hint,
+.check-page .remember-hint,
+.check-page .remembered-hint {
   flex: none;
+}
+
+/* Wird es eng, rücken „Bearbeiten“ und „Löschen“ unter den Text, statt ihn zu zerquetschen. */
+.task-list li {
+  flex-wrap: wrap;
+}
+
+.task-list .entry {
+  flex: 1 1 13rem;
+  overflow-wrap: anywhere;
+}
+
+.task-list .person-actions {
+  margin-left: auto;
+}
+
+.tasks-page {
+  max-width: 960px;
 }
 
 .select-box {

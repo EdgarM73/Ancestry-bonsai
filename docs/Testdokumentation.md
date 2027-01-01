@@ -17,6 +17,7 @@ Stand: 23.12.2026, Programmversion 1.0.0, Schema 9. Die Prüfungen vor den [Nach
 - [Umstieg von Version 1.0.0](#umstieg-von-version-100)
 - [Pakete 2.0.0](#pakete-200)
 - [Pakete 2.1.0](#pakete-210)
+- [Pakete 2.11.0](#pakete-2110)
 - [Pakete 2.10.0](#pakete-2100)
 - [Pakete 2.9.0](#pakete-290)
 - [Pakete 2.8.0](#pakete-280)
@@ -528,6 +529,36 @@ Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
 
 **Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
 
+### Pakete 2.11.0
+
+Gebaut am 01.01.2027 aus `4273477` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten in Wegwerf-Ordnern. Die Tests bestanden: 1886 unter Windows (einer entfällt), 1871 unter Linux (vier entfallen) und 916 für die Android-App (vier entfallen). Unter Linux fehlen zusätzlich zwölf Tests, die Beispieldateien außerhalb des Projekts lesen. Die Datenbank bleibt bei Schema 12.
+
+| Prüfung | Windows | Linux |
+|---|---|---|
+| Bestand aus 2.10.0 öffnen | bestanden, entpackt und portabel | bestanden, `.deb` |
+| KI-Zugang mit und ohne Erlaubnis zum direkten Ändern, neu starten | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Abgleich mit einem Server auf demselben Rechner über die Webadresse, Änderungen in beide Richtungen | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Lebenslauf, Ahnenliste, Statistik, Filter, Ort umbenennen und rückgängig machen, Fächer | bestanden, entpackt | bestanden, `.deb` |
+| Aufgaben bei Person, Partnerschaft und auf der Seite anlegen, abhaken, löschen, **Rückgängig**, **Als Aufgabe merken**, neu starten | bestanden, entpackt | bestanden, `.deb` |
+| Danach 2.10.0 mit denselben Daten starten, dort eine Person anlegen und wieder 2.11.0: die Aufgaben bleiben | bestanden, entpackt | bestanden, `.deb` |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt, `.deb` und AppImage |
+
+**Nicht geprüft:** Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt es Datei für Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert. Die signierte Android-App wurde nur untersucht, nicht gestartet: Version 2.11.0 (21100), dasselbe Zertifikat wie 2.10.0, die neue Beschriftung **Als Aufgabe merken** ist enthalten.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.11.0.exe` | `7b0668dd549761f26a8c8881498b83b650ab20ada6db01b85916acad32928d29` |
+| `Ancestry Bonsai Setup 2.11.0.exe` | `308072d999ff842de3f3ec7087a0b06c93cfbec19209f039613ec608a714334c` |
+| `ancestry-bonsai_2.11.0_amd64.deb` | `b6fd98bcfd062f4c71c86a1575f01f9cd1967e5f5cdc7f36a2b5be757427d93b` |
+| `Ancestry Bonsai-2.11.0.AppImage` | `b665640525a7974749cee427e5a1c419888d9fa59f5050127f1be6b77bbd692d` |
+| `Ancestry Bonsai-2.11.0.apk` | `ab745e1314a737f677318d9b6008b92aa52c5be434bf7b472c5355e46d9757f7` |
+
+**Große Schrift auf dem Pixel 7a,** 01.01.2027, Testausgabe 2.11.0 neben der installierten App, Schriftgröße 130 %, Wegwerf-Server auf dem PC:
+
+- Im Hinweis auf neue Änderungen stehen **Übernehmen** und **Später** unter dem Text und ganz im Kasten, auch mit einem langen, erfundenen Servernamen, der dafür nur in der Anzeige eingesetzt wurde. Nach dem Tippen auf **Übernehmen** war die neue Person da.
+- Das Suchfeld der Seite **Personen** ist ohne Filter etwa 287 und mit einem gesetzten Filter 207 Pixel breit, auch bei zugeklapptem Filter. Nichts lässt sich seitlich verschieben.
+- **Nicht geprüft:** andere Hinweise mit Knöpfen, andere Schriftgrößen.
+
 ### Pakete 2.10.0
 
 Gebaut am 31.12.2026 aus `897fa63` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten. Vor dem Bau bestanden alle Tests: 1871 unter Windows (einer entfällt), 1856 unter Linux (vier entfallen) und 913 für die Android-App (vier entfallen). Unter Linux fehlen zusätzlich zwölf Tests, die Beispieldateien außerhalb des Projekts lesen. Für macOS gibt es kein Paket.
@@ -568,7 +599,7 @@ Dabei aufgefallen, mit Schriftgröße 130 %: Im Hinweis auf neue Änderungen rag
 
 - Geprüft im eingebauten Browser an einer Demo auf diesem PC, mit nachgebauten Hinweisen: Breiten 360, 411, 800 und 1100 Pixel, Schrift 100, 130 und 200 %. Kein Hinweis ist breiter als sein Kasten. Bei 360 Pixeln und 200 % reicht der Knopf **Übernehmen** noch in den Innenabstand.
 - Tests: 1871 unter Windows (einer entfällt) und 913 für die Android-App (vier entfallen).
-- **Nicht geprüft:** auf dem Pixel und mit einem echten Hinweis des Abgleichs.
+- **Nicht geprüft:** auf dem Pixel und mit einem echten Hinweis des Abgleichs. Nachtrag: Beides ist mit 2.11.0 nachgeholt, siehe [Pakete 2.11.0](#pakete-2110).
 
 **Veröffentlicht am 31.12.2026:** Die fünf Dateien für Windows, Linux und Android lassen sich ohne Anmeldung abrufen und haben dieselben Prüfsummen.
 
@@ -694,6 +725,17 @@ Das Windows-Setup stimmt entpackt Datei für Datei mit dem geprüften Programm �
 | Portable App vom USB-Stick, Sicherung dort wiederhergestellt | 233 Personen, kein Bild fehlt; zurückholen musste sie keines, weil die Originale auf demselben PC liegen |
 
 Die Sicherung lag dabei auf der Festplatte, nicht auf dem Stick.
+
+**Sicherung mit Bildern direkt auf einen USB-Stick,** 01.01.2027, mit der portablen App 2.10.0 unter Windows und dem echten Stammbaum: vom Auftraggeber erstellt und in der App wiederhergestellt, danach lesend geprüft. Der Stick hat das Dateisystem FAT32.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Stammbaum in der Sicherung | 233 Personen, 365 Beziehungen; Personen, Namen, Beziehungen, Ereignisse, Quellen, Belege, Medien und Beteiligte gleich dem Bestand der App nach dem Wiederherstellen |
+| Bilder auf dem Stick | alle 16 aus der Liste vorhanden, jede Prüfsumme stimmt |
+| Wiederherstellen in einen leeren Ordner, mit dem Programmcode der App, ohne ihre Oberfläche | 233 Personen, Datenbank fehlerfrei, alle 16 Bilder zurückgeholt und unverändert |
+| Medien ohne Datei auf diesem PC | 16 von 32, nicht auf dem Stick; Dateien mit diesen Namen liegen auf dem Server |
+
+Nicht geprüft: Zurückholen der Bilder über die Oberfläche auf einem anderen Computer.
 
 **Tägliche Sicherung des Servers mit Bildern,** 30.12.2026, im Docker-Container mit Stand `036e153`: 233 Personen, alle 32 Bilder, jedes gleich dem Original. Das Zurückholen steht unten bei den nachgeholten Prüfungen.
 
@@ -1709,10 +1751,70 @@ Beide Rückfragen liefen auch in der gebauten, nicht gepackten Desktop-App unter
 - Eine echte Einladung zum Ansehen hat der Auftraggeber dort am selben Tag um 22:42 Uhr am Handy ohne WLAN angenommen: bestanden. Der Server verzeichnet das Annehmen, der Code steht in keinem Protokoll. Als Herkunft erscheint nur die Adresse der Website.
 - **Nicht geprüft:** Firefox und Safari gezielt; der Browser auf dem Handy wurde nicht festgehalten.
 
+## Aufgaben
+
+Stand 01.01.2027, auf `main`, in keiner Version. Grundlage: [Plan-Aufgaben.md](Plan-Aufgaben.md). Entwickelt und geprüft unter Windows mit erfundenen Daten; der eigene Server ist unten beschrieben.
+
+**Automatische Tests:** 1874 bestanden, einer entfällt; Fassung für die Android-App 904 bestanden, vier entfallen. Beide Typprüfungen sowie der Bau von Desktop und Server gelingen.
+
+**Im Browser** gegen einen lokalen Wegwerf-Server, Breiten 375, 900 und 1280 Pixel:
+
+| Geprüft | Ergebnis |
+|---|---|
+| Abhaken, wieder öffnen | Zahl stimmt, die Tastatur bleibt in der Liste |
+| Veraltetes Abhaken, während jemand den Text geändert hat (automatischer Test gegen den Server) | abgelehnt, nach dem Neuladen gilt der neue Text |
+| Text einer Aufgabe mit Person ändern | Person bleibt |
+| Aufgabe mit Person anlegen, löschen, **Rückgängig**, **Gelöschte Aufgaben** | bestanden |
+| **Als Aufgabe merken** zweimal schnell | eine Aufgabe, danach **Als Aufgabe gemerkt** |
+| Private Personen ausgeblendet | ihre Aufgaben fehlen in Liste und Zahl |
+| Anmeldung mit der Rolle Ansehen | keine Zahl, kein Knopf, keine Anfrage `tasks:list` |
+| 375 Pixel | zuerst zerquetschte Zeilen; behoben, die Knöpfe rücken unter den Text |
+
+**In der Desktop-App** unter Windows mit dem Stand `9c268b9`: das gebaute Programm in Electron mit eigenem Wegwerf-Ordner, nicht als fertiges Paket, mit erfundenen Personen. Dateidialoge bekamen feste Antworten, Rückfragen wurden über die Fernsteuerung bestätigt.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Anlegen bei Person, Partnerschaft und auf der Seite, auch ohne Person; leerer Text | gespeichert; leerer Text abgelehnt |
+| Abhaken mit der Leertaste, wieder öffnen, ändern, löschen, **Rückgängig**, **Gelöschte Aufgaben** | bestanden |
+| **Als Aufgabe merken** mit echtem Doppelklick und zweimal Enter | je eine Aufgabe |
+| Private Personen ausgeblendet | ihre Aufgaben fehlen in Liste und Zahl |
+| App schließen und neu öffnen | alle Aufgaben unverändert |
+| Sicherung erstellen, Aufgabe löschen, wiederherstellen | Stand wie vorher |
+| Export als GEDCOM 7.0 | ohne Bestätigung abgelehnt; nennt die Zahl der Aufgaben; kein Aufgabentext in der Datei |
+
+Zwei Klicks, die ein Skript ohne Pause nacheinander auslöst, legen zwei Aufgaben an; mit Maus und Tastatur ist das nicht gelungen.
+
+**Nicht geprüft** (Stand der Prüfungen im Browser und am Desktop): fertiges Windows-Paket, Eingeben nach der Rückfrage von Windows selbst, Abgleich zwischen echten Geräten, ein ganzer Durchgang nur mit der Tastatur, Vorleseprogramm, Ändern, Abhaken und Löschen im echten Bestand, Firefox, Safari, Linux.
+
+**Auf dem eigenen Server** am 01.01.2027 mit dem Stand `f56d7cc` eingespielt, ohne neue Version. Vorher Datenbanken, Bilder und das bisherige Image gesichert.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Bestand vor und nach dem Einspielen (Zeilenzahlen und Prüfsummen je Tabelle) | gleich; Schema 12 wie zuvor, noch keine Aufgabe |
+| Server nach dem Neustart | gesund, keine Fehler im Protokoll |
+| Ausgeliefertes Programm | enthält die Bedienelemente der Aufgaben, auch über den Reverse Proxy abgerufen |
+| Seite **Aufgaben** angemeldet angesehen und eine Aufgabe zum Testen angelegt (vom Betreiber) | funktioniert |
+
+**In der Android-App** am 01.01.2027 auf einem Pixel 7a (Schrift 130 %): Testausgabe aus `main` (Programmstand `f56d7cc`) mit eigener Kennung neben der installierten App, Wegwerf-Server auf dem Computer über USB, erfundene Personen. Bedient über die Fernsteuerung der App-Oberfläche; die Rückfragen beim Löschen bestätigte ein ferngesteuertes Antippen.
+
+| Geprüft | Ergebnis |
+|---|---|
+| Mit Verbindungscode einrichten | die Aufgaben vom Server kommen mit |
+| Ohne Verbindung: bei Person, Partnerschaft und auf der Seite anlegen, abhaken, ändern, löschen, **Rückgängig**, **Gelöschte Aufgaben**, **Als Aufgabe merken** | bestanden; leerer Text abgelehnt |
+| Wieder verbunden: Änderungen beider Seiten | alle auf beiden Seiten; auf dem Handy abgehakt und auf dem Server umbenannt ergibt beides ohne Rückfrage |
+| Derselbe Text auf beiden Seiten geändert | unter **Angaben prüfen** zur Wahl; die gewählte Fassung kommt auf dem Server an |
+| Private Personen ausgeblendet | ihre Aufgaben fehlen in Liste und Zahl |
+| App beenden und neu öffnen | Aufgaben noch da |
+| Seite **Aufgaben** bei großer Schrift | kein seitliches Scrollen |
+
+Beim ersten Einrichten blieb die App bei **Bitte warten …**, während Android nach dem Zugriff auf Geräte in der Nähe fragte. Nach dem Erlauben wurde sie neu gestartet und mit einem neuen Code eingerichtet; ob der erste Versuch noch durchgelaufen wäre, ist offen.
+
+**Auf Android nicht geprüft:** Eingaben mit der Bildschirmtastatur, Tippen mit dem Finger, erledigte Aufgaben wieder öffnen, doppeltes Tippen auf **Als Aufgabe merken**, ein Löschen über den Abgleich, die anderen Seiten mit Aufgaben bei großer Schrift, Abgleich über WLAN, signierte Ausgabe, Vorleseprogramm.
+
 ## Offene Prüfungen
 
 - Lesezugänge: mit einem Kalender unter Android
-- Bilder sichern: Sicherung direkt auf einen USB-Stick, unter macOS
+- Bilder sichern: unter macOS; vom USB-Stick auf einem anderen Computer zurückholen
 - „Bestand prüfen“ und ähnliche Namen: mit einem Vorleseprogramm
 - Beteiligte: nur mit der Tastatur, Vorleseprogramm, Ausdruck, Firefox, Safari
 - Archive: Vorleseprogramm, Firefox, Safari

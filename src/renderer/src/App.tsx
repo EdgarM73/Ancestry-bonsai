@@ -35,6 +35,7 @@ import { DeviceAccessPanel } from './DeviceAccessPanel'
 import { ServerAiPanel } from './ServerAiPanel'
 import { ReadAccessPanel } from './ReadAccessPanel'
 import { StatisticsPage } from './StatisticsPage'
+import { OwnerTasks, partnerOf, TasksPage } from './Tasks'
 import { describeState, SyncPanel, SyncQuestion } from './SyncPanel'
 import { firstSteps } from './tree-layout'
 import { initialTree, TreePage } from './TreePage'
@@ -53,6 +54,7 @@ import { useMatching } from './useMatching'
 import { citableDetails } from '../../shared/details'
 import { errorMessage } from '../../shared/error-message'
 import { formatLifeDates } from '../../shared/life-event'
+import { tasksOfPerson, visibleTasks } from '../../shared/tasks'
 import { displayName, listName } from '../../shared/person-name'
 import { emptyFilter, findPeople } from '../../shared/person-filter'
 import type { PersonFilter } from '../../shared/person-filter'
@@ -62,13 +64,13 @@ import { relationshipLabels, samePair } from '../../shared/relationship'
 import { applyChanges, defaultSettings } from '../../shared/settings'
 import type {
   AppSettings, Citation, DeletedPerson, DeletedRecord, MediaLink, MediaRecords, MergeChoices, Participant, Person, PlaceDetails, Relationship,
-  Repository, SavedFilter, SourceRecords, SyncStatus
+  Repository, SavedFilter, SourceRecords, SyncStatus, Task
 } from '../../shared/types'
 
 type MenuPage =
   'tree' | 'people' | 'relationships' | 'sources' | 'media' | 'transfer' | 'backup' | 'settings' | 'help'
 
-type DeletedList = 'people' | 'events' | 'sources' | 'repositories' | 'media'
+type DeletedList = 'people' | 'events' | 'sources' | 'repositories' | 'media' | 'tasks'
 
 type View =
   | { page: Exclude<MenuPage, 'settings'> }
@@ -76,6 +78,7 @@ type View =
   | { page: 'settings'; section?: SettingsSection }
   | { page: 'print' }
   | { page: 'check' }
+  | { page: 'tasks' }
   | { page: 'statistics' }
   | { page: 'places' }
   | { page: 'place'; name: string }
@@ -135,6 +138,10 @@ const deletedTexts: Record<Exclude<DeletedList, 'people'>, {
     title: 'Gelöschte Archive', includes: (kind) => kind === 'repository',
     hint: 'Nach dem Wiederherstellen nennen seine Quellen das Archiv wieder.'
   },
+  tasks: {
+    title: 'Gelöschte Aufgaben', includes: (kind) => kind === 'task',
+    hint: 'Eine wiederhergestellte Aufgabe steht wieder bei ihrer Person oder Partnerschaft.'
+  },
   media: {
     title: 'Gelöschte Medien', includes: (kind) => kind === 'media',
     hint: 'Beim Wiederherstellen kehren auch die Zuordnungen des Mediums zurück.'
@@ -172,12 +179,15 @@ interface AllRecords {
   repositories: Repository[]
   /** Auch mit ausgeblendeten privaten Personen vollständig: Ein Formular darf keinen unsichtbaren Verweis löschen. */
   placeDetails: PlaceDetails[]
+  /** Nur für die, die bearbeiten dürfen; wer ansieht, bekommt keine. */
+  tasks: Task[]
   deletedPeople: DeletedPerson[]
   deletedRecords: DeletedRecord[]
 }
 
 const noRecords: AllRecords = {
-  people: [], relationships: [], participants: [], repositories: [], placeDetails: [], deletedPeople: [], deletedRecords: [],
+  people: [], relationships: [], participants: [], repositories: [], placeDetails: [], tasks: [],
+  deletedPeople: [], deletedRecords: [],
   sourceRecords: { sources: [], citations: [] }, mediaRecords: { media: [], links: [] }
 }
 
@@ -219,6 +229,7 @@ function withoutPrivate(records: AllRecords): AllRecords {
     repositories: keep(records.repositories, sources.flatMap(({ repositoryId }) => repositoryId ?? []),
       sourceRecords.sources.flatMap(({ repositoryId }) => repositoryId ?? [])),
     placeDetails: records.placeDetails,
+    tasks: visibleTasks(records.tasks, ids),
     mediaRecords: {
       ...mediaRecords,
       media: keep(mediaRecords.media, links.map((entry) => entry.mediaId), mediaRecords.links.map((entry) => entry.mediaId)),
@@ -240,7 +251,9 @@ function groupByOwner<T extends { personId?: string; relationshipId?: string }>(
 export function App({ session }: { session?: Session }) {
   const [records, setRecords] = useState<AllRecords>(noRecords)
   const [settings, setSettings] = useState(defaultSettings)
-  const { people, relationships, sourceRecords, mediaRecords, participants, repositories, placeDetails, deletedPeople, deletedRecords } = useMemo(
+  const {
+    people, relationships, sourceRecords, mediaRecords, participants, repositories, placeDetails, tasks, deletedPeople, deletedRecords
+  } = useMemo(
     () => settings.hidePrivate ? withoutPrivate(records) : records, [records, settings.hidePrivate])
   const hiddenCount = records.people.length - people.length
   const [loading, setLoading] = useState(true)
@@ -287,9 +300,9 @@ export function App({ session }: { session?: Session }) {
     window.api.getOfflinePictures().then(({ waiting }) => setWaitingPhotos(waiting)).catch(() => undefined)
   }, [view.page])
   const previousView = useRef(view)
-  const activeMenu: MenuPage = ['person', 'person-form', 'merge', 'check', 'statistics', 'places', 'place', 'kinship', 'list'].includes(view.page) ? 'people'
+  const activeMenu: MenuPage = ['person', 'person-form', 'merge', 'check', 'statistics', 'places', 'place', 'kinship', 'list', 'tasks'].includes(view.page) ? 'people'
     : view.page === 'print' ? 'tree'
-    : view.page === 'deleted' ? view.of === 'events' ? 'people' : view.of === 'repositories' ? 'sources' : view.of
+    : view.page === 'deleted' ? view.of === 'events' || view.of === 'tasks' ? 'people' : view.of === 'repositories' ? 'sources' : view.of
     : ['repositories', 'repository'].includes(view.page) ? 'sources'
     : ['conflicts', 'matches', 'match-data'].includes(view.page) ? 'settings' : view.page === 'relationship-form' ? 'relationships' : view.page as MenuPage
 
@@ -362,7 +375,9 @@ export function App({ session }: { session?: Session }) {
 
   async function refresh() {
     const count = ++refreshCount.current
-    const [people, relationships, sourceRecords, mediaRecords, participants, repositories, placeDetails, deletedPeople, deletedRecords] = await Promise.all([
+    const [
+      people, relationships, sourceRecords, mediaRecords, participants, repositories, placeDetails, tasks, deletedPeople, deletedRecords
+    ] = await Promise.all([
       window.api.listPeople(),
       window.api.listRelationships(),
       window.api.listSources(),
@@ -370,12 +385,15 @@ export function App({ session }: { session?: Session }) {
       window.api.listParticipants(),
       window.api.listRepositories(),
       window.api.listPlaceDetails(),
+      isEditor ? window.api.listTasks() : [],
       isEditor ? window.api.listDeletedPeople() : [],
       isEditor ? window.api.listDeletedRecords() : []
     ])
     // Ein späterer Aufruf hat neuere Angaben, auch wenn er früher fertig war.
     if (count === refreshCount.current) {
-      setRecords({ people, relationships, sourceRecords, mediaRecords, participants, repositories, placeDetails, deletedPeople, deletedRecords })
+      setRecords({
+        people, relationships, sourceRecords, mediaRecords, participants, repositories, placeDetails, tasks, deletedPeople, deletedRecords
+      })
     }
   }
 
@@ -451,6 +469,24 @@ export function App({ session }: { session?: Session }) {
     setRecords((current) => ({ ...current, mediaRecords, deletedRecords }))
     if (deleted) setUndo({ ...deleted, message })
     setStatus(message)
+  }
+
+  async function tasksChanged(message: string, deleted?: Pick<DeletedRecord, 'kind' | 'id'>) {
+    const [tasks, deletedRecords] = await Promise.all([window.api.listTasks(), window.api.listDeletedRecords()])
+    setRecords((current) => ({ ...current, tasks, deletedRecords }))
+    if (deleted) setUndo({ ...deleted, message })
+    setStatus(message)
+  }
+
+  async function rememberHint(personId: string, text: string): Promise<boolean> {
+    try {
+      await window.api.saveTask({ id: '', personId, text })
+      await tasksChanged('Als Aufgabe gemerkt')
+      return true
+    } catch (error) {
+      setStatus(`Aufgabe konnte nicht gespeichert werden: ${errorMessage(error)}`)
+      return false
+    }
   }
 
   async function participantsChanged(message: string, deleted?: Pick<DeletedRecord, 'kind' | 'id'>) {
@@ -878,6 +914,7 @@ export function App({ session }: { session?: Session }) {
             onShowDeletedEvents={() => open({ page: 'deleted', of: 'events' })}
             onCheck={() => open({ page: 'check' })} onStatistics={() => open({ page: 'statistics' })}
             onPlaces={() => open({ page: 'places' })}
+            openTaskCount={tasks.filter((task) => !task.doneAt).length} onTasks={() => open({ page: 'tasks' })}
             savedFilters={settings.savedFilters} onSaveFilters={session?.guest ? undefined : changeSavedFilters} />
         )
       case 'conflicts':
@@ -902,6 +939,10 @@ export function App({ session }: { session?: Session }) {
             onMerge={() => open({ page: 'merge', personId: person.id })}
             onShowInTree={() => showInTree(person.id)}
             onShowKinship={() => open({ page: 'kinship', firstId: person.id })}
+            tasks={
+              <OwnerTasks tasks={tasksOfPerson(tasks, person.id, relationships)} owner={{ personId: person.id }} className="card"
+                ownerOf={(task) => partnerOf(task, person.id, people, relationships)} onChanged={tasksChanged} onError={setStatus} />
+            }
             onShowBranch={(direction) => showPeople({ branch: { personId: person.id, direction } })}
             onShowList={() => open({ page: 'list', personId: person.id })}
             onAddRelationship={(initial) => open({ page: 'relationship-form', initial })}
@@ -918,7 +959,15 @@ export function App({ session }: { session?: Session }) {
       case 'check':
         return (
           <CheckPage people={people} relationships={relationships} allRelationships={records.relationships} checked={settings.checkedHints}
+            tasks={tasks} onRemember={rememberHint}
             onChecked={changeCheckedHints} onMarkPrivate={markPrivate} onOpen={openPerson} />
+        )
+      case 'tasks':
+        return (
+          <TasksPage tasks={tasks} people={people} relationships={relationships}
+            deletedCount={deletedRecords.filter(({ kind }) => kind === 'task').length}
+            onShowDeleted={() => open({ page: 'deleted', of: 'tasks' })} onOpenPerson={openPerson} onChanged={tasksChanged}
+            onError={setStatus} />
         )
       case 'statistics':
         return <StatisticsPage people={people} relationships={relationships} records={sourceRecords} onShowPeople={showPeople} />
@@ -957,8 +1006,13 @@ export function App({ session }: { session?: Session }) {
             onCreate={() => open({ page: 'relationship-form' })}
             onEdit={(relationshipId) => open({ page: 'relationship-form', relationshipId })}
             onRemove={removeRelationship}
-            renderDetails={(relationship) =>
-              renderRecords({ relationshipId: relationship.id }, citableDetails(relationship))} />
+            renderDetails={(relationship) => (
+              <>
+                <OwnerTasks tasks={tasks.filter((task) => task.relationshipId === relationship.id)}
+                  owner={{ relationshipId: relationship.id }} onChanged={tasksChanged} onError={setStatus} />
+                {renderRecords({ relationshipId: relationship.id }, citableDetails(relationship))}
+              </>
+            )} />
         )
       case 'relationship-form': {
         const relationship = relationships.find(({ id }) => id === view.relationshipId)
@@ -1082,7 +1136,7 @@ export function App({ session }: { session?: Session }) {
             </div>
           </aside>
         )}
-        {hiddenCount > 0 && ['tree', 'print', 'people', 'relationships', 'check', 'statistics', 'places', 'place', 'kinship', 'list'].includes(view.page) && (
+        {hiddenCount > 0 && ['tree', 'print', 'people', 'relationships', 'check', 'tasks', 'statistics', 'places', 'place', 'kinship', 'list'].includes(view.page) && (
           <p className="hint">
             Ausgeblendete private Personen: {hiddenCount}.{' '}
             <button type="button" className="link-button" onClick={() => open({ page: 'settings' })}>Einstellungen</button>
