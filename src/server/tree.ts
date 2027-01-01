@@ -16,7 +16,7 @@ import { assertExportOptions, exportGedcomFile } from '../main/gedcom-export-ser
 import {
   assertPictureList, pictureFolderName, restoredFolderName, restorePictures, storePictures, type FindFile, type PictureList
 } from '../main/media-backup'
-import { findMedia, listMedia, listStoredMedia } from '../main/media-db'
+import { findMedia, listMedia, listStoredMedia, saveMedia } from '../main/media-db'
 import { isPhotoFile } from '../shared/media'
 import { storePhoto } from './photos'
 import { findMediaFile, readPicture, type MediaPlaces } from '../main/media-files'
@@ -103,6 +103,7 @@ export class Tree {
         return records
       },
       'media:preview': async (mediaId: string) => toPreview(await this.readPicture(findMedia(this.database, mediaId))),
+      'media:add-photo': (media: Media, photo: unknown) => this.addPhoto(media, photo),
       'gedcom:import': async (id: string, allowPartial: boolean, choices: Record<string, string>) => {
         const report = await runImport(this.database, log, this.pending.get(id), id, allowPartial, choices)
         this.pending.delete(id)
@@ -253,6 +254,19 @@ export class Tree {
     } catch (error) {
       this.log.failure('backup', 'restore-pictures', error)
       rmSync(path, { force: true })
+    }
+  }
+
+  /** Ein im Browser gewähltes Bild. Datei und Medium entstehen zusammen; scheitert eines, bleibt keines. */
+  private async addPhoto(media: Media, photo: unknown): Promise<Media> {
+    if (!Buffer.isBuffer(photo)) throw new Error('Das Foto fehlt.')
+    const file = `foto-${randomUUID()}.jpg`
+    await storePhoto(this.photoDir, file, photo)
+    try {
+      return saveMedia(this.database, { ...media, id: '', file })
+    } catch (error) {
+      await rm(join(this.photoDir, file), { force: true })
+      throw error
     }
   }
 

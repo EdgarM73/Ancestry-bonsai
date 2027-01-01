@@ -1,8 +1,9 @@
+import { cleanPhoto } from './clean-photo'
 import { createApi, readOnlyChannels, type Api } from '../../shared/api'
 import type { Invitation, InvitedAccount, InvitedRole } from '../../shared/invitation'
 import type { Role } from '../../shared/roles'
 import type {
-  BackupReport, DeviceAccess, GedcomExportReport, GedcomImportPreview, GuestAccessStatus, ReadAccess, ReadAccessInput, ServerAiStatus
+  BackupReport, DeviceAccess, GedcomExportReport, GedcomImportPreview, GuestAccessStatus, Media, ReadAccess, ReadAccessInput, ServerAiStatus
 } from '../../shared/types'
 import { chooseFile } from './choose-file'
 import { formSelector } from './form-selector'
@@ -87,6 +88,12 @@ const saveBase64 = (fileName: string, base64: string): void =>
 export function createServerApi(): Api {
   return {
     ...createApi(invoke),
+    async addPhoto(media, photo) {
+      // Erst neu zeichnen: Was die Kamera dazugeschrieben hat, verlässt den Browser nicht.
+      const clean = new Uint8Array(await cleanPhoto(photo))
+      return (await post('media:add-photo', new Blob([`${JSON.stringify(media)}\n`, clean]),
+        { 'Content-Type': 'application/octet-stream' })).result as Media
+    },
     async selectGedcom(): Promise<GedcomImportPreview | null> {
       const file = await chooseFile()
       return file && upload('gedcom:select', file)

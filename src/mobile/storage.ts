@@ -3,7 +3,7 @@ import { applyMigrations, pendingMigrations } from '../main/migrate'
 import { hasTable, readSchemaVersion } from '../main/schema'
 import { asMain, packBackup } from './backup'
 import type { Store, SyncConfigFile } from './requests'
-import type { PictureStore } from './pictures'
+import type { PictureStore } from '../main/picture-cache'
 import { copyDatabase, WasmDatabase } from './sqlite'
 
 /** Die Datenbank im Speicher der App (Origin Private File System); nur in einem Worker möglich. */

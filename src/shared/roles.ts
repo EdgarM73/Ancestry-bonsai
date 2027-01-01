@@ -23,7 +23,7 @@ const requiredRoles: Record<string, Role> = {
   'sources:list': 'viewer', 'sources:save': 'editor', 'sources:delete': 'editor', 'citations:save': 'editor',
   'citations:delete': 'editor',
   'media:list': 'viewer', 'media:preview': 'viewer', 'media:save': 'editor', 'media:delete': 'editor',
-  'media:link': 'editor', 'media:unlink': 'editor',
+  'media:link': 'editor', 'media:unlink': 'editor', 'media:add-photo': 'editor',
   'tasks:list': 'editor', 'tasks:save': 'editor', 'tasks:delete': 'editor',
   'participants:list': 'viewer', 'participants:save': 'editor', 'participants:delete': 'editor',
   'repositories:list': 'viewer', 'repositories:save': 'editor', 'repositories:delete': 'editor',

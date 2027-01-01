@@ -11,7 +11,9 @@ import type { BackupReport, ConflictDecision, DataFolderChange, GedcomExportOpti
 import { parseSettings } from '../shared/settings'
 import { copyRestoredPictures, pictureFolderName, restoredFolderName, restorePictures, storePictures } from './media-backup'
 import { findMedia, listStoredMedia, readMediaFolder, saveMediaFolder } from './media-db'
-import { findMediaFile, previewMedia, type MediaPlaces } from './media-files'
+import { findMediaFile, type MediaPlaces } from './media-files'
+import { createPictures } from './picture-cache'
+import { folderStore, previewWithServer } from './picture-folder'
 import { readMetadata, saveMetadata } from './metadata'
 import { listPeople } from './people-db'
 import { AiAccess } from './ai-access'
@@ -51,6 +53,12 @@ const sync = new SyncService({
   fetch: (url, init) => net.fetch(url, init),
   onSuccess: (action, details) => log.success('sync', action, details),
   onFailure: (action, error) => log.failure('sync', action, error)
+})
+/** Was die App vom Server geholt hat. Der Ordner gehört zum Stammbaum, kommt aber in keine Sicherung. */
+const serverPictures = createPictures({
+  database: () => database,
+  load: (mediaId) => sync.loadPicture(mediaId),
+  store: folderStore(() => join(dirname(databasePath), 'Bilder vom Server'))
 })
 const ai = new AiAccess({
   configPath: () => besideData('ki-zugang.json'),
@@ -455,6 +463,9 @@ app.whenReady().then(async () => {
     return
   }
 
+  // Kopien zu gelöschten oder geänderten Medien. Gelingt es nicht, bleibt das ohne Folgen für die Anzeige.
+  void serverPictures.tidy().catch((error) => log.failure('media', 'tidy', error))
+
   const requests = databaseRequests(() => database, (settings) => {
     log.level = settings.logLevel
   })
@@ -489,7 +500,11 @@ app.whenReady().then(async () => {
   })
   // Die Oberfläche nennt nur das Medium; welche Datei gelesen wird, bestimmt der Hauptprozess.
   handle('media:preview', (_event, mediaId: string) =>
-    previewMedia(findMedia(database, mediaId), mediaPlaces()))
+    previewWithServer(findMedia(database, mediaId), mediaPlaces(),
+      {
+      connected: () => sync.usesServer(), preview: serverPictures.preview,
+      failed: (error) => log.failure('media', 'server-picture', error)
+    }))
   handle('media:select-file', async (event) => {
     const file = await selectPath(event.sender, {
       title: 'Mediendatei auswählen',

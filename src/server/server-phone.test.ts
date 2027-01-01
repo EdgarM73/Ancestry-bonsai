@@ -13,7 +13,7 @@ import { parseConnectionCode } from '../shared/sync-place'
 import type { Person } from '../shared/types'
 import { answerExchange } from './exchange'
 import { sealPhoto } from '../main/sync-pictures'
-import { cleanUp, Client, oidcEnv, startIssuer, startTestServer, tempFolder, type TestServer } from './test-server'
+import { cleanUp, Client, oidcEnv, startIssuer, startTestServer, tempFolder, type TestServer, tinyJpeg } from './test-server'
 
 /** Die Android-App am echten Server; nur Android selbst ist nachgestellt. */
 type Trouble = 'none' | 'offline' | 'silent' | 'cut-upload' | 'cut-download'
@@ -485,7 +485,7 @@ describe('Bilder auf dem Handy', () => {
 })
 
 describe('Neue Fotos vom Handy', () => {
-  const jpeg = Buffer.concat([Buffer.from('ffd8ffe0', 'hex'), Buffer.alloc(3000, 7)])
+  const jpeg = tinyJpeg(3000)
   const url = `data:image/jpeg;base64,${jpeg.toString('base64')}`
   const medium = { id: '', title: 'Hochzeit', file: '' }
   const photoDir = (): string => join(dataDir, 'fotos')
@@ -599,18 +599,44 @@ describe('Neue Fotos vom Handy', () => {
     }
     expect(stored()).toEqual([])
     // Unregelmäßiger Inhalt, der sich nicht kleiner packen lässt.
-    const large = Buffer.concat([jpeg.subarray(0, 4), randomBytes(limit - 4)])
+    // „FF“ stünde in den Bilddaten für eine neue Marke.
+    const noise = randomBytes(limit - tinyJpeg(0).length).map((byte) => byte === 0xff ? 0 : byte)
+    const large = Buffer.concat([tinyJpeg(0).subarray(0, -2), noise, tinyJpeg(0).subarray(-2)])
     const largeFile = file.replace('1.jpg', '9.jpg')
     expect(await put(largeFile, await sealPhoto(syncKey, largeFile, large))).toBe(200)
     rmSync(join(photoDir(), largeFile))
     expect(await put(file, good)).toBe(200)
     // Ging nur die Antwort verloren, darf dasselbe noch einmal kommen.
     expect(await put(file, await sealPhoto(syncKey, file, jpeg))).toBe(200)
-    expect(await put(file, await sealPhoto(syncKey, file, Buffer.concat([jpeg, jpeg])))).toBe(409)
+    expect(await put(file, await sealPhoto(syncKey, file, tinyJpeg(3001)))).toBe(409)
+    // Kameraangaben nimmt der Server auch vom Handy nicht an.
+    const other = file.replace('1.jpg', '3.jpg')
+    const withExif = Buffer.concat([jpeg.subarray(0, 2), Buffer.from('ffe10008457869660000', 'hex'), jpeg.subarray(2)])
+    expect(await put(other, await sealPhoto(syncKey, other, withExif))).toBe(400)
     for (const method of ['GET', 'DELETE']) expect(await put(file, good, access, method)).toBe(405)
     expect(readFileSync(join(photoDir(), file))).toEqual(jpeg)
     expect(stored()).toEqual([file])
     // Ein älterer Server kennt den Pfad nicht; daran erkennt ihn das Handy.
     expect(await answerExchange({ path: tempFolder(), shared: false }, 'PUT', `fotos/${file}`, async () => good)).toEqual({ status: 404, body: '' })
+  })
+})
+
+describe('Bilder aus dem Browser in der Desktop-App', () => {
+  it('holt der verbundene Computer vom Server, unverändert', async () => {
+    const { laptop } = await pairWithLaptop()
+    await client.call('people:list')
+    const photo = tinyJpeg(3000)
+    const body = new Uint8Array(Buffer.concat(
+      [Buffer.from(`${JSON.stringify({ id: '', title: 'Taufschein', file: '' })}\n`), photo]))
+    const { id } = await client.upload('media:add-photo', 'x', body) as { id: string }
+    expect(laptop.service.usesServer()).toBe(true)
+    await laptop.sync()
+    expect(await laptop.service.loadPicture(id)).toEqual({ type: 'image/jpeg', bytes: photo })
+  })
+
+  it('gibt es ohne Verbindung mit dem Server nicht', async () => {
+    const laptop = new Device('Ohne')
+    expect(laptop.service.usesServer()).toBe(false)
+    expect(await laptop.service.loadPicture('m')).toMatchObject({ problem: expect.stringContaining('direkt mit Ihrem Server') })
   })
 })

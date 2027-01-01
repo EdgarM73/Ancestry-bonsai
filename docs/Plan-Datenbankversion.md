@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status: am 31.12.2026 freigegeben. Das Fundament (Aufgaben 1 bis 6) ist gebaut und seit 2.10.0 enthalten, siehe [Testdokumentation](Testdokumentation.md#gemeinsame-datenbankversion-fundament). Etappe 3 (Beteiligte) ebenfalls, siehe [Plan-Beteiligte.md](Plan-Beteiligte.md). Ebenso Etappe 4 (Archive), siehe [Plan-Archive.md](Plan-Archive.md), und Etappe 6 (Ortsangaben), siehe [Plan-Ortsangaben.md](Plan-Ortsangaben.md). Etappe 2 (Aufgaben) ist gebaut, noch in keiner Version, siehe [Plan-Aufgaben.md](Plan-Aufgaben.md). Etappe 5 (Medien an Belegen) ist gebaut, noch in keiner Version, siehe [Plan-Medienbelege.md](Plan-Medienbelege.md). Etappe 7 fehlt noch.**
+**Status: am 31.12.2026 freigegeben. Das Fundament (Aufgaben 1 bis 6) ist gebaut und seit 2.10.0 enthalten, siehe [Testdokumentation](Testdokumentation.md#gemeinsame-datenbankversion-fundament). Etappe 3 (Beteiligte) ebenfalls, siehe [Plan-Beteiligte.md](Plan-Beteiligte.md). Ebenso Etappe 4 (Archive), siehe [Plan-Archive.md](Plan-Archive.md), und Etappe 6 (Ortsangaben), siehe [Plan-Ortsangaben.md](Plan-Ortsangaben.md). Etappe 2 (Aufgaben) ist seit 2.11.0 enthalten, siehe [Plan-Aufgaben.md](Plan-Aufgaben.md). Etappe 5 (Medien an Belegen) ist seit 2.12.0 enthalten, siehe [Plan-Medienbelege.md](Plan-Medienbelege.md). Etappe 7 fehlt noch.**
 
 **Ziel:** Ein einziger Umbau der Datenbank (Schema 12) trägt Aufgaben, Beteiligte, Archive, Medien an Belegen, Ortsangaben und Porträts.
 

@@ -23,7 +23,7 @@ import { MatchNotice, MatchPanel, describeDuration } from './MatchPanel'
 import { DemoHint } from './DemoHint'
 import { MatchDataSummary, MatchEntryView } from './MatchDataPage'
 import { PartnerCard } from './MatchesPage'
-import { MediaList, MediaOfOwner } from './Media'
+import { MediaForm, MediaList, MediaOfOwner } from './Media'
 import { MediaContext } from './media-context'
 import { MediaViewer } from './MediaViewer'
 import { initialPeopleList, PeoplePage } from './PeoplePage'
@@ -46,7 +46,7 @@ import { GuestAccessPanel } from './GuestAccessPanel'
 import { ServerAiView } from './ServerAiPanel'
 import { newReader, ReadAccessPanel, ReadAccessView } from './ReadAccessPanel'
 import type { Place } from './runtime'
-import { canEdit, canManage, EditingContext } from './permissions'
+import { canEdit, canManage, canUpload, EditingContext, UploadContext } from './permissions'
 import { SectionRows, SettingsPage } from './SettingsPage'
 import { ExportDefaultsPanel, LogPanel, StoragePanel } from './SettingsPanels'
 import { sectionGroups, type SectionContext, type SectionGroup, type SectionSources, type SettingsSection } from './settings-sections'
@@ -1859,5 +1859,36 @@ describe('Großes Bild', () => {
     const missing = view({ url: undefined, problem: 'Für diese Datei gibt es keine Vorschau.' })
     expect(missing).toContain('keine Vorschau')
     expect(missing).not.toMatch(/Person markieren|<img/)
+  })
+})
+
+describe('Bild auswählen im Browser', () => {
+  const form = (mayUpload: boolean, media: Media = { id: '', title: '', file: '' }, mayEdit = true): string => renderToStaticMarkup(
+    <EditingContext value={mayEdit}><UploadContext value={mayUpload}>
+      <MediaForm media={media} onChanged={later} onClose={none} />
+    </UploadContext></EditingContext>)
+
+  it('steht beim neuen Medium, wo hochgeladen werden darf', () => {
+    expect(form(true)).toContain('Bild auswählen')
+    expect(form(true)).toContain('beim Speichern')
+    expect(form(false)).not.toContain('Bild auswählen')
+  })
+
+  it('gibt es nur auf dem Server, und dort nicht in der Demo', () => {
+    expect(canUpload('server', { demo: false, role: 'editor' })).toBe(true)
+    expect(canUpload('server', { demo: true })).toBe(false)
+    expect(canUpload('desktop', undefined)).toBe(false)
+    expect(canUpload('browser', undefined)).toBe(false)
+  })
+
+  it('steht in der Hilfe nur, wo hochgeladen werden darf', () => {
+    const help = (mayUpload: boolean): string => renderToStaticMarkup(
+      <UploadContext value={mayUpload}><HelpPage place="server" sections={[]} onOpenSettings={() => {}} /></UploadContext>)
+    expect(help(true)).toContain('Bild auswählen')
+    expect(help(false)).not.toContain('Bild auswählen')
+  })
+
+  it('fehlt bei einem vorhandenen Medium', () => {
+    expect(form(true, { id: 'm', title: 'Urkunde', file: 'a.png' })).not.toContain('Bild auswählen')
   })
 })

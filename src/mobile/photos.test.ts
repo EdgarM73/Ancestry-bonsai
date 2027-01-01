@@ -2,7 +2,8 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { SyncPlaceError } from '../main/sync-remote'
 import { isPhotoFile } from '../shared/media'
 import { asMain } from './backup'
-import { cleanPhoto, createPhotos } from './photos'
+import { cleanPhoto } from '../renderer/src/clean-photo'
+import { createPhotos } from './photos'
 import { memoryStore } from './test-api'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -109,6 +110,18 @@ it('gibt bei einem Fehler nie das Original heraus', async () => {
   await expect(cleanPhoto(new Uint8Array([1]))).rejects.toThrow('kann die App nicht lesen')
   stubCanvas(10, 10, [5, 5, 5], 'image/png')
   await expect(cleanPhoto(new Uint8Array([1]))).rejects.toThrow('zu groß')
+})
+
+it('entfernt, was der Browser beim Neuzeichnen selbst dazuschreibt', async () => {
+  // So liefert es Safari: ein Exif-Abschnitt vor den Bilddaten.
+  const exif = [0xff, 0xe1, 0, 8, 69, 120, 105, 102, 0, 0]
+  const picture = [0xff, 0xda, 0, 3, 0, 1, 0xff, 0xd9]
+  stubCanvas(10, 10, [1])
+  vi.stubGlobal('OffscreenCanvas', class {
+    getContext = () => ({ fillRect: () => undefined, drawImage: () => undefined })
+    convertToBlob = async () => new Blob([new Uint8Array([0xff, 0xd8, ...exif, ...picture])], { type: 'image/jpeg' })
+  })
+  expect([...await cleanPhoto(new Uint8Array([1]))]).toEqual([0xff, 0xd8, ...picture])
 })
 
 it('behält die volle Auflösung und spart erst bei der Qualität', async () => {

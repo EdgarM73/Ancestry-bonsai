@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status: am 01.01.2027 freigegeben und gebaut und in `main`, noch in keiner Version. Ergebnisse: [Testdokumentation](Testdokumentation.md#aufgaben).**
+**Status: am 01.01.2027 freigegeben und gebaut, seit 2.11.0 enthalten. Ergebnisse: [Testdokumentation](Testdokumentation.md#aufgaben).**
 
 **Ziel:** Offene Fragen zum Stammbaum stehen als Aufgaben bei der Person oder Partnerschaft und gesammelt auf der Seite **Aufgaben**. Aus einem Hinweis in **Bestand prüfen** wird mit einem Klick eine Aufgabe.
 

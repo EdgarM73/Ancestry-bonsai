@@ -4,7 +4,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readPictureList } from '../main/backup-service'
 import { pictureFolderName, restoredFolderName, restorePictures, storePictures } from '../main/media-backup'
 import type { Media } from '../shared/types'
-import { cleanUp, Client, oidcEnv, startIssuer, startTestServer, tempFolder, type FakeIssuer, type TestServer } from './test-server'
+import { cleanUp, Client, oidcEnv, startIssuer, startTestServer, tempFolder, tinyJpeg, type FakeIssuer, type TestServer } from './test-server'
+
+const disk = vi.hoisted(() => ({ free: undefined as number | undefined }))
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const original = await importOriginal<typeof import('node:fs/promises')>()
+  const statfs = async (path: string): Promise<unknown> =>
+    disk.free === undefined ? original.statfs(path) : { bavail: disk.free, bsize: 1 }
+  return { ...original, statfs }
+})
 
 vi.mock('../main/media-backup', async (importOriginal) => {
   const original = await importOriginal<typeof import('../main/media-backup')>()
@@ -169,5 +177,91 @@ describe('Bilder in den Sicherungen des Servers', () => {
     await client.get('/')
     await client.call('people:list')
     expect(existsSync(backupDir)).toBe(false)
+  })
+})
+
+describe('Bilder aus dem Browser', () => {
+  const requestFor = (title: string, photo: Buffer): Uint8Array<ArrayBuffer> => new Uint8Array(Buffer.concat(
+    [Buffer.from(`${JSON.stringify({ id: '', title, file: '', notes: 'Zeile 1\nZeile 2' })}\n`), photo]))
+  const signedIn = async (): Promise<{ client: Client; photos: () => string[] }> => {
+    const issuer = await startIssuer()
+    const dataDir = tempFolder()
+    const server = await startTestServer(oidcEnv(issuer, dataDir))
+    const client = new Client(server.origin)
+    await client.open('/')
+    await client.call('people:list')
+    const folder = join(dataDir, 'fotos')
+    return { client, photos: () => existsSync(folder) ? readdirSync(folder) : [] }
+  }
+  const upload = (client: Client, body: Uint8Array<ArrayBuffer>): Promise<Response> => client.post('media:add-photo', body)
+
+  it('legen Datei und Medium an und sind danach zu sehen', async () => {
+    const { client, photos } = await signedIn()
+    const photo = tinyJpeg(3000)
+    const saved = await client.upload('media:add-photo', 'x', requestFor('Taufschein', photo)) as Media
+    expect(saved).toMatchObject({ title: 'Taufschein', notes: 'Zeile 1\nZeile 2', format: 'image/jpeg' })
+    expect(saved.file).toMatch(/^foto-[\da-f-]{36}\.jpg$/)
+    expect(photos()).toEqual([saved.file])
+    expect(await client.call('media:preview', saved.id)).toEqual(urlOf('image/jpeg', photo))
+  })
+
+  it('werden mit Kameraangaben nicht angenommen', async () => {
+    const { client, photos } = await signedIn()
+    const withExif = Buffer.concat([
+      tinyJpeg().subarray(0, 2), Buffer.from('ffe10008457869660000', 'hex'), tinyJpeg().subarray(2)
+    ])
+    const answer = await upload(client, requestFor('x', withExif))
+    expect(answer.status).toBe(400)
+    expect(await answer.json()).toMatchObject({ error: expect.stringContaining('Angaben') })
+    expect((await upload(client, requestFor('x', Buffer.from('<html>')))).status).toBe(400)
+    expect(photos()).toEqual([])
+    expect(await client.call('media:list')).toMatchObject({ media: [] })
+  })
+
+  it('brauchen einen aktuellen Stand', async () => {
+    const { client, photos } = await signedIn()
+    const old = client.revision
+    await client.call('media:save', { id: '', title: 'Anderes', file: 'a.png' })
+    client.revision = old
+    expect((await upload(client, requestFor('x', tinyJpeg()))).status).toBe(409)
+    expect(photos()).toEqual([])
+  })
+
+  it('dürfen nicht beliebig groß und nicht unlesbar sein', async () => {
+    const { client, photos } = await signedIn()
+    expect((await upload(client, requestFor('x', tinyJpeg(20 * 1024 * 1024)))).status).toBe(413)
+    expect((await upload(client, new Uint8Array([1, 2, 3]))).status).toBe(400)
+    expect(photos()).toEqual([])
+  })
+
+  it('lassen 500 MB frei', async () => {
+    const { client, photos } = await signedIn()
+    try {
+      disk.free = 500 * 1024 * 1024
+      const answer = await upload(client, requestFor('x', tinyJpeg()))
+      expect(answer.status).toBe(507)
+      expect(await answer.json()).toMatchObject({ error: 'Auf dem Server ist kein Speicherplatz mehr frei.' })
+      expect(photos()).toEqual([])
+      disk.free = 500 * 1024 * 1024 + 1024
+      expect((await upload(client, requestFor('x', tinyJpeg()))).status).toBe(200)
+    } finally {
+      disk.free = undefined
+    }
+  })
+
+  it('hinterlassen keine Datei, wenn das Medium nicht entsteht', async () => {
+    const { client, photos } = await signedIn()
+    const body = new Uint8Array(Buffer.concat([Buffer.from('null\n'), tinyJpeg()]))
+    expect((await upload(client, body)).ok).toBe(false)
+    expect(photos()).toEqual([])
+  })
+
+  it('nimmt die Demo nicht an', async () => {
+    const demoFile = join(process.cwd(), 'test', 'beispiele', 'mittelerde.ged')
+    const server = await startTestServer({ DEMO: '1', DEMO_FILE: demoFile })
+    const client = new Client(server.origin)
+    await client.open('/')
+    await client.call('people:list')
+    expect((await upload(client, requestFor('x', tinyJpeg()))).status).toBe(403)
   })
 })

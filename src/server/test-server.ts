@@ -193,3 +193,8 @@ export async function startTestServer(env: Record<string, string>): Promise<Test
 export const oidcEnv = (issuer: FakeIssuer, dataDir: string): Record<string, string> => ({
   DATA_DIR: dataDir, OIDC_ISSUER: issuer.url, OIDC_CLIENT_ID: 'bonsai', OIDC_CLIENT_SECRET: 'geheim'
 })
+
+/** Ein JPEG ohne Kameraangaben, wie es beim Neuzeichnen entsteht; „size“ füllt die Bilddaten. */
+export const tinyJpeg = (size = 8): Buffer<ArrayBuffer> => Buffer.concat([
+  Buffer.from('ffd8ffe000104a46494600010100000100010000ffda000300', 'hex'), Buffer.alloc(size, 7), Buffer.from('ffd9', 'hex')
+])

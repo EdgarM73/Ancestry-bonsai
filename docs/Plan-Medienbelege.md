@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status: am 01.01.2027 freigegeben und gebaut, auf `main`, noch in keiner Version. Ergebnisse: [Testdokumentation](Testdokumentation.md#medien-an-belegen-und-ereignissen).**
+**Status: am 01.01.2027 freigegeben und gebaut, seit 2.12.0 enthalten. Ergebnisse: [Testdokumentation](Testdokumentation.md#medien-an-belegen-und-ereignissen).**
 
 **Ziel:** Das Foto einer Urkunde steht bei der Angabe, die es belegt: am Beleg, an der Quelle oder am Ereignis. Auf einem Gruppenfoto lassen sich Personen mit einem Rechteck markieren.
 

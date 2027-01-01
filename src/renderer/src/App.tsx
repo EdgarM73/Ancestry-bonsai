@@ -42,7 +42,7 @@ import { firstSteps } from './tree-layout'
 import { initialTree, TreePage } from './TreePage'
 import { GuestAccessPanel } from './GuestAccessPanel'
 import { InvitationPanel } from './InvitationPanel'
-import { canEdit, canManage, EditingContext } from './permissions'
+import { canEdit, canManage, canUpload, EditingContext, UploadContext } from './permissions'
 import { inAndroidApp, place } from './runtime'
 import { changedEvent } from './server-api'
 import type { Session } from './server-api'
@@ -1162,7 +1162,7 @@ export function App({ session }: { session?: Session }) {
             <MediaContext value={{
               records: mediaRecords, people, relationships, onOpenPerson: openPerson, onChanged: mediaChanged, onError: setStatus,
               preview: readPreview
-            }}>{renderPage()}</MediaContext>
+            }}><UploadContext value={canUpload(place, session)}>{renderPage()}</UploadContext></MediaContext>
           </ParticipantsContext>
         </PlaceNamesContext>
         {/* Bleibt bestehen, damit eine begonnene Importprüfung beim Seitenwechsel erhalten bleibt. */}

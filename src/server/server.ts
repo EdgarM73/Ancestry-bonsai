@@ -298,8 +298,40 @@ export async function startServer(
       sendJson(response, 200, await tree.restore(await readBody(request, maxUpload)))
       return
     }
+    if (channel === 'media:add-photo') {
+      if (demo) throw new HttpError(403, 'In der Demo lassen sich keine Bilder hochladen.')
+      sendJson(response, 200, await addPhoto(tree, request, account?.id, known))
+      return
+    }
     if (!tree.handles(channel)) throw new HttpError(404, 'Diese Funktion gibt es nur in der Desktop-App.')
     sendJson(response, 200, await tree.answer(channel, await readArguments(request), account?.id, known))
+  }
+
+  /** Die Anfrage trägt in der ersten Zeile die Angaben zum Medium als JSON, danach das Bild unverändert. */
+  async function addPhoto(
+    tree: Tree, request: IncomingMessage, accountId: string | undefined, known: string | undefined
+  ): Promise<unknown> {
+    // Neben dem Bild braucht es Platz für Titel und Notizen.
+    const body = await readBody(request, maxPictureBytes + 64 * 1024, 'Das Bild ist zu groß.')
+    const end = body.indexOf(10)
+    if (end >= 0 && body.length - end - 1 > maxPictureBytes) throw new HttpError(413, 'Das Bild ist zu groß.')
+    let media: unknown
+    try {
+      media = JSON.parse(body.subarray(0, Math.max(end, 0)).toString('utf8'))
+    } catch {
+      throw new HttpError(400, 'Die Anfrage ist unlesbar.')
+    }
+    try {
+      return await tree.answer('media:add-photo', [media, body.subarray(end + 1)], accountId, known)
+    } catch (error) {
+      const { code } = error as NodeJS.ErrnoException
+      // Fehler des Datenträgers nennen Pfade; die gehören nur ins Protokoll.
+      if (!code || error instanceof ChangedElsewhere) throw error
+      log.failure('media', 'add-photo', error)
+      const isFull = code === 'ENOSPC'
+      throw new HttpError(isFull ? 507 : 503,
+        isFull ? 'Auf dem Server ist kein Speicherplatz mehr frei.' : 'Der Server kann das Foto gerade nicht speichern.')
+    }
   }
 
   /** Liefert „false“, wenn die Anfrage nichts mit KI-Programmen zu tun hat. */

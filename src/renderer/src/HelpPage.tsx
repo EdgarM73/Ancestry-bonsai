@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 import { inAndroidApp, type Place } from './runtime'
-import { useEditing } from './permissions'
+import { UploadContext, useEditing } from './permissions'
 import { sectionTitle, type SettingsSection } from './settings-sections'
 
 /** Aufgeklappte Themen bleiben offen, damit „Zurück“ nach einem Link wieder an dieselbe Stelle führt. */
@@ -43,6 +43,7 @@ interface HelpPageProps {
 /** Nicht alles gibt es überall; die Hilfe nennt nur, was hier vorhanden ist. */
 export function HelpPage({ place, canManage = true, sections, onOpenSettings }: HelpPageProps) {
   const editing = useEditing()
+  const mayUpload = useContext(UploadContext)
   const link = (label: string, section?: SettingsSection): ReactNode => (
     <button type="button" className="link-button in-text" onClick={() => onOpenSettings(section)}>{label}</button>
   )
@@ -129,6 +130,10 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
         <p>„Medium hinzufügen“ steht bei Personen und Partnerschaften, bei Belegen, Quellen und an jedem Ereignis. Ein Klick
           auf ein Bild öffnet es groß. Mit „Person markieren“ ziehen Sie dort ein Rechteck um eine Person; mit der Tastatur
           verschieben die Pfeiltasten das Rechteck, mit Umschalt ändern sie seine Größe.</p>
+        {mayUpload && <p>Mit „Bild auswählen“ laden Sie ein Bild hoch. Standort und Kameradaten werden vorher
+          entfernt; übertragen wird erst beim „Speichern“.</p>}
+        {place === 'desktop' && <p>Ist die App direkt mit Ihrem Server verbunden, holt sie dort Bilder, die auf diesem
+          Computer fehlen. In die Sicherung der App kommen diese nicht; sie werden auf dem Server gesichert.</p>}
       </Topic>}
       {editing && <Topic title="Den Bestand prüfen">
         <p>„Bestand prüfen“ über der Personenliste sucht im ganzen Stammbaum nach Angaben, die nicht stimmen können oder fehlen,

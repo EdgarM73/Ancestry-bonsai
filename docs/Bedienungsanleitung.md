@@ -268,6 +268,8 @@ Im Formular einer Quelle halten **Archiv** und **Signatur** fest, wo das Origina
 
 **Medien** sind Bilder und Dokumente. Die App speichert nur den Verweis auf die Datei, nicht die Datei selbst. Verschieben oder löschen Sie die Bilder deshalb nicht. Liegen sie nach einem Import an einem anderen Ort, geben Sie den Ordner unter **Medien** mit **Medienordner auswählen** an.
 
+Auf einem Server laden Sie ein Bild auch im Browser hoch: Bei **Medium hinzufügen** gibt es **Bild auswählen**. Der Browser entfernt dabei Standort und Kameradaten und verkleinert sehr große Bilder; übertragen wird erst beim **Speichern**. Das geht nur mit Bildern, nicht mit PDF-Dateien, nicht in der Rolle **Ansehen** und nicht in der Demo. Wer das Original behalten will, legt es in den Ordner des Betreibers.
+
 ### Bilder an Belegen, Quellen und Ereignissen
 
 **Medium hinzufügen** steht auch bei jedem Beleg, bei jeder Quelle und an jedem Ereignis. So steht die Taufurkunde bei der Taufe, die sie belegt. Ein kleines Bild zeigt sie dort; ein Klick öffnet sie groß.
@@ -425,7 +427,8 @@ Benutzt ein anderes Gerät eine neuere Version, bittet die App um eine Aktualisi
 
 - **Bilddateien und Einstellungen** werden nicht abgeglichen. Kopieren Sie den Bilderordner eigens.
 - **Bilder in der Android-App** (ab Version 2.3.0): Die App holt sie vom Server und behält angesehene verkleinert auf dem Handy. **Medien → Fehlende Bilder herunterladen** holt alle für unterwegs.
-- **Neue Fotos in der Android-App** (ab Version 2.3.0): Unter **Medium hinzufügen** gibt es **Foto aufnehmen** und **Aus der Galerie**. Standort und Kameradaten entfernt die App. Das Foto geht an Ihren Server, sobald er erreichbar ist; bis dahin gibt es das bereinigte Foto nur in der App und in keiner Sicherung. Wie viele warten, steht unter **Medien**. Die Desktop-App zeigt diese Fotos nicht von selbst.
+- **Neue Fotos in der Android-App** (ab Version 2.3.0): Unter **Medium hinzufügen** gibt es **Foto aufnehmen** und **Aus der Galerie**. Standort und Kameradaten entfernt die App. Das Foto geht an Ihren Server, sobald er erreichbar ist; bis dahin gibt es das bereinigte Foto nur in der App und in keiner Sicherung. Wie viele warten, steht unter **Medien**. Auch die Desktop-App zeigt sie, siehe den nächsten Punkt.
+- **Bilder vom Server in der Desktop-App:** Ist die App direkt mit Ihrem Server verbunden (nicht über einen Cloud-Ordner), holt sie beim Ansehen Bilder, die auf dem Computer fehlen, und behält sie im Ordner `Bilder vom Server` neben dem Stammbaum, auch für unterwegs. Eigene Dateien haben Vorrang. Dieser Ordner gehört in keine Sicherung: **Bilder und Dokumente mitsichern** nennt solche Bilder als nicht gefunden; gesichert werden sie auf dem Server.
 - **Er ersetzt keine Sicherung:** Auch ein Löschen wird übertragen.
 - Der Cloud-Anbieter sieht Größe und Zeitpunkt der Dateien, aber keine Inhalte.
 
@@ -548,7 +551,7 @@ Zurück geht es genauso. Danach sind es zwei getrennte Stammbäume. Möchten Sie
 ### Was anders ist
 
 - **Dateien:** Import und Wiederherstellen laden eine Datei hoch, Export und Sicherung laden eine herunter.
-- **Bilder:** Die App zeigt nur Bilder aus dem Medienordner, den der Betreiber eingerichtet hat, und Fotos aus der Android-App. Im Browser hochladen geht noch nicht.
+- **Bilder:** Die App zeigt nur Bilder aus dem Medienordner, den der Betreiber eingerichtet hat, Fotos aus der Android-App und im Browser hochgeladene Bilder.
 - **Drucken:** Als PDF speichern Sie im Druckdialog des Browsers. Wählen Sie dort dasselbe Papier und 100 %. Ein großes Blatt gibt es nur in der Desktop-App; in der Android-App lässt sich noch nicht drucken.
 - **Einstellungen** gelten für Ihr Konto, nicht für alle.
 - **Geräteabgleich:** Fremde Änderungen übernimmt der Server ohne Rückfrage. Widersprüche entscheidet, wer sie zuerst öffnet.

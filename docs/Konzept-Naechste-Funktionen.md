@@ -1,6 +1,6 @@
 # Konzept: Nächste Funktionen
 
-**Status: Entwurf vom 30.12.2026, am selben Tag mit den empfohlenen Entscheidungen freigegeben. Nr. 1 bis 3 sind umgesetzt und seit 2.6.0 enthalten, der Rest nicht. Festlegungen für Nr. 1 bis 3: [Plan-Bilder-Suche-Pruefung.md](Plan-Bilder-Suche-Pruefung.md).**
+**Status: Entwurf vom 30.12.2026, am selben Tag mit den empfohlenen Entscheidungen freigegeben. Nr. 1 bis 3 sind umgesetzt und seit 2.6.0 enthalten. Nr. 4 ist gebaut und in `main` ([Plan-Bilder-Hochladen.md](Plan-Bilder-Hochladen.md)), seit 2.13.0 enthalten; der Rest fehlt. Festlegungen für Nr. 1 bis 3: [Plan-Bilder-Suche-Pruefung.md](Plan-Bilder-Suche-Pruefung.md).**
 
 Weitere, am 31.12.2026 freigegebene Entwürfe: [Konzept-Alltag.md](Konzept-Alltag.md) und [Konzept-Forschung.md](Konzept-Forschung.md).
 

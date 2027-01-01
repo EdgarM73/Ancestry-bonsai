@@ -17,6 +17,8 @@ Stand: 23.12.2026, Programmversion 1.0.0, Schema 9. Die Prüfungen vor den [Nach
 - [Umstieg von Version 1.0.0](#umstieg-von-version-100)
 - [Pakete 2.0.0](#pakete-200)
 - [Pakete 2.1.0](#pakete-210)
+- [Pakete 2.13.0](#pakete-2130)
+- [Pakete 2.12.0](#pakete-2120)
 - [Pakete 2.11.0](#pakete-2110)
 - [Pakete 2.10.0](#pakete-2100)
 - [Pakete 2.9.0](#pakete-290)
@@ -529,6 +531,32 @@ Stand: 26.12.2026, gebaut aus `d5c7bf2`, nur erfundene Daten.
 
 **Praxistest des Auftraggebers (gemeldet am 26.12.2026):** Zusammenführen und Trennen, Arbeit ohne Internet mit verschieden geänderten Angaben und der Alltag über OneDrive haben geklappt. Einzelergebnisse und die verwendeten Testversionen wurden nicht festgehalten. Version 2.0.0 ließ sich auf dem Mac bauen und startet.
 
+### Pakete 2.13.0
+
+Gebaut am 01.01.2027 aus `110316d` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten und Wegwerf-Ordnern. Die Tests bestanden: 1943 unter Windows (einer entfällt), 1928 unter Linux (vier entfallen) und 940 für die Android-App (vier entfallen). Die Datenbank bleibt bei Schema 12.
+
+| Prüfung | Windows | Linux |
+|---|---|---|
+| Im fertigen Paket mit einem Server auf demselben Rechner verbinden; dort im Browser-Weg hochgeladene Bilder erscheinen unter **Medien**, an der Person und am Beleg | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Kopien liegen in `Bilder vom Server`; nach dem Beenden des Servers und Neustart erscheinen die Bilder weiter | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| KI-Zugang, Abgleich in beide Richtungen | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Bestand aus 2.12.0 öffnen | bestanden, entpackt und portabel | bestanden, `.deb` |
+| Lebenslauf, Statistik, Filter, Orte, Fächer, Aufgaben; danach 2.12.0 und wieder 2.13.0 | bestanden, entpackt | bestanden, `.deb` |
+
+Die Bilder wurden für die Prüfung an die Schnittstelle des Servers geschickt, nicht im Browser ausgewählt. Unter Linux fragt die App in dieser Umgebung, vermutlich mangels Schlüsselbund, nach dem Neustart wieder nach dem Kennwort des Abgleichs; erst danach holt sie noch fehlende Bilder. Bereits geholte erscheinen auch ohne Kennwort.
+
+**Android:** Die Testausgabe 2.13.0 auf dem Pixel 7a (**Bonsai Test**, Daten der früheren Prüfung, Wegwerf-Server über das USB-Kabel): **Foto aufnehmen** und **Speichern**, Auslösen und Bestätigen durch den Auftraggeber. Das Foto kam auf dem Server an: 4624 × 3472 Bildpunkte, 4,1 MB, ohne Exif. Die installierte App blieb unverändert.
+
+**Nicht geprüft:** Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt es Datei für Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert. Die signierte Android-App wurde nur untersucht, nicht gestartet: Version 2.13.0 (21300), dasselbe Zertifikat wie 2.12.0. Ein Server älterer Version wurde nicht versucht. Medien anlegen und Personen markieren wurden mit diesen Paketen nicht wiederholt.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.13.0.exe` | `b450ce78d668eda8870725f0d329659e3a6c78a2446d42d74bf2ea9de1f73f2c` |
+| `Ancestry Bonsai Setup 2.13.0.exe` | `8f408690ffa416b364cbd9f586887aa7d14354fdf4cb141babc9a3af19f6b4ae` |
+| `ancestry-bonsai_2.13.0_amd64.deb` | `6281a85e18288cf7e4ee8c9a78e04a7b5568c0ac7a4a3c00854ce054806e0fed` |
+| `Ancestry Bonsai-2.13.0.AppImage` | `d999ef50fbbf804791d5ff775b0ea1c2ca41125235095e2bef90d0707b832c5c` |
+| `Ancestry Bonsai-2.13.0.apk` | `2c5afd1bcaf135770aa73d832cb7bed5893fea80aea7da6c7c962705e72dc08e` |
+
 ### Pakete 2.12.0
 
 Gebaut am 01.01.2027 aus `892c48a` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten in Wegwerf-Ordnern. Die Tests bestanden: 1904 unter Windows (einer entfällt), 1889 unter Linux (vier entfallen) und 921 für die Android-App (vier entfallen). Unter Linux fehlen zusätzlich zwölf Tests, die Beispieldateien außerhalb des Projekts lesen. Die Datenbank bleibt bei Schema 12.
@@ -563,6 +591,18 @@ Unter Windows liefen die Testfenster mit erzwungenem Zeichnen. Liegt ein Fenster
 - Über die Knöpfe an Taufe, Beleg und Quelle ließ sich je ein Bild anlegen. Nach einem Neustart der App waren alle da.
 - Beim Bild der Quelle ließ sich ein Rechteck aufziehen und durch erneutes Ziehen ersetzen, ohne dass die Seite dabei rollte oder zoomte. Die App empfing Berührungen, keine Mausereignisse. Nach dem Speichern und einem Neustart stand dasselbe Rechteck mit dem Namen da.
 - **Grenzen:** Gezogen hat die Eingabe des Rechners über `adb`, nicht ein Finger. Statt Kamera und Galerie lieferte ein Ersatz in der Testausgabe das erfundene Bild; die Auswahl selbst wurde nicht geprüft. Markiert wurde nur am Bild der Quelle.
+
+**Veröffentlicht am 01.01.2027:** Die fünf Dateien lassen sich bei GitHub ohne Anmeldung abrufen und haben dieselben Prüfsummen. Vor dem Veröffentlichen ergab die Suche im neuen Quelltext keine vollen Namen aus dem echten Stammbaum und keine Zugangsdaten.
+
+**Server des Auftraggebers auf 2.12.0,** 01.01.2027, 17:40 Uhr: Vorher gesichert (Datenbanken, übrige Dateien, Bilder, bisheriges Image). Danach sind alle Tabellen beider Datenbanken gleich wie vorher, sie sind unbeschädigt und die Datenbank steht weiter auf Schema 12. Die 31 Bilddateien sind gleich, der Container ist gesund und meldet keine Fehler. Die Lese-API antwortet im Heimnetz ohne Schlüssel mit 401 und öffentlich mit 404. Angemeldet wurde dort nicht.
+
+**Demos auf 2.12.0,** 01.01.2027: Die Demo beim Auftraggeber und die bei Render, dort vom Auftraggeber neu ausgerollt, zeigen bei den 6 Quellen **Medium hinzufügen**. Die Demo bei Render zeigt 257 Personen. Bilder enthalten die Demos nicht; Anlegen und Markieren wurden dort nicht versucht.
+
+**Android-App 2.12.0 auf dem Pixel 7a,** 01.01.2027, 17:50 Uhr: Die signierte Ausgabe ließ sich über 2.11.0 installieren und startet. Vorher nachgesehen: Das Handy hatte seinen Stand um 17:49 Uhr beim Server abgelegt, ohne wartende Dateien, und der Server wurde danach frisch gesichert. Danach nur gelesen: Version 2.12.0 (21200), 233 Personen, 18 Quellen, jede mit **Medium hinzufügen**, der Abgleich erreicht den Server und bietet Änderungen eines anderen Geräts an. Diese wurden nicht übernommen.
+
+- **Nicht geprüft:** das Übernehmen, Anlegen und Markieren im echten Stammbaum, Beleg und Ereignis.
+
+**Windows-PC und Übernehmen auf dem Pixel, vom Auftraggeber gemeldet am 01.01.2027:** Der Windows-PC ist auf 2.12.0 umgestellt, die angebotenen Änderungen sind auf dem Pixel übernommen, Abgleich und Bilder sehen auf beiden gut aus. Nicht selbst nachgesehen. Damit ist die Verteilung von 2.12.0 abgeschlossen: Server, beide Demos, Pixel und Windows-PC.
 
 ### Pakete 2.11.0
 
@@ -1860,11 +1900,13 @@ Beim ersten Einrichten blieb die App bei **Bitte warten …**, während Android 
 
 ## Offene Prüfungen
 
+- Bilder vom Server in der Desktop-App: Server älterer Version
+- Bilder im Browser hochladen: Firefox, Vorleseprogramm
 - Lesezugänge: mit einem Kalender unter Android
 - Bilder sichern: unter macOS; vom USB-Stick auf einem anderen Computer zurückholen
 - „Bestand prüfen“ und ähnliche Namen: mit einem Vorleseprogramm
 - Beteiligte: nur mit der Tastatur, Vorleseprogramm, Ausdruck, Firefox, Safari
-- Medien an Belegen: Finger, fertiges Desktop-Paket, Pixel 7a, Vorleseprogramm, Abgleich zwischen echten Geräten, Firefox, Safari
+- Medien an Belegen: Finger, Vorleseprogramm, Abgleich zwischen echten Geräten, Firefox, Safari
 - Archive: Vorleseprogramm, Firefox, Safari
 - Schema 12: Installationsdatei für Windows ausführen, auch über einer vorhandenen Version
 - Ortsangaben: Abgleich zwischen echten Geräten, Vorleseprogramm, Firefox, Safari
@@ -1948,3 +1990,68 @@ Private Personen über Quelle und Ereignis prüft ein automatischer Test gegen d
 | Ausgelieferte Oberfläche, ohne Anmeldung gelesen | enthält **Medium hinzufügen**, **Person markieren** und **vom Bild entfernen** |
 
 **Nach der Anmeldung** hat der Auftraggeber am 01.01.2027 angesehen: **Medium hinzufügen** erscheint bei Quellen und Ereignissen. Nicht geprüft auf dem Server: ein Bild dort zuordnen und eine Person markieren.
+
+## Bilder im Browser hochladen
+
+Stand 01.01.2027, seit 2.13.0 enthalten. Aufgaben 1 bis 3 aus [Plan-Bilder-Hochladen.md](Plan-Bilder-Hochladen.md). Geprüft vor dem Zusammenführen, nur mit erfundenen Daten und Wegwerf-Ordnern.
+
+Nach dem Zusammenführen auf `main`: 1939 Tests bestanden, einer entfällt, auch die mit dem lokalen Testbestand; Fassung für das Handy 940, vier entfallen. Beide Typprüfungen und die Builds gelingen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Tests, beide Typprüfungen, Builds für Desktop (samt Fassung für das Handy) und Server | 1914 bestanden, einer entfällt; Fassung für das Handy 916, vier entfallen. Die Tests mit dem lokalen Testbestand fehlen im Arbeitsordner des Branches und liefen nicht. |
+| Bild mit erfundenem Standort an Ereignis, Beleg, Person und Quelle, Chromium | gespeichert; die Dateien auf dem Server enthalten nur JFIF-Kopf und Farbprofil, kein Exif |
+| Hochkant gedrehtes Foto | richtig herum |
+| 8000 × 6000 Bildpunkte | auf 4500 × 6000 verkleinert gespeichert |
+| Datei, die kein Bild ist | Meldung, Formular bleibt offen, nichts gespeichert |
+| Breiten 1280, 900 und 375 | nichts läuft über den Rand |
+| Rolle **Ansehen** | keine Knöpfe; die Anfrage selbst wird abgelehnt |
+| Tägliche Sicherung nach einem Neustart | enthält alle hochgeladenen Bilder |
+| Demo | lehnt ab (automatischer Test) |
+
+**Grenzen:**
+
+- Die Dateiauswahl wurde in der Seite nachgestellt; der Dialog des Betriebssystems ist nicht geprüft.
+- Die Bilder waren einfarbig und höchstens etwa 200 KB groß. Eine Anfrage mit mehreren Megabyte und das stärkere Packen liefen in keinem Browser.
+- Firefox und Safari sind ungeprüft, also auch das iPhone: welche Abschnitte ihr JPEG enthält, ob die Drehung stimmt und ob es die Zeichenfläche dort gibt.
+- Vom Handy kam nur ein nachgebautes Foto (automatischer Test), keines aus der App.
+- Bei einer Datei, die kein Bild ist, steht bis zum **Speichern** ein leeres Vorschaubild.
+
+### Bilder vom Server in der Desktop-App
+
+Stand 01.01.2027, Aufgaben 4 und 5, vor dem Zusammenführen. Gebaute App des Branches unter Windows mit eigenem Datenordner gegen einen Wegwerf-Server auf demselben Rechner, erfundene Daten und einfarbige Testbilder.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Tests, beide Typprüfungen, Builds | 1927 bestanden, einer entfällt; Fassung für das Handy 928, vier entfallen. Die Tests mit dem lokalen Testbestand liefen nicht. |
+| Nach dem Beitreten: Bilder, die nur auf dem Server liegen, unter **Medien** | angezeigt und im Ordner `Bilder vom Server` behalten |
+| App neu gestartet, Server erreichbar: ein noch nie angesehenes Bild | wird geholt, ohne erneutes Kennwort |
+| Server beendet, App neu gestartet | geholtes Bild erscheint weiter; ein nie angesehenes meldet **Der Server antwortet nicht.** |
+| Auf dem Server gelöschtes Medium, danach Abgleich und Neustart | Kopie entfernt |
+| Medium, dessen Datei nirgends liegt | Meldung des Servers |
+| **Bilder und Dokumente mitsichern** | Bilder vom Server kommen nicht mit und werden als nicht gefunden genannt |
+| GEDCOM-Export mit solchen Bildern | läuft durch; die Datei selbst wurde nicht untersucht |
+| Handy-Fassung nach dem Verschieben des Zwischenspeichers | Tests und Bau bestehen, ohne Desktop-Teile; auf keinem Gerät geprüft |
+
+Fremde Dateien im Ordner `Bilder vom Server` bleiben liegen (automatischer Test).
+
+### Android-App aus dem Branch auf dem Pixel 7a
+
+01.01.2027, Testausgabe aus dem Branch `bilder-hochladen` neben der installierten App, Wegwerf-Server auf dem PC über das USB-Kabel, erfundene Daten außer dem einen Kamerafoto. Der bisherige Bestand der Testausgabe wurde vorher auf den PC gesichert und beim Verbinden ersetzt. Die installierte App blieb unverändert.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Im Browser hochgeladene Bilder unter **Medien** | angezeigt |
+| **Fehlende Bilder herunterladen**, dann App neu gestartet ohne Verbindung zum Server | alle 8 Bilder erscheinen |
+| **Foto aufnehmen** und **Speichern** | auf dem Server angekommen: 3472 × 4624 Bildpunkte, 4,3 MB, ohne Exif |
+| **Aus der Galerie**, erfundenes Bild mit erfundenem Standort und Drehung | auf dem Server angekommen, richtig gedreht, ohne Exif |
+
+Damit nimmt der neue Server Fotos der App an. Erlaubnis zur Kamera, Auslösen und Bestätigen hat der Auftraggeber selbst getippt. Das Hochladen im Browser geschah ohne den Dateidialog. Nicht geprüft: Fotos, die ohne Verbindung warten, die signierte Ausgabe, **Bilder vom Handy entfernen** und das Verkleinern großer Bilder vom Server (alle waren unter 300 KB).
+
+**Server des Auftraggebers mit dem Hochladen von Bildern,** 01.01.2027, 19:34 Uhr, Stand `dbd66cf`, weiter Version 2.12.0: Vorher gesichert (Datenbanken, übrige Dateien, Bilder, bisheriges Image). Danach sind alle Tabellen beider Datenbanken gleich wie vorher, sie sind unbeschädigt und die Datenbank steht weiter auf Schema 12. Die 31 Bilder und die neuen Fotos sind gleich, der Container ist gesund und meldet keine Fehler. Die ausgelieferte Oberfläche enthält **Bild auswählen**, ohne Anmeldung gelesen. Angemeldet und hochgeladen wurde dort nicht; offen ist das Hochladen in Safari auf einem iPhone.
+
+**Safari auf einem iPhone, vom Auftraggeber geprüft am 01.01.2027 um 19:41 Uhr:** Der Server lehnte das Bild ab („der Abschnitt APP1“), gespeichert wurde nichts. Safari schreibt beim Neuzeichnen offenbar selbst einen APP1-Abschnitt, vermutlich Exif. Behoben: Die App entfernt nach dem Neuzeichnen alles, was nicht zum Bild gehört. Nachgestellt in Chromium mit einem so ergänzten Bild: angenommen, ohne Exif. **Noch offen:** der Stand auf dem Server und die Wiederholung auf dem iPhone.
+
+**Server des Auftraggebers mit der Behebung für Safari,** 01.01.2027, 19:56 Uhr, Stand `75a4d8e`: Vorher gesichert. Der gescheiterte Versuch hatte nichts hinterlassen (weiter 32 Medieneinträge und nur das eine Foto aus der Android-App). Danach sind alle Tabellen beider Datenbanken, die 31 Bilder und das Foto gleich wie vorher, der Container ist gesund und meldet keine Fehler. Die neue Oberfläche wird ausgeliefert, ohne Anmeldung gelesen. **Noch offen:** die Wiederholung auf dem iPhone.
+
+**Safari auf dem iPhone, Wiederholung am 01.01.2027 um 20:20 Uhr:** Der Auftraggeber hat ein Bild hochgeladen und wieder gelöscht. Auf dem Server nur lesend geprüft: Die neueste Datei im Ordner der Fotos gehört zu diesem Eintrag (angelegt 20:20:02, gelöscht 20:20:15). Sie ist im Hochformat (3024 × 4032) und enthält weder Exif noch XMP noch eine Angabe zum Gerät. Damit funktioniert das Hochladen in Safari. Den Bildinhalt habe ich nicht angesehen. Die Datei bleibt nach Entscheidung des Auftraggebers mit Absicht auf dem Server.

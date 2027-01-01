@@ -3,7 +3,8 @@ import { openDatabase } from '../main/database'
 import { deleteMedia, linkMedia, saveMedia } from '../main/media-db'
 import { saveSource } from '../main/source-db'
 import { openPicture, sealPicture, type Picture } from '../main/sync-pictures'
-import { createPictures, shrinkPicture, type PictureStore } from './pictures'
+import { createPictures, type PictureStore } from '../main/picture-cache'
+import { shrinkPicture } from './pictures'
 
 const bytes = Buffer.from('ein großes Bild')
 const picture: Picture = { type: 'image/png', bytes }
@@ -46,7 +47,7 @@ it('zeigt das Bild auch ohne Platz, meldet ihn beim Herunterladen aber', async (
 
 it('lehnt zu große Bilder ab', async () => {
   const { pictures } = setUp(undefined, false, { type: 'image/png', bytes: Buffer.alloc(20 * 1024 * 1024 + 1) })
-  expect(await pictures.keep('m')).toEqual({ problem: 'Das Bild ist für dieses Handy zu groß.' })
+  expect(await pictures.keep('m')).toEqual({ problem: 'Das Bild ist zu groß.' })
 })
 
 it('öffnet ein Bild nur mit dem richtigen Schlüssel und am richtigen Platz', async () => {

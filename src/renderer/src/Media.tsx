@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { errorMessage } from '../../shared/error-message'
 import { isPhotoFile } from '../../shared/media'
 import { paginate } from '../../shared/paging'
@@ -10,7 +10,8 @@ import { NotesField } from './Notes'
 import { matchesQuery, Pager, SearchField } from './Paging'
 import { OfflinePicturesPanel } from './OfflinePicturesPanel'
 import { inAndroidApp, place } from './runtime'
-import { useEditing } from './permissions'
+import { UploadContext, useEditing } from './permissions'
+import { chooseFile as pickFile } from './choose-file'
 import { MediaViewer } from './MediaViewer'
 import type { LinkTarget } from '../../shared/media-links'
 
@@ -32,6 +33,7 @@ export function MediaForm({ media, target, available = [], onChanged, onClose }:
   const [draft, setDraft] = useState(media)
   const [existingId, setExistingId] = useState('')
   const [photo, setPhoto] = useState<Uint8Array | null>(null)
+  const mayUpload = useContext(UploadContext)
   const { error, saving, run } = useSave()
   const headingId = useId()
   const problem = useMemo(() => error ? { message: error } : null, [error])
@@ -48,11 +50,19 @@ export function MediaForm({ media, target, available = [], onChanged, onClose }:
     if (file) change({ file })
   }, true)
 
-  const choosePhoto = (from: 'camera' | 'gallery'): Promise<void> => run(async () => {
-    const chosen = await window.phone!.choosePhoto(from)
-    if (!chosen) return
+  const takePhoto = (chosen: Uint8Array): void => {
     setPhoto(chosen)
     if (!draft.title.trim()) change({ title: `Foto vom ${new Date().toLocaleDateString('de-DE')}` })
+  }
+
+  const choosePhoto = (from: 'camera' | 'gallery'): Promise<void> => run(async () => {
+    const chosen = await window.phone!.choosePhoto(from)
+    if (chosen) takePhoto(chosen)
+  }, true)
+
+  const uploadPhoto = (): Promise<void> => run(async () => {
+    const file = await pickFile('gallery')
+    if (file) takePhoto(new Uint8Array(await file.arrayBuffer()))
   }, true)
 
   const save = (): Promise<void> => run(async () => {
@@ -94,6 +104,15 @@ export function MediaForm({ media, target, available = [], onChanged, onClose }:
                 </div>
                 {photo && <PhotoPreview photo={photo} />}
                 <p className="hint">Standort und Kameradaten entfernt die App. Das Foto geht an Ihren Server, sobald er erreichbar ist.</p>
+              </div>
+            )}
+            {mayUpload && !draft.id && (
+              <div className="wide-label">
+                <div className="person-actions">
+                  <button type="button" onClick={uploadPhoto}>Bild auswählen</button>
+                </div>
+                {photo && <PhotoPreview photo={photo} />}
+                <p className="hint">Standort und Kameradaten entfernt die App. Übertragen wird das Bild beim Speichern.</p>
               </div>
             )}
             {/* Der Name eines Fotos verbindet es mit der Datei auf dem Server. */}
@@ -321,7 +340,7 @@ export function MediaList(
           : canChooseFiles ? 'Liegen Bilder nicht mehr am ursprünglichen Ort, sucht die App sie im Medienordner.'
           : inAndroidApp ? 'Die Bilder kommen von Ihrem Server. Einmal angesehene bleiben verkleinert auf dem Handy, auch für unterwegs.'
           : place === 'browser' ? 'Hier stehen die Angaben zu Ihren Bildern. Die Bilder selbst zeigt die App auf diesem Gerät noch nicht.'
-          : 'Bilder zeigt die App, wenn sie im Medienordner des Servers liegen. Hochladen lassen sie sich hier noch nicht.'}
+          : 'Bilder zeigt die App, wenn sie im Medienordner des Servers liegen oder hochgeladen wurden.'}
       </p>}
       {inAndroidApp && media.length > 0 && <OfflinePicturesPanel media={media} />}
       {canChooseFiles && mayEdit && (

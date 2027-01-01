@@ -1,6 +1,6 @@
 # Ancestry Bonsai mit Docker
 
-Stand: Version 2.12.0. Die Installation mit Anmeldung über Pocket ID läuft als Container auf einem NAS. Die öffentliche [Demo](https://ancestry-demo.akkaya.info) läuft seit dem 30.12.2026 [bei Render](#demo-bei-render), vorher ebenfalls auf dem NAS. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
+Stand: Version 2.13.0. Die Installation mit Anmeldung über Pocket ID läuft als Container auf einem NAS. Die öffentliche [Demo](https://ancestry-demo.akkaya.info) läuft seit dem 30.12.2026 [bei Render](#demo-bei-render), vorher ebenfalls auf dem NAS. **Für die Installation mit echten Daten ist aus dem Internet nur der [Lesezugang mit Passwort](#lesezugang-mit-passwort) eingerichtet; die Anmeldung mit Konto von dort ist nicht geprüft** ([Prüfungen](Testdokumentation.md#docker-version-21)).
 
 Mit Docker läuft Ancestry Bonsai auf einem eigenen Server und wird im Browser benutzt. Alle, die sich anmelden dürfen, arbeiten am selben Stammbaum.
 
@@ -10,7 +10,7 @@ Mit Docker läuft Ancestry Bonsai auf einem eigenen Server und wird im Browser b
 |---|---|---|
 | Zugang | wer den Computer benutzt | Anmeldung über Pocket ID oder einen anderen Dienst mit OpenID Connect |
 | Einstellungen | je Stammbaum | je Konto |
-| Bilder | vom eigenen Computer | nur aus einem Ordner, den der Betreiber einbindet, dazu neue Fotos aus der Android-App; kein Hochladen im Browser |
+| Bilder | vom eigenen Computer | aus einem Ordner, den der Betreiber einbindet, dazu neue Fotos aus der Android-App und im Browser hochgeladene Bilder |
 | Geräteabgleich | ja | ja, der Server nimmt als ein weiteres Gerät teil ([Anleitung](#abgleich-mit-desktop-apps)) |
 | Import, Export, Sicherung, Zusammenführen | ja | ja, als Hochladen und Herunterladen |
 
@@ -26,7 +26,7 @@ Eine Sicherung (`.abk`) aus der Desktop-App ab Version 2.0.0 lässt sich mit Doc
 docker compose up -d
 ```
 
-4. Den Reverse Proxy auf Port 8080 des Containers leiten. Der Server spricht nur HTTP; die Verschlüsselung übernimmt der Proxy.
+4. Den Reverse Proxy auf Port 8080 des Containers leiten. Der Server spricht nur HTTP; die Verschlüsselung übernimmt der Proxy. Für Fotos und hochgeladene Bilder muss er Anfragen bis 21 MB durchlassen; nginx lässt ohne eigene Angabe nur 1 MB zu, dort also `client_max_body_size 21m;`.
 
 Der erste Start legt einen leeren Stammbaum an.
 
@@ -278,7 +278,7 @@ Der Sensor zeigt den nächsten Jahrestag, sein Attribut `jahrestage` die ganze L
 
 ## Daten und Updates
 
-Alles liegt im Volume `ancestry-bonsai-data`: `ancestry-bonsai.sqlite` mit dem Stammbaum, `konten.sqlite` mit den Konten, `abgleich` mit den Dateien des Geräteabgleichs, dazu `fotos` mit neuen Fotos aus der Android-App. Nach dem Wiederherstellen einer Sicherung kommt vielleicht `Wiederhergestellte Bilder` hinzu. Das Volume bleibt bei Neustart und Update erhalten. Vor einer Änderung des Datenbankaufbaus legt der Server dort selbst eine Sicherung ab.
+Alles liegt im Volume `ancestry-bonsai-data`: `ancestry-bonsai.sqlite` mit dem Stammbaum, `konten.sqlite` mit den Konten, `abgleich` mit den Dateien des Geräteabgleichs, dazu `fotos` mit neuen Fotos aus der Android-App und im Browser hochgeladenen Bildern. Nach dem Wiederherstellen einer Sicherung kommt vielleicht `Wiederhergestellte Bilder` hinzu. Das Volume bleibt bei Neustart und Update erhalten. Vor einer Änderung des Datenbankaufbaus legt der Server dort selbst eine Sicherung ab.
 
 **Update auf 2.10.0:** Diese Version stellt die Datenbank um; 2.9.0 startet danach mit diesen Daten nicht mehr. Kopieren Sie vorher bei angehaltenem Server den ganzen Datenordner. Für einen Rückweg brauchen Sie diese Kopie und das alte Image zusammen. Aktualisieren Sie verbundene Geräte [am selben Tag](Installation.md#von-290-oder-älter-umsteigen).
 

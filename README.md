@@ -4,7 +4,7 @@ Ancestry Bonsai ist eine App für übersichtliche Stammbäume. Sie läuft auf Wi
 
 **[Herunterladen](https://github.com/EdgarM73/Ancestry-bonsai/releases/latest)** · [Demo ohne Anmeldung ausprobieren](https://ancestry-demo.akkaya.info) · [Bedienungsanleitung](docs/Bedienungsanleitung.md) · [Installationsanleitung](docs/Installation.md)
 
-Aktuell ist Version 2.12.0. **Wer eine ältere Version als 2.10.0 benutzt:** Das Update stellt die Datenbank um, ältere Versionen können den Stammbaum danach nicht mehr öffnen. Was vorher zu tun ist, steht in den [Versionshinweisen](docs/Versionshinweise-2.12.0.md#umsteigen).
+Aktuell ist Version 2.13.0. **Wer eine ältere Version als 2.10.0 benutzt:** Das Update stellt die Datenbank um, ältere Versionen können den Stammbaum danach nicht mehr öffnen. Was vorher zu tun ist, steht in den [Versionshinweisen](docs/Versionshinweise-2.13.0.md#umsteigen).
 
 ## Installieren
 
@@ -25,6 +25,7 @@ Die Pakete für Windows, Mac und Linux tragen kein Zertifikat eines Herstellers.
 
 - Personen, Quellen, Belege und Medien anlegen, bearbeiten, löschen und wiederherstellen
 - Bilder an Belegen, Quellen und Ereignissen; Personen auf Fotos markieren
+- Auf dem eigenen Server Bilder im Browser hochladen; die verbundene Desktop-App zeigt sie auch
 - Eltern-Kind-, Partner-, Adoptiv- und Pflegebeziehungen
 - Paten, Zeugen und andere Beteiligte an jedem Ereignis, mit Rückverweis bei der beteiligten Person
 - Personenliste mit Sortierung und speicherbaren Filtern, auch nach Lücken und Belegen
@@ -80,6 +81,7 @@ Die Pakete für Windows, Mac und Linux tragen kein Zertifikat eines Herstellers.
 
 | Version | Neu |
 |---|---|
+| [2.13.0](docs/Versionshinweise-2.13.0.md) | Bilder im Browser hochladen, Bilder vom Server in der Desktop-App |
 | [2.12.0](docs/Versionshinweise-2.12.0.md) | Bilder an Belegen, Quellen und Ereignissen, Personen auf Fotos markieren |
 | [2.11.0](docs/Versionshinweise-2.11.0.md) | Aufgaben zu offenen Fragen |
 | [2.10.0](docs/Versionshinweise-2.10.0.md) | Paten, Zeugen und andere Beteiligte, Archive mit Signaturen, Angaben zu Orten |

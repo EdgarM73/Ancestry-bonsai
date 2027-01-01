@@ -1,10 +1,10 @@
 import type Database from 'better-sqlite3'
 import { saveMedia } from '../main/media-db'
-import { maxPictureBytes, type Picture } from '../main/sync-pictures'
+import type { Picture } from '../main/sync-pictures'
 import type { SyncPlaceError } from '../main/sync-remote'
 import { errorMessage } from '../shared/error-message'
 import type { Media, WaitingPhotos } from '../shared/types'
-import type { PictureStore } from './pictures'
+import type { PictureStore } from '../main/picture-cache'
 
 /** So lange ruht ein Foto, das der Server abgelehnt hat. Sonst ginge es jede Minute von Neuem ganz über die Leitung. */
 const pauseMs = 10 * 60_000
@@ -92,31 +92,3 @@ export function createPhotos({ database, store, send, clean }: PhotoSource) {
   }
 }
 
-/** Mehr hat kaum eine Kamera, und eine größere Zeichenfläche überfordert ältere Handys. */
-const maxEdge = 6000
-
-/**
- * Zeichnet das Foto neu, damit Standort, Gerät und alle übrigen Angaben der Kamera wegfallen. Die Drehung bleibt.
- * Gelingt es nicht, gibt es einen Fehler; das Original darf das Handy nie verlassen.
- */
-export async function cleanPhoto(bytes: Uint8Array): Promise<Uint8Array> {
-  const image = await createImageBitmap(new Blob([new Uint8Array(bytes)])).catch(() => {
-    throw new Error('Dieses Bild kann die App nicht lesen. Möglich sind zum Beispiel JPEG, PNG und WebP.')
-  })
-  try {
-    const scale = Math.min(1, maxEdge / Math.max(image.width, image.height))
-    const canvas = new OffscreenCanvas(Math.max(1, Math.round(image.width * scale)), Math.max(1, Math.round(image.height * scale)))
-    const context = canvas.getContext('2d')!
-    // JPEG kennt keine Durchsicht; ohne Hintergrund würde sie schwarz.
-    context.fillStyle = '#fff'
-    context.fillRect(0, 0, canvas.width, canvas.height)
-    context.drawImage(image, 0, 0, canvas.width, canvas.height)
-    for (const quality of [0.92, 0.8, 0.6]) {
-      const photo = await canvas.convertToBlob({ type: 'image/jpeg', quality })
-      if (photo.type === 'image/jpeg' && photo.size <= maxPictureBytes) return new Uint8Array(await photo.arrayBuffer())
-    }
-    throw new Error('Das Foto ist zu groß.')
-  } finally {
-    image.close()
-  }
-}

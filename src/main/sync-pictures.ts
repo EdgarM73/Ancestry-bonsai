@@ -1,8 +1,8 @@
+import { maxPictureBytes } from '../shared/media'
 import type { MediaPreview } from '../shared/types'
 import { seal, unseal } from './sync-folder'
 
-/** Die Brücke des Handys hält jedes Bild mehrfach im Speicher. */
-export const maxPictureBytes = 20 * 1024 * 1024
+export { maxPictureBytes }
 
 export type Picture = { type: string; bytes: Buffer } | { problem: string }
 

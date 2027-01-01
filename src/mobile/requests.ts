@@ -4,8 +4,10 @@ import { checkImport, databaseRequests, runImport, type PendingImport, type Requ
 import type { BackupReport, GedcomExportOptions, GedcomExportReport, Media, OfflinePictures, SyncStatus } from '../shared/types'
 import { asMain, packBackup, unpackBackup } from './backup'
 import type { Host } from './host'
-import { cleanPhoto, createPhotos } from './photos'
-import { createPictures, shrinkPicture, type PictureStore } from './pictures'
+import { cleanPhoto } from '../renderer/src/clean-photo'
+import { createPhotos } from './photos'
+import { createPictures, type PictureStore } from '../main/picture-cache'
+import { shrinkPicture } from './pictures'
 import type { WasmDatabase } from './sqlite'
 import { mobileSync } from './sync'
 

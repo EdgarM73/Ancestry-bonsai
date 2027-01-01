@@ -618,6 +618,12 @@ export class SyncService {
     return this.selection
   }
 
+  /** Ob der Abgleich unmittelbar über einen Server läuft; nur dann gibt es Bilder von dort. */
+  usesServer(): boolean {
+    const config = this.readConfig()
+    return config !== undefined && isRemotePlace(config.folder)
+  }
+
   /**
    * Holt ein Bild vom Server. Es wartet nicht auf einen laufenden Abgleich, denn es berührt die Datenbank nicht.
    * Ist der Server nicht erreichbar, endet das mit einem „SyncPlaceError“.
@@ -625,13 +631,13 @@ export class SyncService {
   async loadPicture(mediaId: string): Promise<Picture> {
     const config = this.readConfig()
     if (!config || !isRemotePlace(config.folder)) {
-      return { problem: 'Bilder zeigt nur die Android-App, wenn sie mit Ihrem Server verbunden ist.' }
+      return { problem: 'Diese Bilder holt die App nur, wenn sie direkt mit Ihrem Server verbunden ist.' }
     }
     const key = await this.loadKey(config)
     if (!key) return { problem: 'Bitte zuerst in den Einstellungen das Kennwort des Abgleichs eingeben.' }
     const sealed = await this.filesAt(await this.placeOf(config, key)).read(`${picturePath}${mediaId}`)
     return sealed ? openPicture(key, mediaId, sealed)
-      : { problem: 'Der Server braucht eine neuere Version, um Bilder an das Handy zu geben.' }
+      : { problem: 'Der Server braucht eine neuere Version, um Bilder abzugeben.' }
   }
 
   /** Bringt ein neues Foto auf den Server. Wie beim Lesen wartet es nicht auf einen laufenden Abgleich. */
