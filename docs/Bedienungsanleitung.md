@@ -490,13 +490,13 @@ Wer verwaltet, richtet diesen Zugang unter **Einstellungen → Lesezugang mit Pa
 
 Ab Version 2.3.0 können Sie einen QR-Code oder einen Link als Einladung bekommen. Scannen Sie ihn mit der Kamera Ihres Handys und tippen Sie auf **Einladung annehmen**. Danach sind Sie in diesem Browser angemeldet, ohne Passwort. **Melden Sie sich nicht ab:** Um wieder hineinzukommen, brauchen Sie eine neue Einladung, ebenso für ein anderes Gerät oder einen anderen Browser. Öffnet eine Nachrichten-App den Link in ihrem eigenen Fenster, wählen Sie dort zuerst **Im Browser öffnen**.
 
-Wer verwaltet, lädt unter **Einstellungen → Verwandte und Bekannte einladen** ein:
+Wer verwaltet, lädt unter **Einstellungen → Konten** ein:
 
 1. Lebende Personen als privat kennzeichnen. Wer nur ansehen darf, sieht sie dann nicht.
 2. Namen eingeben und wählen, ob die Person **ansehen** oder **bearbeiten** darf. Wer bearbeitet, sieht auch private Personen.
 3. Den QR-Code zeigen oder den Link schicken. Er gilt sieben Tage und nur einmal.
 
-Die Liste darunter zeigt, wer eingeladen ist und wann der Zugang zuletzt benutzt wurde. **Entfernen** meldet die Person sofort ab, **Neue Einladung** ist für ein neues oder weiteres Gerät.
+Darunter stehen **alle Konten**, auch die vom Anmeldedienst, mit Rolle, letzter Anmeldung oder Benutzung, Geräten, KI-Verbindungen und Lesezugängen. **Überall abmelden** beendet alle Anmeldungen und KI-Verbindungen eines Kontos; hat es verbundene Geräte, fragt die App, ob auch diese getrennt werden. Lesezugänge bleiben. Wer eingeladen wurde, braucht danach eine neue Einladung; **Entfernen** löscht das Konto, **Neue Einladung** ist für ein neues oder weiteres Gerät.
 
 ### Mit einer KI lesen
 
@@ -595,7 +595,7 @@ Ab Version 2.3.0 beginnen die Einstellungen mit einer Übersicht. **Darstellung*
 | Datenschutz | Private Personen ausblenden |
 | Geräteabgleich | Stammbaum auf [mehreren Computern](#auf-mehreren-computern-arbeiten) aktuell halten |
 | Geräte verbinden | Auf einem Server: eigene Handys und Computer für den [Geräteabgleich](#auf-mehreren-computern-arbeiten) zulassen und Zugänge widerrufen |
-| Verwandte und Bekannte einladen | Auf einem Server: Konten [per QR-Code oder Link](#mit-einer-einladung) vergeben und wieder entfernen |
+| Konten | Auf einem Server: alle Konten sehen und abmelden, neue [per QR-Code oder Link](#mit-einer-einladung) vergeben |
 | Lesezugang mit Passwort | Auf einem Server: den Stammbaum [ohne Konto](#nur-ansehen-mit-passwort) ansehen lassen |
 | Personenabgleich | [Gemeinsame Personen](#gemeinsame-personen-mit-anderen-finden) in fremden Stammbäumen finden |
 | KI-Zugang, auf dem Desktop „KI-Zugang (MCP)“ | [KI-Programme](#personen-von-einer-ki-übernehmen) auf diesem Computer zulassen oder aussperren; auf einem Server [KI-Programme verbinden](#mit-einer-ki-lesen) und trennen |

@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import type { Place } from './runtime'
-import { getGuestAccess, getServerAi, listAccess, listInvited, listReaders } from './server-api'
+import { getGuestAccess, getServerAi, listAccess, listAccounts, listReaders } from './server-api'
 import type { SectionSources, SettingsSection } from './settings-sections'
 
-export type FetchedSources = Pick<SectionSources, 'storage' | 'access' | 'invited' | 'guest' | 'serverAi' | 'readers'>
+export type FetchedSources = Pick<SectionSources, 'storage' | 'access' | 'accounts' | 'guest' | 'serverAi' | 'readers'>
 
 const nothing: FetchedSources = {
-  storage: undefined, access: undefined, invited: undefined, guest: undefined, serverAi: undefined, readers: undefined
+  storage: undefined, access: undefined, accounts: undefined, guest: undefined, serverAi: undefined, readers: undefined
 }
 
 const requests: { [K in keyof FetchedSources]: () => Promise<FetchedSources[K]> } = {
-  storage: () => window.api.getStorageInfo(), access: listAccess, invited: listInvited, guest: getGuestAccess, serverAi: getServerAi,
+  storage: () => window.api.getStorageInfo(), access: listAccess, accounts: listAccounts, guest: getGuestAccess, serverAi: getServerAi,
   readers: listReaders
 }
 
@@ -23,7 +23,7 @@ export async function loadSources(
     if (sections.includes(section)) report(name, await ask[name]().catch(() => 'failed' as const))
   }
   await Promise.all([
-    load('storage', 'storage'), load('access', 'access'), load('invite', 'invited'), load('guest', 'guest'), load('reader', 'readers'),
+    load('storage', 'storage'), load('access', 'access'), load('accounts', 'accounts'), load('guest', 'guest'), load('reader', 'readers'),
     place === 'server' && load('ai', 'serverAi')
   ])
 }

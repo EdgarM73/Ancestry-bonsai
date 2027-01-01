@@ -227,7 +227,7 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
               Sie die App beim Speichern darauf hin; ein zweiter Versuch übernimmt, was Sie geändert haben.</p>
             {canManage ? <p>Unter {path('sync')} gleicht der Server denselben Stammbaum mit Desktop-Apps und Handys ab.
               Legen Sie dafür unter {path('access', '')} je Gerät einen QR-Code oder einen Verbindungscode an. Verwandte und Bekannte
-              laden Sie unter {path('invite', '')} ein; sie sehen den Stammbaum im Browser.
+              laden Sie unter {path('accounts', '')} ein; sie sehen den Stammbaum im Browser.
               Geburtstage und andere Jahrestage geben Sie unter {path('reader', '')} für Home Assistant oder einen Kalender frei.</p>
               : <p>Import, Export, Sicherung und den Abgleich mit anderen Geräten übernimmt, wer den Server verwaltet.</p>}
           </Topic>}

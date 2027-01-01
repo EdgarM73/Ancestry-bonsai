@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createServerApi } from './server-api'
+import { createServerApi, listAccounts, signOutAccount } from './server-api'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -38,5 +38,23 @@ describe('Bild aus dem Browser', () => {
     vi.stubGlobal('fetch', fetched)
     await expect(createServerApi().addPhoto(medium, new Uint8Array([1, 2, 3]))).rejects.toThrow('nicht lesen')
     expect(fetched).not.toHaveBeenCalled()
+  })
+})
+
+describe('Stand nach der Seite „Konten“', () => {
+  it('bleibt bekannt, damit das nächste Speichern nicht als überholt gilt', async () => {
+    const sent: Array<string | undefined> = []
+    vi.stubGlobal('document', { querySelector: () => null })
+    vi.stubGlobal('fetch', vi.fn(async (url: string, request: RequestInit) => {
+      sent.push((request.headers as Record<string, string>)['X-Revision'])
+      // Konten beantwortet der Server ohne Stand, sie gehören nicht zum Stammbaum.
+      return new Response(JSON.stringify(url.startsWith('/api/account:') ? { result: null } : { result: [], revision: 'r1' }))
+    }))
+    const api = createServerApi()
+    await api.listPeople()
+    await listAccounts()
+    await signOutAccount('a1', false)
+    await api.createPerson({} as never)
+    expect(sent.at(-1)).toBe('r1')
   })
 })

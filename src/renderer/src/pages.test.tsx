@@ -8,6 +8,7 @@ import { withParents } from '../../shared/place-details'
 import { listPlaces } from '../../shared/places'
 import { defaultSettings } from '../../shared/settings'
 import type { Citation, Task, Media, MediaLink, MediaRecords, MatchPartner, MatchStatus, OpenConflict, Participant, Person, PlaceDetails, ReadAccess, ReadAccessInput, Relationship, Repository, ServerAiStatus, Source, SyncStatus } from '../../shared/types'
+import { AccountList, AccountsPanel, describeAccount, devicesQuestion, signOutQuestion } from './AccountsPanel'
 import { AiAccessPanel, ProposalContent, ProposalList, ProposalNotice, setupEntry } from './AiAccess'
 import { App } from './App'
 import { BackupPanel, BackupResult, describeRestored } from './BackupPanel'
@@ -52,7 +53,6 @@ import { ExportDefaultsPanel, LogPanel, StoragePanel } from './SettingsPanels'
 import { sectionGroups, type SectionContext, type SectionGroup, type SectionSources, type SettingsSection } from './settings-sections'
 import { Citations, SourceList } from './Sources'
 import { DeviceAccessPanel } from './DeviceAccessPanel'
-import { InvitationPanel } from './InvitationPanel'
 import { SyncPanel, SyncQuestion } from './SyncPanel'
 import { StatisticsPage } from './StatisticsPage'
 import { initialTree, TreePage } from './TreePage'
@@ -646,8 +646,8 @@ describe('Übrige Seiten', () => {
     ['Lesezugang ohne private Personen', readers({ entries: [{ ...reader, hidden: 7 }] }), 'In den nächsten zwölf Monaten fehlen 7 Jahrestage privater Personen.'],
     ['Lesezugang ohne eine private Person', readers({ entries: [{ ...reader, hidden: 1 }] }), 'In den nächsten zwölf Monaten fehlt 1 Jahrestag privater Personen.'],
     ['Lesezugang', <GuestAccessPanel livingCount={3} onShowLiving={none} />, 'ohne erfassten Tod: 3'],
-    ['Zugänge auf dem Server', <DeviceAccessPanel onOpenInvitations={none} />, 'QR-Code anlegen'],
-    ['Einladungen', <InvitationPanel />, 'Einladung erstellen'],
+    ['Zugänge auf dem Server', <DeviceAccessPanel onOpenAccounts={none} />, 'QR-Code anlegen'],
+    ['Konten', <AccountsPanel onOpenSection={none} />, 'Einladung erstellen'],
     ['Zusammenführen mit Widerspruch', mergePage(person('b', { birthDate: '1901' })), 'Noch zu wählen: Geburtsdatum'],
     ['Angaben prüfen ohne private Personen', conflictList(true), 'weil sie private Personen betreffen: 1'],
     ['Hilfe', helpPage('desktop'), 'Hilfe'],
@@ -862,7 +862,7 @@ describe('Lesezugänge für Programme', () => {
 describe('Übersicht der Einstellungen', () => {
   const rows = (more: Partial<SectionSources>): string => renderToStaticMarkup(
     <SectionRows groups={sectionGroups(serverContext)} place="server" onOpen={none} sources={{
-      settings: defaultSettings, match: null, ai: null, storage: undefined, access: 'failed', invited: [], guest: undefined, readers: [],
+      settings: defaultSettings, match: null, ai: null, storage: undefined, access: 'failed', accounts: [], guest: undefined, readers: [],
       serverAi: null, sync: { ...syncStatus, otherDevices: [1, 2].map((id) => ({ id: `${id}`, name: 'Laptop' })) }, ...more
     }} />)
 
@@ -871,7 +871,7 @@ describe('Übersicht der Einstellungen', () => {
     const texts = [...html.matchAll(/<button[^]*?<\/button>/g)].map(([row]) => row.replace(/<[^>]*>/g, '').replace('›', '').trim())
     expect(texts).toEqual([
       'Geräteabgleich Aktiv, andere Geräte: 2', 'Geräte verbinden Zustand nicht verfügbar',
-      'Verwandte und Bekannte einladen Noch niemand eingeladen', 'Lesezugang mit Passwort',
+      'Konten Konten: 0', 'Lesezugang mit Passwort',
       'Lesezugänge für Programme Noch keine Zugänge', 'Vorgaben für den Export GEDCOM 7.0, private Personen weglassen'
     ])
   })
@@ -892,8 +892,8 @@ describe('Übersicht der Einstellungen', () => {
 describe('Seiten der einzelnen Bereiche', () => {
   it.each<[string, ReactNode]>([
     ['Geräteabgleich', syncPanel({}, 'server')],
-    ['Geräte verbinden', <DeviceAccessPanel onOpenInvitations={none} />],
-    ['Verwandte und Bekannte einladen', <InvitationPanel />],
+    ['Geräte verbinden', <DeviceAccessPanel onOpenAccounts={none} />],
+    ['Konten', <AccountsPanel onOpenSection={none} />],
     ['Lesezugang mit Passwort', <GuestAccessPanel livingCount={0} onShowLiving={none} />],
     ['Lesezugänge für Programme', <ReadAccessPanel />],
     ['Personenabgleich', matchPanel({})],
@@ -936,8 +936,8 @@ describe('Wege zu den Einstellungen', () => {
   })
 
   it('führen in der Hilfe des Servers zu den Bereichen für „Verwalten“', () => {
-    expect(buttons(helpPage('server', ['sync', 'access', 'invite', 'guest', 'ai', 'reader', 'export']))).toEqual([
-      'Einstellungen → Geräteabgleich', 'Geräte verbinden', 'Verwandte und Bekannte einladen', 'Lesezugänge für Programme', 'Einstellungen'
+    expect(buttons(helpPage('server', ['sync', 'access', 'accounts', 'guest', 'ai', 'reader', 'export']))).toEqual([
+      'Einstellungen → Geräteabgleich', 'Geräte verbinden', 'Konten', 'Lesezugänge für Programme', 'Einstellungen'
     ])
     expect(text(helpPage('desktop'))).not.toContain('Lesezugänge')
     expect(text(helpPage('server', [], false))).not.toContain('Lesezugänge')
@@ -961,9 +961,9 @@ describe('Wege zu den Einstellungen', () => {
   })
 
   it('verweisen bei „Geräte verbinden“ auf die Einladungen', () => {
-    const page = <DeviceAccessPanel onOpenInvitations={none} />
-    expect(text(page)).toContain('Verwandte und Bekannte laden Sie unter Verwandte und Bekannte einladen ein.')
-    expect(buttons(page)).toContain('Verwandte und Bekannte einladen')
+    const page = <DeviceAccessPanel onOpenAccounts={none} />
+    expect(text(page)).toContain('Verwandte und Bekannte laden Sie unter Konten ein.')
+    expect(buttons(page)).toContain('Konten')
     expect(text(page)).not.toContain('gibt es unten')
   })
 })
@@ -1890,5 +1890,36 @@ describe('Bild auswählen im Browser', () => {
 
   it('fehlt bei einem vorhandenen Medium', () => {
     expect(form(true, { id: 'm', title: 'Urkunde', file: 'a.png' })).not.toContain('Bild auswählen')
+  })
+})
+
+describe('Konten', () => {
+  const account = { id: '1', name: 'Frodo', origin: 'oidc' as const, own: false, role: 'admin' as const, devices: [], aiConnections: 0, readers: 0 }
+  const rosie = { ...account, id: '2', name: 'Rosie', origin: 'invited' as const, role: 'viewer' as const }
+  const list = <AccountList accounts={[{ ...account, own: true }, rosie]} busy={false} onSignOut={none} onRenew={none} onRemove={none} />
+
+  it('nennt Herkunft, Rolle und alles, was am Konto hängt', () => {
+    expect(describeAccount({ ...account, own: true, signedInAt: '2027-01-01T12:00:00.000Z', devices: ['Pixel', 'Laptop'], aiConnections: 1, readers: 2 }))
+      .toBe('Frodo (Sie), Anmeldedienst, Verwalten, angemeldet am 01.01.2027, Geräte: 2, KI-Verbindungen: 1, Lesezugänge: 2')
+    expect(describeAccount({ ...rosie, usedAt: '2027-01-01' })).toBe('Rosie, Einladung, Ansehen, zuletzt benutzt am 01.01.2027')
+    expect(describeAccount({ ...rosie, openUntil: '2027-01-08T12:00:00.000Z' })).toBe('Rosie, Einladung, Ansehen, offene Einladung bis 08.01.2027')
+    expect(describeAccount(rosie)).toBe('Rosie, Einladung, Ansehen, Einladung nicht angenommen')
+    expect(describeAccount({ ...account, role: undefined })).toBe('Frodo, Anmeldedienst, Rolle erst nach der nächsten Anmeldung bekannt')
+  })
+
+  it('bietet je Herkunft die passenden Knöpfe', () => {
+    expect([...renderToStaticMarkup(list).matchAll(/aria-label="([^"]*)"/g)].map(([, label]) => label)).toEqual([
+      'Frodo überall abmelden', 'Rosie überall abmelden', 'Neue Einladung für Rosie', 'Zugang von Rosie entfernen'
+    ])
+  })
+
+  it('sagt vor dem Abmelden, was es je nach Konto bedeutet', () => {
+    expect(signOutQuestion(account)).toContain('kann sich sofort neu anmelden')
+    expect(signOutQuestion(account)).not.toContain('Lesezugänge')
+    expect(signOutQuestion({ ...account, readers: 1 })).toContain('Lesezugänge für Programme bleiben bestehen.')
+    expect(signOutQuestion({ ...account, own: true })).toContain('Dieser Browser bleibt angemeldet.')
+    expect(signOutQuestion(rosie)).toContain('braucht es eine neue Einladung')
+    expect(devicesQuestion(['Pixel', 'Laptop'])).toContain('„Pixel“, „Laptop“')
+    expect(devicesQuestion(['Pixel'])).toContain('„Abbrechen“ lässt sie verbunden')
   })
 })

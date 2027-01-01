@@ -145,6 +145,6 @@ export const readOnlyChannels = new Set([
   'gedcom:select', 'gedcom:export', 'backup:create', 'tree:revision', 'session:info', 'session:end',
   'sync:check', 'sync:apply', 'sync:select-folder', 'sync:unlock', 'sync:leave', 'sync:remove-device', 'sync:list-open',
   'access:list', 'access:create', 'access:pair', 'access:remove',
-  'invite:list', 'invite:create', 'invite:renew', 'invite:remove', 'guest:status', 'guest:set-password', 'guest:remove',
+  'account:list', 'account:sign-out', 'invite:create', 'invite:renew', 'invite:remove', 'guest:status', 'guest:set-password', 'guest:remove',
   'ai:status', 'ai:enable', 'ai:disable', 'ai:remove', 'reader:list', 'reader:create', 'reader:remove'
 ])

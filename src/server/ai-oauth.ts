@@ -65,6 +65,11 @@ export class AiOAuth {
     log: EventLog
   }) {}
 
+  /** Nach „Überall abmelden“: Eine schon erteilte Bestätigung soll keine neue Verbindung mehr ergeben. */
+  forgetAccount(accountId: string): void {
+    for (const [key, code] of this.codes) if (code.accountId === accountId) this.codes.delete(key)
+  }
+
   private get resource(): string {
     return this.options.aiOrigin + aiPaths.mcp
   }

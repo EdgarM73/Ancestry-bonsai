@@ -93,8 +93,18 @@ Hinter SWAG kommt `compose.abgleich.yaml` als dritte Datei dazu. Der Benutzer 10
 
 - Wer sich beim Anmeldedienst für diese Anwendung anmelden darf, bekommt beim ersten Mal automatisch ein Konto.
 - **Ohne eingestellte Rollen darf jedes Konto alles sehen und ändern**, auch private Personen, und den ganzen Stammbaum wiederherstellen oder herunterladen.
-- Eine Anmeldung gilt sieben Tage. Wem der Zugang beim Anmeldedienst entzogen wird, kommt spätestens danach nicht mehr hinein. Sofort geht es so: Container anhalten, `konten.sqlite` samt `-wal` und `-shm` aus dem Datenordner entfernen, Container starten. Alle müssen sich dann neu anmelden; ihre Einstellungen gehen verloren, der Stammbaum nicht.
-- Gespeichert werden je Konto nur Kennung, Name und Einstellungen. Im Protokoll stehen keine Namen.
+- Eine Anmeldung gilt sieben Tage. Wem der Zugang beim Anmeldedienst entzogen wird, kommt spätestens danach nicht mehr hinein. Sofort geht es mit [**Überall abmelden**](#konten) in der Kontenliste. Wer beim Anmeldedienst noch berechtigt ist, kann sich danach neu anmelden; sperren Sie deshalb zuerst dort.
+- Je Konto gespeichert werden Kennung, Name, Einstellungen, die zuletzt bekannte Rolle und der Zeitpunkt der letzten Anmeldung. Im Protokoll stehen keine Namen.
+
+### Konten
+
+Unter **Einstellungen → Konten** sieht, wer verwaltet, alle Konten mit Herkunft (Anmeldedienst oder Einladung), Rolle, letzter Anmeldung oder Benutzung sowie der Zahl verbundener Geräte, KI-Verbindungen und Lesezugänge.
+
+- **Überall abmelden** beendet alle Anmeldungen im Browser und alle KI-Verbindungen des Kontos und macht offene QR-Codes für Geräte ungültig. Beim eigenen Konto bleibt der benutzte Browser angemeldet.
+- Hat das Konto verbundene Geräte, fragt eine zweite Rückfrage, ob auch sie getrennt werden. Ein getrenntes Gerät behält den Stammbaum, der schon darauf liegt.
+- [Lesezugänge für Programme](#lesezugänge-für-programme) bleiben bestehen.
+- Abmelden sperrt niemanden aus, der sich beim Anmeldedienst anmelden darf. Eingeladene brauchen danach eine neue Einladung.
+- Besucher mit dem gemeinsamen Passwort haben kein Konto und stehen nicht in der Liste.
 
 ### Rollen
 
@@ -110,6 +120,7 @@ Ab Version 2.2.0 lassen sich drei Rollen über Gruppen beim Anmeldedienst vergeb
 | Eigene [KI-Programme](#ki-zugang) verbinden und trennen; die KI liest nie private Personen | ja | ja | ja |
 | KI-Zugang ein- und ausschalten, Verbindungen aller Konten sehen und trennen | – | – | ja |
 | [Lesezugänge für Programme](#lesezugänge-für-programme) anlegen und entfernen | – | – | ja |
+| [Alle Konten](#konten) sehen und überall abmelden | – | – | ja |
 
 1. Beim Anmeldedienst je Rolle eine Gruppe anlegen, zum Beispiel `stammbaum_verwalten`, `stammbaum_bearbeiten` und `stammbaum_ansehen`, und sie für die Anwendung erlauben. In Pocket ID geht das beim Client. **Es zählt dort das Feld „Name“, nicht der Anzeigename;** Bindestriche werden darin zu Unterstrichen.
 2. Sich selbst in die Gruppe zum Verwalten aufnehmen, die anderen in die passende.
@@ -150,7 +161,7 @@ Für Verwandte ohne Konto beim Anmeldedienst, ab Version 2.2.0. Sie öffnen `<OR
 
 ### Einladungen
 
-Für Verwandte und Bekannte, die ein eigenes Konto bekommen sollen, aber keines beim Anmeldedienst haben, ab Version 2.3.0. Unter **Einstellungen → Verwandte und Bekannte einladen** einen Namen eingeben, **Ansehen** oder **Bearbeiten** wählen und den QR-Code zeigen oder den Link schicken.
+Für Verwandte und Bekannte, die ein eigenes Konto bekommen sollen, aber keines beim Anmeldedienst haben, ab Version 2.3.0. Unter **Einstellungen → Konten** einen Namen eingeben, **Ansehen** oder **Bearbeiten** wählen und den QR-Code zeigen oder den Link schicken.
 
 - Eine Einladung gilt einmal und sieben Tage. Danach bleibt der Browser angemeldet, solange er mindestens einmal im Jahr benutzt wird.
 - **Entfernen** in der Liste meldet die Person sofort überall ab. Für ein neues Gerät gibt es dort eine neue Einladung für dasselbe Konto.

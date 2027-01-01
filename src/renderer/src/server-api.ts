@@ -1,6 +1,7 @@
 import { cleanPhoto } from './clean-photo'
 import { createApi, readOnlyChannels, type Api } from '../../shared/api'
-import type { Invitation, InvitedAccount, InvitedRole } from '../../shared/invitation'
+import type { ListedAccount } from '../../shared/account'
+import type { Invitation, InvitedRole } from '../../shared/invitation'
 import type { Role } from '../../shared/roles'
 import type {
   BackupReport, DeviceAccess, GedcomExportReport, GedcomImportPreview, GuestAccessStatus, Media, ReadAccess, ReadAccessInput, ServerAiStatus
@@ -145,7 +146,8 @@ export const listReaders = (): Promise<ReadAccess[]> => invoke('reader:list')
 export const createReader = (input: ReadAccessInput): Promise<{ id: string; url: string; key?: string }> => invoke('reader:create', input)
 export const removeReader = (id: string): Promise<void> => invoke('reader:remove', id)
 
-export const listInvited = (): Promise<InvitedAccount[]> => invoke('invite:list')
+export const listAccounts = (): Promise<ListedAccount[]> => invoke('account:list')
+export const signOutAccount = (id: string, devices: boolean): Promise<void> => invoke('account:sign-out', id, devices)
 export const createInvitation = (name: string, role: InvitedRole): Promise<Invitation> => invoke('invite:create', name, role)
 export const renewInvitation = (id: string): Promise<Invitation> => invoke('invite:renew', id)
 export const removeInvited = (id: string): Promise<void> => invoke('invite:remove', id)

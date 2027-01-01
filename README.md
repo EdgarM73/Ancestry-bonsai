@@ -109,7 +109,7 @@ Die Pakete für Windows, Mac und Linux tragen kein Zertifikat eines Herstellers.
 - [Geräteabgleich](docs/Konzept-Geraeteabgleich.md): technischer Aufbau; zwischen Windows und Mac über OneDrive erprobt
 - [Personenabgleich](docs/Konzept-Personenabgleich.md): Vergleich mit fremden Stammbäumen; [Dienste](docs/Personenabgleich-Betrieb.md) im Probebetrieb, Bedienung in der Desktop-App
 - [Android-App](docs/Konzept-Android.md): offline bearbeiten und abgleichen
-- [Rollen und Rechte](docs/Konzept-Rollen.md): umgesetzt bis auf die Kontenliste; mit Einladungen für Verwandte
+- [Rollen und Rechte](docs/Konzept-Rollen.md): umgesetzt, die Kontenliste noch in keiner Version; mit Einladungen für Verwandte
 
 Das Projekt basiert auf Electron, React, TypeScript und SQLite. Alles ab hier richtet sich vor allem an Entwickler und beschreibt Einzelheiten.
 

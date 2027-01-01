@@ -559,6 +559,18 @@ Unter Linux muss man nach dem Neustart wieder das Kennwort des Abgleichs eingebe
 | `Ancestry Bonsai-2.14.0.AppImage` | `d125f429a9059190f390a1dea960f5ca6f23cdb159fcaa36acb85628b67f4538` |
 | `Ancestry Bonsai-2.14.0.apk` | `30e6b22f65cbd27dfe8940504ed42a523d78b11cdfff0531896ec7387334b178` |
 
+**Veröffentlicht am 01.01.2027:** Die fünf Dateien lassen sich bei GitHub ohne Anmeldung abrufen und haben dieselben Prüfsummen. Vor dem Veröffentlichen ergab die Suche im neuen Quelltext keine vollen Namen aus dem echten Stammbaum und keine Zugangsdaten. Server, Demos und Geräte wurden nicht angefasst.
+
+**Server des Auftraggebers auf 2.14.0,** 01.01.2027, 23:17 Uhr, Stand `fba50d5`: Vorher gesichert (Datenbanken, übrige Dateien, Bilder, bisheriges Image). Danach sind alle Tabellen beider Datenbanken gleich wie vorher; darunter ist ein Eintrag für ein bereits wieder entferntes Porträt. Sie sind unbeschädigt und die Datenbank steht weiter auf Schema 12. Die 31 Bilder und die zwei Fotos sind gleich, der Container ist gesund und meldet keine Fehler. Die Oberfläche enthält **Als Porträt verwenden**. Im Heimnetz antwortet die Lese-API ohne Schlüssel mit 401, öffentlich mit 404. Dort wurde nicht angemeldet.
+
+**Demos auf 2.14.0:** Die Demo auf dem NAS ist gesund, ohne Fehler im Protokoll. Die Demo bei Render wurde über das Dashboard neu ausgerollt: 2.14.0, 257 Personen, keine Fehler in der Konsole. Sie enthält keine Bilder, Porträts ließen sich dort deshalb nicht ansehen. Geräte wurden nicht angefasst.
+
+**Android-App 2.14.0 auf dem Pixel 7a,** 01.01.2027, 23:26 Uhr: Die signierte Ausgabe ließ sich über 2.13.0 installieren und startet. Vorher nachgesehen: Das Handy hatte seinen Stand um 23:24 Uhr beim Server abgelegt, die Seite **Sicherung** meldete keine wartenden Fotos, und der Server wurde danach frisch gesichert. Danach nur gelesen: Version 2.14.0 (21400), 233 Personen, der Abgleich erreicht den Server, zwei andere Geräte, kein Angebot zum Übernehmen. Unter **Medien** sind alle Bilder auf dem Handy (32, keins fehlt).
+
+- **Nicht geprüft:** ob ein Porträt vom Server erscheint. Auf dem Server gibt es zurzeit keins: Das beim Servertest gewählte wurde dort wieder entfernt. Auf dem Handy steht entsprechend kein Schalter **Porträts** über dem Baum.
+
+**Porträt auf echten Geräten und Windows-PC, vom Auftraggeber gemeldet am 01.01.2027:** Auf dem Server wurde ein Porträt gewählt und auf dem Pixel übernommen, der Windows-PC ist auf 2.14.0 umgestellt. Auf beiden erscheint das Porträt beim Namen und im Stammbaum. Nicht selbst nachgesehen. Damit ist die Verteilung von 2.14.0 abgeschlossen: Server, beide Demos, Pixel und Windows-PC.
+
 ### Pakete 2.13.0
 
 Gebaut am 01.01.2027 aus `110316d` unter Windows und Ubuntu (WSL), geprüft nur mit erfundenen Daten und Wegwerf-Ordnern. Die Tests bestanden: 1943 unter Windows (einer entfällt), 1928 unter Linux (vier entfallen) und 940 für die Android-App (vier entfallen). Die Datenbank bleibt bei Schema 12.
@@ -1948,7 +1960,8 @@ Beim ersten Einrichten blieb die App bei **Bitte warten …**, während Android 
 - Beteiligte: nur mit der Tastatur, Vorleseprogramm, Ausdruck, Firefox, Safari
 - Medien an Belegen: Finger, Vorleseprogramm, Abgleich zwischen echten Geräten, Firefox, Safari
 - Archive: Vorleseprogramm, Firefox, Safari
-- Porträts: Pixel 7a mit dem Finger, Ausdruck auf Papier, Safari, Abgleich zwischen echten Geräten, flüssiges Schieben bei 500 Personen
+- Porträts: Ausdruck auf Papier, Safari, flüssiges Schieben bei 500 Personen
+- Kontenliste: Handy, Vorleseprogramm, Firefox, Safari
 - Schema 12: Installationsdatei für Windows ausführen, auch über einer vorhandenen Version
 - Ortsangaben: Abgleich zwischen echten Geräten, Vorleseprogramm, Firefox, Safari
 - Listen und Familienblatt: Ausdruck mit bekannten Einstellungen, Pixel 7a
@@ -2151,3 +2164,51 @@ Stand 01.01.2027 abends, `main` (`5759bad`), ohne Version.
 | Auslieferung | nur lesend: die ausgelieferten Dateien im Container enthalten **Als Porträt verwenden** und den Porträtdialog |
 
 Der Auftraggeber hat danach am 01.01.2027 auf diesem Server mit angemeldetem Konto ein Porträt gewählt, im Stammbaum gesehen und wieder entfernt; das hat geklappt.
+
+## Kontenliste auf dem Server
+
+Stand 01.01.2027. Auf dem Branch `kontenliste` gebaut und geprüft, seit demselben Tag in `main`, noch in keiner Version. Nach dem Zusammenführen dort: 1987 Tests bestanden, einer entfällt, auch die mit dem lokalen Testbestand; Handy-Fassung 952, vier entfallen; beide Typprüfungen und die Builds für Desktop und Server gelingen. Grundlage: [Plan-Kontenliste.md](Plan-Kontenliste.md). Nur erfundene Konten und Wegwerf-Ordner.
+
+**Automatische Tests auf dem Branch:** 1975 bestanden, einer entfällt; Fassung für das Handy 940, vier entfallen. Die Tests mit dem lokalen Testbestand fehlen im Arbeitsordner des Branches und liefen nicht. Beide Typprüfungen und die Builds für Desktop und Server gelingen.
+
+**Im Browser** gegen die gebaute Server-Fassung mit erfundenem Anmeldedienst; Rückfragen hat ein Skript beantwortet.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Liste bei 375, 900 und 1280 Pixeln, auch mit langem Namen | nichts läuft über den Rand |
+| Übersicht der Einstellungen | **Konten: 4** |
+| **Überall abmelden**, erste Rückfrage abgebrochen | nichts geändert |
+| Konto vom Anmeldedienst und eigenes Konto abgemeldet | die anderen Anmeldungen werden abgelehnt (401), der benutzte Browser bleibt angemeldet |
+| Eingeladenes Konto abgemeldet | Rückfrage und Meldung wie vorgesehen; dass die Anmeldung danach nicht mehr gilt, prüft der automatische Test |
+| Eigenes Konto mit Gerät, zweite Rückfrage abgebrochen, dann bestätigt | zuerst bleibt das Gerät, dann ist es getrennt; der Lesezugang bleibt gezählt |
+| **Entfernen** und **Neue Einladung** | wie bisher |
+| Verweis auf **Lesezugang mit Passwort** | öffnet den Bereich |
+| Konsole | keine Fehler |
+
+Durch automatische Tests abgedeckt: alle Rollen, zweite Adresse und Demo gegen beide Anfragen; eine vor dem Abmelden erteilte KI-Bestätigung ergibt keine Verbindung mehr.
+
+**Nicht geprüft:** echte Anmeldung über Pocket ID, der Server des Auftraggebers, Handy, Vorleseprogramm, Firefox, Safari.
+
+### Auf dem Server (01.01.2027)
+
+Stand `23f389b` aus `main`, keine neue Version. Vorher gesichert, das bisherige Image behalten.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Start | Container gesund, keine Fehler im Protokoll |
+| Stammbaum, alle 19 Tabellen | vorher und nachher gleich, Schema 12 |
+| Konten, alle 11 Tabellen samt Anmeldungen und Geräten | vorher und nachher gleich |
+| Bilder und Fotos | unverändert |
+| Seite **Konten** | Überschrift **Alle Konten**, **Überall abmelden** und beide neuen Anfragen sind in der ausgelieferten Fassung; nur im Programm gelesen, nicht angemeldet angesehen |
+
+Niemand wurde abgemeldet.
+
+**Beim Prüfen gefundener Fehler:** `account:list` und `account:sign-out` fehlen in der Liste der Anfragen, die nichts am Stammbaum ändern. Nach dem Öffnen der Einstellungen hält die Oberfläche ihren Stand deshalb für unbekannt. Wer dann speichert, bevor sie nachgeladen hat, bekommt einmal die falsche Meldung „Der Stammbaum wurde inzwischen an anderer Stelle geändert“. Auf einem Wegwerf-Server nachgestellt; der zweite Versuch speichert. Behoben, siehe unten.
+
+### Behebung auf dem Server (02.01.2027)
+
+Stand `0ce250b` aus `main`, keine neue Version. Die beiden Anfragen stehen jetzt in der Liste; die nicht mehr vorhandene `invite:list` ist daraus entfernt. Ein Test zu diesem Ablauf scheiterte vorher und besteht jetzt.
+
+Auf `main`: 1988 Tests bestanden, einer entfällt; Handy-Fassung 952, vier entfallen; beide Typprüfungen und die Builds für Desktop und Server gelingen.
+
+Auf dem Server, vorher gesichert: Container gesund, keine Fehler im Protokoll; Stammbaum (19 Tabellen, Schema 12), Konten (11 Tabellen), Bilder und Fotos vorher und nachher gleich. Die geänderte Liste ist in der ausgelieferten Fassung. Der Auftraggeber hat am 02.01.2027 auf dem Server geprüft und beides als bestanden gemeldet: Speichern nach dem Öffnen der Einstellungen und **Überall abmelden**.

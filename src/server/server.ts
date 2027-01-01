@@ -278,6 +278,10 @@ export async function startServer(
       sendJson(response, 200, { result: visiting ? null : await answerAiSettings(accounts, account, request, channel) })
       return
     }
+    if (accounts && account && channel.startsWith('account:')) {
+      sendJson(response, 200, { result: await answerAccounts(accounts, account, request, channel) })
+      return
+    }
     if (accounts && channel.startsWith('invite:')) {
       sendJson(response, 200, { result: await answerInvitations(accounts, request, channel) })
       return
@@ -490,6 +494,23 @@ export async function startServer(
     }
   }
 
+  /** Wer ein Konto hat und was daran hängt. */
+  async function answerAccounts(accounts: Accounts, account: Account, request: IncomingMessage, channel: string): Promise<unknown> {
+    const [id, devices] = await readArguments(request)
+    switch (channel) {
+      case 'account:list': return accounts.listAccounts(account.id)
+      case 'account:sign-out':
+        // Der Browser, in dem man gerade sitzt, bleibt angemeldet.
+        accounts.signOutEverywhere(id, {
+          keep: id === account.id ? readCookies(request).get(sessionCookie) : undefined, devices: devices === true
+        })
+        ai?.forgetAccount(id as string)
+        log.success('auth', 'account-signed-out')
+        return null
+      default: throw new HttpError(404, 'Diese Funktion gibt es nicht.')
+    }
+  }
+
   /** Über die zweite Adresse darf man nur ansehen; wer bearbeiten soll, braucht die Hauptadresse. */
   const invitationTo = (name: string, role: Role, token: string): Invitation =>
     ({ name, url: (role === 'viewer' && config.guestOrigin || config.origin) + invitationPath + token })
@@ -498,7 +519,6 @@ export async function startServer(
   async function answerInvitations(accounts: Accounts, request: IncomingMessage, channel: string): Promise<unknown> {
     const [input, role] = await readArguments(request)
     switch (channel) {
-      case 'invite:list': return accounts.listInvited()
       case 'invite:create': {
         const token = accounts.createInvitation(input, role)
         log.success('auth', 'invitation-created')

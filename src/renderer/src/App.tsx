@@ -42,7 +42,6 @@ import { describeState, SyncPanel, SyncQuestion } from './SyncPanel'
 import { firstSteps } from './tree-layout'
 import { initialTree, TreePage } from './TreePage'
 import { GuestAccessPanel } from './GuestAccessPanel'
-import { InvitationPanel } from './InvitationPanel'
 import { canEdit, canManage, canUpload, EditingContext, UploadContext } from './permissions'
 import { inAndroidApp, place } from './runtime'
 import { changedEvent } from './server-api'
@@ -50,6 +49,7 @@ import type { Session } from './server-api'
 import { markedMessage } from './selection'
 import { SessionPanel } from './SessionPanel'
 import { useSync } from './useSync'
+import { AccountsPanel } from './AccountsPanel'
 import { AiAccessPanel, ProposalNotice } from './AiAccess'
 import { useAiAccess } from './useAiAccess'
 import { useMatching } from './useMatching'
@@ -870,8 +870,8 @@ export function App({ session }: { session?: Session }) {
             onReplace={replaceBySync}
             onOpenAccess={place === 'server' ? () => open({ page: 'settings', section: 'access' }) : undefined} />
         )
-      case 'access': return <DeviceAccessPanel onOpenInvitations={() => open({ page: 'settings', section: 'invite' })} />
-      case 'invite': return <InvitationPanel />
+      case 'access': return <DeviceAccessPanel onOpenAccounts={() => open({ page: 'settings', section: 'accounts' })} />
+      case 'accounts': return <AccountsPanel onOpenSection={(section) => open({ page: 'settings', section })} />
       case 'guest':
         return (
           <GuestAccessPanel onShowLiving={() => showPeople(perhapsLiving)}

@@ -14,8 +14,8 @@ const roleEnv = { ROLE_ADMIN_GROUP: 'verwalten', ROLE_EDITOR_GROUP: 'bearbeiten'
 
 /** Unabhängig von der Tabelle notiert, damit ein Versehen dort auffällt. */
 const adminOnly = [
-  'access:create', 'access:list', 'access:pair', 'access:remove', 'ai:disable', 'ai:enable', 'backup:create', 'backup:restore', 'gedcom:check-export',
-  'gedcom:export', 'gedcom:import', 'gedcom:select', 'guest:remove', 'guest:set-password', 'guest:status', 'invite:create', 'invite:list',
+  'access:create', 'access:list', 'access:pair', 'access:remove', 'account:list', 'account:sign-out', 'ai:disable', 'ai:enable', 'backup:create', 'backup:restore', 'gedcom:check-export',
+  'gedcom:export', 'gedcom:import', 'gedcom:select', 'guest:remove', 'guest:set-password', 'guest:status', 'invite:create',
   'invite:remove', 'invite:renew', 'reader:create', 'reader:list', 'reader:remove', 'sync:join', 'sync:leave', 'sync:publish', 'sync:remove-device',
   'sync:select-folder', 'sync:set-up', 'sync:unlock'
 ]
@@ -80,7 +80,7 @@ describe('Rechte je Anfrage', () => {
     })
     const tree = new Tree(config, new EventLog('', () => {}))
     const known = [...tree.channels, 'session:info', 'session:end', 'gedcom:select', 'backup:restore',
-      'access:list', 'access:create', 'access:pair', 'access:remove', 'invite:list', 'invite:create', 'invite:renew', 'invite:remove', 'guest:status', 'guest:set-password', 'guest:remove',
+      'access:list', 'access:create', 'access:pair', 'access:remove', 'account:list', 'account:sign-out', 'invite:create', 'invite:renew', 'invite:remove', 'guest:status', 'guest:set-password', 'guest:remove',
       'ai:status', 'ai:enable', 'ai:disable', 'ai:remove', 'reader:list', 'reader:create', 'reader:remove']
     await tree.close()
     expect([...roleChannels].sort()).toEqual([...new Set(known)].sort())

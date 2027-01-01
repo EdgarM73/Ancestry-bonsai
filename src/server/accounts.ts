@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import type { ListedAccount } from '../shared/account'
 import { invitationDays, type InvitedAccount, type InvitedRole } from '../shared/invitation'
 import type { Role } from '../shared/roles'
 import { normalizeSettings, parseSettings } from '../shared/settings'
@@ -255,6 +256,53 @@ export class Accounts {
     if (!account) return
     this.ai.removeAll(account.id)
     this.database.prepare('DELETE FROM accounts WHERE id = ?').run(account.id)
+  }
+
+  /** Alle, die ein Konto haben. Besucher mit dem gemeinsamen Passwort haben keines. */
+  listAccounts(ownId: string): ListedAccount[] {
+    const invited = new Map(this.listInvited().map((entry) => [entry.id, entry]))
+    const devices = this.listAccessByAccount()
+    const ai = this.ai.list().map(({ accountId }) => accountId)
+    const readers = this.readers.list().map(({ accountId }) => accountId)
+    const rows = this.database.prepare('SELECT id, name, signed_in_at AS signedInAt FROM accounts ORDER BY created_at, rowid')
+      .all() as Array<{ id: string; name: string; signedInAt: number | null }>
+    return rows.map(({ id, name, signedInAt }) => {
+      const invitation = invited.get(id)
+      const role = this.lastRole(id)
+      return {
+        id, name, origin: invitation ? 'invited' : 'oidc', own: id === ownId, ...(role ? { role } : {}),
+        ...(!invitation && signedInAt ? { signedInAt: new Date(signedInAt).toISOString() } : {}),
+        ...(invitation?.usedAt ? { usedAt: invitation.usedAt } : {}),
+        ...(invitation?.openUntil ? { openUntil: invitation.openUntil } : {}),
+        devices: devices.get(id) ?? [], aiConnections: ai.filter((owner) => owner === id).length,
+        readers: readers.filter((owner) => owner === id).length
+      }
+    })
+  }
+
+  private listAccessByAccount(): Map<string, string[]> {
+    const rows = this.database.prepare('SELECT account_id AS accountId, name FROM device_access ORDER BY created_at, rowid')
+      .all() as Array<{ accountId: string; name: string }>
+    const names = new Map<string, string[]>()
+    for (const { accountId, name } of rows) names.set(accountId, [...(names.get(accountId) ?? []), name])
+    return names
+  }
+
+  /**
+   * Beendet Anmeldungen, KI-Verbindungen und alles, woraus gleich wieder ein Zugang würde. Rolle und Lesezugänge bleiben:
+   * Anders als bei „shutOut“ hat das Konto seine Rolle nicht verloren. „keep“ ist die Anmeldung, die bestehen bleibt.
+   */
+  signOutEverywhere(id: unknown, { keep, devices }: { keep?: string; devices: boolean }): void {
+    this.database.transaction(() => {
+      if (typeof id !== 'string' || !this.database.prepare('SELECT 1 FROM accounts WHERE id = ?').get(id)) {
+        throw new Error('Dieses Konto gibt es nicht mehr.')
+      }
+      this.database.prepare('DELETE FROM sessions WHERE account_id = ? AND token_hash <> ?').run(id, hash(keep ?? ''))
+      this.database.prepare('DELETE FROM invitations WHERE account_id = ?').run(id)
+      if (devices) this.database.prepare('DELETE FROM device_access WHERE account_id = ?').run(id)
+      this.ai.removeAll(id)
+      for (const [key, pairing] of this.pairings) if (pairing.accountId === id) this.pairings.delete(key)
+    })()
   }
 
   signOut(token: string | undefined): void {

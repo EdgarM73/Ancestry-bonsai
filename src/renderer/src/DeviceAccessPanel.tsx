@@ -9,7 +9,7 @@ import { createAccess, createPairing, listAccess, removeAccess } from './server-
 const formatDay = (time: string): string => new Date(time).toLocaleDateString('de-DE', { dateStyle: 'medium' })
 
 /** Zugänge anderer Geräte zum Abgleich-Ordner des Servers; nur bei der Docker-Version. */
-export function DeviceAccessPanel({ onOpenInvitations }: { onOpenInvitations: () => void }) {
+export function DeviceAccessPanel({ onOpenAccounts }: { onOpenAccounts: () => void }) {
   const [entries, setEntries] = useState<DeviceAccess[]>([])
   const [name, setName] = useState('')
   const [created, setCreated] = useState<{ name: string; code: string } | null>(null)
@@ -75,7 +75,7 @@ export function DeviceAccessPanel({ onOpenInvitations }: { onOpenInvitations: ()
         Geräteabgleich</strong> ein.</p>
       <p className="hint">Ein verbundenes Gerät hat den ganzen Stammbaum mit allen privaten Personen und darf alles ändern.
         Verwandte und Bekannte laden Sie unter{' '}
-        <button type="button" className="link-button in-text" onClick={onOpenInvitations}>Verwandte und Bekannte einladen</button> ein.</p>
+        <button type="button" className="link-button in-text" onClick={onOpenAccounts}>Konten</button> ein.</p>
       <form className="form-grid" onSubmit={createQr}>
         <label>
           Name des Geräts

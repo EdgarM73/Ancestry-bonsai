@@ -216,7 +216,7 @@ describe('Lesen über /mcp', () => {
     expect((await sam.submitForm(new URL(url).pathname, {})).status).toBe(303)
     const other = await connectAi(ai, sam)
     expect((await search(other.accessToken)).isError).toBe(false)
-    await frodo.call('invite:remove', (await frodo.call('invite:list'))[0].id)
+    await frodo.call('invite:remove', (await frodo.call('account:list')).find(({ origin }: { origin: string }) => origin === 'invited').id)
     expect((await postMcp(ai, other.accessToken, {})).status).toBe(401)
   })
 

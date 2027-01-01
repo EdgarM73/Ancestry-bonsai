@@ -130,4 +130,4 @@ Dazu das Aufziehen und Verschieben eines Quadrats. Die Data-URL der Vorschau wir
 - [x] **Schritt 2** (Abgleich durch die vorhandenen Tests mit zwei Ständen, Bildersicherung unverändert, weil ihr Code nicht berührt ist)**:** Abgleich eines Porträts zwischen zwei Wegwerf-Ständen; Bildersicherung unverändert.
 - [x] **Schritt 3:** alle Tests, beide Typprüfungen, beide Builds, Fassung für das Handy.
 - [x] **Schritt 4:** Bedienungsanleitung, Hilfe, Testdokumentation, README, Status in Konzept und Plänen.
-- [ ] **Offen danach, je nur mit eigenem Auftrag:** Pixel 7a mit dem Finger, Ausdruck auf Papier, Abgleich zwischen echten Geräten.
+- [ ] **Offen danach, je nur mit eigenem Auftrag:** Ausdruck auf Papier. Pixel 7a mit dem Finger und Abgleich zwischen echten Geräten sind am 01.01.2027 mit 2.14.0 bestanden ([Testdokumentation](Testdokumentation.md#pakete-2140)).

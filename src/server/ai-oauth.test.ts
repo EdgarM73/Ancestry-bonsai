@@ -396,3 +396,17 @@ describe('Zugang der Programme', () => {
     expect(events).toEqual(['enabled', 'program-registered', 'connected', 'refreshed', 'refresh-reused'])
   })
 })
+
+describe('Überall abmelden', () => {
+  beforeEach(() => start())
+
+  it('lässt aus einer vorher erteilten Bestätigung keine Verbindung mehr entstehen', async () => {
+    const id = await newProgram(ai)
+    const code = codeOf(await confirm(frodo, authorizePath(ai, id)))
+    const [own] = await frodo.call('account:list')
+    await frodo.call('account:sign-out', own.id, false)
+    const response = await redeem(ai, id, code)
+    expect([response.status, ((await response.json()) as { error: string }).error]).toEqual([400, 'invalid_grant'])
+    expect((await frodo.call('ai:status')).connections).toEqual([])
+  })
+})

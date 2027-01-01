@@ -1,6 +1,6 @@
 # Konzept: Einstellungen als Übersicht mit Unterseiten
 
-**Status: Entwurf vom 30.12.2026, am selben Tag freigegeben und umgesetzt, seit 2.3.0 enthalten. [Prüfung](Testdokumentation.md#einstellungen-als-übersicht) im Browser mit erfundenen Antworten bestanden, Desktop-App und Pixel 7a sind geprüft; offen sind der echte Server mit einem Konto und ein Vorleseprogramm. Umsetzung und Festlegungen: [Plan-Einstellungen.md](Plan-Einstellungen.md).**
+**Status: Entwurf vom 30.12.2026, am selben Tag freigegeben und umgesetzt, seit 2.3.0 enthalten. [Prüfung](Testdokumentation.md#einstellungen-als-übersicht) im Browser mit erfundenen Antworten bestanden, Desktop-App und Pixel 7a sind geprüft; offen sind der echte Server mit einem Konto und ein Vorleseprogramm. Umsetzung und Festlegungen: [Plan-Einstellungen.md](Plan-Einstellungen.md). Der Bereich **Verwandte und Bekannte einladen** heißt seit der [Kontenliste](Plan-Kontenliste.md) **Konten**.**
 
 Ziel: Wer etwas einstellen oder verwalten will, findet es auf einen Blick und sieht dabei nur, was dazugehört.
 

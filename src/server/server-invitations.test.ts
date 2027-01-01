@@ -36,6 +36,9 @@ async function accept(url: string, client = new Client(new URL(url).origin), ori
 const names = async (client: Client): Promise<string[]> =>
   (await client.call('people:list')).map(({ firstName }: { firstName: string }) => firstName).sort()
 
+const invited = async (admin: Client) =>
+  (await admin.call('account:list')).filter(({ origin }: { origin: string }) => origin === 'invited')
+
 const invite = (admin: Client, name: string, role: string): Promise<Invitation> => admin.call('invite:create', name, role)
 
 describe('Einladungen', () => {
@@ -52,7 +55,7 @@ describe('Einladungen', () => {
       const { client: editor } = await accept((await invite(admin, 'Merry', 'editor')).url)
       expect(await names(editor)).toEqual(['Bilbo', 'Geheim'])
       await editor.call('people:create', { id: '', firstName: 'Pippin', lastName: 'Tuk' })
-      for (const channel of ['invite:list', 'invite:create', 'access:pair', 'access:create', 'backup:create']) {
+      for (const channel of ['account:list', 'invite:create', 'access:pair', 'access:create', 'backup:create']) {
         expect((await editor.post(channel, '[]')).status, channel).toBe(403)
       }
     }
@@ -62,7 +65,7 @@ describe('Einladungen', () => {
     const { admin } = await start()
     for (const role of ['admin', '', undefined]) await expect(invite(admin, 'Rosie', role as string)).rejects.toThrow('Rolle')
     await expect(invite(admin, ' ', 'viewer')).rejects.toThrow('Namen')
-    expect(await admin.call('invite:list')).toEqual([])
+    expect(await invited(admin)).toEqual([])
   })
 
   it('gelten einmal, aber eine Vorschau verbraucht sie nicht', async () => {
@@ -112,7 +115,7 @@ describe('Einladungen', () => {
   it('stehen in der Liste, lassen sich erneuern und entziehen', async () => {
     const { admin, server } = await start()
     const first = await invite(admin, 'Rosie', 'editor')
-    const [open] = await admin.call('invite:list')
+    const [open] = await invited(admin)
     expect(open).toMatchObject({ name: 'Rosie', role: 'editor', openUntil: expect.any(String) })
     const second: Invitation = await admin.call('invite:renew', open.id)
     expect((await accept(first.url)).response.status).toBe(404)
@@ -120,8 +123,11 @@ describe('Einladungen', () => {
     await phone.call('people:list')
     const { client: tablet } = await accept((await admin.call('invite:renew', open.id)).url)
     expect(await names(tablet)).toEqual(await names(phone))
-    expect(await admin.call('invite:list')).toEqual([
-      { id: open.id, name: 'Rosie', role: 'editor', createdAt: open.createdAt, usedAt: new Date().toISOString().slice(0, 10) }
+    expect(await invited(admin)).toEqual([
+      {
+        id: open.id, name: 'Rosie', origin: 'invited', own: false, role: 'editor', usedAt: new Date().toISOString().slice(0, 10),
+        devices: [], aiConnections: 0, readers: 0
+      }
     ])
     await admin.call('invite:remove', open.id)
     for (const client of [phone, tablet]) expect((await client.post('people:list', '[]')).status).toBe(401)
@@ -235,4 +241,58 @@ it('ergänzt eine Kontendatei aus Version 2.2', () => {
     accounts.createInvitation('Rosie', 'viewer')
     accounts.close()
   }
+})
+
+describe('Überall abmelden', () => {
+  const idOf = async (admin: Client, name: string): Promise<string> =>
+    (await admin.call('account:list')).find((entry: { name: string }) => entry.name === name).id
+  const signedIn = async (client: Client): Promise<boolean> => (await client.post('people:list', '[]')).status === 200
+
+  it('wirft das Konto in jedem Browser sofort hinaus', async () => {
+    const { admin, server } = await start()
+    const { client: phone } = await accept((await invite(admin, 'Rosie', 'viewer')).url)
+    expect(await signedIn(phone)).toBe(true)
+    await admin.call('account:sign-out', await idOf(admin, 'Rosie'), false)
+    expect(await signedIn(phone)).toBe(false)
+    expect(await signedIn(admin)).toBe(true)
+    const log = server.log.join('\n')
+    expect(log).toContain('account-signed-out')
+    expect(log).not.toContain('Rosie')
+  })
+
+  it('lässt beim eigenen Konto nur den benutzten Browser angemeldet', async () => {
+    const { admin, server } = await start()
+    const other = new Client(server.origin)
+    await other.open('/login')
+    expect(await signedIn(other)).toBe(true)
+    const [own] = await admin.call('account:list')
+    expect(own).toMatchObject({ own: true, origin: 'oidc', role: 'admin' })
+    await admin.call('account:sign-out', own.id, false)
+    expect(await signedIn(other)).toBe(false)
+    expect(await signedIn(admin)).toBe(true)
+  })
+
+  it('geht nur mit Verwalten und nur über die erste Adresse', async () => {
+    const { admin, server } = await start({ ...roles, GUEST_ORIGIN: 'http://localhost:{port}' })
+    const { client: editor } = await accept((await invite(admin, 'Merry', 'editor')).url)
+    const id = await idOf(admin, 'Merry')
+    for (const channel of ['account:list', 'account:sign-out']) {
+      const body = JSON.stringify([id, true])
+      expect((await editor.post(channel, body)).status, channel).toBe(403)
+      const outside = `http://localhost:${server.port}`
+      const elsewhere = await fetch(`${outside}/api/${channel}`, { method: 'POST', body, headers: { Origin: outside, Cookie: admin.cookieHeader } })
+      expect(elsewhere.status, channel).toBe(403)
+    }
+    expect(await signedIn(editor)).toBe(true)
+  })
+
+  it('gibt es in der Demo nicht', async () => {
+    const DEMO_FILE = join(process.cwd(), 'test', 'beispiele', 'mittelerde.ged')
+    const server = await startTestServer({ DEMO: '1', DEMO_FILE, DATA_DIR: tempFolder() })
+    const visitor = new Client(server.origin)
+    await visitor.open('/')
+    for (const channel of ['account:list', 'account:sign-out']) {
+      expect((await visitor.post(channel, '["x",true]')).status, channel).toBeGreaterThanOrEqual(400)
+    }
+  })
 })
