@@ -1960,6 +1960,7 @@ Beim ersten Einrichten blieb die App bei **Bitte warten …**, während Android 
 - Beteiligte: nur mit der Tastatur, Vorleseprogramm, Ausdruck, Firefox, Safari
 - Medien an Belegen: Finger, Vorleseprogramm, Abgleich zwischen echten Geräten, Firefox, Safari
 - Archive: Vorleseprogramm, Firefox, Safari
+- Landkarte: zwei echte Finger, flüssiges Ziehen, bei abgeschaltetem Netz, Vorleseprogramm, Firefox, Safari
 - Porträts: Ausdruck auf Papier, Safari, flüssiges Schieben bei 500 Personen
 - Kontenliste: Handy, Vorleseprogramm, Firefox, Safari
 - Schema 12: Installationsdatei für Windows ausführen, auch über einer vorhandenen Version
@@ -2212,3 +2213,112 @@ Stand `0ce250b` aus `main`, keine neue Version. Die beiden Anfragen stehen jetzt
 Auf `main`: 1988 Tests bestanden, einer entfällt; Handy-Fassung 952, vier entfallen; beide Typprüfungen und die Builds für Desktop und Server gelingen.
 
 Auf dem Server, vorher gesichert: Container gesund, keine Fehler im Protokoll; Stammbaum (19 Tabellen, Schema 12), Konten (11 Tabellen), Bilder und Fotos vorher und nachher gleich. Die geänderte Liste ist in der ausgelieferten Fassung. Der Auftraggeber hat am 02.01.2027 auf dem Server geprüft und beides als bestanden gemeldet: Speichern nach dem Öffnen der Einstellungen und **Überall abmelden**.
+
+### Quelltext auf GitHub (02.01.2027)
+
+Der Stand aus `main` (`af57752`) ist als Quelltext auf GitHub (`e8c1a4b`), ohne Tag, Release und neue Versionsnummer. Das neueste Release bleibt 2.14.0.
+
+**Namenssuche davor:** keine vollen Namen aus dem Export des echten Stammbaums in den 550 Dateien, keine einzelnen Namensteile und keine Verweise auf das Heimnetz in den neuen Zeilen.
+
+**Frische Kopie des Commits**, vor dem Pushen: 1976 Tests bestanden, einer entfällt (die Tests mit dem lokalen Testbestand fehlen dort); Handy-Fassung 940, vier entfallen; beide Typprüfungen und die Builds für Desktop und Server gelingen.
+
+Server, Demos und Geräte wurden nicht angefasst.
+
+## Zurückholen aus der Kopie außer Haus
+
+02.01.2027, mit dem echten Stammbaum des Auftraggebers. Der Ordner des Servers wurde aus dem neuesten verschlüsselten Stand der Kopie außer Haus (01.01.2027) in einen Wegwerf-Ordner geholt und in einem Container ohne Netz über die normale Wiederherstellung der App eingespielt, aus der neuesten täglichen Sicherung (01.01.2027, 1:31 Uhr). Anmeldung: eine Schein-Anmeldung im Container.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Geholte Sicherungsdateien und Bilder | alle 40 Dateien der Sicherungen und alle 31 Bilder des Bilderordners gleich den Originalen |
+| Wiederherstellen | 233 Personen, Datenbank in Ordnung, keine verletzten Verweise |
+| Wiederhergestellter Bestand gegen den Inhalt der Sicherungsdatei | alle 19 Tabellen gleich |
+| Bilder | 32 zurückgeholt, jedes gleich einem Original auf dem Server |
+| Datenbanken, wie sie als Dateien in der Kopie liegen, auch die der Konten | Prüfung der Datenbank bestanden |
+
+Gegenüber dem Server zum Zeitpunkt der Prüfung fehlt nur, was neuer ist als die Sicherungsdatei: ein Foto, zwei Porträts, eine Aufgabe und Abgleichdaten. Wer zurückholt, verliert also höchstens das seit der letzten täglichen Sicherung Eingetragene.
+
+Nicht geprüft: Konten und Zugänge in eine laufende App zurückbringen (sie stehen nicht in der Sicherungsdatei), ein Wiederaufbau ohne den vorhandenen Rechner samt Kennwort von anderer Stelle.
+
+Danach wurde alles Wegwerfbare gelöscht. Der laufende Server wurde nur gelesen.
+
+## Landkarte, Etappe 1 (02.01.2027, Branch `landkarte`)
+
+Geprüft mit erfundenen Daten auf einem Wegwerf-Server unter Windows, im eingebauten Browser.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npm test` | 1993 bestanden, 1 übersprungen; Mobil 940 bestanden, 4 übersprungen |
+| Builds für Desktop und Server, beide Typprüfungen | bestanden; Kartendatei liegt in der Web-App im Vorrat für den Betrieb ohne Netz |
+| Netzwerk beim Ansehen der Karte | keine fremde Adresse |
+| Punkte, gemeinsame Marke, Auswahl mit Personen | wie geplant |
+| Tasten `+`, Pfeil, `0`, Strg und Mausrad, Ziehen, **Alle Orte** | wie geplant |
+| 506 Marken | Rechenzeit je Tastenschritt 8 bis 21 ms; Bildfolge beim Ziehen nicht gemessen |
+| Schmale Ansicht (375 Pixel) | bedienbar; ein am rechten Rand abgeschnittener Name steht jetzt links vom Punkt |
+| Rolle **Ansehen** | Ort einer privaten Person erscheint weder als Punkt noch im Text |
+
+**In der Desktop-App** unter Windows mit dem Stand `6dc47cb`: das gebaute Programm in Electron 45.8.2 mit eigenem Wegwerf-Ordner, nicht als fertiges Paket, mit sieben erfundenen Personen, gesteuert über die Fernsteuerung.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Fünf Marken, gemeinsame Marke mit ungefährem Ort, unsicherer Ort als Ring | wie geplant |
+| Klick auf eine Marke, Ziehen, **Alle Orte**, Strg und Mausrad, Tasten `0` und Pfeil | wie geplant |
+| Netzwerk beim Öffnen der Karte | nur Dateien der App selbst, auch die Kartendatei; die Testprozesse hatten keine Verbindung nach außen (einmal abgefragt, offen war nur der Anschluss der Fernsteuerung) |
+| **In OpenStreetMap öffnen** | Adresse `…/?mlat=51.3&mlon=9.4#map=12/51.3/9.4`; Edge öffnete OpenStreetMap, das App-Fenster blieb auf der Seite des Orts |
+
+Die offenen Punkte stehen unter [Offene Prüfungen](#offene-prüfungen).
+
+### Auf dem echten Server (02.01.2027)
+
+Die Landkarte läuft seit dem 02.01.2027 auf dem echten Server (`main`, `eeb4f27`), ohne Version.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Bestand vor und nach dem Einspielen | gleich |
+| Karte angemeldet angesehen | vom Auftraggeber, noch ohne Ortskoordinaten |
+| Ortskoordinaten, nur lesend auf dem Server geprüft | 27 von 29 Orten eingetragen, jeder Wert wie vorgesehen; zwei Orte ohne Treffer bei OpenStreetMap |
+| Übriger Bestand nach dem Eintragen | unverändert; geändert nur Ortsangaben und Abgleichsdaten |
+
+Die Koordinaten wurden zunächst nur als Werte geprüft. Am 02.01.2027 hat der Auftraggeber die Karte mit den Punkten angesehen und bestätigt, dass sie passen.
+
+## Pakete 2.15.0 (02.01.2027)
+
+Testpaket für Windows aus dem Stand `dd5d2ce`, portabel, in `dist/test-2.15.0`. Nicht veröffentlicht, ohne Tag. Setup, Linux-Pakete und Android-APK wurden nicht gebaut.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npm test` | 2005 bestanden, 1 übersprungen; Mobil 952 bestanden, 4 übersprungen. Im ersten Lauf scheiterte ein Mobil-Test an einem schon belegten Netzwerkanschluss (`EADDRINUSE`); einzeln fünfmal und danach als ganze Suite bestanden |
+| Builds für Desktop, Server und Abgleichdienst | bestanden |
+| Entpacktes Programm, Wegwerf-Datenordner, eine erfundene Person mit Ort | startet als 2.15.0, **Orte → Karte** zeigt den Punkt, keine Adresse im Netz geladen |
+| Portable Programmdatei | vom Auftraggeber ausprobiert: „es passt“ |
+
+| Datei | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.15.0.exe` | `0b6d3799c77e8dfa609d9e34c02c5be58da490060140e8ec4ec8fa743217cf94` |
+
+### Pakete zur Veröffentlichung
+
+Gebaut am 02.01.2027 aus `cc6eb18` unter Windows und Ubuntu (WSL), in `dist/release-2.15.0`, geprüft nur mit erfundenen Daten und Wegwerf-Ordnern. Die Tests bestanden: 2005 unter Windows (einer entfällt), 1990 unter Linux (vier entfallen) und 952 für die Android-App (vier entfallen). Die Datenbank bleibt bei Schema 12. Nicht veröffentlicht, ohne Tag.
+
+| Prüfung | Windows | Linux |
+|---|---|---|
+| **Orte → Karte**: zwei Punkte, einer als hohler Ring, Vergrößern, Klick nennt Ort und Person, Verweis zu OpenStreetMap mit den Koordinaten (nicht angeklickt), keine Adresse im Netz geladen | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Koordinaten aus 2.14.0 erscheinen in 2.15.0 und stehen danach in 2.14.0 unverändert | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Bestand aus 2.14.0 öffnen, KI-Zugang, Abgleich in beide Richtungen | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Bilder vom Server unter Medien, an Person und Beleg | bestanden, entpackt und portabel | bestanden, `.deb` und AppImage |
+| Fremden Code über das Programm ausführen | gesperrt, entpackt | gesperrt, `.deb` und AppImage |
+| Lebenslauf, Statistik, Filter, Orte, Fächer, Aufgaben; danach 2.14.0 und wieder 2.15.0 | bestanden, entpackt | bestanden, `.deb` |
+
+Das Windows-Setup wurde nicht ausgeführt; entpackt stimmt es Datei für Datei mit dem geprüften Programm überein. Das `.deb`-Paket wurde nicht mit `apt` installiert.
+
+**Android:** Die Testausgabe 2.15.0 auf dem Pixel 7a (**Bonsai Test**), mit drei erfundenen Orten. Bestanden: drei Punkte, einer als hohler Ring; Antippen nennt Ort und Person; Ziehen mit einem Finger verschiebt die Karte, ohne die Seite zu bewegen; **+**, **−** und **Alle Orte**; Auseinander- und Zusammenziehen mit zwei Fingern, über die Entwicklerschnittstelle nachgestellt. Für die Prüfung ohne Netz wurde das Netz nur im Fenster der App abgeschaltet, nicht am Gerät; die Kartendaten luden aus der App, eine Adresse außerhalb wurde nicht angefragt. Die erfundenen Personen wurden danach gelöscht. Die echte App blieb unverändert auf 2.14.0. Die signierte APK wurde nur untersucht, nicht gestartet: Version 2.15.0 (21500), dasselbe Zertifikat wie 2.14.0.
+
+**Befund:** Auf dem Handy bricht in der Liste unter der Karte der Ortsname mitten im Wort um („Ferna/u“). Danach am 02.01.2027 behoben: Die Einträge sind jetzt wie in den anderen Listen aufgebaut. Im Browser in Handybreite (375 Pixel) und mit der Testausgabe auf dem Pixel 7a steht der Name in einer Zeile; die Tests und die Builds für Desktop, Server und Abgleichdienst bestehen. Die fünf Pakete wurden danach aus `cc6eb18` neu gebaut und enthalten die Behebung; die Prüfungen in der Tabelle sind mit ihnen wiederholt. Die neue APK wurde nur untersucht.
+
+| Paket | SHA-256 |
+|---|---|
+| `Ancestry Bonsai 2.15.0.exe` | `7ae3182df8f6ab9acebd38ec68349aef6491aa0397f87c2d34c2dc5f6a9798cc` |
+| `Ancestry Bonsai Setup 2.15.0.exe` | `40c0b5fd716fed52366653064ae0f3fb701c98953e1fd4abf18ef92935be419a` |
+| `ancestry-bonsai_2.15.0_amd64.deb` | `6ac3e63fcdecd3b1cb86c54b9c6f6969623be95e898ede8880949546426d59dc` |
+| `Ancestry Bonsai-2.15.0.AppImage` | `9c468f3314fdce4efc8fef835513eb126d6d072775c787f39d637b04afc94ede` |
+| `Ancestry Bonsai-2.15.0.apk` | `b1a9553398a2ca3eeca4bd7a7baebae96f6e668b96ea6d37de9bbd6de5ce6ec1` |

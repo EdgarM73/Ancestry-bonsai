@@ -1329,6 +1329,34 @@ button:disabled {
 }
 
 /* Auch ein sehr langer Name ohne Leerzeichen bleibt auf der Seite. */
+.map-canvas {
+  height: clamp(20rem, 65vh, 40rem);
+  overflow: hidden;
+  border: 1px solid #d8d3c6;
+  border-radius: 0.5rem;
+  background: #dbe7ec;
+  cursor: grab;
+  /* Finger verschieben und zoomen die Karte statt der Seite. */
+  touch-action: none;
+  user-select: none;
+}
+
+.map-canvas:active { cursor: grabbing; }
+.map-canvas svg { display: block; }
+.map-canvas path { vector-effect: non-scaling-stroke; }
+.map-land { fill: #f7f5ef; stroke: #8a8578; }
+.map-region { fill: none; stroke: #b9b3a4; stroke-dasharray: 4 3; }
+.map-town { fill: #6d685c; font-size: 11px; }
+.map-name { fill: #12321f; font-size: 13px; font-weight: 600; paint-order: stroke; stroke: #f7f5ef; stroke-width: 3px; }
+.map-marker { cursor: pointer; }
+.map-hit { fill: transparent; }
+.map-dot { fill: #176b4b; stroke: #fff; stroke-width: 2px; }
+.map-marker.hollow .map-dot { fill: #f7f5ef; stroke: #176b4b; stroke-width: 3px; }
+.map-marker:focus-visible { outline: none; }
+.map-marker:focus-visible .map-dot,
+.map-marker[aria-pressed="true"] .map-dot { stroke: #12321f; stroke-width: 4px; }
+.map-missing { columns: 14rem; }
+
 .places-page {
   overflow-wrap: anywhere;
 }

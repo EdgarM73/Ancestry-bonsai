@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { formatPlace, shortenDate } from '../../shared/life-event'
+import { osmLink, osmSearchLink } from '../../shared/map'
 import { paginate } from '../../shared/paging'
 import { displayName } from '../../shared/person-name'
 import { formatCoordinates, isInsideItself, parentChain, parentsOf } from '../../shared/place-details'
@@ -8,7 +9,8 @@ import type { FormerPlaceName, PlaceDetails } from '../../shared/types'
 import type { OnChanged } from './forms'
 import { matchesQuery, Pager, SearchField } from './Paging'
 import { useEditing } from './permissions'
-import { hiddenEntries, renameQuestion } from './place-texts'
+import { countEvents, hiddenEntries, renameQuestion } from './place-texts'
+import { PlaceMap } from './PlaceMap'
 import { PlaceDetailsForm } from './PlaceDetailsForm'
 import { PlaceInput } from './PlaceInput'
 import { toggled } from './selection'
@@ -19,11 +21,11 @@ export interface PlaceListState {
   query: string
   similarOnly: boolean
   page: number
+  view: 'list' | 'map'
 }
-export const initialPlaceList: PlaceListState = { query: '', similarOnly: false, page: 1 }
+export const initialPlaceList: PlaceListState = { query: '', similarOnly: false, page: 1, view: 'list' }
 
 const formerName = ({ name, period }: FormerPlaceName): string => period ? `${name} (${period})` : name
-const countEvents = (count: number): string => count === 0 ? 'Kein Ereignis' : count === 1 ? '1 Ereignis' : `${count} Ereignisse`
 
 interface PlacesPageProps {
   /** Auch übergeordnete Orte, an denen selbst nichts geschah. */
@@ -32,9 +34,10 @@ interface PlacesPageProps {
   state: PlaceListState
   onState: (state: PlaceListState) => void
   onOpen: (name: string) => void
+  onOpenPerson: (personId: string) => void
 }
 
-export function PlacesPage({ places, details, state, onState, onOpen }: PlacesPageProps) {
+export function PlacesPage({ places, details, state, onState, onOpen, onOpenPerson }: PlacesPageProps) {
   const similar = useMemo(() => similarPlaces(places.map(({ name }) => name)), [places])
   const { query } = state
   const similarOnly = state.similarOnly && similar.size > 0
@@ -49,6 +52,13 @@ export function PlacesPage({ places, details, state, onState, onOpen }: PlacesPa
       {places.length === 0 ? <p>Noch keine Orte eingetragen.</p> : (
         <>
           <div className="list-tools">
+            <label>
+              Ansicht
+              <select value={state.view} onChange={(event) => onState({ ...state, view: event.target.value as PlaceListState['view'] })}>
+                <option value="list">Liste</option>
+                <option value="map">Karte</option>
+              </select>
+            </label>
             <SearchField label="Orte suchen" placeholder="Name, auch früherer" value={query}
               onChange={(query) => onState({ ...state, query, page: 1 })} />
             {similar.size > 0 && (
@@ -59,7 +69,9 @@ export function PlacesPage({ places, details, state, onState, onOpen }: PlacesPa
               </label>
             )}
           </div>
-          {found.length === 0 ? <p>Kein Ort passt zur Suche.</p> : (
+          {found.length === 0 ? <p>Kein Ort passt zur Suche.</p> : state.view === 'map' ? (
+            <PlaceMap places={found} details={details} onOpen={onOpen} onOpenPerson={onOpenPerson} />
+          ) : (
             <ul>
               {page.items.map(({ name, entries }) => {
                 const chain = parentChain(name, parents)
@@ -76,7 +88,7 @@ export function PlacesPage({ places, details, state, onState, onOpen }: PlacesPa
               })}
             </ul>
           )}
-          <Pager page={page} label="Orte" onPage={(next) => onState({ ...state, page: next })} />
+          {state.view === 'list' && <Pager page={page} label="Orte" onPage={(next) => onState({ ...state, page: next })} />}
         </>
       )}
     </section>
@@ -162,6 +174,9 @@ export function PlacePage(
           )}
           {own?.otherNames && <p>Frühere Namen: {own.otherNames.map(formerName).join(', ')}</p>}
           {coordinates && <p>Koordinaten: {coordinates}</p>}
+          {own?.latitude !== undefined && own.longitude !== undefined
+            ? <OsmLink href={osmLink(own.latitude, own.longitude)} sends="die Koordinaten">In OpenStreetMap öffnen</OsmLink>
+            : editing && <OsmLink href={osmSearchLink(name)} sends="den Ortsnamen">In OpenStreetMap suchen</OsmLink>}
           {own?.notes && <p className="multiline">{own.notes}</p>}
         </>
       )}
@@ -190,6 +205,16 @@ export function PlacePage(
         </Fragment>
       )}
     </section>
+  )
+}
+
+/** Öffnet im Browser; erst dieser Klick überträgt etwas, und das steht dabei. */
+function OsmLink({ href, sends, children }: { href: string; sends: string; children: string }) {
+  return (
+    <p>
+      <a className="link-button in-text" href={href} target="_blank" rel="noopener noreferrer">{children}</a>{' '}
+      <span className="hint">Überträgt {sends} an openstreetmap.org.</span>
+    </p>
   )
 }
 

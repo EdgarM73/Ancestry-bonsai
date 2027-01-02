@@ -1,6 +1,6 @@
 # Konzept: Rollen und Rechte
 
-**Status: Konzept vom 27.12.2026 für Version 2.2.0. Etappe 1 (Verwalten und Bearbeiten) ist umgesetzt und am 27.12.2026 mit echten Anmeldungen über Pocket ID geprüft. Etappe 2 (Ansehen) ist samt [Lesezugang mit Passwort](#lesezugang-mit-passwort) umgesetzt; die echte Anmeldung über Pocket ID steht dafür noch aus. Etappe 3, die [Kontenliste](Plan-Kontenliste.md), ist gebaut und in `main`, noch in keiner Version. [Einladungen](#einladungen) für Verwandte ohne Konto beim Anmeldedienst sind am 29.12.2026 dazugekommen.**
+**Status: Konzept vom 27.12.2026 für Version 2.2.0. Etappe 1 (Verwalten und Bearbeiten) ist umgesetzt und am 27.12.2026 mit echten Anmeldungen über Pocket ID geprüft. Etappe 2 (Ansehen) ist samt [Lesezugang mit Passwort](#lesezugang-mit-passwort) umgesetzt; die echte Anmeldung über Pocket ID steht dafür noch aus. Etappe 3, die [Kontenliste](Plan-Kontenliste.md), ist gebaut und seit 2.15.0 enthalten. [Einladungen](#einladungen) für Verwandte ohne Konto beim Anmeldedienst sind am 29.12.2026 dazugekommen.**
 
 Ziel: Auf dem Server darf nicht mehr jedes Konto alles. Verwandte können den Stammbaum ansehen oder mitarbeiten, ohne private Personen zu sehen oder den ganzen Bestand ersetzen zu können.
 

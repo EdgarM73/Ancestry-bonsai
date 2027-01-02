@@ -82,6 +82,11 @@ export function HelpPage({ place, canManage = true, sections, onOpenSettings }: 
       <Topic title="Orte">
         <p>„Orte“ über der Personenliste zeigt alle eingetragenen Orte und was dort geschah. „Ähnliche Schreibweise“ weist auf Orte
           hin, die dasselbe meinen könnten. Die Suche findet Orte auch unter früheren Namen und über den übergeordneten Ort.</p>
+        <p>„Ansicht“ zeigt die Orte auch als Karte. Sie läuft ohne Netz und überträgt nichts. Ein Punkt ist umso größer, je mehr dort
+          geschah, und nennt beim Anklicken Orte und Personen. Zoomen geht mit den Knöpfen, mit Strg und Mausrad oder mit zwei Fingern.</p>
+        <p>„In OpenStreetMap öffnen“ auf der Seite eines Orts überträgt dessen Koordinaten an openstreetmap.org.</p>
+        {editing && <p>Fehlen Koordinaten, sucht „In OpenStreetMap suchen“ dort nach dem Ortsnamen. Das gefundene Paar lässt sich
+          unter „Angaben bearbeiten“ einfügen.</p>}
         {editing && <p>„Schreibweise ändern“ vereinheitlicht sie bei allen ausgewählten Einträgen auf einmal. Das lässt sich mit „Rückgängig“
           zurücknehmen, solange der Hinweis dazu sichtbar ist.</p>}
         {editing && <p>„Angaben bearbeiten“ hält übergeordneten Ort, frühere Namen, Koordinaten und Notizen fest. Kreis und Land

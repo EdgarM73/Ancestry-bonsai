@@ -143,7 +143,7 @@ const attackDetails: PlaceDetails[] = [
   { name: `${attack}!`, parent: attack }
 ]
 const placesPage = (people: Person[], state = initialPlaceList, details: PlaceDetails[] = []): ReactNode => (
-  <PlacesPage places={withParents(listPlaces(people, relationships), details)} details={details} state={state} onState={none} onOpen={none} />
+  <PlacesPage places={withParents(listPlaces(people, relationships), details)} details={details} state={state} onState={none} onOpen={none} onOpenPerson={none} />
 )
 const placePage = (people: Person[], name: string, more: Partial<ComponentProps<typeof PlacePage>> = {}): ReactNode => (
   <PlacePage name={name} places={withParents(listPlaces(people, relationships), more.details ?? [])} details={[]} hiddenCount={0}
@@ -1176,6 +1176,37 @@ describe('Orte', () => {
     expect(viewer).toContain('Liegt in: ')
     expect(viewer).not.toContain('Angaben bearbeiten')
     expect(renderToStaticMarkup(placePage(known, 'Alt-Ulm', { details }))).toContain('nirgends mehr')
+  })
+
+  it('verweist mit Koordinaten auf die Karte von OpenStreetMap, ohne sie auf die Suche', () => {
+    const viewer = (page: ReactNode): string => renderToStaticMarkup(<EditingContext value={false}>{page}</EditingContext>)
+    const link = 'target="_blank" rel="noopener noreferrer"'
+    const located = viewer(placePage(known, 'Ulm', { details }))
+    expect(located).toContain(`<a class="link-button in-text" href="https://www.openstreetmap.org/?mlat=48.4011&amp;mlon=9.9876#map=12/48.4011/9.9876" ${link}>In OpenStreetMap öffnen</a>`)
+    expect(located).toContain('Überträgt die Koordinaten an openstreetmap.org.')
+    expect(located).not.toContain('In OpenStreetMap suchen')
+    const unlocated = renderToStaticMarkup(placePage(known, 'Köln'))
+    expect(unlocated).toContain(`<a class="link-button in-text" href="https://www.openstreetmap.org/search?query=K%C3%B6ln" ${link}>In OpenStreetMap suchen</a>`)
+    expect(unlocated).toContain('Überträgt den Ortsnamen an openstreetmap.org.')
+    // Die Hilfe zum Eintragen braucht nur, wer eintragen darf.
+    expect(viewer(placePage(known, 'Köln'))).not.toContain('openstreetmap.org')
+  })
+
+  it('zeigt die Orte auch als Karte, mit Punkten, die sich bedienen lassen', () => {
+    const map = { ...initialPlaceList, view: 'map' as const }
+    expect(renderToStaticMarkup(placesPage(known, initialPlaceList, details))).toMatch(/Ansicht.*<option value="list" selected="">Liste<\/option><option value="map">Karte<\/option>/)
+    const html = renderToStaticMarkup(<EditingContext value={false}>{placesPage(known, map, details)}</EditingContext>)
+    expect(html).toContain('aria-label="Ulm, 1 Ereignis, unsicher"')
+    expect(html).toContain('role="button"')
+    expect(html).toContain('Die Karte zeigt heutige Grenzen.')
+    // Köln, Kreis Ulm, Ulm a. d. Donau und Württemberg.
+    expect(html).toContain('4 Orte haben noch keine Koordinaten.')
+    expect(html).toContain('>Alle Orte</button>')
+    expect(html).not.toContain('Frühere Namen')
+    const searched = renderToStaticMarkup(placesPage(known, { ...map, query: 'köln' }, details))
+    expect(searched).not.toContain('aria-label="Ulm,')
+    expect(searched).toContain('1 Ort hat noch keine Koordinaten.')
+    expect(renderToStaticMarkup(placesPage([], map))).toContain('Noch keine Orte eingetragen.')
   })
 
   it('weist auf einen Ort hin, der in sich selbst liegt', () => {

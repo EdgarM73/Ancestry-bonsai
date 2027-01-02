@@ -4,7 +4,7 @@ Ancestry Bonsai ist eine App für übersichtliche Stammbäume. Sie läuft auf Wi
 
 **[Herunterladen](https://github.com/EdgarM73/Ancestry-bonsai/releases/latest)** · [Demo ohne Anmeldung ausprobieren](https://ancestry-demo.akkaya.info) · [Bedienungsanleitung](docs/Bedienungsanleitung.md) · [Installationsanleitung](docs/Installation.md)
 
-Aktuell ist Version 2.14.0. **Wer eine ältere Version als 2.10.0 benutzt:** Das Update stellt die Datenbank um, ältere Versionen können den Stammbaum danach nicht mehr öffnen. Was vorher zu tun ist, steht in den [Versionshinweisen](docs/Versionshinweise-2.14.0.md#umsteigen).
+Aktuell ist Version 2.15.0. **Wer eine ältere Version als 2.10.0 benutzt:** Das Update stellt die Datenbank um, ältere Versionen können den Stammbaum danach nicht mehr öffnen. Was vorher zu tun ist, steht in den [Versionshinweisen](docs/Versionshinweise-2.15.0.md#umsteigen).
 
 ## Installieren
 
@@ -37,6 +37,7 @@ Die Pakete für Windows, Mac und Linux tragen kein Zertifikat eines Herstellers.
 - Stammbaum für alle, die nahe Familie, Ahnen oder Nachkommen, begrenzbar auf wenige Generationen, und als Fächer der Ahnen
 - Personen hervorheben, zoomen und Zweige vorübergehend ausblenden
 - Porträts aus Bildern ausschneiden und im Baum und im Ausdruck zeigen
+- Orte auf einer Landkarte, die ohne Netz läuft
 - Lebenslauf je Person und Statistik über den ganzen Stammbaum
 - Verwandtschaft zweier Personen berechnen, mit allen Wegen über gemeinsame Vorfahren
 - Stammbaum, Ahnenliste, Nachkommenliste und Familienblatt drucken, in der Desktop-App auch als PDF; die Android-App druckt noch nicht und zeigt die Listen zum Lesen
@@ -78,10 +79,13 @@ Die Pakete für Windows, Mac und Linux tragen kein Zertifikat eines Herstellers.
 - Die Pakete für Windows, Mac und Linux sind noch nicht mit einem Zertifikat signiert.
 - Die Variante, die ganz im Browser läuft, ist noch nicht für die Veröffentlichung geeignet. Geräteabgleich und die Anzeige von Bildern fehlen dort, und die Angaben liegen nur im Speicher des Browsers. Hochgeladen wird nichts.
 
+Die Landkarte unter **Orte** beruht auf gemeinfreien Daten von [Natural Earth](https://www.naturalearthdata.com/) und läuft ohne Netz. `node scripts/build-map.mjs <Ordner>` erzeugt sie aus den dort genannten GeoJSON-Dateien neu.
+
 ## Versionen
 
 | Version | Neu |
 |---|---|
+| [2.15.0](docs/Versionshinweise-2.15.0.md) | Landkarte der Orte, Kontenliste auf dem Server |
 | [2.14.0](docs/Versionshinweise-2.14.0.md) | Porträts auf der Seite der Person, im Stammbaum und im Ausdruck |
 | [2.13.0](docs/Versionshinweise-2.13.0.md) | Bilder im Browser hochladen, Bilder vom Server in der Desktop-App |
 | [2.12.0](docs/Versionshinweise-2.12.0.md) | Bilder an Belegen, Quellen und Ereignissen, Personen auf Fotos markieren |
@@ -109,7 +113,7 @@ Die Pakete für Windows, Mac und Linux tragen kein Zertifikat eines Herstellers.
 - [Geräteabgleich](docs/Konzept-Geraeteabgleich.md): technischer Aufbau; zwischen Windows und Mac über OneDrive erprobt
 - [Personenabgleich](docs/Konzept-Personenabgleich.md): Vergleich mit fremden Stammbäumen; [Dienste](docs/Personenabgleich-Betrieb.md) im Probebetrieb, Bedienung in der Desktop-App
 - [Android-App](docs/Konzept-Android.md): offline bearbeiten und abgleichen
-- [Rollen und Rechte](docs/Konzept-Rollen.md): umgesetzt, die Kontenliste noch in keiner Version; mit Einladungen für Verwandte
+- [Rollen und Rechte](docs/Konzept-Rollen.md): umgesetzt, mit Kontenliste und Einladungen für Verwandte
 
 Das Projekt basiert auf Electron, React, TypeScript und SQLite. Alles ab hier richtet sich vor allem an Entwickler und beschreibt Einzelheiten.
 

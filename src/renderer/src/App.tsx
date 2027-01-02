@@ -986,7 +986,7 @@ export function App({ session }: { session?: Session }) {
       case 'statistics':
         return <StatisticsPage people={people} relationships={relationships} records={sourceRecords} onShowPeople={showPeople} />
       case 'places':
-        return <PlacesPage places={places} details={placeDetails} state={placeList} onState={setPlaceList} onOpen={(name) => open({ page: 'place', name })} />
+        return <PlacesPage places={places} details={placeDetails} state={placeList} onState={setPlaceList} onOpen={(name) => open({ page: 'place', name })} onOpenPerson={openPerson} />
       case 'place':
         return (
           <PlacePage key={view.name} name={view.name} places={places} details={placeDetails} hiddenCount={hiddenAtPlace}

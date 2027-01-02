@@ -92,6 +92,17 @@ Die Angaben gelten für alle Ereignisse mit genau dieser Schreibweise. In eine e
 
 Auch beim Eintragen von Personen und Beziehungen schlägt jedes Ortsfeld vorhandene Orte vor.
 
+### Landkarte
+
+Wählen Sie unter **Orte** bei **Ansicht** die **Karte**. Sie läuft ohne Netz und überträgt nichts.
+
+- Jeder Ort mit Koordinaten ist ein Punkt, umso größer, je mehr dort geschah. Liegen Orte dicht beieinander, teilen sie sich einen Punkt. Ein Klick nennt Orte und Personen.
+- Ein hohler Ring steht für eine ungefähre oder unsichere Lage, etwa wenn nur der übergeordnete Ort Koordinaten hat.
+- Zoomen geht mit den Knöpfen, mit Strg und Mausrad, mit `+` und `-` oder mit zwei Fingern, Verschieben durch Ziehen oder mit den Pfeiltasten. **Alle Orte** zeigt wieder alles.
+- Orte ohne Koordinaten fehlen auf der Karte. **In OpenStreetMap suchen** auf der Seite eines solchen Orts sucht den Namen im Browser; das gefundene Paar fügen Sie unter **Angaben bearbeiten** ein.
+- **In OpenStreetMap öffnen** zeigt einen Ort mit Koordinaten dort. Beide Verweise übertragen nur Koordinaten oder Ortsnamen an openstreetmap.org, nie Namen von Personen.
+- Die Karte zeigt heutige Grenzen.
+
 ### Lebenslauf
 
 Auf der Seite einer Person ordnet der **Lebenslauf** ihre Ereignisse nach der Zeit: Geburt, Heirat, Beruf, Tod und die übrigen, dazu blasser Geburt und Tod der Kinder und den Tod von Eltern und Partnern zu ihren Lebzeiten. Er erscheint ab drei Einträgen mit Jahr.

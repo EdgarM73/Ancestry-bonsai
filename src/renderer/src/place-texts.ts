@@ -29,3 +29,5 @@ export function renamedMessage(wanted: number, done: number): string {
 export const hiddenEntries = (count: number): string => count === 1
   ? '1 Eintrag mit diesem Ort gehört zu ausgeblendeten privaten Personen und wird nicht geändert.'
   : `${count} Einträge mit diesem Ort gehören zu ausgeblendeten privaten Personen und werden nicht geändert.`
+
+export const countEvents = (count: number): string => count === 0 ? 'Kein Ereignis' : count === 1 ? '1 Ereignis' : `${count} Ereignisse`

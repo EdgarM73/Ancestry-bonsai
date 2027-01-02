@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status: am 01.01.2027 freigegeben und umgesetzt; seit dem 01.01.2027 in `main`, noch in keiner Version.**
+**Status: am 01.01.2027 freigegeben und umgesetzt; seit dem 01.01.2027 in `main` und seit 2.15.0 enthalten.**
 
 **Ziel:** Wer verwaltet, sieht unter **Einstellungen → Konten** alle, die ein Konto auf dem Server haben, und kann ein Konto überall abmelden.
 
